@@ -118,6 +118,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 /* ---- cards ---- */
 .notice{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,106,43,.35);background:var(--accbg);color:#ffd2bd;border-radius:var(--r2);padding:14px 16px;margin:0 0 16px}
 .notice svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--acc2)}
+.notice.mid{align-items:center}.notice.mid svg{margin-top:0}
 .notice.warn{border-color:rgba(255,69,58,.4);background:rgba(255,69,58,.1);color:#ffc0bb}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .wide{grid-column:1/-1}
@@ -650,7 +651,7 @@ dialog[open]::backdrop{opacity:1}
     <div style="flex:1" id="deadText"></div>
   </div>
 
-  <div class="notice" id="outdatedBar" hidden>
+  <div class="notice mid" id="outdatedBar" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
     <div style="flex:1">Прошивка устарела. Обнови её, чтобы открыть настройки. Питомец и настройки сохранятся</div>
     <button class="main" id="outdatedGo" style="height:36px">Обновить</button>
@@ -659,9 +660,9 @@ dialog[open]::backdrop{opacity:1}
   <dialog id="updDlg" aria-labelledby="updTitle">
     <div class="ic big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
     <h2 id="updTitle">Нужно обновить прошивку</h2>
-    <p>Вышла новая версия. Пока не обновишь, настройки недоступны</p>
+    <p>Вышла новая версия прошивки. Настройки Пипа на устаревшей версии недоступны</p>
     <div class="vers"><span id="updOld">—</span>→<span class="new" id="updNew">—</span></div>
-    <p>Питомец, настройки и подключённый iPhone сохранятся. Понадобится кабель USB-C</p>
+    <p>Все данные и настройки Пипа сохраняются. Для обновления понадобится кабель USB-C</p>
     <div class="acts"><button class="main" id="updGo">Обновить сейчас</button><button class="ghost" id="updLater">Позже</button></div>
   </dialog>
 
@@ -1865,7 +1866,7 @@ function showTab(t) { document.querySelector(`#tabs [data-tab=${t}]`).click(); }
 function lockOutdated(old) {
   const on = !!old;
   document.body.classList.toggle('outdated', on); lockInert();
-  $('outdatedBar').hidden = !on;
+  $('outdatedBar').hidden = !on || flashing; /* not over the flash it asks for */
   if (!on) { if ($('updDlg').open) $('updDlg').close(); return; }
   $('heroTitle').textContent = 'Нужно обновить прошивку';
   $('needlink').textContent = `На брелоке версия ${old}, доступна ${fw.version}. Обнови прошивку, чтобы открыть настройки`;
@@ -2338,6 +2339,7 @@ async function flashBoard(clean) {
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   $('flash').disabled = $('flashClean').disabled = true;
   flashing = true;
+  $('outdatedBar').hidden = true; /* "Обновить сейчас" pressed: the bar has done its job */
   $('flashProg').hidden = false; /* the bar and its line show up once flashing starts */
   $('prog').style.width = '0';
   let transport = null;
@@ -2405,6 +2407,7 @@ async function flashBoard(clean) {
   }
   $('flash').disabled = $('flashClean').disabled = !hasSerial;
   flashing = false;
+  $('outdatedBar').hidden = !document.body.classList.contains('outdated'); /* a flash that failed: still outdated */
 }
 </script>
 </body>
