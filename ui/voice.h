@@ -286,12 +286,12 @@ enum {
     VOICE_HUSHGIGGLE,  /* sneaky: "mm-mm" held in, then a little giggle escapes */
     VOICE_LOVENOTE,   /* valentine: the card's paper "fwip" as it opens, a little harp of hearts */
     VOICE_SHYHI,      /* valentine: "mm..." hiding, "mi?" peeking, a tiny "hi-hi" */
-    VOICE_TWANG,      /* cupid: the bow's soft twang, "thup" in the heart, and it beats */
+    VOICE_TWANG,      /* cupid: a harp-string pluck, the arrow's soft flight, a bell as it goes through, the heart "bu-bum" */
     VOICE_SWOONY,     /* cupid: "a-a-aahh~" melting, a contented "mm~" */
     VOICE_DABDAB,     /* easteregg: the brush's "tip-tip-tip" for each band, a "pip" for each dot */
     VOICE_ARTIST,     /* easteregg: a pleased hum and a little "ta-da" */
     VOICE_PEEPPEEP,   /* chick: the chick's soft "pip-pip... piii?" */
-    VOICE_HATCH,      /* chick: taps on the shell, a small crack, "o!" as the top pops off */
+    VOICE_HATCH,      /* chick: soft knocks from inside, a little crack, "pop!" and the chick's first "pi-yo" */
     VOICE_GLITCH,     /* prank: a robot breaking down, stuttering and winding down */
     VOICE_KIDDING,    /* prank: "hee! e-he-he - da!" just kidding */
     VOICE_ORBIT,      /* cosmonaut: a slow floating "ooo-wee-ooo" */
@@ -302,12 +302,12 @@ enum {
     VOICE_BLINY,      /* pancakes: a jolly folk tune "la-la-lai-la, la-la-lai!" */
     VOICE_FORYOU,     /* bouquet: a shy "m-m?.. e-to... te-be~?" */
     VOICE_BLOSSOMS,   /* bouquet: a bud's "o?" and five soft bells as the flowers open */
-    VOICE_DRUMROLL,   /* salute: a soft drum roll and the march's beat */
+    VOICE_DRUMROLL,   /* salute: a side drum's roll, a bass drum's boom, "boom - tak" marching */
     VOICE_BUGLE,      /* salute: a little bugle call "ta-ta-taa, ta-ta-TAAA" */
     VOICE_SCHOOLBELL, /* school: the handbell's "ding-dong" */
     VOICE_READING,    /* school: "m-m-m-m" along the lines and "a-ha!" */
     VOICE_PARTY,      /* pipday: "pa-ra-pa-PAM!" and "yay" */
-    VOICE_BLOWOUT,    /* pipday: breathes in, blows, "pf-pf-pf" and "yay!" */
+    VOICE_BLOWOUT,    /* pipday: hums "Happy Birthday", blows the candles out, "yay!" */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

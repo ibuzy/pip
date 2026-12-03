@@ -5841,9 +5841,11 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         float k = ease(1.4f, 2.6f, u) * (1 - ease(4.0f, 4.5f, u)), bb = fmodf(u, .9f);
         bool hit = u > 1.3f, big = hit && (u < 1.5f || bb < .1f || (bb > .2f && bb < .28f));
         o->sink = 40 + 40 * k, o->scale = .86f, o->stiff = 90, o->spread = -.04f * k;
-        sprite_pin(0, SP_HEART, big ? SP_OWN : 4, hx, hy, 0xFF3B6B);
-        float ax = hit ? hx - 22 : -90 + (hx - 22 + 90) * ease(.8f, 1.3f, u) * (u > .8f);
-        if (u > .8f) sprite_pin(1, SP_ARROW, SP_OWN, ax, hy + 4, 0xFFD23F);
+        /* the arrow under the heart (slot 0 is drawn first): its middle hidden, it goes right through - the head out on one side,
+           the feathers on the other; flying in, its head slips behind the heart and comes out the far side */
+        float ax = hit ? hx + 4 : -110 + (hx + 4 + 110) * ease(.8f, 1.3f, u) * (u > .8f);
+        if (u > .8f) sprite_pin(0, SP_ARROW, SP_OWN, ax, hy + 4, 0xFFD23F);
+        sprite_pin(1, SP_HEART, big ? SP_OWN : 4, hx, hy, 0xFF3B6B);
         if (!hit) {
             show.gaze = true, show.gx = u < .8f ? 0 : (ax - cx) / 200, show.gy = -.8f;
             f->s.smile = .3f, f->s.h = 128;
@@ -5854,7 +5856,7 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         }
         if (hits(u, dt, 1.3f)) {
             s.squash.v -= 4;
-            for (int i = 0; i < 6; i++) sprite_go(SP_SPARK, i & 1, hx, hy, cosf(i * 1.047f) * 120, sinf(i * 1.047f) * 120, .5f, i & 1 ? 0xFFF0B0 : 0xFF8FB5);
+            for (int i = 0; i < 6; i++) sprite_go(SP_SPARK, i & 1, hx + 50, hy, cosf(i * 1.047f) * 120, sinf(i * 1.047f) * 120, .5f, i & 1 ? 0xFFF0B0 : 0xFF8FB5);
         }
         if (k > .3f && every(0, .45f, dt)) {
             sc.k ^= 1;
@@ -6157,16 +6159,16 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         for (int i = 0; i < n; i++) {
             float x = cx + (i - (n - 1) * .5f) * 24;
             sprite_bar(5 + i * 2, x, 352, 6, 24, cc[i & 3]);
-            float out = pipday.out_at >= 0 ? pipday.out_at : 2.5f + i * .2f;
+            float out = pipday.out_at >= 0 ? pipday.out_at : 2.0f + i * .15f;
             if (u < out) sprite_pin(6 + i * 2, SP_FLAME0 + (int)(t * 9 + i) % 3, 1, x, 328 + 2 * sinf(t * 17 + i), 0xFFB02E);
             else if (u - out < dt * 1.5f) sprite_go(SP_PUFF, 0, x, 318, frand(-10, 10), -40, 1.0f, 0xB8BEC8);
         }
-        float blow = pipday.out_at >= 0 ? pipday.out_at : 2.4f, done = blow + (pipday.out_at >= 0 ? .4f : .2f + .2f * n);
-        if (u < 1.6f && u < blow) { /* admiring it, the candles' light on his eyes */
-            show.gaze = true, show.gx = .2f * sinf(t * 1.5f), show.gy = .55f, f->s.smile = .5f, f->s.h = 128, f->head_roll = .06f * sinf(t * 2);
+        float blow = pipday.out_at >= 0 ? pipday.out_at : 1.9f, done = blow + (pipday.out_at >= 0 ? .4f : .2f + .15f * n);
+        if (u < 1.55f && u < blow) { /* humming "Happy Birthday" over it (VOICE_BLOWOUT), the candles' light on his eyes */
+            show.gaze = true, show.gx = .2f * sinf(t * 1.5f), show.gy = .55f, f->s.smile = .5f, f->s.h = 128, f->head_roll = .08f * sinf(t * 4.9f); /* swaying to the tune */
             f->tint = mix(0xFFFFFF, 0xFFD08A, .2f);
         } else if (u < blow) { /* breathing in */
-            float k = ease(1.6f, 2.3f, u);
+            float k = ease(1.55f, 1.9f, u);
             o->scale = .8f + .1f * k, f->s.h = 128 + 12 * k, f->blush = .3f * k, f->s.smile = .2f, show.gaze = true, show.gx = 0, show.gy = .5f;
         } else if (u < done) { /* blowing */
             f->s.lid = .45f, f->s.smile = .1f, f->s.w = 104, o->pull[0][1] = o->pull[1][1] = 10, show.gaze = true, show.gx = 0, show.gy = .6f;

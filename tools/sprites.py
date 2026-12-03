@@ -351,10 +351,10 @@ def flap(up):  # its flap: shut, pointing down over the body; open, standing up 
     return f
 
 
-def arrow(x, y):  # Cupid's: a shaft, the head to the right, feathers to the left
-    if seg(x, y, -3.0, 0, 2.6, 0) < 0.11: return 1
-    if poly(x, y, ((2.3, -0.62), (3.55, 0), (2.3, 0.62), (2.55, 0))) < 0.02: return 1
-    return any(seg(x, y, a, 0, a - 0.55, s * 0.62) < 0.12 for a in (-2.2, -2.6, -3.0) for s in (-1, 1)) * 0.8
+def arrow(x, y):  # Cupid's: a long shaft (it goes right through the heart: pip.c draws the heart over its middle), the head to the right, feathers to the left
+    if seg(x, y, -3.9, 0, 3.6, 0) < 0.11: return 1
+    if poly(x, y, ((3.25, -0.62), (4.5, 0), (3.25, 0.62), (3.5, 0))) < 0.02: return 1
+    return any(seg(x, y, a, 0, a - 0.55, s * 0.62) < 0.12 for a in (-3.1, -3.5, -3.9) for s in (-1, 1)) * 0.8
 
 
 def egg_in(x, y):
@@ -622,7 +622,7 @@ ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4
        ("BUNNY", bunny, (), (40, 104)), ("WEED0", weed(0), (), (76, 76)), ("WEED1", weed(-.8), (), (76, 76)), ("WEED2", weed(-1.6), (), (76, 76)),
        ("GHOST", ghost, (), (96, 108)), ("COOKIE", cookie(0), (3,)), ("COOKIE2", cookie(1), (3,)), ("PUFF", puff, (1, 2, 3)), ("ANGER", anger, (3,)),
        ("FIR", fir, (), (132, 136)), ("FLAKE", flake, (0, 1)), ("WREATH", wreath, (), (150, 150)), ("BOW", bow, (), (76, 58)),
-       ("ENVELOPE", envelope, (), (120, 84)), ("FLAP", flap(0), (), (120, 50)), ("FLAPUP", flap(1), (), (120, 50)), ("ARROW", arrow, (), (150, 40)),
+       ("ENVELOPE", envelope, (), (120, 84)), ("FLAP", flap(0), (), (120, 50)), ("FLAPUP", flap(1), (), (120, 50)), ("ARROW", arrow, (), (190, 40)),
        # the egg 96 x 120; its bands, the crack and the halves are pieces of that frame (sub: pip.c puts each at the egg's middle + its dy)
        ("EGG", egg, (), (96, 120)), ("EGGZIG", sub(eggband(0), 96, 120, 96, 28, 0, -12), (), (96, 28)), ("EGGWAVE", sub(eggband(1), 96, 120, 96, 20, 0, 23), (), (96, 20)),
        ("BRUSH", brush, (), (34, 80)), ("CRACK", sub(crack, 96, 120, 96, 32, 0, -3), (), (96, 32)),
