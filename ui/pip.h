@@ -49,6 +49,7 @@ bool pip_ny_changed(void);
 enum { PIP_F_SHAKE, PIP_F_BLOW, PIP_F_FACEDOWN, PIP_F_VOICE, PIP_F_BATTERY, PIP_F_TIME, PIP_F_NOISE, PIP_F_MUSIC, PIP_F_FALL, PIP_F_WAKE,
        PIP_F_TUMBLE, /* turned over and over: the tumbling mood (the panel's "Перевороты") */
        PIP_F_SNEEZE, PIP_F_BURP, PIP_F_TOOT, /* his body's noises (the panel's "Чихает", "Рыгает", "Пукает" under Болтливость) */
+       PIP_F_HOLIDAY, /* he keeps the holidays, the New Year's too (the panel's "Праздники"; the owner's birthday is its own) */
        PIP_F_COUNT }; /* <= 16: NVS "featoff", a u16 of the ones switched off (a new one comes on). PIP_F_WAKE: picked up or
                         shaken, a dark (dozed) screen lights up; off, in the dark motion stirs nothing, not a sound */
 void pip_feature(int f, bool on);
@@ -112,7 +113,12 @@ void pip_care(int level);          /* how much looking after he needs, 0..2 (pet
    by the real clock only (pip_clock_known), he sings and pops confetti the first time he is seen awake, and is festive
    all day */
 void pip_birthday(int day, int month);
-void pip_pipday_years(int years); /* his own birthday's scene shows this age (0: his own); pipsim #<n> */
+void pip_pipday_years(int years);
+void pip_time_synced(void);    /* the real clock is about to arrive (main.c, the first time after a power-on): the time off is caught up
+                                   softly - never death on the spot (pip.c SYNC_GRACE_H); pipsim ^ */
+void pip_holiday_force(int h);  /* pin a holiday (1..10: pip.c HOL_*; 0 none, -1 by the clock): pipsim %<n>, debug "holiday n" */
+int pip_holiday(void);           /* today's holiday, 0 none */
+void pip_holiday_burst(void);    /* today's holiday's effect now (debug "key !") */ /* his own birthday's scene shows this age (0: his own); pipsim #<n> */
 bool pip_birthday_get(int *day, int *month); /* false: off */
 void pip_clock_known(bool known);            /* the shell's: a phone or the panel has told the real time since power-on */
 int pip_care_get(void);

@@ -213,9 +213,9 @@ static void config(void) /* @C: everything the settings page shows */
     static char b[420];
     int bd, bm;
     pip_birthday_get(&bd, &bm);
-    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"sound\":[%d,%d],\"feat\":[",
+    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"sound\":[%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
-                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), voice_pip_level(), voice_ui_level());
+                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), voice_pip_level(), voice_ui_level());
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
     snprintf(b + n, sizeof b - n, "]}\n");
     put(b);
@@ -330,11 +330,12 @@ static void command(char *line)
     } else if (!strcmp(c, "open") && n > 1) shell_open(arg[1]);
     else if (!strcmp(c, "home")) shell_home();
     else if (!strcmp(c, "btn") && n > 1) shell_button((int)a1), shell_button_up((int)a1); /* a press, let go at once */
+    else if (!strcmp(c, "holiday") && n > 1) pip_holiday_force((int)a1); /* pin a holiday (pip.c HOL_*, -1 by the clock): bench.py */
     else if (!strcmp(c, "birth")) pip_birth_show(n > 1 ? (float)a1 : 0); /* his birth again (bench.py), the pet as it is */
     else if (!strcmp(c, "flauto")) apps_autoplay(n < 2 || a1 != 0); /* Flappy Pip plays itself: a frame-rate bench */
     else if (!strcmp(c, "meet")) pip_meet();
     else if (!strcmp(c, "update")) shell_updating(); /* the panel flashes next */
-    else if (!strcmp(c, "dev")) pip_dev(n > 1 ? a1 != 0 : !pip_dev_on()); /* the developer overlay */
+    else if (!strcmp(c, "dev")) pip_dev(n > 1 ? a1 != 0 : !pip_dev_on()), config(); /* the developer overlay; @C tells the panel what it is now */
     else if (!strcmp(c, "feed")) pip_action(PIP_ACT_FEED);
     else if (!strcmp(c, "play")) pip_action(PIP_ACT_PLAY);
     else if (!strcmp(c, "sleep")) pet_event(p, PET_SLEEP);

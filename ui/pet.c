@@ -35,6 +35,9 @@ static const pet_level_t levels[PET_LEVELS] = {
 #define LOSS_SPAN_S (30 * 60) /* a game this long after the last loss starts the count over */
 int pet_level = 1;
 bool pet_festive;
+const uint8_t *pet_holiday;
+int pet_holiday_n;
+bool pet_holiday_great;
 float pet_ill;
 #define ILL_CLEAN 0.2f /* filthier than this, he falls ill by the hour */
 #define LV (&levels[pet_level >= 0 && pet_level < PET_LEVELS ? pet_level : 1])
@@ -984,11 +987,17 @@ static int mood_tree(const pet_t *p, int tz_min, pet_why_t *why)
         {{PIP_WISTFUL, 1}, {PIP_GLUM, 2}, {PIP_TEARY, 1}, {PIP_DROWSY, 1}, {PIP_GRUMPY, 1}, {PIP_LONELY, 0}},
     };
     float v = pet_valence(p);
-    int pal = pet_festive ? 0 : palette(v); /* the owner's birthday: a great day, whatever else */
+    int pal = pet_festive || pet_holiday_great ? 0 : palette(v); /* the owner's birthday, or his own: a great day, whatever else */
+    if (pet_holiday && pal > 0 && pal < 3) pal--; /* a holiday: a step better (a sad day stays sad) */
     if (!pet_festive && p->pool >= 0 && p->pool < 4 && pal != p->pool && palette(v + k->hyst) <= p->pool && palette(v - k->hyst) >= p->pool) pal = p->pool;
     int which = pal + (hour >= (int)k->evening_h ? 4 : 0);
     const pick_t *pool = pools[which];
     uint32_t h = slot_hash(p, slot);
+    if (pet_holiday && pal < 2 && (h >> 13) % 1000 < 450) { /* one of the holiday's faces (why: the pool's 8) */
+        int before = slot == p->slot ? p->prev : p->cur, d0 = (int)((h >> 3) % (uint32_t)pet_holiday_n), d = d0;
+        while (pet_holiday[d] == before && (d = (d + 1) % pet_holiday_n) != d0) {}
+        return out(why, PET_WHY_POOL, 8, v, hold, pet_holiday[d]);
+    }
     if (k->everyday > 0 && (h >> 9) % 1000 < (uint32_t)(340 * k->everyday)) { /* one of the day's everyday faces */
         const pick_t *dl = daily[which];
         int d0 = pick(dl, DAILY_N, h >> 3), d = d0, before = slot == p->slot ? p->prev : p->cur;

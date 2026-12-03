@@ -230,14 +230,24 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .menuFoot{display:flex;justify-content:flex-end;margin-top:14px}
 .menuFoot button{height:38px;padding:0 16px}
 .menuFoot button:disabled{opacity:.4;cursor:default}
-#feats > .toggle:first-child{grid-column:1/-1} /* nine tiles: the first across, the birthday next to "Падения" */
-#feats{flex:1 1 auto;grid-auto-rows:auto;align-content:stretch} /* the tiles fill the card (the card beside sets its height); each row gives way down to its own size, not the tallest's */
+#feats > .toggle:first-child{grid-column:1/-1} /* eleven tiles: "Других Пипов" across, the birthday next to "Праздники" */
+.devState{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+.devDot{width:8px;height:8px;border-radius:50%;background:#55555c;flex:none}
+.devDot.on{background:var(--good);box-shadow:0 0 0 4px rgba(48,209,88,.18)}
+.devState:has(.devDot.on){color:var(--text)}
+.toggle.soon{position:relative}
+.sashBox{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} /* clips the sash, not the hint over the tile */
+.toggle.soon>div,.toggle.soon .switch{opacity:.4}
+.toggle.soon .switch input{cursor:not-allowed}
+.sash{position:absolute;right:-32px;bottom:14px;width:116px;height:18px;transform:rotate(-45deg);background:#2a2a30;color:#8a8780;box-shadow:inset 0 1px 0 #44444c,inset 0 -1px 0 #44444c,inset 0 3px 0 #2a2a30,inset 0 4px 0 #36363d,inset 0 -3px 0 #2a2a30,inset 0 -4px 0 #36363d;
+  display:flex;align-items:center;justify-content:center;font:800 9.5px/1 var(--sans);letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;font-style:normal;pointer-events:none} /* a quiet grey sash: not ready yet (text-indent evens out the spacing after the last letter) */
+#feats{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch} /* the tiles fill the card (the card beside sets its height); each row gives way down to its own size, not the tallest's */
 .bdayWrap{flex:none;display:grid;grid-template-rows:0fr;margin-top:-16px;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),margin-top .35s cubic-bezier(.2,.8,.2,1)}
 .bdayWrap.open{grid-template-rows:1fr;margin-top:0} /* the card's gap comes back with it */
 #feats .toggle{transition:padding .35s cubic-bezier(.2,.8,.2,1)}
 #feats{transition:gap .35s cubic-bezier(.2,.8,.2,1)}
 .card:has(.bdayWrap.open) #feats{gap:8px}
-.card:has(.bdayWrap.open) #feats .toggle{padding:9px 14px} /* the tiles give the date its room */
+.card:has(.bdayWrap.open) #feats .toggle{padding:5px 14px} /* the tiles give the date its room: the card keeps its height, the block beside does not grow */
 .bdayWrap > div{overflow:hidden;min-height:0}
 .bdayPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:10px 14px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}
 .bdayPick label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
@@ -754,8 +764,8 @@ dialog[open]::backdrop{opacity:1}
           <div class="toggles needs-link" style="grid-template-columns:1fr">
             <div class="toggle"><div><b>Звонки</b><small>входящий звонок появится на брелоке: ответить или отклонить</small></div>
               <label class="switch"><input type="checkbox" id="calls" autocomplete="off" aria-label="Звонки"><span></span></label></div>
-            <div class="toggle"><div><b>Скрыть от новых устройств</b><small>брелок не виден в поиске Bluetooth и не принимает новые сопряжения; уже сопряжённые и подключённые работают как раньше. Новый телефон: выключи здесь или на брелоке в «Настройки» → «Приватность» → Bluetooth</small></div>
-              <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрыть от новых устройств"><span></span></label></div>
+            <div class="toggle"><div><b>Скрытие от новых устройств</b><small>Брелок не будет отображаться в списке доступных Bluetooth-подключений на новых устройствах</small></div>
+              <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
           </div>
           <div class="notice" style="margin:12px 0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
             <div>На <b>Android</b> музыка и уведомления работать не будут</div>
@@ -844,6 +854,7 @@ dialog[open]::backdrop{opacity:1}
           <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
             <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
           <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
+          <p class="devState" id="devState"><i class="devDot"></i><span>Подключи Пипа, чтобы узнать, включён ли режим</span></p>
           <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff" class="ghost">Выключить</button></div>
         </div>
         <div class="card wide">
@@ -1125,6 +1136,10 @@ dialog[open]::backdrop{opacity:1}
                 <div><b>Редкие состояния</b><span>Изредка Пип влюбляется, мёрзнет, перегревается, чихает от аллергии или бродит зомби. Что случится — зависит от времени года и того, как прошёл его день.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 21h16M5 21v-7h14v7M12 14v-3M12 8a1.5 1.5 0 0 1-1.5-1.5C10.5 5 12 3 12 3s1.5 2 1.5 3.5A1.5 1.5 0 0 1 12 8z"/></svg></span>
                 <div><b>Твой день рождения</b><span>Укажи дату на панели в «Что Пип замечает» → «Дни рождения». В этот день Пип споёт тебе, устроит хлопушки и будет праздновать до вечера.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>
+                <div><b>Праздники</b><span>Новый год, 14 февраля, 23 февраля, 8 марта, Масленица, 1 апреля, 12 апреля, Пасха, 1 сентября, Хэллоуин и его собственный день рождения — в день первого включения. Пип встречает праздник своей сценкой, весь день в подходящем настроении, а иногда над ним летят сердечки, листья, звёзды или летучие мыши. Выключается в «Что Пип замечает» → «Праздники».</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18c0-4 2.7-7 6-7s6 3 6 7M12 11V8M10 6h4"/></svg></span>
+                <div><b>Его день рождения</b><span>Каждый год в день, когда ты впервые его включил, Пип празднует: шарик-цифра с его возрастом, торт со свечками. Подуй на брелок вместе с ним — задуете свечи разом.</span></div></div>
             </div>
           </article>
 
@@ -1345,11 +1360,12 @@ const FEATS = [ /* in the order shown: two to a row */
   [0, 'Тряска', 'встряхнёшь — закружится голова'],
   [10, 'Перевороты', 'кувыркается от восторга'],
   [1, 'Дуновение', 'подуешь — зажмурится', true],
+  [8, 'Падения', 'пугается и обижается'],
   [6, 'Громкие звуки', 'пугается хлопков', true],
   [7, 'Музыка', 'танцует под музыку', true],
   [2, 'Сон экраном вниз', 'уснёт, экран погаснет'],
   [4, 'Еда от зарядки', 'наедается на зарядке'],
-  [8, 'Падения', 'пугается и обижается'],
+  [14, 'Праздники', 'Новый год и другие'],
 ];
 /* his body's noises (PIP_F_SNEEZE, BURP, TOOT): pip_feature switches too, shown under Болтливость */
 const BODY = [
@@ -1427,6 +1443,7 @@ function lineIn(l) {
     const first = !cfg;
     cfg = JSON.parse(l.slice(3));
     if (connecting()) { cfgAt = Date.now(); linkReady(); } else fill(); /* still linking: filled once it is all in */
+    devShow(cfg.dev);
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
@@ -1521,7 +1538,7 @@ function lockInert() {
 }
 lockInert(); /* nothing linked yet */
 function state(text, on) {
-  $('state').textContent = text; document.body.classList.toggle('linked', on); document.body.classList.remove('connecting'); linking = false; lockInert();
+  $('state').textContent = text; document.body.classList.toggle('linked', on); document.body.classList.remove('connecting'); linking = false; lockInert(); if (!on && typeof devShow === 'function') devShow(); /* unlinked: nothing known of the board's overlay */
   $('heroTitle').textContent = on ? 'Пип на связи' : 'Пип не подключён';
   if (!on) {
     cfg = null; /* what an unlinked board had says nothing now ("Обновить" checks it) */
@@ -1728,18 +1745,22 @@ const powerNow = () => $('power').querySelector('button.on')?.dataset.v ?? 30;
 /* pip_feature 9 (PIP_F_WAKE), on by default: kept with the screen's settings, not in "Что Пип замечает" */
 $('f9').onchange = e => { powerNote(powerNow()); featsShow(); set('feat 9 ' + (e.target.checked ? 1 : 0)); };
 
+/* the first tile, across: other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
+$('feats').insertAdjacentHTML('beforeend',
+  `<div class="toggle soon" data-tip="Данная функция находится в разработке"><div><b>Других Пипов</b><small>узнаёт брелоки друзей рядом</small></div>
+    <label class="switch"><input type="checkbox" disabled aria-label="Других Пипов (в разработке)"><span></span></label><span class="sashBox" aria-hidden="true"><i class="sash">soon</i></span></div>`);
 for (const [f, name, note] of FEATS) $('feats').insertAdjacentHTML('beforeend',
   `<div class="toggle"><div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 for (const [f, name, note] of BODY) $('noises').insertAdjacentHTML('beforeend',
   `<div class="toggle"><div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 $('noises').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
-/* the last tile, next to "Падения": the owner's birthday (its own command, off after a flash; the date under the grid) */
+/* the last tile, next to "Праздники": the owner's birthday (its own command, off after a flash; the date under the grid) */
 $('feats').insertAdjacentHTML('beforeend',
   `<div class="toggle bdayTile"><div><b>Дни рождения</b><small id="bdayNote">праздник в твой день</small></div>
     <label class="switch"><input type="checkbox" id="bdayOn" aria-label="Дни рождения"><span></span></label>
     </div>`);
 /* what each switch really is on the board; under energy saving the mic ones show off and cannot be touched */
-const featOn = {0: true, 1: true, 2: true, 4: true, 6: true, 7: true, 8: true, 10: true, 11: true, 12: true, 13: true};
+const featOn = {0: true, 1: true, 2: true, 4: true, 6: true, 7: true, 8: true, 10: true, 11: true, 12: true, 13: true, 14: true};
 /* locked switches, with why on hover: energy saving closes the mic (off), Требовательный sleeps only face down
    (on: the board holds it on too, pip.c FEAT) */
 const tip = (el, text) => text ? el.dataset.tip = text : delete el.dataset.tip;
@@ -1751,7 +1772,7 @@ function featsShow() {
     i.disabled = byEco || byCare || byWake;
     const t = i.closest('.toggle');
     t.classList.toggle('off', byEco || byCare || byWake);
-    if (f === 0) t.querySelector('small').textContent = byWake ? 'включено, пока стоит «Просыпается от движения»' : FEATS[0][2];
+    if (f === 0) t.querySelector('small').textContent = byWake ? 'включено вместе с пробуждением' : FEATS[0][2];
     tip(t, byEco ? 'Нельзя изменить, потому что включено энергосбережение'
       : byCare ? 'Нельзя изменить, потому что установлен характер «Требовательный»'
       : byWake ? 'Нельзя изменить, потому что включено пробуждение от движения' : '');
@@ -1788,9 +1809,14 @@ const MONTH_GEN = ['января', 'февраля', 'марта', 'апреля
 const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 for (let d = 1; d <= 31; d++) $('bdayD').add(new Option(d, d));
 MONTH_NOM.forEach((m, i) => $('bdayM').add(new Option(m, i + 1)));
+addEventListener('resize', () => { $('bdayWrap').closest('.card').style.minHeight = ''; }); /* another width: the height it kept is no longer right */
 function bdayShow(d, m) {
   const on = d > 0 && m > 0;
   $('bdayOn').checked = on;
+  /* the date unfolds inside the card's own height: the tiles squeeze up, the card (and the one beside it) stays as tall as it was */
+  const card = $('bdayWrap').closest('.card');
+  if (on && !$('bdayWrap').classList.contains('open')) card.style.minHeight = card.offsetHeight + 'px';
+  else if (!on && card.style.minHeight) setTimeout(() => { if (!$('bdayWrap').classList.contains('open')) card.style.minHeight = ''; }, 400); /* after it folds (.35 s) */
   $('bdayWrap').classList.toggle('open', on);
   $('bdayWrap').inert = !on; /* folded away: its selects take no focus */
   if (!on) { $('bdayNote').textContent = 'праздник в твой день'; return; }
@@ -1888,7 +1914,21 @@ $('tabs').onclick = e => {
   if (t === 'dev') { drawBat(); if (!batLog || Date.now() - batAsked > 60000) batFetch(); } /* the log: fresh, at most once a minute */
 };
 $('openDebug').onclick = async () => { await panelOff(); await closePort(); if (bleDev) { const d = bleDev; bleDev = ble = null; cfg = null; try { d.gatt.disconnect(); } catch (e) {} } state('Отладка открыта в новой вкладке', false); window.open(served ? 'debug/' : 'debug/index.html', '_blank'); };
-$('devOn').onclick = () => setNow('dev 1');
+/* the developer overlay: the board says in @C whether it is on ("dev"), and answers a "dev" with a fresh @C; the button for
+   what it already is stays dead, so the page never says "on" to a board that is on. A board that says nothing (older): both work */
+var devIs = null; /* var: state() may ask before this line has run */
+function devShow(on) {
+  devIs = on === undefined ? null : !!on;
+  const known = devIs !== null && linked();
+  $('devState').querySelector('.devDot').classList.toggle('on', known && devIs);
+  $('devState').querySelector('span').textContent = !linked() ? 'Подключи Пипа, чтобы узнать, включён ли режим'
+    : devIs === null ? 'Брелок не сообщает, включён ли режим (старая прошивка)' : devIs ? 'Сейчас включён: служебная информация видна на экране брелока' : 'Сейчас выключен';
+  $('devOn').disabled = known && devIs;
+  $('devOff').disabled = known && !devIs;
+  tip($('devOn'), known && devIs ? 'Режим разработчика уже включён' : '');
+  tip($('devOff'), known && !devIs ? 'Режим разработчика уже выключен' : '');
+}
+$('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
 /* ---------- the battery log (main.c batlog_*: "bat" answers "@B seq uptime_s mV % flags lit% unix_s" rows, oldest
    first, then "@B end"; "bat clear" erases it and answers with the empty log) ---------- */
 let batRows = null, batLog = null, batWant = null, batAsked = 0;
@@ -2008,7 +2048,7 @@ $('batClear').onclick = () => {
   if (!confirm('Удалить лог батареи на брелоке?\n\nОтменить это нельзя')) return;
   batRows = [], batWant = null, send('bat clear').catch(() => { batRows = null; });
 };
-$('devOff').onclick = () => setNow('dev 0');
+$('devOff').onclick = () => { if (devIs !== false) setNow('dev 0'); };
 
 /* ---------- the menu's layout (ui/shell.c shell_menu_set; debug.c "menu new / put / name / apply / reset") ---------- */
 /* the default one, as apps[] in ui/apps.c: [id, name] or [id, name, [apps…]] for a block */

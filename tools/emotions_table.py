@@ -208,24 +208,26 @@ HOW = {
     "sniffles": ("Простуда", "Сам, когда болен (долго грязный). Замёрз мокрым (дуть на него после купания) — потом простужается."),
     "newtree": ("Ёлочка", "1 января (если часы брелока синхронизированы): при первом включении за день — ёлочка или венок, и иногда в течение дня."),
     "wreath": ("Рождественский венок", "1 января (если часы брелока синхронизированы): при первом включении за день — ёлочка или венок, и иногда в течение дня."),
-    "valentine": ("Валентинка", "(на согласовании) 14 февраля: при первом включении за день — валентинка или Купидон, и иногда в течение дня."),
-    "cupid": ("Стрела Купидона", "(на согласовании) 14 февраля: при первом включении за день — валентинка или Купидон, и иногда в течение дня."),
-    "easteregg": ("Пасхальное яйцо", "(на согласовании) На Пасху: при первом включении за день — красит яйцо или цыплёнок, и иногда в течение дня."),
-    "chick": ("Цыплёнок", "(на согласовании) На Пасху: при первом включении за день — красит яйцо или цыплёнок, и иногда в течение дня."),
-    "prank": ("Розыгрыш", "(на согласовании) 1 апреля: внезапно «ломается» — при первом включении за день и ещё пару раз днём."),
-    "cosmonaut": ("Космонавт", "(на согласовании) 12 апреля: при первом включении за день, и иногда в течение дня."),
-    "pumpkin": ("Тыква-фонарь", "(на согласовании) 31 октября: при первом включении за день, вечером (после 17 ч) — чаще."),
-    "pancakes": ("Блины", "(на согласовании) Масленица (неделя перед Великим постом): раз в день, в Прощёное воскресенье — чаще."),
-    "bouquet": ("Букет", "(на согласовании) 8 марта: при первом включении за день, и иногда в течение дня."),
-    "salute": ("Салют", "(на согласовании) 23 февраля: при первом включении за день, и иногда в течение дня."),
-    "school": ("День знаний", "(на согласовании) 1 сентября: утром при первом включении, и иногда в течение дня."),
-    "pipday": ("День рождения Пипа", "(на согласовании) Каждый год в день его первого включения: когда первый раз за день видит тебя. Подуй в микрофон — задуете свечи вместе."),
+    "valentine": ("Валентинка", "14 февраля (если включены «Праздники» и часы синхронизированы): при первом включении за день — валентинка или Купидон, и иногда в течение дня."),
+    "cupid": ("Стрела Купидона", "14 февраля: при первом включении за день — валентинка или Купидон, и иногда в течение дня."),
+    "easteregg": ("Пасхальное яйцо", "На Пасху: при первом включении за день — красит яйцо или цыплёнок, и иногда в течение дня."),
+    "chick": ("Цыплёнок", "На Пасху: при первом включении за день — красит яйцо или цыплёнок, и иногда в течение дня."),
+    "prank": ("Розыгрыш", "1 апреля: внезапно «ломается» — при первом включении за день и ещё пару раз днём."),
+    "cosmonaut": ("Космонавт", "12 апреля: при первом включении за день, иногда днём. Взять брелок в руки — часто невесомость."),
+    "pumpkin": ("Тыква-фонарь", "31 октября: при первом включении за день, иногда днём. Громкий звук вечером — «БУ!» в ответ."),
+    "pancakes": ("Блины", "Масленица (неделя перед Великим постом): при первом включении за день, иногда днём. Покормить на Масленицу — иногда блины вместо печенья."),
+    "bouquet": ("Букет", "8 марта: при первом включении за день, и иногда в течение дня."),
+    "salute": ("Салют", "23 февраля: при первом включении за день, иногда днём. Пройти норму шагов в этот день — часто салют."),
+    "school": ("День знаний", "1 сентября: утром при первом включении, и иногда в течение дня."),
+    "pipday": ("День рождения Пипа", "Каждый год в день его первого включения: когда первый раз за день видит тебя. Подуй в микрофон — задуете свечи вместе."),
 }
 
 
 # the filters: good and bad by how he takes the feeling (ui/pip.c mood_vals, hundredths; under +-0.2 neither), rare ones
 # by hand (the rare cards of the day and the top of the anger ladder), his own ones by what the "how" says (he does it
 # himself, the day's palette, a need or the body running low)
+# the holidays' scenes (ui/pip.c hols[], the New Year's ny_step): the "Праздничные" filter
+HOLIDAY = {"newtree", "wreath", "valentine", "cupid", "easteregg", "chick", "prank", "cosmonaut", "pumpkin", "pancakes", "bouquet", "salute", "school", "pipday"}
 RARE = {"stoned", "pinkeye", "allergic", "frozen", "overheated", "smitten", "hypnotized", "hyper", "zombie", "berserk"}
 SELF = re.compile(r"Сам|Повседневное лицо|сам |[Пп]алитр|Редкая карта|засыпает сам|ниже \d|Голоден|Батарея|Энергия|Грязный|Давно не|Мало любви|Любовь ниже|Веселье ниже|Скучно")
 
@@ -384,6 +386,7 @@ PAGE = """<!doctype html>
 .tag.bad{color:#ff9a92;border-color:rgba(255,69,58,.35);background:rgba(255,69,58,.08)}
 .tag.self{color:#9cc9ff;border-color:rgba(90,169,255,.35);background:rgba(90,169,255,.08)}
 .tag.rare{color:#ffd88a;border-color:rgba(255,214,10,.35);background:rgba(255,214,10,.08)}
+.tag.hol{color:#ff9fd0;border-color:rgba(255,100,180,.35);background:rgba(255,100,180,.08)}
 .how{margin:0;color:#d9d6cf;font-size:14.5px}
 .none{text-align:center;color:var(--dim);padding:40px 0}
 @media (max-width:760px){.mood{grid-template-columns:92px minmax(0,1fr);gap:12px 18px;padding:16px}.num{display:none}.face{width:92px;height:92px}.txt{grid-column:1/-1}.snd button{width:44px;height:44px}}
@@ -406,7 +409,7 @@ PAGE = """<!doctype html>
   <div class="seg" role="group" aria-label="Фильтр">
     <button data-f="" class="on">Все<span>@TOTAL@</span></button><button data-f="good">Хорошие<span>@good@</span></button>
     <button data-f="bad">Плохие<span>@bad@</span></button><button data-f="self">Автоматические<span>@self@</span></button>
-    <button data-f="rare">Редкие<span>@rare@</span></button>
+    <button data-f="rare">Редкие<span>@rare@</span></button><button data-f="hol">Праздничные<span>@hol@</span></button>
   </div>
 </div>
 <main class="list" id="list">
@@ -471,14 +474,14 @@ def main():
                       f'<span class="bars"><i></i><i></i><i></i></span></button>' for j, k in enumerate(keys, 1))
         return f'<div class="snd">{btn}</div>' if keys else ""
     rows, js = [], []
-    count = {"good": 0, "bad": 0, "self": 0, "rare": 0}
+    count = {"good": 0, "bad": 0, "self": 0, "rare": 0, "hol": 0}
     for i, n in enumerate(names):
         ru, how = HOW[n]
         v = val.get(n, 0)
-        tags = [t for t, on in (("good", v >= 0.2), ("bad", v <= -0.2), ("self", bool(SELF.search(how))), ("rare", n in RARE)) if on]
+        tags = [t for t, on in (("good", v >= 0.2), ("bad", v <= -0.2), ("self", bool(SELF.search(how))), ("rare", n in RARE), ("hol", n in HOLIDAY)) if on]
         for t in tags:
             count[t] += 1
-        badges = "".join(f'<span class="tag {t}">{lbl}</span>' for t, lbl in (("good", "хорошая"), ("bad", "плохая"), ("self", "авто"), ("rare", "редкая")) if t in tags)
+        badges = "".join(f'<span class="tag {t}">{lbl}</span>' for t, lbl in (("good", "хорошая"), ("bad", "плохая"), ("self", "авто"), ("rare", "редкая"), ("hol", "праздник")) if t in tags)
         rows.append(f'<article class="mood" data-tags="{" ".join(tags)}" id="{n}"><div class="num">{i}</div>'
                     f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" loading="lazy" width="132" height="132"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
                     f'<div class="name"><b>{esc(ru)}</b><code>{n}</code><div class="tags">{badges}</div></div>'

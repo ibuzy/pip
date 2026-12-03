@@ -81,6 +81,12 @@ phases += [
     ("bday rain", ["auto", "key r"], 3.0),
     ("ny snow", ["mood 0", "key s"], 6.0),   # 1 January's snowfall over a plain face
     ("ny snow+hyp", ["mood hypnotized", "key s"], 6.0),  # ...and over the costliest face
+    # the holidays' effects over a plain face ("holiday n" pins the day, "key !" its effect)
+    ("hol hearts", ["mood 0", "holiday 1", "wait 0.3", "key !"], 6.0), ("hol volleys", ["mood 0", "holiday 2", "wait 0.3", "key !"], 4.0),
+    ("hol petals", ["mood 0", "holiday 3", "wait 0.3", "key !"], 6.0), ("hol sun", ["mood 0", "holiday 4", "wait 0.3", "key !"], 5.5),
+    ("hol stars", ["mood 0", "holiday 6", "wait 0.3", "key !"], 5.5), ("hol chicks", ["mood 0", "holiday 7", "wait 0.3", "key !"], 5.5),
+    ("hol leaves", ["mood 0", "holiday 8", "wait 0.3", "key !"], 6.0), ("hol bats", ["mood 0", "holiday 9", "wait 0.3", "key !"], 5.5),
+    ("hol balloon", ["mood 0", "holiday 10", "wait 0.3", "key !"], 6.5), ("hol off", ["holiday -1"], 0.5),
     ("sneeze", ["mood 0", "key z"], 1.6),
     ("burp", ["mood 0", "key x"], 2.1),
     ("hiccups", ["mood 0", "key h"], 6.0),  # a run of "hic!"s: the eyes pop and he jolts

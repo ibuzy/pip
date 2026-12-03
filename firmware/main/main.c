@@ -756,11 +756,12 @@ static void sensors_task(void *arg)
             real_time = true;
             /* Off the clock he lives on his own (the saved `last` + uptime: the real time is lost with the power), and
                the days the keychain lay switched off are not lived - until the phone or the panel tells the real time:
-               then they are caught up, and a Pip left off for days may starve on it (the owner's rule). Only a clock
+               then they are caught up (pip_time_synced: never death on the spot, a few hours of grace, his trust almost gone). Only a clock
                that never knew a real date (counted from 0, a Pip never synced) is rebased: no jump in age */
             size_t n;
             const pet_t *pet = pip_pet_state(&n);
             if (pet->last < 1735689600) pip_pet_rebase(time(NULL));
+            else pip_time_synced(); /* caught up on the next shell_time, but softly: never death on the spot, a grace of hours */
         }
         if (tz_min != tz_saved) settings_save(); /* the iPhone told another zone: keep it for the next power-on */
         shell_clock_known(real_time); /* until then the clock app asks for a phone or the panel */

@@ -1165,6 +1165,12 @@ static void shaken_hard(void);
 /* lifted off the table with the screen dozing (woke: out of a face-down sleep, a pocket): out on a walk with half the day's
    steps done he shows you the barbell (every time, but not again within STRONG_GAP_S); left alone a while he waves; by day
    now and then a balloon has him */
+/* the holidays (hol_step, below): today's, 0 none */
+enum { HOL_NONE, HOL_VALENTINE, HOL_DEFENDER, HOL_MARCH8, HOL_MASLENITSA, HOL_APRIL1, HOL_COSMOS, HOL_EASTER, HOL_SEPT1, HOL_HALLOWEEN,
+       HOL_PIPDAY, HOL_N };
+static int hol;
+static int hol_answer(int r, int h, int alt, float p);
+static void dot(float x, float y, float vx, float vy, float life, int size, uint32_t color);
 #define STRONG_GAP_S 300.0f
 static float strong_at = -STRONG_GAP_S; /* file scope: clock_rebase moves it */
 static void picked_up(bool woke)
@@ -1175,6 +1181,7 @@ static void picked_up(bool woke)
     if (walked_lately()) { if (s.t - strong_at >= STRONG_GAP_S) strong_at = s.t, show_react(PIP_STRONGMAN); }
     else if (woke) return;
     else if (s.t - s.input_at > 300 && x < 0.45f) show_react(PIP_HELLO);
+    else if (hol == HOL_COSMOS && x > 0.5f) show_react(PIP_COSMONAUT); /* 12 April: lifted - weightless */
     else if (h >= 9 && h < 20 && x > 0.85f) show_react(PIP_BALLOON);
 }
 /* woken in the morning (6..11 by his clock), fed and loved, and not cross about it: good morning, once a day */
@@ -1202,6 +1209,22 @@ static void die(void);
 static bool bday_today(void);
 #define SNOW_S 9.0f /* 1 January's snowfall, s */
 static void snow_start(float secs);
+/* the real clock arrives (pip_time_synced: the phone or the panel, the first time after a power-on): the days the keychain lay
+   switched off are caught up at once - but they never kill him on the spot. If they would have, he is left SYNC_GRACE_H
+   hours from it (never nearer than he already was), starving, hurt and cross, his trust in you almost gone (SYNC_TRUST):
+   "forgotten". Fed in those hours he lives; not, he dies as ever */
+#define SYNC_GRACE_H 3.0f
+#define SYNC_TRUST 0.05f
+#define SYNC_GAP_S 600 /* less than this between his clock and the real one is drift, not the keychain left off */
+static bool sync_soft;
+static bool pet_dirty;
+void pip_time_synced(void) { sync_soft = true; }
+static void forgotten(void)
+{
+    pet_event(&s.pet, PET_WOKE_DRAINED); /* cross a while, a grudge, less day mood */
+    s.pet.trust = fminf(s.pet.trust, SYNC_TRUST);
+    react(PIP_HURT, 4.0f, "forgotten"), pet_dirty = true;
+}
 #define CHARGE_FOOD_H 9.0f /* food an hour on the cable: empty to full in ~7 minutes, as the board's 0.005 every 2 s was */
 void pip_time(int64_t now, int tz_min)
 {
@@ -1211,6 +1234,17 @@ void pip_time(int64_t now, int tz_min)
     if (unmet()) s.pet.last = s.pet.born = now; /* dormant: nothing drops, and day 1 is the day he wakes */
     else if (FEAT(PIP_F_TIME)) {
         int64_t was = s.pet.last;
+        if (sync_soft) { /* the real time just came: catch up what the keychain lay off, softly (above) */
+            sync_soft = false;
+            if (now - was > SYNC_GAP_S) {
+                float before = s.pet.starve_h, food = s.pet.food;
+                pet_update(&s.pet, now, tz_min);
+                float limit = fmaxf(before, pet_tune.die_h - SYNC_GRACE_H);
+                bool near = s.pet.starve_h > limit;
+                if (near) s.pet.starve_h = limit;
+                if (near || (s.pet.food <= 0.001f && food > 0.001f)) forgotten(); /* left to starve: "you forgot me" */
+            }
+        }
         pet_update(&s.pet, now, tz_min);
         /* the cable feeds him by the clock, the same on the board and the sims - but only up to full_line: past it he is
            stuffed, and a Pip just flashed (on the cable, born at full_line) felt sick at his very first biscuit */
@@ -1236,7 +1270,6 @@ void pip_time(int64_t now, int tz_min)
 /* the battery is his dinner: plugged in he cheers up and eats, a little every reading, until the charger goes */
 void pip_shake_ok(bool ok) { s.no_shakes = !ok; }
 void pip_wake_up(void) { s.intro = 0, s.open.x = 0, s.open.v = 0; }
-static bool pet_dirty;
 /* the battery run flat (main.c: the moment before it powers him off, under EMPTY_MV for EMPTY_S with no cable - never a
    reset, a flash or the top key): food and energy drop at once; switched on again (main.c read "drained" back at boot)
    the power-on intro ends angry, not cheeky, and he stays cross a while (PET_AFTER_DRAINED, a grudge) */
@@ -1983,6 +2016,7 @@ void pip_key(char k)
     if (k == 'p') bday_burst(true);  /* a burst of poppers */
     if (k == 'r') bday_burst(false); /* a rain of confetti */
     if (k == 's') snow_start(SNOW_S); /* 1 January's snowfall */
+    if (k == '!') pip_holiday_burst(); /* today's holiday's effect (bench.py) */
 }
 
 /* swung side to side, about a second a swing (the tilt crossing over and back four times running): "wheee!" */
@@ -2177,7 +2211,7 @@ void pip_imu(float ax, float ay, float az, float dt)
     }
     if (ev & IMU_STEP) {
         int r = pet_event(&s.pet, PET_STEP);
-        if (r == PIP_PROUD) r = vary_to(vary_to(vary_to(r, PIP_STARSTRUCK, 0.3f), PIP_MEDAL, 0.4f), PIP_FIREWORKS, 0.2f);
+        if (r == PIP_PROUD) r = hol_answer(vary_to(vary_to(vary_to(r, PIP_STARSTRUCK, 0.3f), PIP_MEDAL, 0.4f), PIP_FIREWORKS, 0.2f), HOL_DEFENDER, PIP_SALUTE, 0.6f);
         if (r >= PIP_XD && !s.pet.asleep && !still) show_react(r);
         else if (r >= 0 && !s.pet.asleep && !still) react(r, 3.0f, "walk goal"); /* the day's walk done: proud of himself */
     }
@@ -2603,8 +2637,8 @@ static void snow_step(float dt)
 #define NY_LATE_FROM 9
 #define NY_LATE_TO 21
 /* what is kept across restarts (pip_ny_state; main.c NVS "ny") - next_s, the gap on the 1st, is not */
-typedef struct { int32_t greeted, planned, due[2], n_due; } ny_keep_t;
-static ny_keep_t nyk = {.greeted = -1, .planned = -1};
+typedef struct { int32_t greeted, planned, due[2], n_due, hol_greeted; } ny_keep_t; /* hol_greeted: the holidays' (hol_step) */
+static ny_keep_t nyk = {.greeted = -1, .planned = -1, .hol_greeted = -1};
 static bool ny_dirty;
 static float ny_next_s;
 const void *pip_ny_state(size_t *size) { *size = sizeof nyk; return &nyk; }
@@ -2618,7 +2652,7 @@ bool pip_ny_restore(const void *data, size_t size)
 bool pip_ny_changed(void) { bool c = ny_dirty; ny_dirty = false; return c; }
 static int ny_day(void) /* the day of January by the real clock, or 0 */
 {
-    if (!bd.clock || unmet() || s.dead) return 0;
+    if (!bd.clock || unmet() || s.dead || !FEAT(PIP_F_HOLIDAY)) return 0; /* the New Year is a holiday: the panel's "Праздники" */
     int y, m, d;
     pet_date(s.pet.last, s.tz, &y, &m, &d);
     return m == 1 ? d : 0;
@@ -2657,11 +2691,209 @@ static void ny_step(float dt)
     }
 }
 
+/* ---------- the holidays (Dec 2026), by the real clock only, PIP_F_HOLIDAY (the panel's "Праздники"; the New Year's too, the
+   owner's birthday is its own): 14 February, 23 February, 8 March, Maslenitsa (the week before Lent, from Orthodox Easter),
+   1 April, 12 April, Easter (Orthodox), 1 September, 31 October and his own birthday (the day he first came on). On the day:
+   - the day's faces lean to the holiday's (pet.c: the palette a step up, ~45% of its slots one of hols[].faces; his own
+     birthday the great palette, as the owner's);
+   - the first time that day his face is up and he is awake (never waking him) one of its scenes (show_react);
+   - every HOL_GAP_MIN..2x minutes he is seen, a burst: mostly a small effect over whatever face he has (hfx: hearts rising,
+     petals or leaves falling, a little salute, the sun-blin peeking in, a shooting star, a chick running by, bats...;
+     a few flying sprites in a band at the top or the bottom, never across his eyes for long), now and then a scene;
+   - some of his answers take the holiday's other face (hol_answer callers: a long stroke, a biscuit, the walk goal, a bang
+     in the evening, "aha", picked up).
+   The day greeted is kept with the New Year's (nyk.hol_greeted) ---------- */
+static int pipday_years; /* pipsim #<n>, the approval page: his birthday shows this age, not his own */
+void pip_pipday_years(int years) { pipday_years = years; }
+static const struct { int16_t scene[2]; uint8_t faces[6]; } hols[HOL_N] = {
+    [HOL_VALENTINE]  = {{PIP_VALENTINE, PIP_CUPID}, {PIP_LOVE, PIP_ADORING, PIP_FOND, PIP_SHY, PIP_FLUSTERED, PIP_BLISSFUL}},
+    [HOL_DEFENDER]   = {{PIP_SALUTE, PIP_SALUTE}, {PIP_PROUD, PIP_DETERMINED, PIP_CHEERFUL, PIP_ATTENTIVE, PIP_SMUG, PIP_CHIPPER}},
+    [HOL_MARCH8]     = {{PIP_BOUQUET, PIP_BOUQUET}, {PIP_FOND, PIP_BLISSFUL, PIP_SHY, PIP_ADORING, PIP_SERENE, PIP_SMILEY}},
+    [HOL_MASLENITSA] = {{PIP_PANCAKES, PIP_PANCAKES}, {PIP_CONTENT, PIP_CHEERFUL, PIP_BLISSFUL, PIP_HAPPY, PIP_COMFY, PIP_CHIPPER}},
+    [HOL_APRIL1]     = {{PIP_PRANK, PIP_PRANK}, {PIP_CHEEKY, PIP_SLY, PIP_PLAYFUL, PIP_SMUG, PIP_SMILEY, PIP_CHIPPER}},
+    [HOL_COSMOS]     = {{PIP_COSMONAUT, PIP_COSMONAUT}, {PIP_AMAZED, PIP_DREAMY, PIP_CURIOUS, PIP_INTRIGUED, PIP_WISTFUL, PIP_DELIGHTED}},
+    [HOL_EASTER]     = {{PIP_EASTEREGG, PIP_CHICK}, {PIP_CONTENT, PIP_SERENE, PIP_CHEERFUL, PIP_FOND, PIP_SMILEY, PIP_HAPPY}},
+    [HOL_SEPT1]      = {{PIP_SCHOOL, PIP_SCHOOL}, {PIP_ATTENTIVE, PIP_FOCUSED, PIP_CURIOUS, PIP_INTRIGUED, PIP_PEERING, PIP_EUREKA}},
+    [HOL_HALLOWEEN]  = {{PIP_PUMPKIN, PIP_PUMPKIN}, {PIP_SLY, PIP_CHEEKY, PIP_PEERING, PIP_TIMID, PIP_INTRIGUED, PIP_SMUG}},
+    [HOL_PIPDAY]     = {{PIP_PIPDAY, PIP_PIPDAY}, {PIP_HAPPY, PIP_EXCITED, PIP_BLISSFUL, PIP_DELIGHTED, PIP_CHEERFUL, PIP_PROUD}},
+};
+#define HOL_GAP_MIN 20.0f /* a burst every 20..40 minutes his face is seen */
+#define HOL_SCENE 0.25f   /* a burst is the holiday's scene this often, else its effect */
+static int hol_force = -1; /* pipsim %<n> / debug "holiday n" pins a holiday (-1: by the clock) */
+static float hol_next_s, hol_check;
+static bool hol_quiet; /* pinned by hand: taken as greeted today (bench.py measures the effects, not the scene) */
+void pip_holiday_force(int h) { hol_force = h < 0 || h >= HOL_N ? -1 : h, hol_check = 0, hol_quiet = h > 0; }
+int pip_holiday(void) { return hol; }
+static int32_t civil_day(int y, int m, int d) /* days since 1970-01-01 of a Gregorian date (H. Hinnant's days_from_civil) */
+{
+    y -= m <= 2;
+    int era = (y >= 0 ? y : y - 399) / 400, yoe = y - era * 400, doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    return era * 146097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468;
+}
+static int32_t easter_day(int y) /* Orthodox Easter: the Julian computus (Meeus), moved to the Gregorian calendar (+13 days, 1900..2099) */
+{
+    int a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7, n = d + e + 114;
+    return civil_day(y, n / 31, n % 31 + 1) + 13;
+}
+static int hol_today(void)
+{
+    if (hol_force >= 0) return hol_force;
+    if (!bd.clock || unmet() || s.dead || !FEAT(PIP_F_HOLIDAY)) return HOL_NONE;
+    int y, m, d;
+    pet_date(s.pet.last, s.tz, &y, &m, &d);
+    if (s.pet.born > 0) { /* his own birthday: the day he first came on, from a year on (29 February: the 28th in other years) */
+        int by, bm, bdd;
+        pet_date(s.pet.born, s.tz, &by, &bm, &bdd);
+        bool leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+        if (y > by && m == bm && (d == bdd || (bm == 2 && bdd == 29 && !leap && d == 28))) return HOL_PIPDAY;
+    }
+    int32_t today = civil_day(y, m, d), easter = easter_day(y);
+    if (today == easter) return HOL_EASTER;
+    if (m == 2 && d == 14) return HOL_VALENTINE;
+    if (m == 2 && d == 23) return HOL_DEFENDER;
+    if (m == 3 && d == 8) return HOL_MARCH8;
+    if (m == 4 && d == 1) return HOL_APRIL1;
+    if (m == 4 && d == 12) return HOL_COSMOS;
+    if (m == 9 && d == 1) return HOL_SEPT1;
+    if (m == 10 && d == 31) return HOL_HALLOWEEN;
+    if (today >= easter - 55 && today <= easter - 49) return HOL_MASLENITSA; /* Monday to Forgiveness Sunday (a one-day holiday in it wins: 8 March 2027) */
+    return HOL_NONE;
+}
+/* his answers on a holiday: the holiday's face instead, this often (never at vary 0) */
+static int hol_answer(int r, int h, int alt, float p) { return hol == h ? vary_to(r, alt, p) : r; }
+
+/* the effects: a few flying sprites for a few seconds (hfx.left), never over a dark screen, the setup screen or off his face */
+static struct { int kind; float left, next, t; sprite_t *a[3]; uint8_t ak[3]; float ay[3]; } hfx;
+static sprite_t *hfx_keep(int i, sprite_t *p, float y) { if (p) hfx.a[i] = p, hfx.ak[i] = p->kind, hfx.ay[i] = y; return p; }
+static sprite_t *hfx_get(int i) { sprite_t *p = hfx.a[i]; return p && p->life > 0 && p->kind == hfx.ak[i] ? p : (hfx.a[i] = NULL); }
+static bool hfx_at(float x, float dt) { return hfx.t >= x && hfx.t - dt < x; }
+static void hfx_start(int kind)
+{
+    static const float len[HOL_N] = {0, 9, 4.2f, 9, 6.2f, 0, 5.6f, 6, 9, 6, 7};
+    if (!len[kind]) return;
+    memset(&hfx, 0, sizeof hfx);
+    hfx.kind = kind, hfx.left = len[kind];
+}
+static void hfx_step(float dt)
+{
+    if (hfx.left <= 0) return;
+    if (s.dark || covered || away || unmet()) { hfx.left = 0; return; }
+    hfx.left -= dt, hfx.t += dt;
+    bool go = (hfx.next -= dt) <= 0;
+    sprite_t *p;
+    float cx = SCR / 2;
+    switch (hfx.kind) {
+    case HOL_VALENTINE: /* little hearts rising from below, swaying, gone before his eyes */
+        if (go && hfx.left > 2.6f) {
+            hfx.next = .8f * frand(.7f, 1.3f);
+            if ((p = sprite_go(SP_HEART, frand(0, 1) < .5f, frand(120, SCR - 120), SCR + 8, frand(-5, 5), -46, 2.6f, frand(0, 1) < .5f ? 0xFF5C8A : 0xFF8FB5)))
+                p->sway = frand(14, 22), p->ph = frand(0, 6.28f);
+        }
+        break;
+    case HOL_MARCH8: case HOL_SEPT1: /* petals and little flowers / autumn leaves falling, melting away above his eyes (as the snow) */
+        if (go && hfx.left > 2.6f) {
+            static const uint32_t fl[3] = {0xFF8FC8, 0xFFE0EC, 0xFFD23F}, lf[3] = {0xFF8A2A, 0xE0452C, 0xFFC23D};
+            hfx.next = .85f * frand(.7f, 1.3f);
+            bool m8 = hfx.kind == HOL_MARCH8;
+            int k = (int)frand(0, 2.99f);
+            if ((p = sprite_go(m8 ? SP_FLOWER : k & 1 ? SP_LEAFL : SP_LEAFR, m8 ? 1 : 2, frand(110, SCR - 110), -10, frand(-6, 6), frand(40, 50), 2.6f * frand(.9f, 1.1f), m8 ? fl[k] : lf[k])))
+                p->sway = frand(16, 26), p->ph = frand(0, 6.28f);
+        }
+        break;
+    case HOL_DEFENDER: /* a little salute: three bursts of stars over his head */
+        for (int b = 0; b < 3; b++)
+            if (hfx_at(.2f + b * 1.2f, dt)) {
+                static const uint32_t fw[3] = {0xFF4D4D, 0xFFD23F, 0x7CF06B};
+                float x = cx + frand(-70, 70), y = frand(78, 108);
+                for (int i = 0; i < 10; i++) sprite_go(i & 1 ? SP_STAR : SP_SPARK, 1, x, y, cosf(i * .628f) * 120, sinf(i * .628f) * 120, .8f, fw[(b + i) % 3]);
+            }
+        break;
+    case HOL_MASLENITSA: /* the sun like a blin peeks in over the top and goes again */
+        if (hfx_at(.01f, dt) && (p = sprite_go(SP_SUN, SP_OWN, cx, -48, 0, 58.7f, 5.9f, 0xFFC93C))) p->ay = -19.6f; /* (sprite_step drops one above -50) */
+        break;
+    case HOL_COSMOS: /* two shooting stars across the top, then a little rocket */
+        for (int b = 0; b < 2; b++)
+            if (hfx_at(.2f + b * 1.7f, dt)) hfx_keep(0, sprite_go(SP_STAR, 1, -12, frand(64, 96), 300, 50, 1.8f, 0xFFF3C0), 0);
+        if (hfx_at(3.4f, dt)) hfx_keep(1, sprite_go(SP_ROCKET, SP_OWN, -52, 92, 200, -6, 2.8f, 0xF2F4F8), 0);
+        if (go) {
+            hfx.next = .05f;
+            if ((p = hfx_get(0))) dot(p->x - 10, p->y - 2, -40, frand(-8, 8), .35f, 3, 0xFFE9A8);
+            if ((p = hfx_get(1))) dot(p->x - 50, p->y + 2, -60, frand(-12, 12), .45f, (int)frand(4, 7), frand(0, 1) < .5f ? 0xFFB02E : 0xFFE08A);
+        }
+        break;
+    case HOL_EASTER: /* a chick hops across the bottom */
+        if (hfx_at(.01f, dt)) {
+            hfx_keep(0, sprite_go(SP_CHICK, SP_OWN, -44, 404, 100, 0, 5.8f, 0xFFD43B), 404);
+            hfx_keep(1, sprite_go(SP_BEAK, SP_OWN, -44 + 22, 404 + 10, 100, 0, 5.8f, 0xFF8C1A), 414);
+            hfx_keep(2, sprite_go(SP_DOT, 0, -44 + 12, 404 - 6, 100, 0, 5.8f, 0x2B2B30), 398);
+        }
+        for (int i = 0; i < 3; i++)
+            if ((p = hfx_get(i))) p->y = hfx.ay[i] - 18 * fabsf(sinf(hfx.t * 6.5f));
+        break;
+    case HOL_HALLOWEEN: /* two bats flit over the top, their wings beating; a little ghost drifts by */
+        if (hfx_at(.01f, dt)) hfx_keep(0, sprite_go(SP_BAT0, SP_OWN, -40, 96, 150, 6, 4.0f, 0xA48BE0), 96);
+        if (hfx_at(.9f, dt)) hfx_keep(1, sprite_go(SP_BAT0, SP_OWN, SCR + 40, 124, -140, -4, 4.0f, 0xA48BE0), 124);
+        if (hfx_at(2.2f, dt) && (p = hfx_keep(2, sprite_go(SP_GHOST, SP_OWN, SCR + 50, 70, -110, 0, 5.0f, 0xE8ECF4), 70))) p->sway = 14;
+        for (int i = 0; i < 2; i++)
+            if ((p = hfx_get(i))) p->kind = hfx.ak[i] = fmodf(hfx.t + i * .07f, .2f) < .1f ? SP_BAT0 : SP_BAT1, p->y = hfx.ay[i] + 10 * sinf(hfx.t * 5 + i);
+        break;
+    case HOL_PIPDAY: /* a rain of confetti and a balloon of his age drifting over his head */
+        if (hfx_at(.01f, dt)) {
+            confetti_go(false);
+            int days = pet_age_days(&s.pet, s.tz), years = pipday_years > 0 ? pipday_years : days > 365 ? (days - 1) / 365 : 1;
+            for (int i = 0, nd = years > 9 ? 2 : 1; i < nd; i++) /* drifting across over his head, bobbing */
+                hfx_keep(i, sprite_go(SP_DIGIT0 + (nd == 2 && !i ? years / 10 % 10 : years % 10), SP_OWN, -46 + i * 52, 62, 80, 0, 7.0f, (years + i) & 1 ? 0xFF5470 : 0x5AB8FF), 62);
+        }
+        break;
+    }
+    if (hfx.kind == HOL_PIPDAY)
+        for (int i = 0; i < 2; i++)
+            if ((p = hfx_get(i))) p->y = hfx.ay[i] + 7 * sinf(hfx.t * 2.2f + i);
+}
+static void hol_scene(void) { show_react(hols[hol].scene[frand(0, 1) < .5f]); }
+static void hol_burst(void)
+{
+    int h = pet_hour(s.pet.last, s.tz);
+    if (hol == HOL_APRIL1) { /* his pranks: one of the teasing scenes, or the "broken" one */
+        static const int16_t pr[5] = {PIP_PRANK, PIP_MOCKING, PIP_MAKEFACES, PIP_INNOCENT, PIP_NYANYA};
+        show_react(pr[(int)frand(0, 4.99f)]);
+    } else if (frand(0, 1) < HOL_SCENE) hol_scene();
+    else if (hol != HOL_HALLOWEEN || h >= 17) hfx_start(hol); /* the bats come out at dusk */
+}
+static void hol_step(float dt)
+{
+    static int32_t hol_day = INT32_MIN;
+    int32_t day_now = pet_local_day(s.pet.last, s.tz);
+    if ((hol_check -= dt) <= 0 || day_now != hol_day) { /* what day it is: at once on a new day, else every few seconds (the switch, the clock) */
+        hol_check = 5, hol_day = day_now;
+        int h = hol_today();
+        if (h != hol) hol = h, hol_next_s = 0, hfx.left = 0;
+        if (hol_quiet) hol_quiet = false, nyk.hol_greeted = pet_local_day(s.pet.last, s.tz), hol_next_s = frand(1, 2) * HOL_GAP_MIN * 60;
+        pet_holiday = hol ? hols[hol].faces : NULL, pet_holiday_n = hol ? 6 : 0, pet_holiday_great = hol == HOL_PIPDAY;
+    }
+    hfx_step(dt);
+    if (!hol || s.dark || covered || s.pet.asleep || s.intro >= 0 || s.hatch >= 0 || s.washing || pet_tune.vary <= 0
+        || lv_screen_active() != lv_obj_get_screen(s.canvas)) return; /* only on his face, awake and seen: never wakes him */
+    int32_t today = pet_local_day(s.pet.last, s.tz);
+    if (nyk.hol_greeted != today) { /* the first time today */
+        if (s.react_mood >= 0) return;
+        nyk.hol_greeted = today, ny_dirty = true, hol_next_s = frand(1, 2) * HOL_GAP_MIN * 60;
+        hol_scene();
+        return;
+    }
+    if (s.react_mood < 0 && hfx.left <= 0 && ny_snow.left <= 0 && (hol_next_s -= dt) <= 0) {
+        hol_next_s = frand(1, 2) * HOL_GAP_MIN * 60;
+        hol_burst();
+    }
+}
+void pip_holiday_burst(void) { if (hol) { int k = hol; hol_next_s = 0; if (k == HOL_APRIL1) hol_burst(); else hfx_start(k); } } /* debug "key !" */
+
 static void bday_step(float dt)
 {
     animate(confetti, N_CONFETTI, dt, 420);
     snow_step(dt);
     ny_step(dt);
+    hol_step(dt);
     if (bd.pop2_t >= 0 && (bd.pop2_t -= dt) < 0) confetti_go(true);
     if (bd.hops_left > 0 && (bd.hop_t -= dt) <= 0) {
         if (s.react_name && !strcmp(s.react_name, "birthday")) s.squash.v -= 4, s.head_roll.v += frand(-0.8f, 0.8f), bd.hop_t = BDAY_HOP_S, bd.hops_left--;
@@ -2714,6 +2946,7 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
     if (r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL) { /* munching it, an ice cream (in summer more), a bounce */
         int month = pet_month(s.pet.last, s.tz);
         r = vary_to(vary_to(r, PIP_YUMMY, 0.45f), PIP_ICECREAM, month >= 6 && month <= 8 ? 0.35f : 0.2f);
+        r = hol_answer(r, HOL_MASLENITSA, PIP_PANCAKES, 0.5f); /* Maslenitsa: blini! */
         if (r == PIP_HAPPY) r = vary_to(r, PIP_BOUNCY, 0.35f);
     }
     if (r == PIP_NAUSEOUS) r = vary_to(r, PIP_QUEASY, 0.5f); /* too much: now and then it nearly comes back up */
@@ -3438,8 +3671,6 @@ void pip_blow_info(float *t, int *stage, int *go, float *wet) { *t = s.blow_t, *
                            breath comes and goes, and his own snorts deafen the mic a moment) */
 /* his own birthday's scene (PIP_PIPDAY, on approval): the candles' round, and a breath on the mic while it plays (blown out with you) */
 static struct { float last_u, out_at, seen; bool helped; } pipday = {.out_at = -1, .seen = -100};
-static int pipday_years; /* pipsim #<n>, the approval page: show this age, not his own */
-void pip_pipday_years(int years) { pipday_years = years; }
 static void blow_step(float dt, bool on)
 {
     /* breath in the eyes: they screw up at once (~0.1 s) and open slowly once it stops (in a pause to draw breath too) -
@@ -4111,7 +4342,7 @@ static void life_step(float dt)
     bool free_now = !s.touching && !away && !s.dark && !s.pet.asleep && !unmet();
     /* "aha!": what he was pondering came to him (unless something else came up meanwhile) */
     if (s.eureka_in > 0 && (s.eureka_in -= dt) <= 0 && free_now && (s.react_mood < 0 || !strcmp(s.react_name, "ponders"))) {
-        if (vary_to(0, 1, 0.5f)) show_react(PIP_LIGHTBULB); /* by turns: a light bulb over him */
+        if (vary_to(0, 1, hol == HOL_SEPT1 ? 0.85f : 0.5f)) show_react(PIP_LIGHTBULB); /* by turns: a light bulb over him (1 September: mostly) */
         else react(PIP_EUREKA, 1.7f, "aha"), s.squash.v -= 5;
     }
     /* the sponge flung: a moment later a little sheepish about it */
@@ -6493,9 +6724,10 @@ static void update(float dt)
         else if (s.pet_total > TOUCHED_S && s.pet.love > 0.6f) { /* stroked and stroked: moved, or he melts, or a kiss for it */
             if (s.long_mood < 0) {
                 static int last;
-                const answer_t a[] = {{PIP_TOUCHED, 3, "touched", 2.5f}, {PIP_MELTING, 2, "melts", 2.5f}, {PIP_KISS, s.pet.love > 0.7f ? 1.8f : 0.5f, "kisses", 2.5f},
-                                      {PIP_HEARTEYES, s.pet.love > 0.8f ? 1.5f : 0.3f, "heart eyes", 2.5f},
-                                      {PIP_BLOOMING, pet_valence(&s.pet) > 0.4f ? 1 : 0.1f, "blooms", 2.5f}};
+                float vl = hol == HOL_VALENTINE ? 3 : 1, m8 = hol == HOL_MARCH8 ? 3 : 1; /* 14 February: kisses and heart eyes; 8 March: he blooms */
+                const answer_t a[] = {{PIP_TOUCHED, 3, "touched", 2.5f}, {PIP_MELTING, 2, "melts", 2.5f}, {PIP_KISS, (s.pet.love > 0.7f ? 1.8f : 0.5f) * vl, "kisses", 2.5f},
+                                      {PIP_HEARTEYES, (s.pet.love > 0.8f ? 1.5f : 0.3f) * vl, "heart eyes", 2.5f},
+                                      {PIP_BLOOMING, (pet_valence(&s.pet) > 0.4f ? 1 : 0.1f) * m8, "blooms", 2.5f}};
                 s.long_mood = a[pick(a, 5, &last)].mood;
             }
             if (s.long_mood >= PIP_XD) react(s.long_mood, 2.5f, show_name(s.long_mood));
@@ -6509,7 +6741,7 @@ static void update(float dt)
                 const answer_t a[] = {{PIP_HAPPY, 3, "pet", 1.0f}, {PIP_CONTENT, 1.4f, "pet", 1.0f}, {PIP_SHY, l > 0.6f ? 1.2f : 0.2f, "pet", 1.0f},
                                       {PIP_COMFY, s.pet.energy < 0.5f ? 1.2f : 0.2f, "pet", 1.0f}, {PIP_DREAMY, 0.7f, "pet", 1.0f},
                                       {PIP_LOVE, l > 0.7f ? 0.8f : 0.1f, "pet", 1.0f},
-                                      {PIP_BEAMING, 1.3f, "pet", 1.0f}, {PIP_CUDDLY, l > 0.5f ? 1.6f : 0.4f, "pet", 1.0f},
+                                      {PIP_BEAMING, hol == HOL_PIPDAY ? 4 : 1.3f, "pet", 1.0f}, {PIP_CUDDLY, l > 0.5f ? 1.6f : 0.4f, "pet", 1.0f},
                                       {PIP_BOUNCY, pet_valence(&s.pet) > 0.4f ? 0.8f : 0.1f, "bounces", 1.0f}};
                 s.stroke_mood = a[pick(a, 9, &last)].mood;
             }
@@ -6562,7 +6794,8 @@ static void update(float dt)
                 if (s.bang_db < pet_tune.shock_db && s.pet.trust > 0.6f && vary_to(0, 1, 0.35f)) show_react(PIP_POPEYED); /* bold: not frightened, amazed */
                 else {
                     pet_event(&s.pet, PET_FRIGHT);
-                    if ((h >= 19 || h < 6) && vary_to(0, 1, 0.4f)) show_react(PIP_SPOOKED); /* in the dark: a ghost! */
+                    if (hol == HOL_HALLOWEEN && h >= 17 && vary_to(0, 1, 0.6f)) show_react(PIP_PUMPKIN); /* Halloween evening: "BU!" back at it */
+                    else if ((h >= 19 || h < 6) && vary_to(0, 1, 0.4f)) show_react(PIP_SPOOKED); /* in the dark: a ghost! */
                     else react(s.bang_db >= pet_tune.shock_db ? PIP_SHOCKED : PIP_AFRAID, 2.0f, "bang");
                 }
             }

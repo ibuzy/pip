@@ -1788,5 +1788,38 @@ def tall(img):
     return sum(1 for q in col if q[0] > 200 and q[1] > 200)
 flat, high = tall(picture("makefaces", 0.4)), tall(picture("makefaces", 0.85))
 ok &= check("makefaces: a flat face, then a tall one", high > flat * 1.6, (flat, high))
+# the keychain lay off for days, then the real clock came (^ then T at once, pip_time_synced): caught up, but never death on the spot
+_, st = run("0.1:^ 0.1:T120", 1.0)
+ok &= check("off 5 days, then synced: alive, starving, 'forgotten', trust almost gone",
+            st["dead"] == "0" and st["food"] == "0.000" and st["reaction"] == "forgotten" and float(st["trust"]) <= 0.05, st)
+_, st = run("0.1:^ 0.1:T120 0.5:T3.5", 1.0)
+ok &= check("...not fed in the hours of grace: he dies", st["dead"] != "0", st)
+_, st = run("0.1:^ 0.1:T120 0.3:F 3.0:T3.5", 3.5)  # the biscuit drops a moment before he has it
+ok &= check("...fed in them: he lives on", st["dead"] == "0", st)
+_, st = run("0.1:^ 0.1:T3", 1.0)
+ok &= check("...a short time off: nothing to forgive", st["reaction"] != "forgotten" and st["dead"] == "0", st)
+# the holidays (Dec 2026, pip.c hol_step): runs start 2026-10-10 12:00 UTC; his time stopped (f5,0) for the jump.
+# The first time his face is up that day, its scene (the status cuts a reaction at its first space)
+for when, h, want in ((3048, "14 February", ("valentine", "cupid")), (3624, "Maslenitsa (10 March 2027)", ("pancakes",)),
+                      (4896, "Orthodox Easter (2 May 2027)", ("paints", "chick")), (8760, "his first birthday (10 October 2027)", ("his",))):
+    _, st = run(f"0:Kvary=1 0.05:H0 0.06:f5,0 0.1:T{when}", 1.5)
+    ok &= check(f"{h}: its scene at once", st["reaction"] in want, st)
+_, st = run("0:Kvary=1 0.05:H0 0.06:f5,0 0.07:f14,0 0.1:T3048", 1.5)
+ok &= check("...not with the panel's \"Праздники\" off", st["reaction"] not in ("valentine", "cupid"), st)
+_, st = run("0:Kvary=1 0.05:H0 0.06:f5,0 0.07:f14,0 0.1:T1992", 1.5)
+ok &= check("...the New Year's tree neither", st["reaction"] not in NY, st)
+_, st = run("0:Kvary=1 0.05:H0 0.06:f5,0 0.1:T3072", 1.5)
+ok &= check("...and nothing on 15 February", st["reaction"] not in ("valentine", "cupid"), st)
+# the day's rare effects, over a plain face (%<n> pins the holiday, "!" its burst)
+def colour(events, secs): run(events, secs, "hol"); return Image.open(os.path.join(tmp, "hol.png")).convert("RGB")  # run() gives brightness only
+img = colour("0.05:H0 0.06:nneutral 0.1:%1 0.2:k!", 3.0)
+n = ink(img.crop((0, 330, 466, 466)), lambda r, g, b: r > 200 and g < 160 and b > 90)
+ok &= check("14 February: little hearts rise from below", n >= 15, n)
+img = colour("0.05:H0 0.06:nneutral 0.1:%4 0.2:k!", 3.2)
+n = ink(img.crop((0, 0, 466, 110)), lambda r, g, b: r > 200 and g > 160 and b < 110)
+ok &= check("Maslenitsa: the sun-blin peeks in over the top", n >= 60, n)
+img = colour("0.05:H0 0.06:nneutral 0.1:%7 0.2:k!", 2.5)
+n = ink(img.crop((0, 330, 466, 466)), lambda r, g, b: r > 200 and g > 170 and b < 110)
+ok &= check("Easter: a chick runs by below", n >= 40, n)
 print("ok" if ok else "FAILED")
 sys.exit(0 if ok else 1)

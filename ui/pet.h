@@ -5,6 +5,8 @@
 
 #define PET_LEVELS 3 /* how much looking after he needs: 0 Неприхотливый, 1 Уравновешенный, 2 Требовательный */
 extern int pet_level; /* a setting, not part of pet_t (main.c keeps it in NVS as "care") */
+extern const uint8_t *pet_holiday; extern int pet_holiday_n; extern bool pet_holiday_great; /* today's holiday (pip.c hol_step): its faces lean the day's
+   palette (~45% of the slots, the palette a step up); great: his own birthday, the great palette */
 extern bool pet_festive; /* today is the owner's birthday (pip.c, from the real clock only): the day's palette is the great one */
 /* how ill he is, 0..1: left filthy (clean under ILL_CLEAN) it creeps up by the hour (pet_tune.ill_h to the full), a chill
    while wet adds to it (pip.c), and clean again it fades over a few hours. Over 0.5 it is his body's mood (why 2.5: sick

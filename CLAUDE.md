@@ -73,7 +73,7 @@ which serves the whole `docs/` and sends `/` to `/debug/`). Every link between t
 copy, it works as a plain file) and a header with the four pages. The debug page is all Russian: moods and reactions by
 their Russian names (`names.js`, its `REACT`, `SCREENS`, `KNOB` tables: a new reaction or knob needs its words there). Board commands for settings: `power s`,
 `bright %`, `theme i`, `care i` (how much looking after he needs: `pet_level`, the `levels[]` table in pet.c: need rates, steps, and his days: the morning's mood bias, yesterday's walk goal, how early needs show, and how he loses: `sore_after` games lost in a row (a win of his or 30 min clears it) make him sad / hurt or angry / furious for `sore_min` and cost fun and love, aftertaste `PET_AFTER_SORE`, reaction "sore loser"; pipsim `Y<n>`, a game's end `w1` / `w0`), `calls 0|1` (calls on the keychain at all: Приватность's "Звонки" row, phone.c `phone_set_calls`, NVS "calls"; the panel's switch in "Уведомления с телефона"), `btlock 0|1` (hidden from new devices: Приватность's "Bluetooth" row
-"Виден / Скрыт", phone.c `phone_set_bt_closed`, NVS "btlock", `@C` `btlock`, the panel's "Скрыть от новых устройств"; below
+"Виден / Скрыт", phone.c `phone_set_bt_closed`, NVS "btlock", `@C` `btlock`, the panel's "Скрытие от новых устройств"; below
 under **iPhone**), `eyes i` (eye colours, `pip_eyes`; also Настройки > Глаза on the board, main.c saves a change made there; pipsim `I<n>`), `privacy i`, `feat i 0|1`, `eco 0|1`, `abright 0|1` (automatic brightness by the battery: the set level down to 50% charge, then down to a third of it at 10%, full on the charger, never under 20%; main.c `auto_level`), `panel 1|0` (the panel's heartbeat every 2 s, main.c `settings_panel`, held 6 s, ended at once by `panel 0` on pagehide/the debug button or the Bluetooth link going: shell.c `shell_setup` lays "РЕЖИМ НАСТРОЙКИ" over everything and drops touches, keys and motion; `shell_where` `setup`, pipsim `X1`/`X0`; the flash's "Обновление" takes over), `time <unix> [tz min]` (the computer's clock: the panel sends it on the first `@C` of every link, again whenever `@C` `clk` is 0 or `@S` `t` is off by >30 s (a reset mid-link) and reconnects by itself after flashing, `reconnectAfterFlash`, so the date is real with no iPhone; main.c `settings_time`, the zone kept in NVS "tz", the iPhone's CTS too), `config` (answers `@C {json}`; `clk` 1 once the real clock is set); the hero's "Возраст" reads `@S` `age` (debug.c: the day of his life, 0 dormant, -1 dead), `menu …` (the menu's layout, below); all persisted by main.c in NVS.
 Settings on the panel are staged (`set` -> `staged`, keyed by what they set): nothing reaches the board until the
 "Применить изменения" bar (fixed at the bottom, the toast's pill, `applyBar`) sends them all at once with the menu's layout;
@@ -270,6 +270,19 @@ time, a scene. 2..10 January: only the snowfall, once a day, twice on `NY_LATE_T
 due are kept beside the pet (`pip_ny_state`, main.c NVS `ny`, saved on `pip_ny_changed`): a pet_t field would change the save's size. Key `s` (debug `key s`, pipsim `ks`) a snowfall; pipsim reaches 1 January with
 `f5,0 T1992` (his time stopped, so he does not starve on the way). PIP_HYPNOTIZED's pupils were made smaller (.5 -> .42, the eyes
 128x140 -> 120x132): its per-pixel spiral was the slowest face on the board (14.4 fps).
+The holidays (moods.h after PIP_MAKEFACES, Dec 2026; show_face, sprites only): valentine, cupid (14 Feb), salute (23 Feb), bouquet
+(8 Mar), pancakes (Maslenitsa: Easter-55..-49), prank (1 Apr), cosmonaut (12 Apr), easteregg, chick (Orthodox Easter, `easter_day`:
+the Julian computus +13 days), school (1 Sep), pumpkin (31 Oct), pipday (his own birthday: the day of `pet_t.born` from a year on;
+balloon digits of his age, candles to blow out - a breath on the mic during it blows them all at once, `pipday.helped`; pipsim `#<years>`).
+pip.c `hol_step` (beside `ny_step`), by the real clock only and `PIP_F_HOLIDAY` (14, the panel's "Праздники", on by default; it gates the
+New Year too, not the owner's birthday): the first face of the day its scene (`nyk.hol_greeted`, kept with the New Year's in NVS "ny"),
+then every `HOL_GAP_MIN`..2x min a burst - `HOL_SCENE` its scene, else its effect (`hfx`: a few flying sprites in a top or bottom band,
+hearts/petals/leaves/salute/sun-blin/shooting star+rocket/a chick/bats+ghost/confetti+balloon; Halloween's only after 17 h; 1 April a
+teasing scene instead); pet.c leans the day's palette (`pet_holiday` faces in ~45% of the slots, the palette a step up, why pool 8;
+`pet_holiday_great` on his birthday); `hol_answer` and friends give some answers the holiday's face (a long stroke, a biscuit, the walk
+goal, an evening bang, "aha", picked up). One-day holidays win over Maslenitsa's week. pipsim `%<n>` / debug `holiday n` pin one
+(1..10, -1 by the clock; pinned counts as greeted), key `!` its effect; bench.py "hol *" phases. Dates in pipsim: runs start
+2026-10-10 12:00 UTC, `f5,0 T<h>` (14 Feb 3048, Easter 2027 4896, his first birthday 8760).
 PIP_QUEASY (fed when full: half the time instead of nauseous "too full"; green, swaying, puffed cheeks, a retch, woozy): VOICE_RETCH
 and the burp; it cancels a burp an earlier biscuit had due (`s.burp_due`), the scene has its own.
 Shades of the basic faces (moods.h after PIP_GROGGY, Dec 2026, before the scenes: everything from PIP_STARSTRUCK is a scene): serene, attentive, cheerful, chipper, smiley, glum, teary, grumpy, stern, drowsy, lazy, startled, delighted, intrigued, peering, listless, indifferent, fond, timid, anxious - table entries only (springs, tints, features), two sounds of their own each (VOICE_SOFTHUM..VOICE_FRET); they come in the day's everyday faces (pet.c `daily[8][DAILY_N]`, 6 a palette, weighted, never the same twice running) and stern/startled/timid as answers to a poke. Teasing scenes (the end of moods.h, show_face, Dec 2026): nyanya, catchme, innocent, smirk, mocking, gotcha, snooty, taunting, sneaky, makefaces - choreographed on springs, the scene offsets, winks and hops with a few small sprites (notes, sparks, stars, dots); a scene's horizontal `pull` stretches the eye along it (it is a finger's drag), and a big head turn folds the far eye behind the near one, so move both eyes by little. They come as his own moment M_TEASE (good mood, fun, trust; more in company), a game he won (nyanya, snooty), peekaboo (gotcha, and delighted), a poke (mocking), the chase's end (catchme), a wrong beat (smirk), a burp or a toot (innocent), teased (nyanya). Two sounds each (VOICE_HEH..VOICE_HUSHGIGGLE; innocent's first is a low closed-mouth hum, a high whistle grated). A face with both `lid` and `smile` high closes the eye to dots (cuddly did, lid .55 + smile .75): keep their sum well under 1.
@@ -445,7 +458,7 @@ case rattles (a wild shake was heard as "blown: breeze").
 His body's noises can be switched off: `PIP_F_SNEEZE` (11), `PIP_F_BURP` (12), `PIP_F_TOOT` (13), the panel's "Неловкие звуки"
 under Болтливость (`BODY` in docs/index.html; feat bits like the rest): off, none at all, not even by key (pip_sneeze/burp/toot
 return; M_TOOT not picked, M_ILL coughs, a boop never sneezes).
-The owner's birthday (the panel's "Дни рождения" tile next to "Падения", off after a flash: `bday d m`, 0 0 off, NVS "bday",
+The owner's birthday (the panel's "Дни рождения" tile next to "Праздники", off after a flash: `bday d m`, 0 0 off, NVS "bday",
 `@C` `bday:[d,m]`; pip.c `pip_birthday`, `bday_step`): on that day by the real clock only (`pip_clock_known`), the first time
 his face is up and he is awake (never waking him) he sings `VOICE_BIRTHDAY` (the first two lines of Happy Birthday, public
 domain) excited, hopping to it, with two pairs of party poppers (`confetti`, plain rectangles), once a day (`pet_t.bday_greeted`;
@@ -474,6 +487,9 @@ s, a grudge, a little trust and day mood; a long stroke makes up). pipsim `z`; t
 A bad night: `night_notes` notifications while he sleeps 23–7 (`PET_NIGHT_NOTE`) and he wakes angry (`PET_AFTER_NIGHT`).
 The chase: a finger kept moving (> 70 px/s, not petting) for `chase_s` is a game (`PET_CHASED` once a touch): his eyes
 lead the finger, he hops, crouches and pounces when it stops, "caught" on release (pip.c `chase_step`).
+The time off caught up (main.c: the real clock comes the first time after a power-on, `pip_time_synced`, pipsim `^` then `T<h>`):
+the days the keychain lay off count, but never death on the spot - he is left `SYNC_GRACE_H` (3) hours from it (never nearer than
+he was), reaction "forgotten" (hurt, `PET_WOKE_DRAINED`'s anger and grudge), trust at most `SYNC_TRUST` (0.05); fed in time he lives.
 Death: food at zero for `die_h` hours (faster with no energy or filthy too, and by his character: pet.c `starve_pace`,
 die_h 27, x0.85 / 1 / 2: from full, dead in ~72 / 47 / 28 h; `pet_t.starve_h`, a meal clears it) and he dies (`pet_dead`, pip.c `die`): the pet is wiped, his screen says "Пип умер" and how many days he lived over cracked glass (pip.c `cracks`: drawn by the black screen itself, `cracks_draw`; 36 lv_lines took the internal RAM
 Bluetooth needs at boot and a dead Pip's board aborted in `esp_nimble_enable` on every start),

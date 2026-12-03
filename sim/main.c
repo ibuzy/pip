@@ -248,6 +248,8 @@ static void run_event(const char *ev)
     else if (ev[0] == 'l') fake_phone('A', atoi(ev + 1)); /* the fake Android phone */
     else if (ev[0] == 'r') phone_set_bt_closed(atoi(ev + 1) != 0); /* Приватность > Bluetooth: r1 closed to new devices */
     else if (ev[0] == 'i') fake_phone_rssi(atoi(ev + 1)); /* the phone's signal, dBm, as the locator reads it */
+    else if (ev[0] == '^') pip_time_synced(); /* ^ then T<h> at once: the real clock comes after the keychain lay off */
+    else if (ev[0] == '%') pip_holiday_force(atoi(ev + 1)); /* %1: 14 February's day (pip.c HOL_*), %-1 by the clock */
     else if (ev[0] == '#') pip_pipday_years(atoi(ev + 1)); /* #3: his birthday's scene shows 3 years (the approval page) */
     else if (ev[0] == 'b' && sscanf(ev + 1, "%d,%d", &x, &y) == 2) pip_birthday(x, y); /* b10,10: the owner's birthday (b0,0 off) */
     else if (ev[0] == 't') shell_clock_known(atoi(ev + 1) != 0); /* t0: no phone or panel told the time since power-on */
