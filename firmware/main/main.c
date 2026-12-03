@@ -754,11 +754,13 @@ static void sensors_task(void *arg)
         static bool real_time;
         if (!real_time && time(NULL) > 1735689600) { /* the iPhone or the panel just set the real clock */
             real_time = true;
-            /* he lived on a made-up clock (the saved `last` + uptime: the real one is lost with the power): what lies
-               between it and the real time is the keychain switched off, not days he lived. Rebased, not caught up: a
-               Pip off for 5 days, linked after an update, starved to death in a minute on it (only a clock starting at
-               0 was rebased then; one going on from a saved real date was not) */
-            pip_pet_rebase(time(NULL));
+            /* Off the clock he lives on his own (the saved `last` + uptime: the real time is lost with the power), and
+               the days the keychain lay switched off are not lived - until the phone or the panel tells the real time:
+               then they are caught up, and a Pip left off for days may starve on it (the owner's rule). Only a clock
+               that never knew a real date (counted from 0, a Pip never synced) is rebased: no jump in age */
+            size_t n;
+            const pet_t *pet = pip_pet_state(&n);
+            if (pet->last < 1735689600) pip_pet_rebase(time(NULL));
         }
         if (tz_min != tz_saved) settings_save(); /* the iPhone told another zone: keep it for the next power-on */
         shell_clock_known(real_time); /* until then the clock app asks for a phone or the panel */

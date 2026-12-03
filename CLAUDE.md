@@ -480,9 +480,10 @@ Bluetooth needs at boot and a dead Pip's board aborted in `esp_nimble_enable` on
 goes dark after `DEAD_DARK_S` (5 s) and only a button lights it again (no touch, no motion: `pip_imu` ignores it), nothing answers
 (shell.c, phone.c, `shell_open`). main.c erases NVS "pet" and keeps "dead" (days), read back at boot (`pip_set_dead`), so
 an update leaves him dead and only a clean flash brings a new one; `@C` has `dead`, the panel shows it; debug `die`.
-pipsim: `q<v>` sets trust, status `dead=` `trust=`; time switched off is not lived: the real clock is lost with the power, he goes on
-from the saved `last` + uptime, and when the phone or the panel sets the real time main.c rebases him (`pip_pet_rebase`), always
-(a Pip off 5 days, linked after an update, once starved in a minute on the catch-up); the web sim keeps `keypet.dead` until "Новый питомец".
+pipsim: `q<v>` sets trust, status `dead=` `trust=`; time switched off: the real clock is lost with the power and he goes on from the
+saved `last` + uptime (charged and used unsynced, he lives by his own clock); only when the phone or the panel sets the real
+time are the days off caught up, and he may die of them (the owner's rule: a sync can kill, a charge cannot); main.c rebases
+(`pip_pet_rebase`) only a clock that never knew a real date (`last` before 2025); the web sim keeps `keypet.dead` until "Новый питомец".
 Anger's ladder by `annoy` (pet.c `cross`): angry, furious, rage, swearing, then berserk, weighed by his life: a good day
 takes more (`cross_good`), swearing only under `swear_v` valence, berserk only under `berserk_v` (`berserk` knob; `PIP_BERSERK`, "безумие":
 red, pinpoint spiral pupils darting, jolted about, a hail of grawlix `FX_RAGE`, `VOICE_RANT`).
