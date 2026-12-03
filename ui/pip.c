@@ -933,7 +933,9 @@ static bool unmet(void) { return s.pet.version != PET_VERSION || !s.pet.met; }
    silently; one that follows nothing (a poke after the last has passed) always speaks. */
 #define REACT_QUIET_S 3.0f
 static struct { const char *name; float t; } spoke[4];
-static struct { float plugs[8]; int n; int64_t plug_at, paid_at, fiddled_at; } cab; /* pip_battery's cable */
+/* pip_battery's cable; shown: when the charging scene last played (s.t, 0 never) */
+static struct { float plugs[8], shown; int n; int64_t plug_at, paid_at, fiddled_at; } cab;
+#define CHARGE_SHOW_GAP_S 10.0f /* the charging scene plays on every plug but once in this many seconds */
 #define PEEK_GAP_S 20.0f  /* peekaboo pays fun and love once in this long */
 #define CHASE_GAP_S 60.0f /* a chase pays a game's worth once in this long */
 static float peek_at = -1000, chase_at = -1000, spiral_at = -1000; /* the last spiral that gave him a little fun */
@@ -1270,23 +1272,27 @@ void pip_birth_show(float at) /* debug `birth [s]`, bench.py: his birth played a
 void pip_battery(int pct, bool charging)
 {
     if (FEAT(PIP_F_BATTERY) && !unmet() && !s.dead && s.bat_pct >= 0) {
-        /* the cable: plugged in he is glad; the second time within fiddle_s a doubtful look; from the fiddle_n-th on every
-           plug is fiddling, and each one makes him crosser (pet.c: angry, furious, rage). Taken off kindly early he is
-           pleased only for a real charge (unplug_min minutes on it), not straight after fiddling and once in unplug_gap
-           hours: in and out again and again is no way to farm his mood */
+        /* the cable: plugged in, the charging scene, every time but once in CHARGE_SHOW_GAP_S (in, out and in again at
+           once: nothing); a dozed screen lights up for it and the nap ends (not face down, not his real sleep). From the
+           fiddle_n-th plug within fiddle_s every plug is fiddling, and each one makes him crosser (pet.c: angry, furious,
+           rage): shown only when the charging scene is not due, else it is the aftertaste the scene leaves. Taken off
+           kindly early he is pleased only for a real charge (unplug_min minutes on it), not straight after fiddling and
+           once in unplug_gap hours: in and out again and again is no way to farm his mood */
         if (charging && !s.bat_charging) {
             cab.plugs[cab.n++ % 8] = s.t;
             int recent = 0;
             for (int i = 0; i < 8; i++) recent += cab.plugs[i] > 0 && s.t - cab.plugs[i] < pet_tune.fiddle_s;
             cab.plug_at = s.pet.last;
-            if (recent >= (int)pet_tune.fiddle_n) {
-                cab.fiddled_at = s.pet.last;
-                int r = pet_event(&s.pet, PET_CABLE_FIDDLE);
-                if (!s.pet.asleep && (r == PIP_ANGRY || r == PIP_FURIOUS) && vary_to(0, 1, 0.35f)) show_react(PIP_FUMING); /* steam out of his ears */
-                else if (!s.pet.asleep) react(r, 3.0f, "cable fiddling");
-            } else if (s.pet.asleep) {
-            } else if (recent >= 2) react(PIP_SKEPTICAL, 2.5f, "cable again");
-            else { /* glad of it: drinks it in if he is low or tired, a jolt of energy if he is not */
+            bool show = !cab.shown || s.t - cab.shown >= CHARGE_SHOW_GAP_S;
+            if (show && s.dark && !s.imu.face_down && (!s.pet.asleep || s.pet.napping)) light_up(); /* a dozed screen: on for it */
+            int r = -1;
+            if (recent >= (int)pet_tune.fiddle_n) cab.fiddled_at = s.pet.last, r = pet_event(&s.pet, PET_CABLE_FIDDLE);
+            if (s.pet.asleep) {
+            } else if (!show) {
+                if ((r == PIP_ANGRY || r == PIP_FURIOUS) && vary_to(0, 1, 0.35f)) show_react(PIP_FUMING); /* steam out of his ears */
+                else if (r >= 0) react(r, 3.0f, "cable fiddling");
+            } else { /* glad of it: drinks it in if he is low or tired, a jolt of energy if he is not */
+                cab.shown = fmaxf(s.t, 0.001f);
                 static int last;
                 bool low = pct < 30 || s.pet.energy < 0.35f;
                 const answer_t a[] = {{PIP_HAPPY, 0.7f, "charging", 4.0f}, {PIP_ZAPPED, low ? 0.6f : 3, "charging: zap", 3.6f},

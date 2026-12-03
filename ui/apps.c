@@ -2522,7 +2522,7 @@ const char *apps_snake(void)
 /* ================= "Повтори за мной": Pip shows a run of directions, you repeat it ================= */
 /* His two eyes in the middle look each way in turn, the pad on that side lights and he sings its note (C E G C); then
    you repeat it by a swipe or a tap on that side. Right: he is glad (a squint) and adds one more. Wrong, or nothing for
-   RP_WAIT s: over, he is smug. Getting past his goal (rp_goal by his character) is beating him (pip_game LOST, once a
+   RP_WAIT s: over, he is smug. Getting past his goal (rp_goal by his character, "Раунд n из goal") is beating him ("Ты выиграл!", pip_game LOST, once a
    game), failing before it his win; every round passed is a little fun (pip_play_move). He shows it quicker as it
    grows, and quicker still the more care he needs. A game with him: worn out, "Пип устал" opens instead (.with_pip).
    Ten small objects, moved or recoloured a few times a second: nothing per frame. */
@@ -2532,13 +2532,15 @@ enum { RP_READY, RP_SHOW, RP_INPUT, RP_GOOD, RP_OVER };
 static const int rp_goal[PET_LEVELS] = {6, 8, 10};
 static const float rp_pace[PET_LEVELS] = {1.15f, 1, 0.85f};
 static int rp_best;
+static bool rp_auto; /* the autopilot (apps_autoplay, below with the flight's) */
+static void rp_go(void);
 static struct {
     lv_obj_t *eye[2], *pupil[2], *pad[4], *msg, *top;
     lv_timer_t *timer;
     uint8_t seq[RP_MAX];
     int len, at, state, lit; /* at: the step shown or expected next; lit: the pad lit now (-1 none) */
     uint32_t t0, lit_until;
-    bool beaten, swiped, lit_on;
+    bool beaten, won_now, swiped, lit_on; /* won_now: the goal just passed, "Ты выиграл!" is due */
     lv_point_t from;
 } rp;
 
@@ -2579,15 +2581,17 @@ static void rp_text(const char *top, const char *msg)
 static void rp_round(void) /* one more step, then he shows the lot */
 {
     if (rp.len < RP_MAX) rp.seq[rp.len++] = (uint8_t)lv_rand(0, 3);
-    char t[32];
-    snprintf(t, sizeof t, "Раунд %d", rp.len);
+    char t[40];
+    int goal = rp_goal[rp_level()]; /* how far to beat him, said while it is ahead; past it, on for the record */
+    if (rp.len <= goal) snprintf(t, sizeof t, "Раунд %d из %d", rp.len, goal);
+    else snprintf(t, sizeof t, "Раунд %d", rp.len);
     rp_text(t, "Смотри");
     rp.state = RP_SHOW, rp.at = 0, rp.t0 = lv_tick_get() + 500, rp.lit_on = false;
 }
 
 static void rp_new(void)
 {
-    rp.len = 0, rp.beaten = false;
+    rp.len = 0, rp.beaten = rp.won_now = false;
     rp_light(-1, 0);
     rp_round();
 }
@@ -2596,12 +2600,14 @@ static void rp_over(const char *why)
 {
     rp.state = RP_OVER;
     rp_light(-1, 0);
-    rp_eyes(1, 46); /* smug: lids half down, looking away */
+    if (rp.beaten) rp_eyes(2, 60); /* beaten: looking down, let down */
+    else rp_eyes(1, 46);           /* his win: smug, lids half down, looking away */
     int score = rp.len - 1;
     if (score > rp_best) rp_best = score;
     if (!rp.beaten) pip_game(PIP_GAME_WON); /* stopped short of his goal: his win */
-    char t[64];
-    snprintf(t, sizeof t, "%s\nРекорд %d", why, rp_best);
+    char t[80];
+    if (rp.beaten) snprintf(t, sizeof t, "Ты выиграл\nРекорд %d", rp_best); /* a won game's end says so, not "Ошибка" */
+    else snprintf(t, sizeof t, "%s\nРекорд %d", why, rp_best);
     rp_text(NULL, t);
 }
 
@@ -2614,7 +2620,7 @@ static void rp_answer(int dir)
     if (++rp.at < rp.len) return;
     rp.state = RP_GOOD, rp.t0 = lv_tick_get() + 300; /* the whole run: he is glad, then one more */
     pip_play_move();
-    if (rp.len >= rp_goal[rp_level()] && !rp.beaten) rp.beaten = true, pip_game(PIP_GAME_LOST);
+    if (rp.len >= rp_goal[rp_level()] && !rp.beaten) rp.beaten = rp.won_now = true, pip_game(PIP_GAME_LOST);
 }
 
 static void rp_tick(lv_timer_t *t)
@@ -2627,6 +2633,8 @@ static void rp_tick(lv_timer_t *t)
         if (rp.state != RP_GOOD && rp.state != RP_OVER) rp_eyes(-1, 84);
     }
     if ((int32_t)(now - rp.t0) < 0) return;
+    if (rp_auto && rp.state == RP_INPUT && now - rp.t0 > 350) { rp_answer(rp.seq[rp.at]); return; }
+    if (rp_auto && (rp.state == RP_READY || rp.state == RP_OVER) && now - rp.t0 > 1500) { rp_go(); return; }
     if (rp.state == RP_SHOW) {
         uint32_t on = rp_on_ms();
         if (rp.at >= rp.len) { rp.state = RP_INPUT, rp.at = 0, rp.t0 = now; rp_text(NULL, "Повтори"); return; }
@@ -2636,6 +2644,13 @@ static void rp_tick(lv_timer_t *t)
     else if (rp.state == RP_GOOD) {
         if (rp.lit_on) { rp.lit_on = false; rp_eyes(-1, 84); rp_round(); return; }
         rp.lit_on = true, rp.t0 = now + 650;
+        if (rp.won_now) { /* his goal passed: you won, and it is said (the game goes on for the record) */
+            rp.won_now = false, rp.t0 = now + 1800;
+            rp_eyes(2, 60);
+            rp_text(NULL, "Ты выиграл!\nДальше на рекорд");
+            voice_say(VOICE_POINT);
+            return;
+        }
         rp_eyes(-1, 30); /* a glad squint */
         rp_text(NULL, "Верно");
     }
@@ -2855,7 +2870,7 @@ static void fl_lift(void)
 /* the debug link's autopilot (`flauto 1`, for measuring the frame rate the same way in every theme): it flaps whenever it
    sinks under the middle of the next gap, and starts again after a crash */
 static bool fl_auto;
-void apps_flight_auto(bool on) { fl_auto = on; }
+void apps_autoplay(bool on) { fl_auto = rp_auto = on; } /* "Повтори за мной" too (rp_tick): it answers right every time */
 static void fl_pilot(void)
 {
     if (fl.state != FL_PLAY) {

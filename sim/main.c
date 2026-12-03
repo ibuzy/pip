@@ -37,7 +37,7 @@
                  b<d>,<m>       the owner's birthday (the panel's "Дни рождения"; b0,0 off): runs start 10 October
                  t<0|1>         t0: the clock was never set since power-on (the clock app says so), t1 set
                  Z              "Обновление" on top: the panel is about to flash
-                 x<0|1>         Flappy Pip's autopilot (debug `flauto`): it plays itself
+                 x<0|1>         the autopilot (debug `flauto`): Flappy Pip and "Повтори за мной" play themselves
                  z              the battery ran flat and he is switched on again (board: under 3.3 V for 30 s, no cable):
                                 food and energy lost, the power-on intro, then angry ("drained")
                  X<0|1>         the panel linked (X1: "РЕЖИМ НАСТРОЙКИ" on top, no touch, keys or motion) / gone (X0)
@@ -228,7 +228,7 @@ static void run_event(const char *ev)
     else if (ev[0] == 'e') ((pet_t *)pip_pet())->grudge = (float)atof(ev + 1); /* what is left of his anger, 0 .. 1 */
     else if (ev[0] == 'Z') shell_updating();
     else if (ev[0] == 'X') shell_setup(ev[1] != '0');
-    else if (ev[0] == 'x') apps_flight_auto(ev[1] != '0');
+    else if (ev[0] == 'x') apps_autoplay(ev[1] != '0');
     else if (ev[0] == 'z') pip_drained(), pip_drained_wake(), pip_wake_up(); /* ran flat, then switched on again */
     else if (ev[0] == 'E') pip_eco(atoi(ev + 1) != 0);
     else if (ev[0] == 'H') shell_set_theme(atoi(ev + 1));

@@ -382,6 +382,9 @@ _, st = run("0.1:y0.05 0.2:orepeat", 0.8)
 ok &= check("repeat: worn out, \"Пип устал\" opens instead", st["screen"] == "tired", st)
 _, st = run("0.2:orepeat 0.6:B", 1.2)
 ok &= check("repeat: the bottom key leaves it", st["screen"] == "menu" and st["repeat"] == "-", st)
+# past his goal (Неприхотливый: 6) you beat him, it says so, and the game goes on for the record (autopilot x1)
+_, st = run("0.05:H0 0.06:Y0 0.07:s0 0.1:x1 0.2:orepeat", 40)
+ok &= check("repeat: past his goal you win and play on", st["screen"] == "repeat" and int(st["repeat"].split(",")[0]) >= 7, st)
 # twice quickly on the bottom key from an app or a group: straight home to Pip
 _, st = run("0.2:oclock 0.6:B 0.8:B", 1.6)
 ok &= check("bottom twice from an app (in its group) -> Pip", st["screen"] == "pip", st)
@@ -1398,7 +1401,7 @@ ok &= check("charger: taken off at 88% a moment after plugging -> nothing", st["
 _, st = run("0.05:H0 0.1:J70 0.2:J70+ 0.3:T0.5 0.5:J88 0.7:T0.1 0.8:J88+ 0.9:T0.5 1.5:J88", 2)
 ok &= check("charger: pleased once, not again an hour on (no farming)", st["why"] != "3.17", st)
 _, st = run("0.05:H0 0.1:J50 0.2:J50+ 0.4:J50 0.6:J50+", 1)
-ok &= check("charger: the cable in twice -> a doubtful look", st["reaction"] == "cable" and st["mood"] == "skeptical", st)
+ok &= check("charger: the cable in again at once -> no new scene, no doubtful look", st["reaction"] == "charging" and st["mood"] != "skeptical", st)
 _, st = run("0.05:H0 0.1:J50 0.2:J50+ 0.5:J60+ 0.8:J60", 1.2)
 ok &= check("charger: taken off at 60% -> nothing special", st["why"] != "3.17", st)
 _, st = run("0.05:H0 0.1:J50 0.2:J50+ 0.4:J50 0.6:J50+ 0.8:J50 1.0:J50+", 2)
@@ -1614,10 +1617,19 @@ def names(events, secs): # every face and reaction he showed, at vary 1
     out = subprocess.run([sim, "--trace", "--out", os.path.join(tmp, "t.png"), "--secs", str(secs), "--events", events], check=True,
                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300).stdout.splitlines()
     return [tuple(l.split(None, 4)[2:4]) for l in out if l.startswith("trace") and len(l.split()) > 3]
-plugs = lambda pct: "0:Kvary=1 0:Klife_gap=0 0:Ktalk=0 0:s0 0:Kfiddle_s=1 0:Kcalm=0 0.05:H0 0.1:J%d " % pct + " ".join(f"{1 + 8 * k}:J{pct}+ {7 + 8 * k}:J{pct}" for k in range(8))
-hi, lo = [m for m, r in names(plugs(70), 66) if r.startswith("charging")], [m for m, r in names(plugs(15), 66) if r.startswith("charging")]
+plugs = lambda pct: "0:Kvary=1 0:Klife_gap=0 0:Ktalk=0 0:s0 0:Kfiddle_s=1 0:Kcalm=0 0.05:H0 0.1:J%d " % pct + " ".join(f"{1 + 12 * k}:J{pct}+ {7 + 12 * k}:J{pct}" for k in range(8)) # 12 s apart: the scene once in 10 s
+hi, lo = [m for m, r in names(plugs(70), 98) if r.startswith("charging")], [m for m, r in names(plugs(15), 98) if r.startswith("charging")]
 ok &= check("the cable in, lively: mostly a jolt of energy, not always", hi.count("zapped") > hi.count("sipping") and len(set(hi)) > 1, hi)
 ok &= check("...low on charge: mostly drinks it in", lo.count("sipping") > lo.count("zapped"), lo)
+# the charging scene on every plug, but once in 10 s (CHARGE_SHOW_GAP_S); a dozed screen lights up for it
+V1C = "0:Kvary=1 0:Klife_gap=0 0:Ktalk=0 0:Kcalm=0 0:s0 0.05:H0 0.1:J60 "
+charged = lambda ev, secs: [r for m, r in names(V1C + ev, secs) if r.startswith("charging")]
+c = charged("1:J60+ 1.5:J60 2:J60+", 4)
+ok &= check("charger: in, out and in again within a second -> one charging scene", len(c) == 1, c)
+c = charged("1:J60+ 1.5:J60 12:J60+ 13:J60 24:J60+", 26)
+ok &= check("charger: in again after 10 s -> the scene again, every time", len(c) == 3, c)
+_, st = run("0.05:H0 0.06:s5 0.1:J60 12:J60+", 13)
+ok &= check("charger: a dozed screen lights up for the charging scene", st["display"] == "1" and st["reaction"].startswith("charging"), st)
 holds = " ".join(f"{1 + 8 * k}:d233,300 {7 + 8 * k}:u" for k in range(8))
 seen = [m for m, _ in names("0:Kvary=1 0:Klife_gap=0 0:Ktalk=0 0:s0 0:Kcalm=0 0.05:H0 " + holds, 66)]
 ok &= check("a finger held long: dreamy, now and then zen", "dreamy" in seen and 1 <= seen.count("zen") <= 7, seen)

@@ -452,12 +452,14 @@ reactions still show) and his day mood lifts by itself, and every
 pipsim `b<d>,<m>` (runs start 10 October); the web sim's "Время" block in "Жизненные показатели" ("Вернуть реальное время":
 the speed to x1 and the clock to the wall's, a clock ahead moved back with `pip_pet_rebase`, which shifts every timestamp of
 the pet so nothing he lived is undone and nothing stands still).
-The charger (pip.c `pip_battery`, pet.c): plugged in he is glad ("charging", "charging: zap", "charging: sip"); kept on it at ≥99% past `overcharge_h` (`pet_t.full_h`; 4.5 h Уравновешенный, 6 Неприхотливый, 3 Требовательный: pet.c `over_h`)
+The charger (pip.c `pip_battery`, pet.c): plugged in he is glad ("charging", "charging: zap", "charging: sip") on every plug but
+once in `CHARGE_SHOW_GAP_S` (10 s: in, out and in again at once shows nothing; `cab.shown`), a dozed screen lit for it (the nap
+ends; not face down, not his real sleep); kept on it at ≥99% past `overcharge_h` (`pet_t.full_h`; 4.5 h Уравновешенный, 6 Неприхотливый, 3 Требовательный: pet.c `over_h`)
 he is overcharged - the body branch `PET_BODY_OVERCHARGED` (why 2.4: annoyed/angry, past twice that sad/hurt; asleep he sleeps on)
 and it costs day mood and love by the hour; taken off then, hurt (`PET_AFTER_OVERCHARGED`); taken off at `unplug_lo`..`unplug_hi`
 % pleased (`PET_AFTER_UNPLUGGED`) only after a real charge (`unplug_min` min on it), not just after fiddling and once in `unplug_gap` h
-(no farming his mood by the cable); the cable in twice within `fiddle_s` s is a doubtful look ("cable again"), from `fiddle_n` on every
-plug is `PET_CABLE_FIDDLE` (Требовательный angry, longer, more trust lost), crosser each time by `annoy`: angry, furious, rage. pipsim
+(no farming his mood by the cable); from `fiddle_n` plugs within `fiddle_s` s on every
+plug is `PET_CABLE_FIDDLE` (its face shown only when the charging scene is not due, else the aftertaste after it) (Требовательный angry, longer, more trust lost), crosser each time by `annoy`: angry, furious, rage. pipsim
 `J<pct>[+]`. The web sim's "Батарея" card: a USB-C cable on the model (click it, or the button), a charge slider; it drains (more
 with the screen lit), charges fast to 80% then slowly, and at 0% the keychain is off (no frames, input or time for him) until
 the cable or the top key (with charge) switches it on - clock lost, the power-on intro.
@@ -536,8 +538,8 @@ change land on the app's row, `group_return`).
 shell.c `MAX_APPS` rows at most. An app gets `.imu` (accelerometer, g) while it is open. A game played without touching (group "games" with `.imu`: ball, maze, coin, 8 ball, die) holds the screen lit while it is played (shell.c `playing`: tilted by `PLAY_TILT`, touched or a key); the others sleep on the set timer, lying still and untouched for `PLAY_STILL_MS` (2 min) the sleep timer runs again. Off his face (menu, any app) Pip is switched off (`pip_away`, set in shell.c `go`): no voice, no faces shown, the IMU gives him only steps and face down; reactions are still recorded silently (a game's result) - but a game with him ending (`pip_game` won/lost, not a record) is heard once on its screen: glad (`VOICE_TADA`/`HAPPY`/`LAUGH`) when he won, sad (`SAD`/`MUMBLE`/`POUT`, a sore loser `SAD`) when he lost, in his tone of the moment. The maze's physics is plain C in `ui/maze.c`
 (`maze_test` checks it). Games played with him (`.with_pip`: ping-pong) open `app_tired` ("Пип устал") instead
 while `pip_wants_play()` is false (asleep, or energy under `pet_tune.play_tired`, the line the care app's "Играть"
-refuses at); a move with him costs 0.01 energy and a game's end 0.04, times his character's `play_cost` (levels[]: 0.45 / 0.65 /
-0.85: from a night's rest ~19 / ~13 / ~10 games before he is tired, it was ~8 for all; pet_test counts them); `sh.gated` + the `CUR` macro in shell.c route close/imu/buttons to it, `shell_where()` says `tired`.
+refuses at); a move with him costs 0.01 energy and a game's end 0.04, times his character's `play_cost` (levels[]: 0.3 / 0.42 /
+0.55: from a night's rest ~28 / ~20 / ~16 games before he is tired, it was ~8 for all, then ~19 / ~13 / ~10; pet_test counts them); `sh.gated` + the `CUR` macro in shell.c route close/imu/buttons to it, `shell_where()` says `tired`.
 Noughts and crosses stays open but only "с другом" then; the ball, the maze and the toys are not gated. The toys (coin,
 8 ball, die: `toy_*` in apps.c) share one look: a token in the screen's background, made once per theme and toy as three
 region pictures (ground with shadow, token colours, coverage); while it plays (a 20 ms timer, only then) `toy_paint` puts
@@ -553,12 +555,15 @@ from plain rectangles only moved (no per-pixel work, no opacity: the trail's ink
 column, faster and narrower with each; after a crash taps wait `FL_AGAIN_MS`; best of this power-on kept. Not a game with
 him (no `.with_pip`) but in the games group, so his attention counts. On the board ~27-35 frames a second while flying
 (every frame streams all 466 rows: the columns are full height), render ~10 ms. pipsim status `flight=points,state`
-(0 ready 1 flying 2 over). An autopilot for benches (`apps_flight_auto`, debug `flauto 1`, pipsim `x1`): it flaps when
+(0 ready 1 flying 2 over). An autopilot for benches (`apps_autoplay`, debug `flauto 1`, pipsim `x1`; "Повтори за мной" too: it answers right every time,
+check.py plays past the goal with it): it flaps when
 under the next gap's middle and starts again after a crash. Measured with it (Nov 2026): Стандартная 27.2, Ретро 24.0,
 Барби 21.6 fps -> ~31 / ~30 / ~28 (the grid drawn by rows, `grid_draw`; the changed windows streamed alone and started
 by `scan_plan`, which also ended the columns tearing near the top; Барби's rounded ledges cost nothing measurable). Tried and dropped,
 slower: the columns as one object drawing all of them with only their edges' bands redrawn (thin full-height bands
-cost about what wide ones do, and every area drew every rectangle: Барби's render 19 -> 30 ms). The stopwatch stops at 99:59.99 (`SW_MAX`). "Повтори за мной" (`rp_*`, `.with_pip`): his eyes look each way in turn, that side's pad lights and he sings its note (`VOICE_NOTE0..3`, C E G C, fixed pitch), then you repeat by swipe or a tap on that side; right: a squint and one more, wrong or `RP_WAIT` s idle: over (smug); past `rp_goal[pet_level]` (6/8/10) you beat him (`pip_game` LOST once), short of it his win; each round passed `pip_play_move`; shown faster as it grows and by `rp_pace`; pipsim status `repeat=len,state` (0 ready 1 showing 2 your turn 3 right 4 over).
+cost about what wide ones do, and every area drew every rectangle: Барби's render 19 -> 30 ms). The stopwatch stops at 99:59.99 (`SW_MAX`). "Повтори за мной" (`rp_*`, `.with_pip`): his eyes look each way in turn, that side's pad lights and he sings its note (`VOICE_NOTE0..3`, C E G C, fixed pitch), then you repeat by swipe or a tap on that side; right: a squint and one more, wrong or `RP_WAIT` s idle: over (smug); past `rp_goal[pet_level]` (6/8/10; the top says "Раунд n из goal" until then) you beat him (`pip_game` LOST once): "Ты выиграл! /
+Дальше на рекорд", his eyes down, and the game goes on for the record, its end "Ты выиграл / Рекорд N" (it once never said so: "can't
+win after round 7"); short of it his win; each round passed `pip_play_move`; shown faster as it grows and by `rp_pace`; pipsim status `repeat=len,state` (0 ready 1 showing 2 your turn 3 right 4 over).
 Attention (pet.c `attend`, units): a minute of an app or the menu is 1, of a game 2, of a game with him 3 (shell.c `shell_imu`: off his face, touched, a key or a tilt within `ATTN_IDLE_MS`, 20 s; an app left lying open counts for nothing), of stroking 6 (`PET_STROKE`); a biscuit 1, a bath 2, a whole game 3, catch 1.5, a tickle, peekaboo or a tumble 0.5, a made-up grudge 4. `attn_day` (12.5 / 30 / 55 by character: ~5, ~12, ~22 minutes in a mix) makes up a day's loss of love (16 h awake + 8 asleep) and, games being half of it, of fun; it is the only way love and fun rise. `newborn()`: love and fun run down x1.5 for his first 2 days, x1 by the 7th, none of it past trust 0.7. pipsim `v<love>`. How hard he is to beat follows his character (`pet_level`): `xo_skill` (look-ahead, slips) and `pg_skill` (aim spread, paddle speed).
 The menu is a list wheel in every theme, words only (no "01" numbers before the rows) (no icons anywhere in the UI, the fonts carry none); the battery over
 it is drawn in the theme's inks; on the charger (main.c: the cable in, `bat.usb`, not just the AXP2101 charging - full,

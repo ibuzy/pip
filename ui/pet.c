@@ -28,9 +28,9 @@ typedef struct {
     float play_cost;       /* how much a game with him tires him: x the energy of a move and of a game's end */
 } pet_level_t;
 static const pet_level_t levels[PET_LEVELS] = {
-    {0.02f, 0.015f, 0.03f, 0.01f, 0.02f, 0.01f, 0.0005f, 0.08f, 0.85f, 1500, 200, 5, 3, 0.04f, 0.03f, 0.00003f, 2.0f, 0.45f},
-    {0.04f, 0.05f, 0.05f, 0.015f, 0.04f, 0.015f, 0.00038f, 0, 1, 4000, 500, 3, 6, 0.1f, 0.035f, 0.00004f, 1.5f, 0.65f},
-    {0.06f, 0.09f, 0.07f, 0.02f, 0.06f, 0.02f, 0.000224f, -0.07f, 1.2f, 6000, 1500, 2, 10, 0.18f, 0.065f, 0.00006f, 1.0f, 0.85f},
+    {0.02f, 0.015f, 0.03f, 0.01f, 0.02f, 0.01f, 0.0005f, 0.08f, 0.85f, 1500, 200, 5, 3, 0.04f, 0.03f, 0.00003f, 2.0f, 0.3f},
+    {0.04f, 0.05f, 0.05f, 0.015f, 0.04f, 0.015f, 0.00038f, 0, 1, 4000, 500, 3, 6, 0.1f, 0.035f, 0.00004f, 1.5f, 0.42f},
+    {0.06f, 0.09f, 0.07f, 0.02f, 0.06f, 0.02f, 0.000224f, -0.07f, 1.2f, 6000, 1500, 2, 10, 0.18f, 0.065f, 0.00006f, 1.0f, 0.55f},
 };
 #define LOSS_SPAN_S (30 * 60) /* a game this long after the last loss starts the count over */
 int pet_level = 1;
@@ -506,8 +506,8 @@ static int bad_night(pet_t *p)
 
 static void played(pet_t *p)
 {
-    /* a whole game with him: on top of its minutes, by his character (play_cost): from a night's rest ~20 games in a row on
-       Неприхотливый, ~13 Уравновешенный, ~10 Требовательный (it was ~8 for all) */
+    /* a whole game with him: on top of its minutes, by his character (play_cost): from a night's rest ~28 games in a row on
+       Неприхотливый, ~20 Уравновешенный, ~16 Требовательный (pet_test counts them) */
     attend(p, 3, 1), p->energy = clamp01(p->energy - 0.04f * LV->play_cost);
 }
 

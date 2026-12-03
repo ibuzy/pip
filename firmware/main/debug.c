@@ -330,7 +330,7 @@ static void command(char *line)
     else if (!strcmp(c, "home")) shell_home();
     else if (!strcmp(c, "btn") && n > 1) shell_button((int)a1), shell_button_up((int)a1); /* a press, let go at once */
     else if (!strcmp(c, "birth")) pip_birth_show(n > 1 ? (float)a1 : 0); /* his birth again (bench.py), the pet as it is */
-    else if (!strcmp(c, "flauto")) apps_flight_auto(n < 2 || a1 != 0); /* Flappy Pip plays itself: a frame-rate bench */
+    else if (!strcmp(c, "flauto")) apps_autoplay(n < 2 || a1 != 0); /* Flappy Pip plays itself: a frame-rate bench */
     else if (!strcmp(c, "meet")) pip_meet();
     else if (!strcmp(c, "update")) shell_updating(); /* the panel flashes next */
     else if (!strcmp(c, "dev")) pip_dev(n > 1 ? a1 != 0 : !pip_dev_on()); /* the developer overlay */

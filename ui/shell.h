@@ -35,7 +35,7 @@ extern const int app_total;
 void apps_init(void);                  /* background work that outlives an open app (the timer) */
 bool apps_alert_on(void);              /* the timer's "time's up" card is on top of everything */
 const char *apps_repeat(void);         /* the same for "Повтори за мной" */
-void apps_flight_auto(bool on);        /* debug `flauto 1`: the flight game plays itself (a frame-rate bench) */
+void apps_autoplay(bool on);           /* debug `flauto 1`: Flappy Pip (a frame-rate bench) and "Повтори за мной" play themselves */
 const char *apps_flight(void);         /* pipsim's status: "points,state" while the flight game is open (0 ready 1 flying 2 over), else "-" */
 const char *apps_snake(void);          /* pipsim's status: "len,state" while the snake is open, else "-" */
 void apps_alert_close(void);
