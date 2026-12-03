@@ -1086,6 +1086,18 @@ _, st = run("0.05:H0 0.2:T13 " + lids(1.0, 380, 90), 2.2)
 ok &= check("asleep, drawn up over his eyes: he prises them open and grumbles", st["asleep"] == "0" and st["reaction"] == "eyes", st)
 _, st = run("0.05:H0 " + strokes(0.3, 2.0, 150, 320, 95)[0], 2.0)
 ok &= check("stroked along the top of his head: a head pat", st["reaction"] == "head", st)
+# a stroke keeps the first zone it reaches: up and down across HEAD_Y it once flipped between a head pat (the
+# kitty with its ears) and a plain stroke at every turn
+def vstrokes(t0, dur, y0, y1, x=233, step=0.03):
+    ev, t, i = [f"{t0:.2f}:d{x},{y0}"], t0, 0
+    while t < t0 + dur:
+        t, i = t + step, i + 1
+        ev.append(f"{t:.2f}:m{x + (i % 3) * 3},{y0 if i % 2 == 0 else y1}")
+    return " ".join(ev)
+seen = {run("0.05:H0 " + vstrokes(0.3, 2.2, 95, 200), e)[1]["reaction"] for e in (1.0, 1.33, 1.66, 2.0)}
+ok &= check("stroked up and down from the top of his head: a head pat all along", seen == {"head"}, seen)
+seen = {run("0.05:H0 " + vstrokes(0.3, 2.2, 200, 95), e)[1]["reaction"] for e in (1.0, 1.33, 1.66, 2.0)}
+ok &= check("...from lower down onto it: a head pat from the first time it gets there", seen == {"head"}, seen)
 _, st = run("0.05:H0 0.3:d150,300 0.35:m250,300 0.4:m330,300 0.45:u", 0.8)
 ok &= check("a quick flick across him: startled", st["reaction"] == "flick" and st["mood"] == "surprised", st)
 def spiral(t0, turns, r0, r1, dur, d=1, wobble=0, step=0.03):

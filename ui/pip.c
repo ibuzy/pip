@@ -498,6 +498,7 @@ static struct {
     bool fake_on, dodged;                              /* ...; the finger coming at an eye was dodged */
     float tease_at, dodge_yaw, lean_roll, lean_pitch;  /* the last tease; the head ducking away, leaning into a hand */
     int pat_mood, stroke_mood;                         /* this stroke's face: on the head, or across him */
+    int stroke_at;                                     /* the zone this touch's stroke reached first (stroke_place): kept till the finger lifts */
     int long_mood, chin_mood, rest_mood;               /* ...gone on long, under the chin; a finger resting (PIP_ZEN) */
     int sweet;                                         /* asleep: 0 not settled, 1 sweetly (PIP_SWEETDREAM), 2 plainly */
     int tickle_mood;                                   /* this tickle's laugh: the real one, "> <" (PIP_XD), rolling (PIP_ROFL) */
@@ -514,7 +515,7 @@ static struct {
     bool affect_set, mood_reason, blow_wet;
     int bridge;
     float bridge_at;
-} s ={.bat_pct = -1, .shook_at = -10, .intro = -1, .hatch = -1, .last_bang = -10, .squint_t = {-1, -1}, .boop_anim = -1, .boop_at = -100, .press_eye = -1, .eye_hold_mood = -1, .cheek_mood = -1, .zone_paid = -100, .tease_at = -100, .pat_mood = -1, .stroke_mood = -1, .long_mood = -1, .chin_mood = -1, .rest_mood = -1, .tickle_mood = -1, .bridge = -1}; /* the battery is unknown until the power chip says */
+} s ={.bat_pct = -1, .shook_at = -10, .intro = -1, .hatch = -1, .last_bang = -10, .squint_t = {-1, -1}, .boop_anim = -1, .boop_at = -100, .press_eye = -1, .eye_hold_mood = -1, .cheek_mood = -1, .zone_paid = -100, .tease_at = -100, .pat_mood = -1, .stroke_mood = -1, .stroke_at = -1, .long_mood = -1, .chin_mood = -1, .rest_mood = -1, .tickle_mood = -1, .bridge = -1}; /* the battery is unknown until the power chip says */
 
 static float frand(float a, float b) { return a + (b - a) * (float)lv_rand(0, 10000) / 10000.0f; }
 static bool eyes_open = true; /* the mood leaves the eyes wide open: a poked eye can screw up (see update) */
@@ -3480,10 +3481,21 @@ static int zone_at(float x, float y)
     if (y < fmaxf(CHEEK_Y, bottom)) return Z_NONE;
     return fabsf(dx) < CHIN_W ? Z_CHIN : dx < 0 ? Z_CHEEK_L : Z_CHEEK_R;
 }
+/* Where a stroke is: the first place it reaches where he leans into the hand (the top of his head, his chin, a cheek),
+   kept until the finger lifts; until then across him. Worked out afresh every frame, a stroke up and down across HEAD_Y
+   flipped between a head pat (the kitty with its ears) and a plain stroke at every turn. */
+enum { ST_BODY, ST_CHIN, ST_CHEEK, ST_HEAD };
+static int stroke_place(void)
+{
+    if (s.stroke_at >= 0) return s.stroke_at;
+    int z = zone_at(s.fx, s.fy);
+    int at = z == Z_CHIN ? ST_CHIN : z == Z_CHEEK_L || z == Z_CHEEK_R ? ST_CHEEK : s.fy < HEAD_Y ? ST_HEAD : ST_BODY;
+    if (at != ST_BODY) s.stroke_at = at;
+    return at;
+}
 static bool zone_lean(void) /* stroked where he leans into the hand: the top of his head, his chin or a cheek */
 {
-    int z = zone_at(s.fx, s.fy);
-    return s.petting && s.touching && (s.fy < HEAD_Y || z == Z_CHIN || z == Z_CHEEK_L || z == Z_CHEEK_R);
+    return s.petting && s.touching && stroke_place() != ST_BODY;
 }
 /* a tap on a cheek (flustered, shy), on the chin (chin up, glad) or in his side (ticklish: he jumps away); kind ones give a
    little fun now and then, and all of them wear thin like pokes (s.annoy): past that a plain poke takes over */
@@ -5747,13 +5759,13 @@ static void update(float dt)
                 laugh_step(dt);
             }
         }
-        else if (zone_at(s.fx, s.fy) == Z_CHIN) { /* under his chin (stroked: a tickle there is the branch above) */
+        else if (stroke_place() == ST_CHIN) { /* under his chin (stroked: a tickle there is the branch above) */
             if (s.chin_mood < 0) s.chin_mood = s.pet.love > 0.5f ? vary_to(PIP_BLISSFUL, PIP_KITTY, 0.35f) : PIP_BLISSFUL;
             if (s.chin_mood == PIP_KITTY) react(PIP_KITTY, 1.5f, "purrs");
             else react(s.pet_total > TOUCHED_S && s.pet.love > 0.6f ? PIP_TOUCHED : PIP_BLISSFUL, 1.0f, "chin rub");
             s.lean_pitch += (-0.14f - s.lean_pitch) * fminf(1, dt * 4);
         }
-        else if (zone_at(s.fx, s.fy) == Z_CHEEK_L || zone_at(s.fx, s.fy) == Z_CHEEK_R) { /* a cheek: he nestles into the hand */
+        else if (stroke_place() == ST_CHEEK) { /* a cheek: he nestles into the hand */
             if (s.cheek_mood < 0) {
                 static int last;
                 const answer_t a[] = {{PIP_BLISSFUL, 2, "cheek rub", 1.0f}, {PIP_FLUSTERED, s.pet.love > 0.5f ? 1.2f : 0.3f, "cheek rub", 1.0f},
@@ -5763,7 +5775,7 @@ static void update(float dt)
             react(s.pet_total > TOUCHED_S && s.pet.love > 0.6f ? PIP_TOUCHED : s.cheek_mood, 1.0f, "cheek rub");
             s.lean_roll += ((s.fx - SCR / 2) / (SCR / 2) * 0.3f - s.lean_roll) * fminf(1, dt * 4);
         }
-        else if (s.fy < HEAD_Y) { /* along the top of his head: he screws his eyes up and leans into the hand */
+        else if (stroke_place() == ST_HEAD) { /* along the top of his head: he screws his eyes up and leans into the hand */
             if (s.pat_mood < 0) {
                 static int last;
                 const answer_t a[] = {{PIP_CONTENT, 3, "head pat", 1.0f}, {PIP_DREAMY, 1.2f, "head pat", 1.0f},
@@ -6495,6 +6507,7 @@ static void touch_cb(lv_event_t *e)
         s.path = s.pet_total = s.finger_path = 0;
         s.chase_t = 0, s.chasing = s.chased = false;
         s.pat_mood = s.stroke_mood = s.cheek_mood = s.eye_hold_mood = s.long_mood = s.chin_mood = s.rest_mood = s.tickle_mood = -1;
+        s.stroke_at = -1;
         s.eye_pressed = s.eye_hold_cross = false;
         spiral_reset(s.fx, s.fy), sp.on = false;
         if (!flinch()) life_press(s.fx, s.fy); /* timid: a finger coming at him; playful, he may duck it */

@@ -301,7 +301,7 @@ glance, stares at something, a wink, zones out, shivers when chilled, coughs/sne
 New gestures: a tap right between the eyes is a boop (`boop`, `boop_face`: cross-eyed at his nose, then a snort
 `VOICE_SNORT`, or a giggle, or a sneeze; checked before an eye's tap slack); a finger drawn slowly down over the eyes
 (`life_swipe` -> `eyes_down`) puts a sleepy one to sleep (`PET_LULLED`: asleep, not bedded) or he pops them open; drawn
-up (`eyes_up`) wakes a sleeper, grumbling; a stroke above `HEAD_Y` is a head pat (he leans into it: `lean_roll`,
+up (`eyes_up`) wakes a sleeper, grumbling; a stroke above `HEAD_Y` is a head pat (a stroke keeps the first zone it reaches - head, chin, cheek - until the finger lifts, `stroke_place`: up and down across the line it flipped between the head pat's kitty and a plain stroke) (he leans into it: `lean_roll`,
 `lean_pitch`); a quick flick (< 0.3 s) is followed by his eyes; now and then (playful, sure of you) he ducks a finger
 coming at an eye (`dodged`) and laughs. A spiral drawn on him (`spiral_feed` in touch_cb, state `sp`: the finger sampled
 every `SPIRAL_STEP` px, the turn between segments one `atan2f` of cross/dot, each half turn's loop size its arc over its
