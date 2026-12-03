@@ -970,9 +970,18 @@ static int mood_tree(const pet_t *p, int tz_min, pet_why_t *why)
         {{PIP_SAD, 3}, {PIP_GLOOMY, 3}, {PIP_DESPONDENT, 2}, {PIP_LONELY, 1}, {PIP_TIRED, 1}, {PIP_CYNICAL, 1}},
     };
     /* the everyday faces of each palette: about a third of the slots (pet_tune.everyday) are one of these - seen every day */
-    static const pick_t daily[8][2] = {
-        {{PIP_ADORING, 1}, {PIP_SLY, 1}}, {{PIP_SLY, 1}, {PIP_BLISSFUL, 1}}, {{PIP_IMPATIENT, 2}, {PIP_WISTFUL, 1}}, {{PIP_WISTFUL, 1}, {PIP_LONELY, 0}},
-        {{PIP_BLISSFUL, 2}, {PIP_ADORING, 1}}, {{PIP_WISTFUL, 1}, {PIP_BLISSFUL, 1}}, {{PIP_WISTFUL, 2}, {PIP_IMPATIENT, 1}}, {{PIP_WISTFUL, 1}, {PIP_LONELY, 0}},
+    /* with the shades of the basic faces (Dec 2026: cheerful, serene, glum...), so the day's faces vary more */
+#define DAILY_N 6
+    static const pick_t daily[8][DAILY_N] = {
+        {{PIP_ADORING, 1}, {PIP_SLY, 1}, {PIP_CHEERFUL, 2}, {PIP_CHIPPER, 1}, {PIP_DELIGHTED, 1}, {PIP_INTRIGUED, 1}},
+        {{PIP_SLY, 1}, {PIP_BLISSFUL, 1}, {PIP_SMILEY, 2}, {PIP_SERENE, 1}, {PIP_ATTENTIVE, 1}, {PIP_INTRIGUED, 1}},
+        {{PIP_IMPATIENT, 2}, {PIP_WISTFUL, 1}, {PIP_GLUM, 1}, {PIP_INDIFFERENT, 1}, {PIP_PEERING, 1}, {PIP_LISTLESS, 1}},
+        {{PIP_WISTFUL, 1}, {PIP_GLUM, 2}, {PIP_TEARY, 1}, {PIP_GRUMPY, 1}, {PIP_ANXIOUS, 1}, {PIP_LONELY, 0}},
+        /* the evening */
+        {{PIP_BLISSFUL, 2}, {PIP_ADORING, 1}, {PIP_FOND, 2}, {PIP_SMILEY, 1}, {PIP_SERENE, 1}, {PIP_LAZY, 0}},
+        {{PIP_WISTFUL, 1}, {PIP_BLISSFUL, 1}, {PIP_SERENE, 2}, {PIP_LAZY, 1}, {PIP_FOND, 1}, {PIP_DROWSY, 1}},
+        {{PIP_WISTFUL, 2}, {PIP_IMPATIENT, 1}, {PIP_DROWSY, 1}, {PIP_LISTLESS, 1}, {PIP_INDIFFERENT, 1}, {PIP_LAZY, 1}},
+        {{PIP_WISTFUL, 1}, {PIP_GLUM, 2}, {PIP_TEARY, 1}, {PIP_DROWSY, 1}, {PIP_GRUMPY, 1}, {PIP_LONELY, 0}},
     };
     float v = pet_valence(p);
     int pal = pet_festive ? 0 : palette(v); /* the owner's birthday: a great day, whatever else */
@@ -981,10 +990,11 @@ static int mood_tree(const pet_t *p, int tz_min, pet_why_t *why)
     const pick_t *pool = pools[which];
     uint32_t h = slot_hash(p, slot);
     if (k->everyday > 0 && (h >> 9) % 1000 < (uint32_t)(340 * k->everyday)) { /* one of the day's everyday faces */
-        int d = daily[which][1].weight && (h >> 3) % (uint32_t)(daily[which][0].weight + daily[which][1].weight) >= daily[which][0].weight;
-        int before = slot == p->slot ? p->prev : p->cur, m = daily[which][d].mood;
-        if (m != before || !daily[which][1 - d].weight) return out(why, PET_WHY_POOL, which, v, hold, m == before ? pool[0].mood : m);
-        return out(why, PET_WHY_POOL, which, v, hold, daily[which][1 - d].mood);
+        const pick_t *dl = daily[which];
+        int d0 = pick(dl, DAILY_N, h >> 3), d = d0, before = slot == p->slot ? p->prev : p->cur;
+        for (int k = 1; k < DAILY_N && dl[d].mood == before; k++) /* never the same twice running: the next one there is */
+            if (dl[(d0 + k) % DAILY_N].weight) d = (d0 + k) % DAILY_N;
+        return out(why, PET_WHY_POOL, which, v, hold, dl[d].mood == before ? pool[0].mood : dl[d].mood);
     }
     int i = pick(pool, POOL_N, h), before = slot == p->slot ? p->prev : p->cur;
     if (pool[i].mood == before) i = (i + 1) % POOL_N;

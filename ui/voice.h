@@ -222,6 +222,68 @@ enum {
     VOICE_OHTREE,      /* newtree: a hum looking it over, then "o-oh!" as the star lights, and a ding */
     VOICE_HANGUP,      /* wreath: a whistle sliding down as it comes, a soft "tok" as it lands, bells as its lights come on (2 s) */
     VOICE_AAH,         /* wreath: "o?" up at it, "oo" following its swing, then an admiring "a-aah~" and a ding as it lights up */
+    /* the shades of the basic faces (Dec 2026, moods.h after PIP_GROGGY), two sounds each: soft sines only */
+    VOICE_SOFTHUM,     /* serene: a long low even "mmmm", the mouth shut */
+    VOICE_BREATHE,     /* serene: a slow breath sung in and out: "haa~ huu~" */
+    VOICE_LISTEN,      /* attentive: "m... hm?" closed-mouth, rising */
+    VOICE_UHHUH,       /* attentive: "u-hu", the second note up */
+    VOICE_TRALA,       /* cheerful: "tra-la-laa!" a skip up a major chord */
+    VOICE_HEYHEY,      /* cheerful: "hey-hey!" */
+    VOICE_PIPIPI,      /* chipper: "pi-pi-pi-pi-pii!" quick blips climbing */
+    VOICE_OPPA,        /* chipper: "op-pa!" two hops */
+    VOICE_HEHE,        /* smiley: a soft low "he-he, hm" */
+    VOICE_MMHI,        /* smiley: "mm-hi~" a hum opening into a bright note */
+    VOICE_OHWELL,      /* glum: "o-oh..." two notes falling */
+    VOICE_DROOP,       /* glum: three hummed notes sinking */
+    VOICE_QUIVER,      /* teary: "u-u-u" a high wavering whine */
+    VOICE_WOBBLE,      /* teary: a voice that breaks up and falls */
+    VOICE_GRUMBLE,     /* grumpy: a low rumbling "brr-mm" */
+    VOICE_MRRPH,       /* grumpy: "mr-rph" two short low grumbles */
+    VOICE_NUHUH,       /* stern: "nu-nu" two firm low notes */
+    VOICE_FIRM,        /* stern: a flat low "hm." */
+    VOICE_NODOFF,      /* drowsy: "mmm..." sliding down and fading, then a startled little "m?" */
+    VOICE_DOZY,        /* drowsy: a slow "a-ahm..." */
+    VOICE_MEEH,        /* lazy: a long lazy "meeeh" */
+    VOICE_YAWNLET,     /* lazy: a small yawn "a-a-ah" */
+    VOICE_ERP,         /* startled: a quick high "ip!" */
+    VOICE_WHA,         /* startled: "wha-?" */
+    VOICE_OHHO,        /* delighted: "o-ho!" */
+    VOICE_OOHLA,       /* delighted: "oooh!" rising, shimmering */
+    VOICE_HMMUP,       /* intrigued: "hmmm?" one long glide up */
+    VOICE_OOWHAT,      /* intrigued: "o? o?" */
+    VOICE_SQUINT,      /* peering: a narrow "nnn?" rising at the end */
+    VOICE_HMMSO,       /* peering: "hm... hm" */
+    VOICE_BLAH,        /* listless: a flat falling "bla-a" */
+    VOICE_HOHUM,       /* listless: "ho-hum" */
+    VOICE_WHATEVER,    /* indifferent: a short flat "m-meh" */
+    VOICE_SHRUG,       /* indifferent: "eh-eh" low and level */
+    VOICE_AWSOFT,      /* fond: a soft warm "a-aw" */
+    VOICE_WARMHUM,     /* fond: "mm~" rising and settling, warm vibrato */
+    VOICE_UMM,         /* timid: a small hesitant "u-um..." */
+    VOICE_PEEP,        /* timid: a tiny high "pi? pi?" */
+    VOICE_UHOH,        /* anxious: "uh-oh" */
+    VOICE_FRET,        /* anxious: a quick wavering "e-e-e-e" and a small falling "u" */
+    /* the teasing scenes (Dec 2026), two each */
+    VOICE_HEH,         /* smirk: a short low "heh" */
+    VOICE_HMHM,        /* smirk: an amused closed-mouth "hm-hm" */
+    VOICE_MIMIMI,      /* mocking: a quick high "mi-mi-mi-mi" */
+    VOICE_BLEH,        /* mocking: a wobbly "be-e-eh" */
+    VOICE_TINK,        /* catchme: a zip "pi" and a glint: ting (the wink) */
+    VOICE_GOOFY,       /* makefaces: a voice pulling faces: "ua-ui-ua-oi" sliding up and down */
+    VOICE_NYANYA,      /* nyanya: the teasing chant "nya-nya-nya-nya-nyaa" */
+    VOICE_NOTLISTEN,   /* nyanya: "la-la-la" not listening, quick and level */
+    VOICE_KNOWIT,      /* snooty: "a-hem" up, pleased with himself */
+    VOICE_OBVIOUSLY,   /* snooty: a long "nu-u-u" up and down: of course */
+    VOICE_TIPTOE,      /* catchme: quick tiptoe blips scampering off */
+    VOICE_POPFACE,     /* makefaces: "pop-pup-pip-poop": round blips of every pitch, one a face */
+    VOICE_GOTCHA,      /* gotcha: a bright "a-ha!" */
+    VOICE_BOOPY,       /* gotcha: "pip!" and a little giggle */
+    VOICE_COMEON,      /* taunting: "nu-ka?" two notes rising */
+    VOICE_DUDU,        /* taunting: a bouncy "du-du-du-DU" */
+    VOICE_WHOME,       /* innocent: "who? me?" two questions */
+    VOICE_INNOHUM,     /* innocent: an idle little tune hummed with the mouth shut, "mm-mm-mmm~", in his own low voice */
+    VOICE_HIHIHI,      /* sneaky: tiny held-in "hi-hi-hi" */
+    VOICE_HUSHGIGGLE,  /* sneaky: "mm-mm" held in, then a little giggle escapes */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

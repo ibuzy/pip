@@ -68,6 +68,17 @@ static const float level[VOICE_COUNT] = {
     [VOICE_BIRDIES] = 1.17f, [VOICE_KAPUT] = 0.94f, [VOICE_LOVESMENOT] = 0.92f, [VOICE_FADING] = 1.04f, [VOICE_SNIFFLE] = 1.03f,
     [VOICE_ACHOOLET] = 0.91f, [VOICE_POPFULL] = 1.0f, [VOICE_CHARGEDUP] = 1.0f, [VOICE_YANK] = 0.92f, [VOICE_NOTFULL] = 1.0f, [VOICE_POWERFAIL] = 0.95f, [VOICE_FEEBLE] = 1.1f, [VOICE_RETCH] = 1.22f,
     [VOICE_JINGLE] = 1.18f, [VOICE_OHTREE] = 1.0f, [VOICE_HANGUP] = 1.24f, [VOICE_AAH] = 1.0f,
+    [VOICE_SOFTHUM] = 1.04f, [VOICE_BREATHE] = 0.96f, [VOICE_LISTEN] = 0.96f, [VOICE_UHHUH] = 0.95f, [VOICE_TRALA] = 0.90f, [VOICE_HEYHEY] = 0.89f,
+    [VOICE_PIPIPI] = 0.95f, [VOICE_OPPA] = 0.92f, [VOICE_HEHE] = 0.96f, [VOICE_MMHI] = 0.93f, [VOICE_OHWELL] = 0.97f, [VOICE_DROOP] = 1.08f,
+    [VOICE_QUIVER] = 0.91f, [VOICE_WOBBLE] = 0.91f, [VOICE_GRUMBLE] = 1.41f, [VOICE_MRRPH] = 1.33f, [VOICE_NUHUH] = 1.06f, [VOICE_FIRM] = 1.06f,
+    [VOICE_NODOFF] = 1.04f, [VOICE_DOZY] = 0.97f, [VOICE_MEEH] = 0.96f, [VOICE_YAWNLET] = 0.92f, [VOICE_ERP] = 0.94f, [VOICE_WHA] = 0.91f,
+    [VOICE_OHHO] = 0.91f, [VOICE_OOHLA] = 0.89f, [VOICE_HMMUP] = 0.95f, [VOICE_OOWHAT] = 0.92f, [VOICE_SQUINT] = 0.99f, [VOICE_HMMSO] = 1.03f,
+    [VOICE_BLAH] = 1.01f, [VOICE_HOHUM] = 0.99f, [VOICE_WHATEVER] = 1.02f, [VOICE_SHRUG] = 1.02f, [VOICE_AWSOFT] = 0.92f, [VOICE_WARMHUM] = 0.95f,
+    [VOICE_UMM] = 0.97f, [VOICE_PEEP] = 0.90f, [VOICE_UHOH] = 0.96f, [VOICE_FRET] = 0.96f,
+    [VOICE_HEH] = 0.96f, [VOICE_HMHM] = 0.98f, [VOICE_MIMIMI] = 0.98f, [VOICE_BLEH] = 0.92f, [VOICE_TINK] = 1.21f, [VOICE_GOOFY] = 0.93f,
+    [VOICE_NYANYA] = 0.93f, [VOICE_NOTLISTEN] = 0.92f, [VOICE_KNOWIT] = 0.94f, [VOICE_OBVIOUSLY] = 0.94f, [VOICE_TIPTOE] = 0.96f, [VOICE_POPFACE] = 1.03f,
+    [VOICE_GOTCHA] = 0.90f, [VOICE_BOOPY] = 0.94f, [VOICE_COMEON] = 0.93f, [VOICE_DUDU] = 0.95f, [VOICE_WHOME] = 0.92f, [VOICE_INNOHUM] = 0.98f,
+    [VOICE_HIHIHI] = 1.03f, [VOICE_HUSHGIGGLE] = 0.99f,
 };
 /* the babble's kinds to the same loudness (voice_test measures them over the whole range of valence and arousal); a
    rough grumble loses some to its flutter, made up by its own factor in compose */
@@ -1492,7 +1503,277 @@ static void compose(phrase_t *p, int sound)
         add(p, (syl_t){.f0 = base * 1.1f, .f1 = base * 1.25f, .dur = .1f, .gap = .03f, .bright = 2.6f, .open = 2});
         add(p, (syl_t){.f0 = base * 1.5f, .f1 = base * 1.2f, .dur = .52f, .gap = .02f, .vib_rate = 6, .vib_depth = .035f, .bright = 2.6f, .open = 2.2f, .noise = .04f});
         add(p, (syl_t){.f0 = 1568, .f1 = 1571, .dur = .26f, .vib_rate = 6, .vib_depth = .01f, .bright = 1.6f, .open = 1.25f, .amp = .6f});
-        break;    case VOICE_BABBLE: babble(p, base, v.bb_kind, v.bb_v, v.bb_a); break;
+        break;
+    /* the shades of the basic faces: plain soft syllables, a breath at most */
+#define SY(...) add(p, (syl_t){__VA_ARGS__})
+    case VOICE_SOFTHUM: /* "mmmm": the mouth shut, a slow vibrato */
+        SY(.f0 = base * .7f, .f1 = base * .72f, .dur = .55f, .gap = .05f, .vib_rate = 4.5f, .vib_depth = .018f, .bright = 1.4f, .open = 1.15f);
+        SY(.f0 = base * .72f, .f1 = base * .64f, .dur = .6f, .vib_rate = 4, .vib_depth = .02f, .bright = 1.4f, .open = 1.1f);
+        break;
+    case VOICE_BREATHE: /* "haa~ huu~" */
+        SY(.f0 = base * .8f, .f1 = base * .95f, .dur = .5f, .gap = .12f, .vib_rate = 3, .vib_depth = .01f, .bright = 1.8f, .open = 1.4f, .noise = .04f);
+        SY(.f0 = base * .92f, .f1 = base * .7f, .dur = .7f, .vib_rate = 3, .vib_depth = .015f, .bright = 1.6f, .open = 1.3f, .noise = .04f);
+        break;
+    case VOICE_LISTEN: /* "m... hm?" */
+        SY(.f0 = base * .9f, .f1 = base * .88f, .dur = .1f, .gap = .06f, .bright = 1.4f, .open = 1.1f);
+        SY(.f0 = base * .85f, .f1 = base * 1.18f, .dur = .24f, .vib_rate = 7, .vib_depth = .015f, .bright = 1.5f, .open = 1.2f);
+        break;
+    case VOICE_UHHUH: /* "u-hu" */
+        SY(.f0 = base * .85f, .f1 = base * .82f, .dur = .14f, .gap = .07f, .bright = 1.8f, .open = 1.3f);
+        SY(.f0 = base * 1.0f, .f1 = base * 1.12f, .dur = .2f, .bright = 2, .open = 1.5f);
+        break;
+    case VOICE_TRALA: { /* "tra-la-laa!" up a major chord */
+        static const float n[3] = {0, 4, 7};
+        for (int i = 0; i < 3; i++)
+            SY(.f0 = base * semi(n[i]), .f1 = base * semi(n[i] + (i == 2 ? 1.5f : .5f)), .dur = i == 2 ? .2f : .1f, .gap = .05f,
+               .vib_rate = i == 2 ? 8 : 0, .vib_depth = .02f, .bright = 3, .open = 1.9f);
+        break;
+    }
+    case VOICE_HEYHEY: /* "hey-hey!" */
+        SY(.f0 = base * 1.2f, .f1 = base * 1.45f, .dur = .12f, .gap = .08f, .bright = 3, .open = 2);
+        SY(.f0 = base * 1.35f, .f1 = base * 1.6f, .dur = .18f, .vib_rate = 8, .vib_depth = .02f, .bright = 3, .open = 2);
+        break;
+    case VOICE_PIPIPI: { /* quick blips climbing */
+        static const float n[5] = {0, 2, 4, 7, 12};
+        for (int i = 0; i < 5; i++)
+            SY(.f0 = base * 1.3f * semi(n[i]), .f1 = base * 1.3f * semi(n[i] + 1), .dur = i == 4 ? .09f : .05f, .gap = .035f, .bright = 2.6f, .open = 1.6f);
+        break;
+    }
+    case VOICE_OPPA: /* "op-pa!" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.3f, .dur = .09f, .gap = .1f, .bright = 2.6f, .open = 2);
+        SY(.f0 = base * 1.5f, .f1 = base * 1.25f, .dur = .16f, .vib_rate = 9, .vib_depth = .02f, .bright = 3, .open = 2);
+        break;
+    case VOICE_HEHE: /* a soft low "he-he, hm" */
+        SY(.f0 = base * .95f, .f1 = base * 1.05f, .dur = .07f, .gap = .06f, .bright = 2.2f, .open = 1.6f, .noise = .03f);
+        SY(.f0 = base * .9f, .f1 = base * 1.0f, .dur = .07f, .gap = .1f, .bright = 2.2f, .open = 1.6f, .noise = .03f);
+        SY(.f0 = base * .9f, .f1 = base * .85f, .dur = .16f, .bright = 1.5f, .open = 1.15f);
+        break;
+    case VOICE_MMHI: /* "mm-hi~" */
+        SY(.f0 = base * .8f, .f1 = base * .9f, .dur = .22f, .gap = .03f, .bright = 1.4f, .open = 1.15f);
+        SY(.f0 = base * 1.2f, .f1 = base * 1.45f, .dur = .26f, .vib_rate = 8, .vib_depth = .025f, .bright = 2.6f, .open = 1.9f);
+        break;
+    case VOICE_OHWELL: /* "o-oh..." */
+        SY(.f0 = base * .9f, .f1 = base * .85f, .dur = .2f, .gap = .06f, .bright = 2, .open = 1.4f);
+        SY(.f0 = base * .78f, .f1 = base * .6f, .dur = .45f, .vib_rate = 5, .vib_depth = .03f, .bright = 1.9f, .open = 1.3f, .noise = .02f);
+        break;
+    case VOICE_DROOP: { /* three hummed notes sinking */
+        static const float n[3] = {0, -2, -5};
+        for (int i = 0; i < 3; i++)
+            SY(.f0 = base * .75f * semi(n[i]), .f1 = base * .75f * semi(n[i] - (i == 2 ? 2 : .4f)), .dur = i == 2 ? .42f : .22f, .gap = .08f,
+               .vib_rate = 4, .vib_depth = .02f, .bright = 1.5f, .open = 1.15f);
+        break;
+    }
+    case VOICE_QUIVER: /* "u-u-u": high, wavering */
+        SY(.f0 = base * 1.15f, .f1 = base * 1.0f, .dur = .5f, .gap = .05f, .vib_rate = 7, .vib_depth = .06f, .bright = 2, .open = 1.4f, .noise = .03f);
+        SY(.f0 = base * 1.05f, .f1 = base * .9f, .dur = .35f, .vib_rate = 7, .vib_depth = .07f, .bright = 2, .open = 1.35f, .noise = .03f);
+        break;
+    case VOICE_WOBBLE: /* the voice breaks up, then falls */
+        SY(.f0 = base * .9f, .f1 = base * 1.3f, .dur = .18f, .gap = .04f, .bright = 2.2f, .open = 1.6f);
+        SY(.f0 = base * 1.25f, .f1 = base * .8f, .dur = .5f, .vib_rate = 6, .vib_depth = .05f, .bright = 2, .open = 1.4f, .noise = .03f);
+        break;
+    case VOICE_GRUMBLE: /* "brr-mm": a rumble, not a buzz */
+        SY(.f0 = base * .55f, .f1 = base * .5f, .dur = .3f, .gap = .05f, .rough = .5f, .bright = 2.6f, .open = 1.3f, .amp = .9f);
+        SY(.f0 = base * .5f, .f1 = base * .42f, .dur = .3f, .rough = .3f, .bright = 2, .open = 1.15f);
+        break;
+    case VOICE_MRRPH:
+        SY(.f0 = base * .6f, .f1 = base * .55f, .dur = .12f, .gap = .06f, .rough = .45f, .bright = 2.8f, .open = 1.4f);
+        SY(.f0 = base * .62f, .f1 = base * .5f, .dur = .2f, .rough = .45f, .bright = 2.8f, .open = 1.4f);
+        break;
+    case VOICE_NUHUH: /* "nu-nu", level and firm */
+        SY(.f0 = base * .68f, .f1 = base * .68f, .dur = .12f, .gap = .08f, .bright = 2.2f, .open = 1.4f);
+        SY(.f0 = base * .6f, .f1 = base * .58f, .dur = .2f, .bright = 2.2f, .open = 1.4f);
+        break;
+    case VOICE_FIRM: /* "hm." */
+        SY(.f0 = base * .64f, .f1 = base * .6f, .dur = .3f, .bright = 1.5f, .open = 1.15f);
+        break;
+    case VOICE_NODOFF: /* "mmm..." sinking away, then "m?" he catches himself */
+        SY(.f0 = base * .8f, .f1 = base * .55f, .dur = .8f, .gap = .25f, .vib_rate = 3.5f, .vib_depth = .025f, .bright = 1.5f, .open = 1.15f, .amp = .9f);
+        SY(.f0 = base * .9f, .f1 = base * 1.15f, .dur = .12f, .bright = 2, .open = 1.5f);
+        break;
+    case VOICE_DOZY: /* "a-ahm..." */
+        SY(.f0 = base * .75f, .f1 = base * .9f, .dur = .3f, .gap = .02f, .bright = 2, .open = 1.6f, .noise = .03f);
+        SY(.f0 = base * .88f, .f1 = base * .6f, .dur = .55f, .vib_rate = 4, .vib_depth = .02f, .bright = 1.6f, .open = 1.2f);
+        break;
+    case VOICE_MEEH: /* "meeeh", stretched */
+        SY(.f0 = base * .8f, .f1 = base * .72f, .dur = .7f, .vib_rate = 3, .vib_depth = .03f, .bright = 2.3f, .open = 1.7f);
+        break;
+    case VOICE_YAWNLET: /* a small yawn */
+        SY(.f0 = base * .9f, .f1 = base * 1.15f, .dur = .3f, .bright = 2, .open = 2.1f, .noise = .03f);
+        SY(.f0 = base * 1.1f, .f1 = base * .7f, .dur = .4f, .bright = 2, .open = 1.8f, .noise = .03f);
+        break;
+    case VOICE_ERP: /* "ip!" */
+        SY(.f0 = base * 1.5f, .f1 = base * 2.1f, .dur = .07f, .gap = .01f, .bright = 2.6f, .open = 1.8f);
+        SY(.f0 = base * 1.95f, .f1 = base * 1.8f, .dur = .06f, .bright = 2.4f, .open = 1.6f);
+        break;
+    case VOICE_WHA: /* "wha-?" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.4f, .dur = .1f, .gap = .03f, .bright = 2.8f, .open = 2);
+        SY(.f0 = base * 1.5f, .f1 = base * 1.9f, .dur = .14f, .bright = 2.6f, .open = 1.8f);
+        break;
+    case VOICE_OHHO: /* "o-ho!" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.1f, .dur = .14f, .gap = .05f, .bright = 2.4f, .open = 1.9f);
+        SY(.f0 = base * 1.3f, .f1 = base * 1.6f, .dur = .22f, .vib_rate = 8, .vib_depth = .02f, .bright = 2.6f, .open = 2);
+        break;
+    case VOICE_OOHLA: /* "oooh!" rising, a shimmer on it */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.6f, .dur = .45f, .vib_rate = 9, .vib_depth = .035f, .bright = 2.2f, .open = 1.8f);
+        break;
+    case VOICE_HMMUP: /* "hmmm?" */
+        SY(.f0 = base * .75f, .f1 = base * 1.25f, .dur = .55f, .vib_rate = 5, .vib_depth = .015f, .bright = 1.5f, .open = 1.2f);
+        break;
+    case VOICE_OOWHAT: /* "o? o?" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.25f, .dur = .12f, .gap = .12f, .bright = 2.4f, .open = 1.8f);
+        SY(.f0 = base * 1.1f, .f1 = base * 1.4f, .dur = .15f, .bright = 2.4f, .open = 1.8f);
+        break;
+    case VOICE_SQUINT: /* "nnn?" */
+        SY(.f0 = base * .85f, .f1 = base * .88f, .dur = .35f, .bright = 1.3f, .open = 1.1f);
+        SY(.f0 = base * .88f, .f1 = base * 1.1f, .dur = .15f, .bright = 1.4f, .open = 1.15f);
+        break;
+    case VOICE_HMMSO: /* "hm... hm" */
+        SY(.f0 = base * .75f, .f1 = base * .72f, .dur = .16f, .gap = .25f, .bright = 1.5f, .open = 1.15f);
+        SY(.f0 = base * .78f, .f1 = base * .7f, .dur = .2f, .bright = 1.5f, .open = 1.15f);
+        break;
+    case VOICE_BLAH: /* "bla-a" */
+        SY(.f0 = base * .75f, .f1 = base * .72f, .dur = .1f, .gap = .02f, .bright = 2.4f, .open = 1.8f);
+        SY(.f0 = base * .72f, .f1 = base * .6f, .dur = .45f, .bright = 2.2f, .open = 1.6f);
+        break;
+    case VOICE_HOHUM: /* "ho-hum" */
+        SY(.f0 = base * .85f, .f1 = base * .82f, .dur = .2f, .gap = .06f, .bright = 2.2f, .open = 1.7f);
+        SY(.f0 = base * .7f, .f1 = base * .66f, .dur = .35f, .bright = 1.5f, .open = 1.15f);
+        break;
+    case VOICE_WHATEVER: /* "m-meh" */
+        SY(.f0 = base * .72f, .f1 = base * .72f, .dur = .07f, .gap = .03f, .bright = 1.4f, .open = 1.1f);
+        SY(.f0 = base * .74f, .f1 = base * .68f, .dur = .25f, .bright = 2.3f, .open = 1.6f);
+        break;
+    case VOICE_SHRUG: /* "eh-eh" */
+        SY(.f0 = base * .8f, .f1 = base * .78f, .dur = .12f, .gap = .08f, .bright = 2.2f, .open = 1.6f);
+        SY(.f0 = base * .7f, .f1 = base * .66f, .dur = .16f, .bright = 2.2f, .open = 1.6f);
+        break;
+    case VOICE_AWSOFT: /* "a-aw" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.15f, .dur = .14f, .gap = .03f, .bright = 2, .open = 1.6f, .noise = .03f);
+        SY(.f0 = base * 1.15f, .f1 = base * .95f, .dur = .5f, .vib_rate = 6, .vib_depth = .03f, .bright = 2, .open = 1.5f, .noise = .03f);
+        break;
+    case VOICE_WARMHUM: /* "mm~" */
+        SY(.f0 = base * .8f, .f1 = base * 1.0f, .dur = .35f, .vib_rate = 5, .vib_depth = .025f, .bright = 1.5f, .open = 1.2f);
+        SY(.f0 = base * 1.0f, .f1 = base * .82f, .dur = .45f, .vib_rate = 5, .vib_depth = .03f, .bright = 1.5f, .open = 1.2f);
+        break;
+    case VOICE_UMM: /* "u-um..." */
+        SY(.f0 = base * .9f, .f1 = base * .88f, .dur = .1f, .gap = .1f, .bright = 1.8f, .open = 1.3f, .amp = .9f);
+        SY(.f0 = base * .88f, .f1 = base * .8f, .dur = .4f, .vib_rate = 5, .vib_depth = .02f, .bright = 1.5f, .open = 1.15f);
+        break;
+    case VOICE_PEEP: /* "pi? pi?" */
+        SY(.f0 = base * 1.6f, .f1 = base * 1.9f, .dur = .07f, .gap = .1f, .bright = 2.4f, .open = 1.6f);
+        SY(.f0 = base * 1.7f, .f1 = base * 2.05f, .dur = .07f, .bright = 2.4f, .open = 1.6f);
+        break;
+    case VOICE_UHOH: /* "uh-oh" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.05f, .dur = .16f, .gap = .08f, .bright = 2.2f, .open = 1.7f);
+        SY(.f0 = base * .8f, .f1 = base * .72f, .dur = .3f, .vib_rate = 6, .vib_depth = .02f, .bright = 2.2f, .open = 1.6f);
+        break;
+    case VOICE_FRET: /* "e-e-e-e" and a small "u" */
+        for (int i = 0; i < 4; i++)
+            SY(.f0 = base * 1.2f * semi(i % 2 ? -1 : 0), .f1 = base * 1.2f * semi(i % 2 ? -.5f : .5f), .dur = .06f, .gap = .05f, .vib_rate = 12,
+               .vib_depth = .03f, .bright = 2.4f, .open = 1.6f);
+        SY(.f0 = base * 1.0f, .f1 = base * .82f, .dur = .2f, .bright = 2, .open = 1.4f);
+        break;
+    /* the teasing scenes */
+    case VOICE_HEH: /* "heh" */
+        SY(.f0 = base * .85f, .f1 = base * 1.0f, .dur = .08f, .gap = .02f, .bright = 2.2f, .open = 1.6f, .noise = .03f);
+        SY(.f0 = base * .95f, .f1 = base * .8f, .dur = .12f, .bright = 1.6f, .open = 1.2f);
+        break;
+    case VOICE_HMHM: /* "hm-hm", amused */
+        SY(.f0 = base * .8f, .f1 = base * .95f, .dur = .1f, .gap = .07f, .bright = 1.4f, .open = 1.15f);
+        SY(.f0 = base * .9f, .f1 = base * 1.02f, .dur = .14f, .bright = 1.4f, .open = 1.15f);
+        break;
+    case VOICE_MIMIMI: /* "mi-mi-mi-mi", quick, high, a little nasal */
+        for (int i = 0; i < 5; i++)
+            SY(.f0 = base * 1.5f * semi(i % 2 ? 1 : 0), .f1 = base * 1.5f * semi(i % 2 ? 1.5f : .5f), .dur = .06f, .gap = .04f, .bright = 1.8f, .open = 1.3f);
+        break;
+    case VOICE_BLEH: /* "be-e-eh", wobbly */
+        SY(.f0 = base * 1.0f, .f1 = base * .9f, .dur = .5f, .vib_rate = 11, .vib_depth = .05f, .bright = 2.4f, .open = 1.7f);
+        break;
+    case VOICE_TINK: /* "pi" and a glint */
+        SY(.f0 = base * 1.4f, .f1 = base * 1.6f, .dur = .07f, .gap = .05f, .bright = 2.4f, .open = 1.6f);
+        SY(.f0 = 2093, .f1 = 2097, .dur = .25f, .vib_rate = 6, .vib_depth = .01f, .bright = 1.6f, .open = 1.25f, .amp = .7f);
+        break;
+    case VOICE_GOOFY: { /* "ua-ui-ua-oi": sliding up and down, each a face */
+        static const float a[4] = {.8f, 1.3f, .9f, 1.5f}, b[4] = {1.25f, .85f, 1.4f, 1.0f};
+        for (int i = 0; i < 4; i++)
+            SY(.f0 = base * a[i], .f1 = base * b[i], .dur = .14f, .gap = .05f, .vib_rate = 9, .vib_depth = .03f, .bright = 2.4f, .open = 1.9f);
+        break;
+    }
+    case VOICE_NYANYA: { /* the teasing chant: G E A G E */
+        static const float n[5] = {7, 4, 9, 7, 4};
+        for (int i = 0; i < 5; i++)
+            SY(.f0 = base * semi(n[i] - 5), .f1 = base * semi(n[i] - 5), .dur = i == 4 ? .26f : i == 1 ? .1f : .14f, .gap = .04f,
+               .vib_rate = i == 4 ? 7 : 0, .vib_depth = .02f, .bright = 2.6f, .open = 1.9f);
+        break;
+    }
+    case VOICE_NOTLISTEN: /* "la-la-la-la", level, quick */
+        for (int i = 0; i < 4; i++)
+            SY(.f0 = base * 1.2f, .f1 = base * 1.22f, .dur = .08f, .gap = .05f, .bright = 2.8f, .open = 2);
+        SY(.f0 = base * 1.2f, .f1 = base * 1.35f, .dur = .14f, .bright = 2.8f, .open = 2);
+        break;
+    case VOICE_KNOWIT: /* "a-hem" */
+        SY(.f0 = base * .85f, .f1 = base * .95f, .dur = .1f, .gap = .04f, .bright = 2.2f, .open = 1.7f);
+        SY(.f0 = base * 1.0f, .f1 = base * 1.2f, .dur = .22f, .bright = 1.5f, .open = 1.2f);
+        break;
+    case VOICE_OBVIOUSLY: /* "nu-u-u" up and down */
+        SY(.f0 = base * .8f, .f1 = base * 1.1f, .dur = .3f, .gap = .0f, .bright = 1.8f, .open = 1.4f);
+        SY(.f0 = base * 1.1f, .f1 = base * .78f, .dur = .45f, .vib_rate = 5, .vib_depth = .02f, .bright = 1.8f, .open = 1.4f);
+        break;
+    case VOICE_TIPTOE: { /* scampering off on tiptoe */
+        static const float n[6] = {0, 3, 5, 7, 10, 12};
+        for (int i = 0; i < 6; i++)
+            SY(.f0 = base * semi(n[i]), .f1 = base * semi(n[i] + .5f), .dur = .045f, .gap = .055f, .bright = 1.8f, .open = 1.3f);
+        break;
+    }
+    case VOICE_POPFACE: { /* round blips of every pitch */
+        static const float n[5] = {0, -5, 7, -3, 12};
+        for (int i = 0; i < 5; i++)
+            SY(.f0 = base * semi(n[i]) * .9f, .f1 = base * semi(n[i] + 2) * .9f, .dur = .06f, .gap = .1f, .bright = 1.8f, .open = 1.5f);
+        break;
+    }
+    case VOICE_GOTCHA: /* "a-ha!" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.05f, .dur = .1f, .gap = .04f, .bright = 2.6f, .open = 2);
+        SY(.f0 = base * 1.35f, .f1 = base * 1.6f, .dur = .2f, .vib_rate = 8, .vib_depth = .02f, .bright = 3, .open = 2.1f);
+        break;
+    case VOICE_BOOPY: /* "pip!" and a giggle */
+        SY(.f0 = base * 1.6f, .f1 = base * 2.0f, .dur = .07f, .gap = .08f, .bright = 2.5f, .open = 1.6f);
+        for (int i = 0; i < 3; i++)
+            SY(.f0 = base * (1.6f - i * .08f), .f1 = base * (1.75f - i * .08f), .dur = .05f, .gap = .035f, .bright = 2.6f, .open = 1.8f, .noise = .03f);
+        break;
+    case VOICE_COMEON: /* "nu-ka?" */
+        SY(.f0 = base * .85f, .f1 = base * .9f, .dur = .12f, .gap = .05f, .bright = 2, .open = 1.5f);
+        SY(.f0 = base * 1.0f, .f1 = base * 1.3f, .dur = .18f, .bright = 2.6f, .open = 1.9f);
+        break;
+    case VOICE_DUDU: { /* "du-du-du-DU" */
+        static const float n[4] = {0, 0, 3, 7};
+        for (int i = 0; i < 4; i++)
+            SY(.f0 = base * .8f * semi(n[i]), .f1 = base * .8f * semi(n[i] + (i == 3 ? 1 : 0)), .dur = i == 3 ? .2f : .08f, .gap = .07f,
+               .bright = 2, .open = 1.5f);
+        break;
+    }
+    case VOICE_WHOME: /* "who? me?" */
+        SY(.f0 = base * 1.0f, .f1 = base * 1.25f, .dur = .14f, .gap = .14f, .bright = 2, .open = 1.5f);
+        SY(.f0 = base * 1.15f, .f1 = base * 1.5f, .dur = .16f, .vib_rate = 7, .vib_depth = .02f, .bright = 2.4f, .open = 1.7f);
+        break;
+    case VOICE_INNOHUM: { /* not me: an idle hum, mouth shut, low and soft (a high whistle here grated) - "mm-mm, mm-mm-mmm~" */
+        static const float n[5] = {0, 4, 2, 5, 4};
+        for (int i = 0; i < 5; i++)
+            SY(.f0 = base * .78f * semi(n[i]), .f1 = base * .78f * semi(n[i] + (i == 4 ? -1.5f : .3f)), .dur = i == 4 ? .4f : .16f, .gap = .05f,
+               .vib_rate = 5, .vib_depth = i == 4 ? .025f : .012f, .bright = 1.4f, .open = 1.15f);
+        break;
+    }
+    case VOICE_HIHIHI: /* tiny held-in "hi-hi-hi" */
+        for (int i = 0; i < 4; i++)
+            SY(.f0 = base * (1.7f - i * .05f), .f1 = base * (1.8f - i * .05f), .dur = .04f, .gap = .06f, .bright = 1.6f, .open = 1.2f, .noise = .03f);
+        break;
+    case VOICE_HUSHGIGGLE: /* "mm-mm" held in, then it escapes */
+        SY(.f0 = base * .9f, .f1 = base * 1.0f, .dur = .12f, .gap = .06f, .bright = 1.3f, .open = 1.1f);
+        SY(.f0 = base * .95f, .f1 = base * 1.05f, .dur = .12f, .gap = .1f, .bright = 1.3f, .open = 1.1f);
+        for (int i = 0; i < 3; i++)
+            SY(.f0 = base * (1.7f - i * .1f), .f1 = base * (1.85f - i * .1f), .dur = .05f, .gap = .04f, .bright = 2.6f, .open = 1.8f, .noise = .03f);
+        break;
+#undef SY
+    case VOICE_BABBLE: babble(p, base, v.bb_kind, v.bb_v, v.bb_a); break;
     }
     /* how he sounds just now (voice_tone): his own sounds only - the interface's, the tunes and the drums keep theirs */
     bool fixed = sound == VOICE_TICK || sound == VOICE_TOCK || sound == VOICE_ALARM || sound == VOICE_RING || sound == VOICE_BIRTHDAY ||
@@ -1616,7 +1897,13 @@ const char *voice_name(int sound)
                                                    "cracked", "letgo", "kettle", "grrmph", "smoulder", "roarlet", "hmff", "nyeh", "teeth",
                                                    "booo", "emptywind", "meh", "powerdown", "lowbeep", "rumble", "nocookie", "birdies", "kaput",
                                                    "lovesmenot", "fading", "sniffle", "achoolet", "popfull", "chargedup", "yank", "notfull", "powerfail", "feeble", "retch",
-                                                   "jingle", "ohtree", "hangup", "aah", "babble"};
+                                                   "jingle", "ohtree", "hangup", "aah",
+                                                   "softhum", "breathe", "listen", "uhhuh", "trala", "heyhey", "pipipi", "oppa", "hehe", "mmhi",
+                                                   "ohwell", "droop", "quiver", "wobble", "grumble", "mrrph", "nuhuh", "firm", "nodoff", "dozy",
+                                                   "meeh", "yawnlet", "erp", "wha", "ohho", "oohla", "hmmup", "oowhat", "squint", "hmmso",
+                                                   "blah", "hohum", "whatever", "shrug", "awsoft", "warmhum", "umm", "peep", "uhoh", "fret",
+                                                   "heh", "hmhm", "mimimi", "bleh", "tink", "goofy", "nyanya", "notlisten", "knowit", "obviously",
+                                                   "tiptoe", "popface", "gotcha", "boopy", "comeon", "dudu", "whome", "innohum", "hihihi", "hushgiggle", "babble"};
     return sound >= 0 && sound < VOICE_COUNT ? names[sound] : "";
 }
 

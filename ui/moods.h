@@ -53,6 +53,28 @@ enum {
     PIP_DEFLATED,   /* you beat him: the eyes shrink and droop like a let-down balloon */
     PIP_SPARKLING,  /* scrubbed clean: shining eyes, a fresh pale tint */
     PIP_GROGGY,     /* woken by you: one eye still shut, swaying, unfocused */
+    /* shades of the most basic faces (Dec 2026, for the everyday): springs, tints and the renderer's features only, like
+       the everyday faces; two sounds of their own each. Kept before the scenes (everything from PIP_STARSTRUCK is a scene) */
+    PIP_SERENE,     /* neutral, at peace: soft lids, a faint smile, slow blinks, the head drifting a little */
+    PIP_ATTENTIVE,  /* neutral, listening: open, round, on you, the head a little to one side, hardly a glance away */
+    PIP_CHEERFUL,   /* happy, sunny: smiling eyes looking up, quick glances, a bouncy little nod */
+    PIP_CHIPPER,    /* happy, full of beans: wide open with a shine, quick looks all round, a wink */
+    PIP_SMILEY,     /* content, smiling at you: soft arcs, a slight blush, a slow nod */
+    PIP_GLUM,       /* sad, a little: lids down at the outer corners, looking down and aside, slow */
+    PIP_TEARY,      /* sad, about to cry: brimming eyes with a shine, the brows up in the middle, a quiver */
+    PIP_GRUMPY,     /* angry, grumbling: heavy flat lids, looking aside, slow, a pale grey-pink */
+    PIP_STERN,      /* angry, firm: level narrowed eyes straight at you, still, no blinking */
+    PIP_DROWSY,     /* sleepy, nodding off: heavy lids, the head sinking and coming up, slow blinks */
+    PIP_LAZY,       /* sleepy, lounging: half shut, the head lolling over, looking aside, unhurried */
+    PIP_STARTLED,   /* surprised, a jolt: wide, small pupils, a quick blink and a shiver */
+    PIP_DELIGHTED,  /* surprised and glad: big round eyes, a smile under them, a shine, looking up */
+    PIP_INTRIGUED,  /* curious, hooked: one eye wide, the other narrowed, leaning in, looking up and over */
+    PIP_PEERING,    /* curious, peering: squinting hard at something close, the pupils in a little */
+    PIP_LISTLESS,   /* bored, limp: half lids, unfocused, swaying, almost no blinking */
+    PIP_INDIFFERENT, /* bored, couldn't care less: flat lids, looking past you, still */
+    PIP_FOND,       /* love, gentle: half-shut smiling eyes on you, a warm blush, swaying slowly */
+    PIP_TIMID,      /* shy and scared: small eyes looking up from below, glancing away, a little shrinking */
+    PIP_ANXIOUS,    /* scared, worried: brows up, eyes flicking side to side, a faint tremble */
     /* little scenes with pictures round his eyes (ui/sprite.c: hearts, stars, notes... each a small ready-made A8 picture),
        played by pip.c show_face; kind faces all, two sounds of their own each. At most 254 moods: pet_t keeps them in bytes */
     PIP_STARSTRUCK, /* gold stars for pupils, sparks round them */
@@ -125,5 +147,16 @@ enum {
     PIP_NEWTREE,    /* a little fir below him, its lights running, snow falling; the star on top lights - wow - and he beams */
     PIP_WREATH,     /* a Christmas wreath with a red bow comes down on a ribbon, swinging, his eyes after it; it settles, its
                        lights come on - wow - and he sways with it, beaming, snow falling */
+    /* teasing scenes (Dec 2026; show_face: springs, the scene offsets and a few ready sprites, no new per-pixel work) */
+    PIP_NYANYA,     /* "nya-nya-nya-nya-nyaa!": the head waggling to the chant, the eyes squeezing in turn, a hop at the end */
+    PIP_CATCHME,    /* "can't catch me!": both eyes zip to one edge, peek back with a wink, zip to the other, back with a laugh */
+    PIP_INNOCENT,   /* "wasn't me": big round eyes up and away, humming to himself (notes float up) - a quick sly glance at you - innocent again */
+    PIP_SMIRK,      /* a slow lopsided smirk: one eye narrows, the other waggles its brow twice, a glint */
+    PIP_MOCKING,    /* copies you "mi-mi-mi": crossed eyes swapping sizes, bobbing - then a pop and a cheeky wink */
+    PIP_GOTCHA,     /* sneaks low looking about... and pops up big right at you - "gotcha!" - sparks, a laugh */
+    PIP_SNOOTY,     /* nose in the air, turned away, half shut; a glance back over his shoulder with one eye - and away again */
+    PIP_TAUNTING,   /* "come on then!": bouncing like a boxer from side to side, grinning, then beckoning with two winks */
+    PIP_SNEAKY,     /* a giggle held in: shaking, swelling, blushing, bubbles escaping - then it bursts out with tears */
+    PIP_MAKEFACES,  /* pulls faces: flat, tall, odd sizes, crossed, one up one down - each with a boing - and a grin */
     PIP_MOOD_COUNT
 };

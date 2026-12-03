@@ -227,9 +227,11 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .cross = .65f, .look_rate = .05f, .look_amp = .05f, .tremble = .6f, .blink = .2f},  /* squeezed to his nose, crossed */
     [PIP_BEAMING]     = {"beaming", S(.w = 126, .h = 132, .taper = -.1f, .smile = .6f, .pw = .34f, .ph = .36f, .glint = .3f), .gy = -.4f,
                          .head_roll = .08f, .look_rate = .4f, .look_amp = .3f, .blink = .5f},               /* + a bounce (react_fx) */
-    [PIP_CUDDLY]      = {"cuddly", S(.w = 120, .h = 110, .roll = -.1f, .taper = -.06f, .lid = .3f, .tilt = -.1f, .smile = .35f, .pw = .4f, .ph = .42f),
-                         .gx = -.3f, .gy = .2f, .head_roll = .28f, .blush = .5f, .look_rate = .15f, .look_amp = .2f, .slow = .7f,
-                         .sway_x = .04f, .blink = .5f},                                                      /* leaning into the hand */
+    /* soft glad arcs on you (not shy's look away and down, nor a blush to the ears): the eye on the side he rubs against
+       your hand screws up with the pleasure of it; kept open enough to stay eyes (lid + smile over ~1 closes them to dots) */
+    [PIP_CUDDLY]      = {"cuddly", S(.w = 122, .h = 114, .roll = -.06f, .taper = -.08f, .lid = .08f, .tilt = -.12f, .smile = .55f, .pw = .36f, .ph = .38f),
+                         .gy = -.1f, .head_roll = .2f, .lid_asym = .2f, .blush = .3f, .look_rate = .15f, .look_amp = .1f, .slow = .6f,
+                         .blink = .5f},                                                                      /* leaning into the hand */
     [PIP_EAGER]       = {"eager", S(.w = 118, .h = 134, .taper = -.08f, .pw = .32f, .ph = .36f), .gy = -.9f,
                          .look_rate = .1f, .look_amp = .1f, .nod = .07f, .tremble = .4f, .blink = .4f},     /* where is it? */
     [PIP_YUMMY]       = {"yummy", S(.w = 124, .h = 112, .taper = -.1f, .smile = .8f, .pw = .36f, .ph = .38f), .gy = -.2f, .head_roll = .1f,
@@ -243,6 +245,52 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
     [PIP_GROGGY]      = {"groggy", S(.w = 120, .h = 118, .roll = -.04f, .lid = .55f, .tilt = -.08f, .pw = .42f, .ph = .44f), .gy = .3f,
                          .head_roll = .08f, .lid_asym = .4f, .size_asym = -.1f, .look_rate = .2f, .look_amp = .4f, .slow = .85f,
                          .sway_x = .03f, .sway_y = .05f, .blink = 1.2f},                                     /* one eye still asleep */
+
+    /* shades of the basic faces (moods.h after PIP_GROGGY): springs, tints and the renderer's features only; middling pupils,
+       a glint or a blush on a big pupil never both (what costs on the board) */
+    [PIP_SERENE]      = {"serene", S(.w = 124, .h = 120, .roll = -.04f, .lid = .2f, .tilt = -.14f, .smile = .32f, .pw = .38f, .ph = .4f), .gy = -.05f,
+                         .head_roll = .06f, .look_rate = .25f, .look_amp = .3f, .slow = .55f, .sway_x = .03f, .sway_y = .02f, .blink = .45f},
+    [PIP_ATTENTIVE]   = {"attentive", S(.w = 122, .h = 140, .taper = -.04f, .pw = .42f, .ph = .46f, .glint = .35f), .head_roll = .16f,
+                         .look_rate = .12f, .look_amp = .1f, .blink = .7f},                                  /* listening to you */
+    [PIP_CHEERFUL]    = {"cheerful", S(.w = 122, .h = 126, .roll = -.05f, .taper = -.08f, .smile = .5f, .pw = .36f, .ph = .38f, .glint = .4f),
+                         .gy = -.45f, .head_roll = -.1f, .look_rate = 1.6f, .look_amp = .5f, .nod = .05f, .blink = .8f},
+    [PIP_CHIPPER]     = {"chipper", S(.w = 126, .h = 146, .taper = -.07f, .smile = .12f, .pw = .34f, .ph = .36f, .glint = .7f), .gy = -.2f,
+                         .head_roll = .08f, .look_rate = 3.2f, .look_amp = .8f, .blink = .6f, .wink = 2.2f},
+    [PIP_SMILEY]      = {"smiley", S(.w = 124, .h = 120, .roll = -.06f, .taper = -.1f, .smile = .62f, .pw = .38f, .ph = .4f), .gy = -.1f,
+                         .head_roll = .14f, .blush = .3f, .look_rate = .2f, .look_amp = .15f, .slow = .3f, .nod = .035f, .blink = .6f},
+    [PIP_GLUM]        = {"glum", S(.w = 114, .h = 118, .roll = -.12f, .taper = .1f, .lid = .3f, .tilt = -.3f, .pw = .42f, .ph = .46f), .gx = -.45f,
+                         .gy = .6f, .head_roll = -.08f, .look_rate = .3f, .look_amp = .25f, .slow = .45f, .blink = .8f},
+    [PIP_TEARY]       = {"teary", S(.w = 116, .h = 130, .roll = -.12f, .taper = .06f, .lid = .1f, .tilt = -.42f, .pw = .44f, .ph = .48f, .glint = .8f,
+                                    .wet = .8f), .gy = .2f, .head_roll = -.06f, .look_rate = .2f, .look_amp = .15f, .slow = .2f, .tremble = .7f,
+                         .blink = 1.6f},                                                                     /* brimming */
+    [PIP_GRUMPY]      = {"grumpy", S(.w = 118, .h = 100, .roll = .08f, .taper = .1f, .lid = .44f, .tilt = .12f, .pw = .34f, .ph = .38f), .gx = -.6f,
+                         .gy = .25f, .head_roll = -.08f, .size_asym = -.06f, .look_rate = .3f, .look_amp = .3f, .slow = .5f, .blink = .6f},
+    [PIP_STERN]       = {"stern", S(.w = 120, .h = 104, .roll = .05f, .taper = .18f, .lid = .32f, .tilt = .3f, .pw = .28f, .ph = .32f),
+                         .look_rate = .05f, .look_amp = .03f, .blink = .15f},                                /* a level stare */
+    [PIP_DROWSY]      = {"drowsy", S(.w = 120, .h = 120, .lid = .6f, .tilt = -.06f, .pw = .42f, .ph = .44f), .gy = .4f, .head_roll = .06f,
+                         .lid_asym = .06f, .slow = .75f, .sway_y = .09f, .blink = .5f},                      /* nodding off */
+    [PIP_LAZY]        = {"lazy", S(.w = 126, .h = 112, .roll = -.03f, .lid = .5f, .tilt = -.02f, .smile = .1f, .pw = .38f, .ph = .4f), .gx = .6f,
+                         .gy = .15f, .head_roll = .26f, .lid_asym = .08f, .look_rate = .15f, .look_amp = .3f, .slow = .8f, .sway_x = .04f,
+                         .blink = .5f},
+    [PIP_STARTLED]    = {"startled", S(.w = 130, .h = 156, .taper = -.06f, .pw = .2f, .ph = .22f), .gy = -.05f, .look_rate = 1.8f,
+                         .look_amp = .3f, .tremble = 1.4f, .blink = 2.5f},
+    [PIP_DELIGHTED]   = {"delighted", S(.w = 128, .h = 150, .taper = -.08f, .smile = .28f, .pw = .36f, .ph = .38f, .glint = .7f), .gy = -.35f,
+                         .head_roll = .1f, .look_rate = .6f, .look_amp = .3f, .blink = .4f},
+    [PIP_INTRIGUED]   = {"intrigued", S(.w = 122, .h = 132, .taper = -.04f, .lid = .22f, .tilt = .06f, .pw = .4f, .ph = .44f, .glint = .3f),
+                         .gx = .5f, .gy = -.3f, .head_roll = .2f, .lid_asym = -.24f, .size_asym = .14f, .look_rate = .4f, .look_amp = .25f},
+    [PIP_PEERING]     = {"peering", S(.w = 128, .h = 82, .lid = .4f, .tilt = .04f, .pw = .46f, .ph = .44f), .gy = .35f, .lid_asym = .18f,
+                         .cross = .3f, .look_rate = .15f, .look_amp = .1f, .tremble = .15f, .blink = .3f},   /* squinting at something close */
+    [PIP_LISTLESS]    = {"listless", S(.w = 118, .h = 118, .lid = .46f, .tilt = -.08f, .pw = .3f, .ph = .32f), .gy = .3f, .head_roll = -.12f,
+                         .cross = .3f, .tint = 0xE6E6EA, .look_rate = .15f, .look_amp = .2f, .slow = .8f, .sway_x = .05f, .sway_y = .03f,
+                         .blink = .25f},
+    [PIP_INDIFFERENT] = {"indifferent", S(.w = 124, .h = 96, .lid = .4f, .pw = .3f, .ph = .32f), .gx = -.75f, .gy = -.1f, .look_rate = .1f,
+                         .look_amp = .1f, .slow = .4f, .blink = .4f},                                       /* looking past you */
+    [PIP_FOND]        = {"fond", S(.w = 124, .h = 120, .roll = -.06f, .taper = -.08f, .lid = .12f, .tilt = -.16f, .smile = .45f, .pw = .4f, .ph = .42f), .gy = -.05f,
+                         .head_roll = .14f, .blush = .55f, .look_rate = .15f, .look_amp = .1f, .slow = .5f, .sway_x = .04f, .blink = .5f},
+    [PIP_TIMID]       = {"timid", S(.w = 104, .h = 118, .roll = -.06f, .lid = .06f, .tilt = -.28f, .pw = .4f, .ph = .42f), .gx = -.2f, .gy = .45f,
+                         .head_roll = -.1f, .blush = .25f, .look_rate = 1.4f, .look_amp = .45f, .tremble = .3f, .blink = 1.8f},
+    [PIP_ANXIOUS]     = {"anxious", S(.w = 118, .h = 136, .roll = -.12f, .lid = .04f, .tilt = -.38f, .pw = .3f, .ph = .32f), .gy = .15f,
+                         .lid_asym = .06f, .look_rate = 2, .look_amp = .45f, .tremble = .6f, .blink = 2, .fx = FX_SWEAT},
 
     /* the little scenes with pictures (moods.h): what moves is show_face's; middling pupils, small glints - none of these eyes
        costs more than a neutral one by much (pixels counted in pipsim: 0.1..1.15 of it) */
@@ -375,6 +423,21 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .look_rate = .1f, .look_amp = .05f, .blink = .2f},
     [PIP_WREATH]      = {"wreath", S(.w = 116, .h = 122, .taper = -.06f, .smile = .3f, .pw = .34f, .ph = .37f),
                          .look_rate = .1f, .look_amp = .05f, .blink = .2f},
+    /* teasing scenes (show_face): the faces they start from; middling pupils, a glint or a blush, never both */
+    [PIP_NYANYA]      = {"nyanya", S(.w = 120, .h = 118, .taper = -.08f, .lid = .1f, .smile = .6f, .pw = .34f, .ph = .36f), .gy = -.3f, .blush = .2f,
+                         .look_rate = .1f, .look_amp = .05f},
+    [PIP_CATCHME]     = {"catchme", S(.w = 122, .h = 128, .taper = -.06f, .smile = .35f, .pw = .34f, .ph = .36f, .glint = .5f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_INNOCENT]    = {"innocent", S(.w = 126, .h = 146, .taper = -.08f, .pw = .38f, .ph = .42f, .glint = .6f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_SMIRK]       = {"smirk", S(.w = 122, .h = 112, .lid = .22f, .tilt = .1f, .smile = .32f, .pw = .34f, .ph = .36f), .gx = .3f, .head_roll = -.1f,
+                         .look_rate = .1f, .look_amp = .05f},
+    [PIP_MOCKING]     = {"mocking", S(.w = 118, .h = 124, .lid = .12f, .tilt = -.08f, .smile = .2f, .pw = .32f, .ph = .34f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_GOTCHA]      = {"gotcha", S(.w = 124, .h = 104, .lid = .3f, .tilt = .12f, .smile = .3f, .pw = .32f, .ph = .34f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_SNOOTY]      = {"snooty", S(.w = 124, .h = 100, .lid = .4f, .tilt = -.06f, .smile = .25f, .pw = .32f, .ph = .34f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_TAUNTING]    = {"taunting", S(.w = 124, .h = 106, .roll = .06f, .taper = .12f, .lid = .28f, .tilt = .25f, .smile = .3f, .pw = .3f, .ph = .34f),
+                         .look_rate = .1f, .look_amp = .05f},
+    [PIP_SNEAKY]      = {"sneaky", S(.w = 124, .h = 104, .taper = -.12f, .smile = .88f, .pw = .34f, .ph = .36f), .gx = .4f, .gy = .25f, .head_roll = -.12f,
+                         .blush = .25f, .look_rate = .1f, .look_amp = .05f},
+    [PIP_MAKEFACES]   = {"makefaces", S(.w = 122, .h = 128, .taper = -.06f, .smile = .3f, .pw = .34f, .ph = .36f), .look_rate = .1f, .look_amp = .05f},
 };
 #undef S
 
@@ -622,6 +685,17 @@ static int mood_voice(int mood)
     case PIP_DEFLATED: return VOICE_DEFLATE;
     case PIP_SPARKLING: return VOICE_SQUEAK;
     case PIP_GROGGY: return VOICE_GROGGY;
+    case PIP_SERENE: return VOICE_SOFTHUM; case PIP_ATTENTIVE: return VOICE_LISTEN; case PIP_CHEERFUL: return VOICE_TRALA;
+    case PIP_CHIPPER: return VOICE_PIPIPI; case PIP_SMILEY: return VOICE_HEHE; case PIP_GLUM: return VOICE_OHWELL;
+    case PIP_TEARY: return VOICE_QUIVER; case PIP_GRUMPY: return VOICE_GRUMBLE; case PIP_STERN: return VOICE_NUHUH;
+    case PIP_DROWSY: return VOICE_NODOFF; case PIP_LAZY: return VOICE_MEEH; case PIP_STARTLED: return VOICE_ERP;
+    case PIP_DELIGHTED: return VOICE_OHHO; case PIP_INTRIGUED: return VOICE_HMMUP; case PIP_PEERING: return VOICE_SQUINT;
+    case PIP_LISTLESS: return VOICE_BLAH; case PIP_INDIFFERENT: return VOICE_WHATEVER; case PIP_FOND: return VOICE_AWSOFT;
+    case PIP_TIMID: return VOICE_UMM; case PIP_ANXIOUS: return VOICE_UHOH;
+    case PIP_NYANYA: return VOICE_NYANYA; case PIP_CATCHME: return VOICE_TIPTOE; case PIP_INNOCENT: return VOICE_INNOHUM;
+    case PIP_SMIRK: return VOICE_HEH; case PIP_MOCKING: return VOICE_MIMIMI; case PIP_GOTCHA: return VOICE_GOTCHA;
+    case PIP_SNOOTY: return VOICE_KNOWIT; case PIP_TAUNTING: return VOICE_COMEON; case PIP_SNEAKY: return VOICE_HIHIHI;
+    case PIP_MAKEFACES: return VOICE_GOOFY;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -725,6 +799,15 @@ static float mood_aro(int m)
     case PIP_PINCHED: case PIP_STRETCHED: case PIP_SQUISHED: return 0.7f;
     case PIP_CUDDLY: case PIP_GROGGY: case PIP_DEFLATED: return 0.15f;
     case PIP_YUMMY: case PIP_SPARKLING: return 0.45f;
+    case PIP_CHIPPER: case PIP_STARTLED: case PIP_DELIGHTED: return 0.8f;
+    case PIP_CHEERFUL: case PIP_ANXIOUS: return 0.65f;
+    case PIP_ATTENTIVE: case PIP_INTRIGUED: case PIP_STERN: case PIP_TIMID: case PIP_PEERING: return 0.5f;
+    case PIP_SMILEY: case PIP_TEARY: case PIP_GRUMPY: return 0.35f;
+    case PIP_SERENE: case PIP_GLUM: case PIP_FOND: case PIP_INDIFFERENT: return 0.2f;
+    case PIP_DROWSY: case PIP_LAZY: case PIP_LISTLESS: return 0.1f;
+    case PIP_NYANYA: case PIP_GOTCHA: case PIP_MOCKING: case PIP_SNEAKY: case PIP_CATCHME: case PIP_MAKEFACES: return 0.8f;
+    case PIP_TAUNTING: case PIP_INNOCENT: return 0.6f;
+    case PIP_SMIRK: case PIP_SNOOTY: return 0.4f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
     case PIP_ZEN: case PIP_SWEETDREAM: case PIP_CAMPFIRE: case PIP_STARGAZING: return 0.12f;
     case PIP_MELTING: case PIP_KITTY: case PIP_BUTTERFLY: case PIP_SIPPING: return 0.3f;
@@ -838,6 +921,19 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_DEFLATED: o[1] = VOICE_SIGH, o[2] = VB(BABBLE_SOB); break;
     case PIP_SPARKLING: o[1] = VOICE_HAPPY, o[2] = VOICE_TADA; break;
     case PIP_GROGGY: o[1] = VOICE_YAWN, o[2] = VOICE_MUMBLE; break;
+    /* the shades of the basic faces: two of their own each */
+    case PIP_SERENE: o[1] = VOICE_BREATHE; break; case PIP_ATTENTIVE: o[1] = VOICE_UHHUH; break; case PIP_CHEERFUL: o[1] = VOICE_HEYHEY; break;
+    case PIP_CHIPPER: o[1] = VOICE_OPPA; break; case PIP_SMILEY: o[1] = VOICE_MMHI; break; case PIP_GLUM: o[1] = VOICE_DROOP; break;
+    case PIP_TEARY: o[1] = VOICE_WOBBLE; break; case PIP_GRUMPY: o[1] = VOICE_MRRPH; break; case PIP_STERN: o[1] = VOICE_FIRM; break;
+    case PIP_DROWSY: o[1] = VOICE_DOZY; break; case PIP_LAZY: o[1] = VOICE_YAWNLET; break; case PIP_STARTLED: o[1] = VOICE_WHA; break;
+    case PIP_DELIGHTED: o[1] = VOICE_OOHLA; break; case PIP_INTRIGUED: o[1] = VOICE_OOWHAT; break; case PIP_PEERING: o[1] = VOICE_HMMSO; break;
+    case PIP_LISTLESS: o[1] = VOICE_HOHUM; break; case PIP_INDIFFERENT: o[1] = VOICE_SHRUG; break; case PIP_FOND: o[1] = VOICE_WARMHUM; break;
+    case PIP_TIMID: o[1] = VOICE_PEEP; break; case PIP_ANXIOUS: o[1] = VOICE_FRET; break;
+    /* the teasing scenes: two of their own each */
+    case PIP_NYANYA: o[1] = VOICE_NOTLISTEN; break; case PIP_CATCHME: o[1] = VOICE_TINK; break; case PIP_INNOCENT: o[1] = VOICE_WHOME; break;
+    case PIP_SMIRK: o[1] = VOICE_HMHM; break; case PIP_MOCKING: o[1] = VOICE_BLEH; break; case PIP_GOTCHA: o[1] = VOICE_BOOPY; break;
+    case PIP_SNOOTY: o[1] = VOICE_OBVIOUSLY; break; case PIP_TAUNTING: o[1] = VOICE_DUDU; break; case PIP_SNEAKY: o[1] = VOICE_HUSHGIGGLE; break;
+    case PIP_MAKEFACES: o[1] = VOICE_POPFACE; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
     case PIP_FLIRTY: o[1] = VOICE_WINK; break; case PIP_RAINBOW: o[1] = VOICE_PRISM; break; case PIP_PEEKING: o[1] = VOICE_POPUP; break;
@@ -1031,6 +1127,8 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"knocked out", 4.0f}, {"wilts", 6.4f}, {"sniffles", 4.6f},
     {"unplugged: full", 4.0f}, {"unplugged: low", 4.4f}, {"unplugged: empty", 4.6f}, {"queasy", 4.2f},
     {"new year tree", 4.8f}, {"wreath", 5.0f},
+    {"teases nya-nya", 2.0f}, {"can't catch me", 3.2f}, {"wasn't me", 3.6f}, {"smirks", 2.8f}, {"mocks you", 2.6f},
+    {"gotcha", 3.4f}, {"snooty", 3.4f}, {"come on then", 2.4f}, {"giggles in his paw", 3.0f}, {"pulls faces", 3.0f},
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -1350,7 +1448,7 @@ void pip_game(int result)
     static const struct { int ev; const char *name; } g[] = {{PET_WIN, "won"}, {PET_LOSE, "lost"}, {PET_RECORD, "record"}};
     int m = pet_event(&s.pet, g[result].ev);
     bool sore = result == PIP_GAME_LOST && s.pet.after_mood != PET_NO_MOOD && s.pet.after_why == PET_AFTER_SORE;
-    if (!sore && m >= 0 && result == PIP_GAME_WON && mood_val[m] >= 0) m = vary_to(vary_to(vary_to(vary_to(m, PIP_COOL, 0.25f), PIP_TRIUMPHANT, 0.45f), PIP_MEDAL, 0.2f), PIP_KING, 0.2f);  /* he beat you */
+    if (!sore && m >= 0 && result == PIP_GAME_WON && mood_val[m] >= 0) m = vary_to(vary_to(vary_to(vary_to(vary_to(vary_to(m, PIP_COOL, 0.25f), PIP_TRIUMPHANT, 0.45f), PIP_MEDAL, 0.2f), PIP_KING, 0.2f), PIP_NYANYA, 0.18f), PIP_SNOOTY, 0.15f);  /* he beat you (and teases you for it) */
     if (!sore && m >= 0 && result == PIP_GAME_LOST && mood_val[m] <= 0 && mood_val[m] > -0.6f) { /* you beat him: let down - or, a good sport, he claps */
         m = vary_to(m, PIP_DEFLATED, 0.45f);
         if (s.pet.trust > 0.4f && !pet_cold(&s.pet)) m = vary_to(m, PIP_APPLAUSE, 0.3f);
@@ -1561,7 +1659,7 @@ static void rh_judge(void)
         ok = fabsf(yours - his) <= fmaxf(0.12f, his * 0.3f);
     }
     pet_event(&s.pet, PET_MOVE);
-    if (!ok) { react(PIP_SMUG, 2.5f, "wrong beat"); rh_stop(); return; }
+    if (!ok) { int r = vary_to(PIP_SMUG, PIP_SMIRK, 0.45f); if (r >= PIP_XD) show_react(r); else react(r, 2.5f, "wrong beat"); rh_stop(); return; }
     if (!tp.scored) tp.scored = true, pet_event(&s.pet, PET_PLAY); /* one game's worth of fun, however long it runs */
     if (tp.len >= RH_MAX) { react(PIP_LOVE, 3.0f, "rhythm master"); rh_stop(); return; }
     react(PIP_HAPPY, 1.4f, "right beat");
@@ -1981,8 +2079,8 @@ void pip_imu(float ax, float ay, float az, float dt)
             static int last;
             const answer_t a[] = {{PIP_PLAYFUL, 3, "peekaboo", 2.5f}, {PIP_LAUGHING, 1.2f, "peekaboo", 2.0f}, {PIP_SURPRISED, 0.8f, "peekaboo", 1.6f},
                                   {PIP_AMAZED, 0.5f, "peekaboo", 1.8f}, {PIP_PEEKING, 1.6f, "hides", 4.5f},
-                                  {PIP_POPEYED, 0.8f, "eyes pop", 3.8f}};
-            answer(a, 6, &last), blink();
+                                  {PIP_POPEYED, 0.8f, "eyes pop", 3.8f}, {PIP_GOTCHA, 0.9f, "gotcha", 3.4f}, {PIP_DELIGHTED, 0.8f, "peekaboo", 1.8f}};
+            answer(a, 8, &last), blink();
         } else if (r >= 0) react(r, 2.5f, "peekaboo"), blink();
     }
     if ((ev & IMU_TURN) && FEAT(PIP_F_TUMBLE) && !s.pet.asleep) tumble_turn();
@@ -2851,7 +2949,7 @@ static const mood_def_t *burp_face(float dt)
     }
     if (t >= BURP_LEN) {
         s.burp_anim = -1;
-        if (vary_to(0, 1, 0.3f)) show_react(PIP_ANGEL); /* who, me? */
+        if (vary_to(0, 1, 0.3f)) show_react(vary_to(PIP_ANGEL, PIP_INNOCENT, 0.5f)); /* who, me? */
     }
     return &f;
 }
@@ -2932,7 +3030,7 @@ static const mood_def_t *toot_face(float dt)
     if (t >= TOOT_LEN) {
         toot.anim = -1;
         if (s.react_mood < 0 || !strcmp(s.react_name, "toot")) { /* the face it left him with, or: who, me? */
-            if (vary_to(0, 1, 0.3f)) show_react(PIP_ANGEL);
+            if (vary_to(0, 1, 0.3f)) show_react(vary_to(PIP_ANGEL, PIP_INNOCENT, 0.5f));
             else react(toot.after, 1.6f, "toot");
         }
     }
@@ -3095,6 +3193,11 @@ static void mood_vals(void)
         {"determined", 20}, {"eureka", 60}, {"eyeroll", -35}, {"flustered", 40},
         {"squished", -15}, {"stretched", 10}, {"overwhelmed", -30}, {"pinched", -10}, {"beaming", 85}, {"cuddly", 85}, {"eager", 55},
         {"yummy", 75}, {"triumphant", 80}, {"deflated", -55}, {"sparkling", 75}, {"groggy", -20},
+        {"serene", 45}, {"attentive", 15}, {"cheerful", 70}, {"chipper", 65}, {"smiley", 65}, {"glum", -45}, {"teary", -65},
+        {"grumpy", -45}, {"stern", -40}, {"drowsy", -10}, {"lazy", 10}, {"startled", -20}, {"delighted", 70}, {"intrigued", 35},
+        {"peering", 15}, {"listless", -30}, {"indifferent", -20}, {"fond", 85}, {"timid", -15}, {"anxious", -45},
+        {"nyanya", 50}, {"catchme", 60}, {"innocent", 40}, {"smirk", 40}, {"mocking", 35}, {"gotcha", 65}, {"snooty", 30},
+        {"taunting", 30}, {"sneaky", 60}, {"makefaces", 55},
         {"starstruck", 85}, {"singing", 65}, {"kiss", 90}, {"flirty", 60}, {"rainbow", 80}, {"peeking", 55}, {"zen", 50}, {"sweetdream", 50},
         {"melting", 88}, {"applause", 75}, {"cool", 55}, {"puppy", 20}, {"butterfly", 50}, {"bubbles", 60}, {"robot", 40}, {"kitty", 75},
         {"silly", 65}, {"snicker", 70}, {"campfire", 55}, {"stargazing", 40}, {"zapped", 60}, {"sipping", 55},
@@ -3271,8 +3374,12 @@ static void poke_answer(bool in_eye)
         {PIP_SHY, s.pet.love > 0.7f ? 0.8f : 0.1f, "poke: shy", 1.0f},
         {PIP_EYEROLL, irk() > 0.3f ? 0.9f : 0.1f, "rolls eyes", 1.6f},
         {PIP_SILLY, in_eye ? 0 : f > 0.55f && v > 0.2f ? 0.9f : 0.05f, "clowns", 3.2f},
+        {PIP_STARTLED, 0.6f, "poke: startled", 0.9f},
+        {PIP_STERN, irk() > 0.4f ? 0.8f : 0.02f, "poke: stern", 1.4f},
+        {PIP_TIMID, tr < 0.35f ? 1.2f : 0.05f, "poke: timid", 1.4f},
+        {PIP_MOCKING, in_eye ? 0 : f > 0.5f && v > 0.2f && tr > 0.5f ? 0.6f : 0, "mocks you", 2.6f},
     };
-    if (answer(a, 10, &last) == 6) pip_glance(s.fx < SCR / 2 ? 400 : 66, 200, 1.2f); /* nose in the air, looking elsewhere */
+    if (answer(a, 14, &last) == 6) pip_glance(s.fx < SCR / 2 ? 400 : 66, 200, 1.2f); /* nose in the air, looking elsewhere */
 }
 
 /* Blown on. Nobody blows without breathing in: breaths with pauses under BREATH_GAP between them are one go - his face
@@ -3784,7 +3891,9 @@ enum { M_LOOK, M_YAWN, M_HUM, M_SIGH, M_GIGGLE, M_SMUG, M_THINK, M_SHY, M_HOP, M
        M_STARS, M_SING, M_FLIRT, M_RAINBOW, M_HIDE, M_COOL, M_PUPPY, M_BUTTERFLY, M_BUBBLES, M_ROBOT, M_KITTY, M_CLOWN, M_SNICKER, M_FIRE, M_SKY,
        /* the 38 of Nov 2026 */
        M_BLOOM, M_POP, M_KING, M_JUGGLE, M_BALLOON, M_UMBRELLA, M_STRONG, M_MAGIC, M_SHEEP, M_SPROUT, M_RAIN, M_SULK, M_SPOOK, M_LOWBATT,
-       M_HUNGRY, M_WILT, M_N };
+       M_HUNGRY, M_WILT,
+       /* the teasing scenes of Dec 2026 */
+       M_TEASE, M_N };
 /* the face of each moment, for how near it is to how he feels (-1: it has its own reason, or keeps his face) */
 static const int16_t moment_mood[M_N] = {PIP_CURIOUS, PIP_SLEEPY, PIP_DREAMY, PIP_BORED, PIP_LAUGHING, PIP_SMUG, PIP_FOCUSED, PIP_SHY,
                                         PIP_HAPPY, PIP_CHEEKY, PIP_NERVOUS, PIP_AMAZED, PIP_CHEEKY, PIP_DULL, -1, -1, PIP_LONELY, -1,
@@ -3792,7 +3901,8 @@ static const int16_t moment_mood[M_N] = {PIP_CURIOUS, PIP_SLEEPY, PIP_DREAMY, PI
                                          PIP_STARSTRUCK, PIP_SINGING, PIP_FLIRTY, PIP_RAINBOW, PIP_PEEKING, PIP_COOL, PIP_PUPPY, PIP_BUTTERFLY,
                                          PIP_BUBBLES, PIP_ROBOT, PIP_KITTY, PIP_SILLY, PIP_SNICKER, PIP_CAMPFIRE, PIP_STARGAZING,
                                          PIP_BLOOMING, PIP_POPEYED, PIP_KING, PIP_JUGGLER, PIP_BALLOON, PIP_UMBRELLA, PIP_STRONGMAN, PIP_MAGICIAN,
-                                         PIP_SHEEP, PIP_SPROUT, PIP_RAINCLOUD, PIP_SULKING, PIP_SPOOKED, PIP_LOWBATT, PIP_HUNGRY, PIP_WILTED};
+                                         PIP_SHEEP, PIP_SPROUT, PIP_RAINCLOUD, PIP_SULKING, PIP_SPOOKED, PIP_LOWBATT, PIP_HUNGRY, PIP_WILTED,
+                                         PIP_SNEAKY};
 /* how much he talks, the panel's "Болтливость" (pip_chat): quiet, as he is, a chatterbox */
 static int chat_lvl = 1;
 static const float chat_mul[3] = {0.45f, 1, 1.7f};
@@ -3849,6 +3959,8 @@ static void life_moment(void)
         [M_SPOOK] = vy && (hour >= 22 || hour < 5) && tr < 0.4f ? 1 : 0,
         [M_LOWBATT] = vy && ((s.bat_pct >= 0 && s.bat_pct < 10 && !s.bat_charging) || e < 0.12f) ? 2 : 0,
         [M_HUNGRY] = vy && s.pet.food < 0.3f ? 1.5f : 0, [M_WILT] = !vy ? 0 : l < 0.3f ? 1 : hour >= 18 && v < -0.2f ? 0.8f : 0,
+        /* teasing you: in a good mood, sure of you, with some fun in him; more in company (never at vary 0) */
+        [M_TEASE] = !vy ? 0 : v > 0.2f && f > 0.4f && tr > 0.45f ? (company ? 1.4f : 0.7f) : 0,
     };
     for (int i = 0; i < M_N; i++) /* near how he feels: no giggle from a glum Pip, no sigh from a glad one */
         if (moment_mood[i] >= 0) w[i] *= affect_fit(moment_mood[i], 0.35f);
@@ -3876,6 +3988,16 @@ static void life_moment(void)
         react(life_rand(0, 1) < 0.5f ? PIP_PUZZLED : PIP_FOCUSED, 3.2f, "ponders");
         if (life_rand(0, 1) < 0.5f) s.eureka_in = 2.6f;
         break;
+    case M_TEASE: { /* one of the teasing scenes: taunting and pulling faces when he is bored, giggling and smirking glad */
+        static int lt;
+        const answer_t a[] = {{PIP_TAUNTING, e > 0.5f ? 1.2f : 0.3f, "come on then", 2.4f}, {PIP_SNEAKY, v > 0.4f ? 1.2f : 0.5f, "giggles in his paw", 3.0f},
+                              {PIP_MAKEFACES, f < 0.6f && l > 0.5f ? 1.3f : 0.5f, "pulls faces", 3.0f}, {PIP_SMIRK, 0.9f, "smirks", 2.8f},
+                              {PIP_INNOCENT, 0.7f, "wasn't me", 3.6f}, {PIP_GOTCHA, company ? 0.8f : 0.3f, "gotcha", 3.4f},
+                              {PIP_NYANYA, company ? 0.7f : 0.2f, "teases nya-nya", 2.0f}, {PIP_CATCHME, e > 0.5f ? 0.6f : 0.2f, "can't catch me", 3.2f},
+                              {PIP_MOCKING, company ? 0.6f : 0.1f, "mocks you", 2.6f}, {PIP_SNOOTY, 0.5f, "snooty", 3.4f}};
+        answer(a, 10, &lt);
+        break;
+    }
     case M_SCHEME: if (vary_to(0, 1, 0.35f)) { show_react(PIP_IMP); break; } /* horns: he is up to something */
         react(PIP_SLY, 2.8f, "schemes"), pip_glance(life_rand(0, 1) < 0.5f ? 90 : 376, 230, 1.4f); break;
     case M_DREAM: react(PIP_WISTFUL, 4.0f, "daydreams"); break;
@@ -5488,6 +5610,153 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         if (lit && every(1, .5f, dt) && (p = sprite_go(SP_FLAKE, frand(0, 1) < .5f, frand(70, 396), 36, frand(-8, 8), frand(38, 58), 3.0f, 0xEAF4FF)))
             p->sway = 26, p->ph = t;
         break;    }
+    /* ---- teasing scenes (Dec 2026): his eyes only - shapes, the scene's offsets (pull, sink, scale), winks and hops - with
+       a few small ready sprites; nothing new per pixel. Each loops on its own period (show_as) */
+    case PIP_NYANYA: { /* the chant on five beats: the head waggles, the eyes squeeze shut in turn, a hop on the last */
+        float u = fmodf(t, 2.0f);
+        if (u < 1.25f) {
+            int b = (int)(u / 0.25f);
+            float sw = sinf(u * 12.566f);
+            f->head_roll = .2f * sw, o->pull[0][0] = o->pull[1][0] = 26 * sw;
+            if (b & 1) f->s.lid = .1f, f->lid_asym = .55f; /* the right one shut */
+            else f->s.lid = .62f, f->lid_asym = -.52f;     /* the left one */
+            for (int k = 0; k < 5; k++)
+                if (hits(u, dt, k * .25f + .02f)) {
+                    s.squash.v -= k == 4 ? 3.5f : 1.4f;
+                    if ((p = sprite_go(k & 1 ? SP_NOTE2 : SP_NOTE, 2, cx + (k & 1 ? 70 : -70), 330, (k & 1 ? 40 : -40), -90, 1.1f, k & 1 ? 0xFF9AD5 : 0x8FE3FF)))
+                        p->sway = 30, p->ph = k;
+                }
+        } else f->s.smile = .85f, f->s.h = 108, f->gy = -.35f, f->head_roll = .12f; /* the grin after it */
+        break;
+    }
+    case PIP_CATCHME: { /* runs off into the distance (small) zigzagging, dust at every turn; back close with a wink; a laugh */
+        float u = fmodf(t, 3.2f);
+        if (u < 1.6f) {
+            float x = sinf(u * 7.85f) > 0 ? 1 : -1;
+            o->scale = .62f, o->stiff = 120, o->pull[0][0] = o->pull[1][0] = 40 * x; /* a pull draws an eye out along it: the dash */
+            show.gaze = true, show.gx = .3f * x, show.gy = -.1f;
+            f->s.lid = .22f, f->s.tilt = .14f, f->s.smile = .4f;
+            if (every(0, .4f, dt)) {
+                s.squash.v -= 1.5f;
+                for (int e = 0; e < 2; e++) dot(eye_cx(e) - x * 45, eye_cy(e) + 25, -x * 60, -30, .4f, (int)frand(4, 8), 0xD8E4FF);
+            }
+        } else if (u < 2.2f) {
+            o->scale = 1.06f, o->stiff = 260, o->zeta = .5f, f->s.smile = .4f;
+            if (hits(u, dt, 1.9f)) s.wink_t = 0;
+        } else {
+            f->s.smile = .9f, f->s.h = 104, f->gy = -.3f;
+            if (every(1, .28f, dt)) s.squash.v -= 2.6f;
+        }
+        break;
+    }
+    case PIP_INNOCENT: { /* up and away humming to himself, round-eyed; a quick sly look at you; innocent again with a flurry of blinks */
+        float u = fmodf(t, 3.6f);
+        bool sly = u > 2.1f && u < 2.75f;
+        show.gaze = true, show.gx = sly ? 0 : -.5f + .1f * sinf(t * 2), show.gy = sly ? 0 : -.8f;
+        if (sly) f->s.h = 104, f->s.lid = .3f, f->s.tilt = .12f, f->s.smile = .35f, f->s.glint = .2f, f->head_roll = -.1f;
+        else f->head_roll = .14f + .05f * sinf(t * 2), f->blink = u > 2.75f && u < 3.2f ? 6 : 1;
+        if (!sly && every(0, .45f, dt) && (p = sprite_go(SP_NOTE, 2, cx + 60, 300, 50, -80, 1.3f, 0xBFE6FF)))
+            p->sway = 24, p->ph = t;
+        if (hits(u, dt, 2.1f)) s.squash.v += 1.5f;
+        break;
+    }
+    case PIP_SMIRK: { /* one eye narrows slowly; the other waggles its brow twice; a glint */
+        float u = fmodf(t, 2.8f), k = ease(0, .8f, u);
+        f->lid_asym = .32f * k, f->size_asym = -.08f * k;
+        if (u > 1.0f && u < 1.6f) { /* the brow: up, down, up, down */
+            bool up = fmodf(u - 1.0f, .3f) < .15f;
+            f->s.lid = up ? 0 : .22f, o->pull[0][1] = up ? -14 : 0;
+        }
+        if (hits(u, dt, 1.75f)) for (int i = 0; i < 3; i++) sprite_go(SP_SPARK, i & 1, ex0 + 40, ey0 - 50, cosf(-1.2f + i * .6f) * 90, sinf(-1.2f + i * .6f) * 90, .5f, 0xFFF0B0);
+        if (hits(u, dt, 1.0f)) s.squash.v -= 1.2f;
+        break;
+    }
+    case PIP_MOCKING: { /* "mi-mi-mi": crossed, swapping sizes, bobbing - a pop - a cheeky wink */
+        float u = fmodf(t, 2.6f);
+        if (u < 1.6f) {
+            bool a = fmodf(u, .4f) < .2f;
+            f->cross = .6f, f->size_asym = a ? .26f : -.26f, f->s.smile = .15f, f->s.h = 130;
+            o->pull[0][1] = a ? -10 : 6, o->pull[1][1] = a ? 6 : -10, f->head_roll = a ? .1f : -.1f;
+            if (every(0, .2f, dt)) s.squash.v -= 1;
+        } else {
+            f->s.lid = .2f, f->s.tilt = .3f, f->lid_asym = -.3f, f->s.smile = .3f, f->head_roll = -.16f, f->gy = -.2f; /* cheeky */
+            if (hits(u, dt, 1.62f)) s.squash.v += 4;
+            if (hits(u, dt, 2.05f)) s.wink_t = 0;
+        }
+        break;
+    }
+    case PIP_GOTCHA: { /* sneaks along low, looking about... pops up big at you: gotcha! sparks - and a laugh */
+        float u = fmodf(t, 3.4f);
+        if (u < 1.4f) {
+            o->sink = 120, o->stiff = 90;
+            show.gaze = true, show.gx = fmodf(u, .7f) < .35f ? -.75f : .75f, show.gy = -.3f;
+        } else if (u < 2.4f) {
+            o->sink = 0, o->stiff = 320, o->zeta = .45f, o->scale = 1.1f;
+            f->s.h = 150, f->s.w = 130, f->s.lid = 0, f->s.tilt = 0, f->s.pw = .3f, f->s.ph = .32f, f->s.glint = .7f, f->s.smile = .2f;
+        } else f->s.smile = .9f, f->s.h = 104, f->s.lid = 0, f->s.tilt = 0, f->gy = -.3f;
+        if (hits(u, dt, 1.4f)) {
+            s.squash.v -= 6;
+            for (int i = 0; i < 8; i++) {
+                float a = i * .7854f;
+                sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1 ? 1 : 0, cx + cosf(a) * 150, 220 + sinf(a) * 120, cosf(a) * 120, sinf(a) * 120, .6f, i & 2 ? 0xFFD23F : 0xFFFFFF);
+            }
+        }
+        if (u > 2.4f && every(1, .3f, dt)) s.squash.v -= 2.2f;
+        break;
+    }
+    case PIP_SNOOTY: { /* nose in the air, turned away; looks back over his shoulder with one eye - hmph - and away again */
+        float u = fmodf(t, 3.4f);
+        bool back = u > 1.7f && u < 2.5f;
+        show.gaze = true, show.gx = back ? .35f : -.6f, show.gy = back ? -.1f : -.9f;
+        f->head_roll = back ? .05f : -.18f;
+        if (back) f->s.lid = .26f, f->lid_asym = .5f, f->s.smile = .3f; /* one eye on you */
+        if (hits(u, dt, 1.85f)) sprite_go(SP_SPARK, 1, ex0 + 45, ey0 - 40, 30, -70, .5f, 0xFFF0B0);
+        if (hits(u, dt, 2.5f)) s.squash.v -= 2.5f; /* turns his nose up again */
+        break;
+    }
+    case PIP_TAUNTING: { /* bounces like a boxer from side to side; then beckons, two winks */
+        float u = fmodf(t, 2.4f);
+        if (u < 1.5f) {
+            float ph = u * 6.2832f * 1.33f;
+            o->pull[0][0] = o->pull[1][0] = 34 * sinf(ph * .5f), o->pull[0][1] = o->pull[1][1] = -16 * fabsf(sinf(ph));
+            f->head_roll = .1f * sinf(ph * .5f);
+        } else {
+            f->head_roll = -.18f, f->s.smile = .45f;
+            if (hits(u, dt, 1.55f) || hits(u, dt, 1.9f)) s.wink_t = 0, s.squash.v -= 1.5f;
+            if (hits(u, dt, 1.6f)) sprite_go(SP_STAR, 1, ex1 + 50, ey1 - 30, 50, -80, .7f, 0xFFD23F);
+        }
+        break;
+    }
+    case PIP_SNEAKY: { /* the giggle held in: shaking more, swelling, blushing, bubbles getting out - then it bursts */
+        static const uint32_t c[3] = {0xFFB3D9, 0xBFE6FF, 0xFFF0B0};
+        float u = fmodf(t, 3.0f);
+        if (u < 2.0f) {
+            f->tremble = .4f + .9f * u, f->blush = .2f + .2f * u, o->scale = 1 + .04f * u;
+            if (every(0, .32f, dt) && (p = sprite_go(SP_DOT, (int)frand(0, 1.99f), cx + frand(-40, 40), 330, frand(-20, 20), -70, 1.2f, c[(int)frand(0, 2.99f)])))
+                p->sway = 20, p->ph = t;
+        } else {
+            f->s.smile = .95f, f->s.h = 100, f->gx = 0, f->gy = -.35f, f->head_roll = .1f, f->blush = .4f, f->tremble = .6f;
+            if (every(1, .25f, dt)) s.squash.v -= 2.4f;
+        }
+        if (hits(u, dt, 2.0f)) s.squash.v += 5, tear_arc(0, 120), tear_arc(1, 120);
+        break;
+    }
+    case PIP_MAKEFACES: { /* five faces with a boing each, then a grin and a wink */
+        float u = fmodf(t, 3.0f);
+        int k = (int)(u / .5f);
+        switch (k) {
+        case 0: f->s.w = 142, f->s.h = 62, f->s.smile = .1f; break;                                     /* flat */
+        case 1: f->s.w = 96, f->s.h = 162, f->s.pw = .26f, f->s.ph = .26f, f->s.smile = 0; break;       /* tall */
+        case 2: f->size_asym = .34f, f->lid_asym = -.2f, f->s.smile = .2f, f->head_roll = .16f; break;  /* odd sizes */
+        case 3: f->cross = .85f, f->s.h = 138, f->s.smile = .1f; break;                                 /* crossed */
+        case 4: o->pull[0][1] = -26, o->pull[1][1] = 26, f->head_roll = -.2f, f->s.smile = .2f; break;  /* one up, one down */
+        default: f->s.smile = .7f, f->s.h = 112, f->gy = -.25f; break;                                  /* the grin */
+        }
+        for (int i = 0; i < 6; i++)
+            if (hits(u, dt, i * .5f + .01f)) s.squash.v -= i == 5 ? 3 : 2.2f;
+        if (hits(u, dt, 2.75f)) s.wink_t = 0;
+        break;
+    }
     }
 }
 /* the eyes of this frame are known: what is stuck to them, and the pictures move on */
@@ -5587,10 +5856,17 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
             if (t < 1.0f && (sc.beat -= dt) <= 0) sc.beat = 0.33f, s.squash.v -= 3.5f;
             f.s.glint = 0.2f + 0.15f * (0.5f + 0.5f * sinf(t * 9)); /* a glint on a big pupil is what costs: small */
             break;
-        case PIP_CUDDLY: { /* rubbing his head on your hand, side to side, and melting: eyes closing, sinking, a deeper blush */
-            float k = fminf(1, t / 2.5f);
-            f.head_roll = 0.26f * sinf(t * 1.7f);
-            f.s.lid = 0.3f + 0.25f * k, f.s.smile = 0.35f + 0.4f * k, f.blush = 0.5f + 0.3f * k, sink = 18 * k;
+        case PIP_CUDDLY: { /* rubbing his head on your hand, side to side: the eye on that side screws up with pleasure, the other
+                              stays a soft arc on you; settling in, and now and then a little heart from the cheek he rubs */
+            float k = fminf(1, t / 1.5f), rub = sinf(t * 1.7f), r = fmaxf(0, rub), l = fmaxf(0, -rub);
+            f.head_roll = 0.24f * rub, pull[0][0] = pull[1][0] = 14 * rub;
+            f.s.smile = 0.55f + 0.1f * k, f.s.lid = 0.08f + 0.26f * l, f.lid_asym = 0.26f * r - 0.26f * l, sink = 8 * k;
+            if (t > 0.6f && (sc.puff -= dt) <= 0) {
+                int e = rub > 0;
+                sc.puff = 1.1f;
+                sprite_t *h = sprite_go(SP_HEART, 1, eye_cx(e) + (e ? 62 : -62), eye_cy(e) - 30, e ? 30 : -30, -70, 1.2f, 0xFF6F9F);
+                if (h) h->sway = 18, h->ph = t;
+            }
             break;
         }
         case PIP_EAGER: /* hopping on the spot, pupils growing, his mouth watering: a drop runs down */
@@ -6513,7 +6789,11 @@ static void touch_cb(lv_event_t *e)
         if (!flinch()) life_press(s.fx, s.fy); /* timid: a finger coming at him; playful, he may duck it */
         s.press_eye = eyes_open && !s.dodged && !s.pet.asleep ? eye_at(s.fx, s.fy) : -1;
     } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
-        if (s.chasing) react(vary_to(PIP_HAPPY, PIP_BEAMING, 0.45f), 1.4f, "caught"), s.squash.v -= 4; /* the game ends: he got you */
+        if (s.chasing) { /* the game ends: he got you - or he runs off: can't catch me! */
+            int r = vary_to(vary_to(PIP_HAPPY, PIP_BEAMING, 0.45f), PIP_CATCHME, 0.25f);
+            if (r >= PIP_XD) show_react(r); else react(r, 1.4f, "caught");
+            s.squash.v -= 4;
+        }
         s.chasing = false;
         if (s.react_mood == PIP_LAUGHING && s.react_name && !strcmp(s.react_name, "tickle") && s.tickle_t > TICKLE_S + 1)
             react(PIP_LAUGHING, 1.2f + 1.2f * s.laugh_k, "tickle: after"), say(VOICE_GIGGLE); /* still giggling, getting his breath */
@@ -6524,7 +6804,7 @@ static void touch_cb(lv_event_t *e)
             if (s.teases >= 3) {
                 pet_event(&s.pet, PET_POKE), s.teases = 0;
                 if (s.pet.love > 0.4f && vary_to(0, 1, 0.4f)) react(PIP_PUPPY, 3.0f, "puppy eyes"); /* why did you stop? */
-                else if (vary_to(0, 1, 0.35f)) show_react(PIP_SULKING); /* hmf! */
+                else if (vary_to(0, 1, 0.35f)) show_react(vary_to(PIP_SULKING, PIP_NYANYA, 0.4f)); /* hmf! - or nya-nya, two can play */
                 else react(PIP_POUTY, 3.0f, "teased");
             }
         }

@@ -1538,7 +1538,9 @@ seen = set()
 for hrs in range(0, 48, 2):  # through two days: the palette's slots are now and then one of the everyday faces
     _, st = run(f"0:Keveryday=1 0.05:T{hrs}", 0.3)
     seen.add(st["base"])
-ok &= check("everyday faces turn up in the day's palette", bool(seen & set(EVERYDAY)), sorted(seen))
+SHADES = ("serene", "attentive", "cheerful", "chipper", "smiley", "glum", "teary", "grumpy", "drowsy", "lazy", "delighted", "intrigued",
+          "peering", "listless", "indifferent", "fond", "anxious")  # Dec 2026: the shades of the basic faces share those slots
+ok &= check("everyday faces turn up in the day's palette", bool(seen & set(EVERYDAY + SHADES)), sorted(seen))
 seen0 = set()
 for hrs in range(0, 48, 2):
     _, st = run(f"0.05:T{hrs}", 0.3)
@@ -1773,5 +1775,18 @@ for h in (1, 2):
     ok &= check(f"torch: white in theme {h}", img.getpixel((233, 233)) > 240 and img.getpixel((233, 60)) > 240, st)
 _, st = run("0.3:opong", 200.0)
 ok &= check("ping-pong left lying: the screen sleeps (no .awake)", st["display"] == "0", st)
+# Dec 2026: cuddly keeps real eyes (lids and smile once closed them to two dots), and the teasing scenes play
+white = lambda r, g, b: r > 200 and g > 200 and b > 200
+n = ink(picture("cuddly", 2.0), white)
+ok &= check("cuddly: soft eyes, not two dots", n >= 1500, n)
+n = ink(picture("nyanya", 0.35), lambda r, g, b: b > 220 and g > 190 and r < 180)
+ok &= check("nyanya: notes fly off to the chant", n >= 8, n)
+low, big = ink(picture("gotcha", 0.9), white), ink(picture("gotcha", 1.9), white)
+ok &= check("gotcha: sneaks low, then pops up big at you", big > low * 1.4, (low, big))
+def tall(img):
+    col = [img.getpixel((x, y)) for x in (110, 120, 130, 340, 350, 360) for y in range(466)]
+    return sum(1 for q in col if q[0] > 200 and q[1] > 200)
+flat, high = tall(picture("makefaces", 0.4)), tall(picture("makefaces", 0.85))
+ok &= check("makefaces: a flat face, then a tall one", high > flat * 1.6, (flat, high))
 print("ok" if ok else "FAILED")
 sys.exit(0 if ok else 1)
