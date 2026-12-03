@@ -382,9 +382,9 @@ _, st = run("0.1:y0.05 0.2:orepeat", 0.8)
 ok &= check("repeat: worn out, \"Пип устал\" opens instead", st["screen"] == "tired", st)
 _, st = run("0.2:orepeat 0.6:B", 1.2)
 ok &= check("repeat: the bottom key leaves it", st["screen"] == "menu" and st["repeat"] == "-", st)
-# past his goal (Неприхотливый: 6) you beat him, it says so, and the game goes on for the record (autopilot x1)
+# a game for the record only: no goal to beat him at, the autopilot (x1) just plays on
 _, st = run("0.05:H0 0.06:Y0 0.07:s0 0.1:x1 0.2:orepeat", 40)
-ok &= check("repeat: past his goal you win and play on", st["screen"] == "repeat" and int(st["repeat"].split(",")[0]) >= 7, st)
+ok &= check("repeat: no goal, the autopilot plays on for the record", st["screen"] == "repeat" and int(st["repeat"].split(",")[0]) >= 7, st)
 # twice quickly on the bottom key from an app or a group: straight home to Pip
 _, st = run("0.2:oclock 0.6:B 0.8:B", 1.6)
 ok &= check("bottom twice from an app (in its group) -> Pip", st["screen"] == "pip", st)
