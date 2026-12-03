@@ -438,6 +438,19 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
     [PIP_SNEAKY]      = {"sneaky", S(.w = 124, .h = 104, .taper = -.12f, .smile = .88f, .pw = .34f, .ph = .36f), .gx = .4f, .gy = .25f, .head_roll = -.12f,
                          .blush = .25f, .look_rate = .1f, .look_amp = .05f},
     [PIP_MAKEFACES]   = {"makefaces", S(.w = 122, .h = 128, .taper = -.06f, .smile = .3f, .pw = .34f, .ph = .36f), .look_rate = .1f, .look_amp = .05f},
+    /* the holidays (on approval): the faces they start from; show_face does the rest */
+    [PIP_VALENTINE]   = {"valentine", S(.w = 118, .h = 124, .taper = -.08f, .smile = .4f, .pw = .34f, .ph = .37f), .blush = .2f, .look_rate = .1f, .look_amp = .05f},
+    [PIP_CUPID]       = {"cupid", S(.w = 118, .h = 126, .taper = -.08f, .smile = .35f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_EASTEREGG]   = {"easteregg", S(.w = 118, .h = 122, .taper = -.06f, .smile = .3f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_CHICK]       = {"chick", S(.w = 118, .h = 126, .taper = -.06f, .smile = .3f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_PRANK]       = {"prank", S(.w = 120, .h = 124, .taper = -.04f, .smile = .2f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_COSMONAUT]   = {"cosmonaut", S(.w = 118, .h = 126, .taper = -.06f, .smile = .4f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f, .blink = .5f},
+    [PIP_PUMPKIN]     = {"pumpkin", S(.w = 118, .h = 122, .taper = -.04f, .smile = .2f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_PANCAKES]    = {"pancakes", S(.w = 118, .h = 124, .taper = -.08f, .smile = .35f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_BOUQUET]     = {"bouquet", S(.w = 118, .h = 124, .taper = -.08f, .smile = .35f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_SALUTE]      = {"salute", S(.w = 118, .h = 120, .lid = .18f, .tilt = .16f, .smile = .1f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .03f},
+    [PIP_SCHOOL]      = {"school", S(.w = 116, .h = 122, .taper = -.04f, .smile = .25f, .pw = .32f, .ph = .35f), .look_rate = .1f, .look_amp = .05f},
+    [PIP_PIPDAY]      = {"pipday", S(.w = 118, .h = 126, .taper = -.08f, .smile = .5f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
 };
 #undef S
 
@@ -696,6 +709,10 @@ static int mood_voice(int mood)
     case PIP_SMIRK: return VOICE_HEH; case PIP_MOCKING: return VOICE_MIMIMI; case PIP_GOTCHA: return VOICE_GOTCHA;
     case PIP_SNOOTY: return VOICE_KNOWIT; case PIP_TAUNTING: return VOICE_COMEON; case PIP_SNEAKY: return VOICE_HIHIHI;
     case PIP_MAKEFACES: return VOICE_GOOFY;
+    case PIP_VALENTINE: return VOICE_LOVENOTE; case PIP_CUPID: return VOICE_TWANG; case PIP_EASTEREGG: return VOICE_DABDAB;
+    case PIP_CHICK: return VOICE_HATCH; case PIP_PRANK: return VOICE_GLITCH; case PIP_COSMONAUT: return VOICE_ORBIT;
+    case PIP_PUMPKIN: return VOICE_SPOOKY; case PIP_PANCAKES: return VOICE_MUNCH; case PIP_BOUQUET: return VOICE_BLOSSOMS;
+    case PIP_SALUTE: return VOICE_DRUMROLL; case PIP_SCHOOL: return VOICE_SCHOOLBELL; case PIP_PIPDAY: return VOICE_BLOWOUT;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -808,6 +825,10 @@ static float mood_aro(int m)
     case PIP_NYANYA: case PIP_GOTCHA: case PIP_MOCKING: case PIP_SNEAKY: case PIP_CATCHME: case PIP_MAKEFACES: return 0.8f;
     case PIP_TAUNTING: case PIP_INNOCENT: return 0.6f;
     case PIP_SMIRK: case PIP_SNOOTY: return 0.4f;
+    case PIP_PRANK: case PIP_PIPDAY: case PIP_CHICK: case PIP_PUMPKIN: case PIP_SALUTE: return 0.75f;
+    case PIP_VALENTINE: case PIP_EASTEREGG: case PIP_PANCAKES: case PIP_SCHOOL: return 0.5f;
+    case PIP_CUPID: case PIP_BOUQUET: return 0.4f;
+    case PIP_COSMONAUT: return 0.3f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
     case PIP_ZEN: case PIP_SWEETDREAM: case PIP_CAMPFIRE: case PIP_STARGAZING: return 0.12f;
     case PIP_MELTING: case PIP_KITTY: case PIP_BUTTERFLY: case PIP_SIPPING: return 0.3f;
@@ -934,6 +955,11 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_SMIRK: o[1] = VOICE_HMHM; break; case PIP_MOCKING: o[1] = VOICE_BLEH; break; case PIP_GOTCHA: o[1] = VOICE_BOOPY; break;
     case PIP_SNOOTY: o[1] = VOICE_OBVIOUSLY; break; case PIP_TAUNTING: o[1] = VOICE_DUDU; break; case PIP_SNEAKY: o[1] = VOICE_HUSHGIGGLE; break;
     case PIP_MAKEFACES: o[1] = VOICE_POPFACE; break;
+    /* the holidays: two of their own each */
+    case PIP_VALENTINE: o[1] = VOICE_SHYHI; break; case PIP_CUPID: o[1] = VOICE_SWOONY; break; case PIP_EASTEREGG: o[1] = VOICE_ARTIST; break;
+    case PIP_CHICK: o[1] = VOICE_PEEPPEEP; break; case PIP_PRANK: o[1] = VOICE_KIDDING; break; case PIP_COSMONAUT: o[1] = VOICE_COUNTDOWN; break;
+    case PIP_PUMPKIN: o[1] = VOICE_BOOHAHA; break; case PIP_PANCAKES: o[1] = VOICE_BLINY; break; case PIP_BOUQUET: o[1] = VOICE_FORYOU; break;
+    case PIP_SALUTE: o[1] = VOICE_BUGLE; break; case PIP_SCHOOL: o[1] = VOICE_READING; break; case PIP_PIPDAY: o[1] = VOICE_PARTY; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
     case PIP_FLIRTY: o[1] = VOICE_WINK; break; case PIP_RAINBOW: o[1] = VOICE_PRISM; break; case PIP_PEEKING: o[1] = VOICE_POPUP; break;
@@ -1129,6 +1155,8 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"new year tree", 4.8f}, {"wreath", 5.0f},
     {"teases nya-nya", 2.0f}, {"can't catch me", 3.2f}, {"wasn't me", 3.6f}, {"smirks", 2.8f}, {"mocks you", 2.6f},
     {"gotcha", 3.4f}, {"snooty", 3.4f}, {"come on then", 2.4f}, {"giggles in his paw", 3.0f}, {"pulls faces", 3.0f},
+    {"valentine", 5.0f}, {"cupid", 4.6f}, {"paints an egg", 5.6f}, {"chick hatches", 5.2f}, {"april fool", 4.4f}, {"cosmonaut", 6.0f},
+    {"jack-o-lantern", 5.2f}, {"pancakes", 6.0f}, {"bouquet", 5.6f}, {"salutes", 5.0f}, {"school bell", 6.0f}, {"his birthday", 7.0f},
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -3219,6 +3247,8 @@ static void mood_vals(void)
         {"sprout", 75}, {"raincloud", -60}, {"sobbing", -90}, {"heartbroken", -85}, {"fuming", -75}, {"burning", -90}, {"sulking", -45}, {"spooked", -60},
         {"tumbleweed", -35}, {"lowbatt", -40}, {"hungry", -35}, {"knockout", -40}, {"wilted", -70}, {"sniffles", -50}, {"charged", 75}, {"cutoff", -35}, {"empty", -55}, {"queasy", -60},
         {"newtree", 80}, {"wreath", 80},
+        {"valentine", 85}, {"cupid", 90}, {"easteregg", 70}, {"chick", 80}, {"prank", 60}, {"cosmonaut", 65}, {"pumpkin", 55},
+        {"pancakes", 80}, {"bouquet", 80}, {"salute", 65}, {"school", 55}, {"pipday", 90},
     }; /* the rest (neutral, asleep, puzzled, hypnotized) sit at 0 */
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
         int m = pip_find_mood(t[i].name);
@@ -3406,6 +3436,10 @@ static void poke_answer(bool in_eye)
 void pip_blow_info(float *t, int *stage, int *go, float *wet) { *t = s.blow_t, *stage = s.blow_stage, *go = s.blowing, *wet = s.wet; }
 #define DRY_BLOW_S 1.5f /* s of breath on him that blow a soaked Pip dry (pauses to draw breath count half: on the board a
                            breath comes and goes, and his own snorts deafen the mic a moment) */
+/* his own birthday's scene (PIP_PIPDAY, on approval): the candles' round, and a breath on the mic while it plays (blown out with you) */
+static struct { float last_u, out_at, seen; bool helped; } pipday = {.out_at = -1, .seen = -100};
+static int pipday_years; /* pipsim #<n>, the approval page: show this age, not his own */
+void pip_pipday_years(int years) { pipday_years = years; }
 static void blow_step(float dt, bool on)
 {
     /* breath in the eyes: they screw up at once (~0.1 s) and open slowly once it stops (in a pause to draw breath too) -
@@ -3414,6 +3448,7 @@ static void blow_step(float dt, bool on)
     s.wind += (wind - s.wind) * fminf(1, dt / (wind > s.wind ? 0.05f : 0.3f));
     if (s.wind < 0.01f) s.wind = 0;
     if (on) s.input_at = s.t; /* a breath on him is you */
+    if (on && s.t - pipday.seen < 0.2f) { pipday.helped = true; return; } /* his birthday cake: you blow the candles out with him */
     if (!on) {
         if (!s.blowing) { s.blow_t = fmaxf(0, s.blow_t - dt * 0.5f); return; }
         if ((s.blow_gap += dt) < BREATH_GAP) { /* drawing breath: the go goes on (it counts: he is still out in the
@@ -5767,6 +5802,381 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         for (int i = 0; i < 6; i++)
             if (hits(u, dt, i * .5f + .01f)) s.squash.v -= i == 5 ? 3 : 2.2f;
         if (hits(u, dt, 2.75f)) s.wink_t = 0;
+        break;
+    }
+    /* ---- the holidays (Dec 2026, on approval: not in the mood tree yet, nor tied to dates). Springs, the scene's offsets,
+       winks and hops, and small ready sprites (sprites.py); nothing new per pixel. Each loops on its own period (show_as) */
+    case PIP_VALENTINE: { /* 14 February: a card comes up in its envelope, the flap opens (VOICE_LOVENOTE's "fwip"), a heart rises
+                             out of it and beats, little hearts fly; he goes shy - hides his eyes - and peeks out with one, then both */
+        float u = fmodf(t, 5.0f), ey = 470 - 76 * ease(0, .6f, u), hy = ey - 6 - 100 * ease(.9f, 1.6f, u);
+        bool open = u > .75f, beat = u > 1.6f && fmodf(u - 1.6f, .7f) < .14f;
+        o->sink = -54, o->scale = .82f;
+        if (u > .85f) sprite_pin(0, SP_HEART, beat ? 4 : 3, cx, hy, 0xFF3B6B);
+        if (open) sprite_pin(1, SP_FLAPUP, SP_OWN, cx, ey - 42 - 24, 0xFF8FB5);
+        sprite_pin(2, SP_ENVELOPE, SP_OWN, cx, ey, 0xFFD3E2);
+        if (!open) sprite_pin(3, SP_FLAP, SP_OWN, cx, ey - 42 + 24, 0xFF8FB5);
+        if (u < 1.6f) { /* watching it come and open */
+            show.gaze = true, show.gx = 0, show.gy = u < .9f ? .75f : .75f - .5f * ease(.9f, 1.6f, u);
+            f->s.smile = .3f;
+            if (u > 1.1f) f->s.h = 136, f->s.pw = .3f, f->s.ph = .32f, f->s.smile = .15f; /* oh! */
+        } else if (u < 2.6f) f->s.smile = .55f, f->s.h = 116, f->blush = .2f + .3f * ease(1.6f, 2.6f, u), f->head_roll = .06f * sinf(t * 3);
+        else if (u < 3.6f) { /* shy: eyes shut tight, turned down and away */
+            f->s.lid = .5f, f->s.smile = .55f, f->blush = .55f, f->head_roll = -.16f;
+            show.gaze = true, show.gx = -.6f, show.gy = .5f;
+        } else if (u < 4.4f) { /* a peek with one eye, then both */
+            f->blush = .55f, f->s.smile = .35f, f->head_roll = -.08f;
+            if (u < 4.0f) f->s.lid = .45f, f->lid_asym = -.45f; /* the right one open, the left still shut */
+        } else f->s.smile = .6f, f->blush = .45f, f->head_roll = .08f * sinf(t * 3);
+        if (hits(u, dt, .75f)) s.squash.v -= 2;
+        if (hits(u, dt, 1.1f)) s.squash.v -= 3;
+        if (hits(u, dt, 2.6f)) s.squash.v += 2.5f;
+        if (hits(u, dt, 4.0f)) s.squash.v -= 2;
+        if (u > 1.4f && u < 3.4f && every(0, .3f, dt) && (p = sprite_go(SP_HEART, frand(0, 1) < .5f, cx + frand(-40, 40), hy - 20, frand(-50, 50), -90, 1.4f, frand(0, 1) < .5f ? 0xFF8FB5 : 0xFF5C8A)))
+            p->sway = 22, p->ph = t;
+        break;
+    }
+    case PIP_CUPID: { /* 14 February: a heart floats over him; an arrow flies in (VOICE_TWANG) and sticks in it - the heart jumps and
+                         beats "bu-bum" - and he melts, hearts rising off his eyes */
+        float u = fmodf(t, 4.6f), hx = cx + 6 * sinf(t * 1.4f), hy = 92 + 6 * sinf(t * 2.1f);
+        float k = ease(1.4f, 2.6f, u) * (1 - ease(4.0f, 4.5f, u)), bb = fmodf(u, .9f);
+        bool hit = u > 1.3f, big = hit && (u < 1.5f || bb < .1f || (bb > .2f && bb < .28f));
+        o->sink = 40 + 40 * k, o->scale = .86f, o->stiff = 90, o->spread = -.04f * k;
+        sprite_pin(0, SP_HEART, big ? SP_OWN : 4, hx, hy, 0xFF3B6B);
+        float ax = hit ? hx - 22 : -90 + (hx - 22 + 90) * ease(.8f, 1.3f, u) * (u > .8f);
+        if (u > .8f) sprite_pin(1, SP_ARROW, SP_OWN, ax, hy + 4, 0xFFD23F);
+        if (!hit) {
+            show.gaze = true, show.gx = u < .8f ? 0 : (ax - cx) / 200, show.gy = -.8f;
+            f->s.smile = .3f, f->s.h = 128;
+        } else { /* melting (as melting does it, by k) */
+            f->s.taper = -.08f - .3f * k, f->s.w = 116 + 10 * k, f->s.h = 128 - 22 * k, f->s.lid = .05f + .08f * k, f->s.smile = .2f + .5f * k;
+            f->blush = .25f + .4f * k, f->gy = -.4f + .2f * k, f->head_roll = .1f * k * sinf(t * 2.2f);
+            if (u < 1.6f) f->s.h = 140, f->s.pw = .3f, f->s.ph = .32f;
+        }
+        if (hits(u, dt, 1.3f)) {
+            s.squash.v -= 4;
+            for (int i = 0; i < 6; i++) sprite_go(SP_SPARK, i & 1, hx, hy, cosf(i * 1.047f) * 120, sinf(i * 1.047f) * 120, .5f, i & 1 ? 0xFFF0B0 : 0xFF8FB5);
+        }
+        if (k > .3f && every(0, .45f, dt)) {
+            sc.k ^= 1;
+            if ((p = sprite_go(SP_HEART, sc.k ? 1 : 0, eye_cx(sc.k) + frand(-30, 30), eye_cy(sc.k) - 60, 0, -60, 1.4f, sc.k ? 0xFF7FA8 : 0xFFA8C6))) p->sway = 24, p->ph = u * 3;
+        }
+        break;
+    }
+    case PIP_EASTEREGG: { /* Easter: an egg below him; the brush goes along it and a zigzag appears, then a wave, then dots one by
+                             one (VOICE_DABDAB) - his eyes on the brush, a squint at each dab; done, he is proud of it */
+        static const int16_t dx[5] = {-24, 0, 24, -13, 13}, dy[5] = {6, 9, 6, -34, -34};
+        static const uint32_t dc[5] = {0x6CD86C, 0xFFB13D, 0x6CD86C, 0xB98CFF, 0xB98CFF};
+        float u = fmodf(t, 5.6f), gx = cx, gy = 372;
+        o->sink = -50, o->scale = .82f;
+        sprite_pin(0, SP_EGG, SP_OWN, gx, gy, 0xFFEFC2);
+        if (u > 1.0f) sprite_pin(1, SP_EGGZIG, SP_OWN, gx, gy - 12, 0xFF6FA8);
+        if (u > 1.8f) sprite_pin(2, SP_EGGWAVE, SP_OWN, gx, gy + 23, 0x5AB8FF);
+        int nd = u < 2.3f ? 0 : u < 2.5f ? 1 : u < 2.7f ? 2 : u < 3.0f ? 3 : u < 3.2f ? 4 : 5;
+        for (int i = 0; i < nd; i++) sprite_pin(3 + i, SP_DOT, 0, gx + dx[i], gy + dy[i], dc[i]);
+        float bx = gx, by = gy, painting = u > .3f && u < 3.3f;
+        uint32_t paint = 0xFF6FA8;
+        if (u < 1.0f) bx = gx - 40 + 80 * ease(.3f, 1.0f, u), by = gy - 12;
+        else if (u < 1.8f) bx = gx - 40 + 80 * ease(1.1f, 1.8f, u), by = gy + 23, paint = 0x5AB8FF;
+        else if (nd < 5) bx = gx + dx[nd], by = gy + dy[nd], paint = dc[nd];
+        if (painting) {
+            float tap = (u > 2.1f) * 6 * fabsf(sinf(u * 15.7f)); /* dabbing the dots */
+            sprite_pin(8, SP_BRUSH, SP_OWN, bx + 10, by - 34 - tap, 0xC9925A);
+            sprite_pin(9, SP_DOT, 0, bx - 2, by - tap * .3f, paint);
+            show.gaze = true, show.gx = (bx - cx) / 150, show.gy = .7f;
+            f->s.lid = .2f, f->s.tilt = .1f, f->s.smile = .2f, f->s.pw = .3f;
+            if (fmodf(u, .35f) < .08f) f->lid_asym = .15f; /* a squint at each dab */
+        } else if (u > 3.3f) { /* look at that! */
+            f->s.smile = .7f, f->s.h = 112, f->gy = -.2f, f->head_roll = .08f * sinf(t * 3);
+            if (u < 4.6f && every(0, .45f, dt)) s.squash.v -= 2.4f;
+        } else show.gaze = true, show.gx = 0, show.gy = .6f, f->s.smile = .3f;
+        if (hits(u, dt, 1.0f) || hits(u, dt, 1.8f) || hits(u, dt, 3.3f))
+            for (int i = 0; i < 4; i++) sprite_go(SP_SPARK, i & 1, gx + frand(-40, 40), gy + frand(-40, 30), 0, -40, .5f, 0xFFF3C0);
+        break;
+    }
+    case PIP_CHICK: { /* Easter: an egg below him rocks (VOICE_HATCH's taps), cracks, the top pops off - a chick! - he jumps, then
+                         beams at it; it peeps and hops, looking about */
+        float u = fmodf(t, 5.2f), gy = 374, wob = u < 1.5f ? (2 + 5 * ease(0, 1.4f, u)) * sinf(u * 18) : 0;
+        float cy = gy - 4 - 30 * ease(1.5f, 1.8f, u) - (u > 1.9f) * 7 * fabsf(sinf((u - 1.9f) * 6.3f)), look = u > 2.2f ? (fmodf(u, 1.6f) < .8f ? -4 : 4) : 0;
+        o->sink = -50, o->scale = .82f;
+        if (u > 1.5f) {
+            sprite_pin(0, SP_CHICK, SP_OWN, cx, cy, 0xFFD43B);
+            sprite_pin(1, SP_DOT, 0, cx - 14 + look, cy - 6, 0x2B2B30), sprite_pin(2, SP_DOT, 0, cx + 14 + look, cy - 6, 0x2B2B30);
+            sprite_pin(3, SP_BEAK, SP_OWN, cx + look, cy + 10, 0xFF8C1A);
+        } else {
+            sprite_pin(4, SP_SHELLTOP, SP_OWN, cx + wob, gy - 32, 0xF4EFE6);
+            if (u > .9f) sprite_pin(5, SP_CRACK, SP_OWN, cx + wob, gy - 3, 0x6A6560);
+        }
+        sprite_pin(6, SP_SHELLBOT, SP_OWN, cx + wob * .6f, gy + 21, 0xF4EFE6);
+        if (hits(u, dt, 1.5f)) {
+            s.squash.v -= 5;
+            if ((p = sprite_go(SP_SHELLTOP, SP_OWN, cx, gy - 32, 70, -300, 1.2f, 0xF4EFE6))) p->ay = 700;
+            for (int i = 0; i < 5; i++) sprite_go(SP_SPARK, i & 1, cx, gy - 30, cosf(-.5f - i * .5f) * 140, sinf(-.5f - i * .5f) * 140, .5f, 0xFFF3C0);
+        }
+        if (u < 1.5f) show.gaze = true, show.gx = wob / 60, show.gy = .65f, f->s.smile = .2f, f->s.h = 126 + 10 * ease(.9f, 1.4f, u);
+        else if (u < 2.0f) f->s.h = 146, f->s.w = 122, f->s.pw = .26f, f->s.ph = .28f, f->s.smile = 0, show.gaze = true, show.gx = 0, show.gy = .5f; /* oh! */
+        else {
+            f->s.smile = .7f, f->s.h = 112, f->blush = .25f, show.gaze = true, show.gx = look / 20, show.gy = .45f;
+            if (every(0, .5f, dt)) s.squash.v -= 1.6f;
+            if (every(1, .8f, dt) && (p = sprite_go(SP_HEART, 0, cx + frand(-30, 30), cy - 40, 0, -60, 1.0f, 0xFF8FB5))) p->sway = 20;
+        }
+        break;
+    }
+    case PIP_PRANK: { /* 1 April: he "breaks" - the eyes slide apart and out of line, odd sizes, flicker like a bad screen, stripes of
+                         interference - then snaps together, winks: just kidding! - and laughs */
+        float u = fmodf(t, 4.4f), k = ease(.3f, 1.0f, u) * (1 - ease(2.3f, 2.45f, u));
+        bool broken = u > .3f && u < 2.4f;
+        if (broken) {
+            o->spread = .22f * k, o->pull[0][1] = 26 * k, o->pull[1][1] = -24 * k, o->stiff = 260, o->zeta = .4f;
+            f->size_asym = .22f * k, f->lid_asym = .25f * k, f->s.smile = 0, f->tremble = 1.6f * k, f->head_roll = .12f * k;
+            show.gaze = true, show.gx = .6f * sinf(u * 23), show.gy = .4f * cosf(u * 17); /* the pupils jumping about */
+            if (fmodf(u, .5f) < .06f) f->s.h = 18; /* the picture rolls */
+            f->tint = fmodf(u, .3f) < .15f ? 0xBDF4FF : 0xFFC4F0;
+            if (every(0, .08f, dt)) sc.k = (int)frand(0, 1000);
+            for (int i = 0; i < 4; i++) /* stripes of interference over him, jumping */
+                if ((sc.k >> i & 1) && k > .3f) sprite_bar(i, cx + ((sc.k * (i + 3)) % 60 - 30), 150 + (sc.k * (i + 7)) % 170, 200 + (sc.k % 3) * 40, 6, i & 1 ? 0x5CE1FF : 0xFF6BD5);
+        } else if (u < .3f) f->s.smile = .3f; /* all well... */
+        else if (u < 3.1f) { /* snapped back: a wink */
+            f->s.smile = .4f, f->head_roll = -.12f;
+            if (hits(u, dt, 2.6f)) s.wink_t = 0;
+        } else {
+            f->s.smile = .9f, f->s.h = 104, f->gy = -.3f, f->head_roll = .1f;
+            if (every(1, .28f, dt)) s.squash.v -= 2.4f;
+        }
+        if (hits(u, dt, 2.45f)) s.squash.v += 4;
+        if (hits(u, dt, 2.65f)) for (int i = 0; i < 5; i++) sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1, ex1 + 50, ey1 - 40, cosf(-.3f - i * .6f) * 120, sinf(-.3f - i * .6f) * 120, .6f, 0xFFD23F);
+        break;
+    }
+    case PIP_COSMONAUT: { /* 12 April: in a round glass helmet (twelve pieces of rim round his eyes and a shine on the glass),
+                             weightless: floating and turning slowly, stars about; a little rocket goes by and his eyes follow it */
+        float u = fmodf(t, 6.0f), fx = 10 * sinf(t * .9f), fy = 12 * sinf(t * .7f + 1);
+        o->scale = .62f, o->sink = fy, o->pull[0][0] = o->pull[1][0] = fx * .3f, o->stiff = 50, o->zeta = .7f;
+        f->head_roll = .12f * sinf(t * .55f), f->tint = 0xE6F2FF;
+        float hx = cx + fmaxf(-30, fminf(30, (ex0 + ex1) / 2 - cx)), hy = SCR / 2 + fmaxf(-30, fminf(30, (ey0 + ey1) / 2 - SCR / 2)); /* round his eyes, on the glass */
+        for (int k = 0; k < 12; k++) sprite_pin(k, SP_HELM0 + k, SP_OWN, hx + 176 * cosf(k * .5236f), hy + 176 * sinf(k * .5236f), 0xC8D3E6);
+        sprite_pin(12, SP_GLINT, SP_OWN, hx - 99, hy - 99, 0xFFFFFF);
+        show.gaze = true;
+        sprite_t *r = sprite_oldest(SP_ROCKET);
+        if (r) { /* watching the rocket, amazed */
+            show.gx = fmaxf(-.25f, fminf(.25f, (r->x - hx) / 400)), show.gy = fmaxf(-.2f, fminf(.2f, (r->y - hy) / 400)); /* a little: a big turn would take the eyes out of the glass */
+            f->s.h = 138, f->s.pw = .3f, f->s.ph = .32f, f->s.smile = .2f;
+            if (every(2, .06f, dt)) dot(r->x - 50, r->y + 2, -60, frand(-15, 15), .5f, (int)frand(4, 8), frand(0, 1) < .5f ? 0xFFB02E : 0xFFE08A);
+        } else show.gx = .5f * sinf(t * .45f), show.gy = .4f * sinf(t * .6f), f->s.smile = .45f, f->s.h = 126;
+        if (hits(u, dt, 2.2f)) sprite_go(SP_ROCKET, SP_OWN, -50, 330, 230, -70, 2.6f, 0xF2F4F8);
+        if (every(0, .25f, dt)) { /* stars outside the glass, twinkling */
+            float a = frand(0, 6.283f), d = frand(196, 222);
+            sprite_go(frand(0, 1) < .3f ? SP_STAR : SP_SPARK, 0, cx + cosf(a) * d, cx + sinf(a) * d, 0, 0, frand(.8f, 1.6f), frand(0, 1) < .5f ? 0xFFF3C0 : 0xBFD8FF);
+        }
+        break;
+    }
+    case PIP_PUMPKIN: { /* Halloween: a jack-o'-lantern below him, its candle flickering on his eyes; bats flit over, he watches
+                           them warily, ducks down - and pops up big: "BU!" (VOICE_BOOHAHA) - and laughs */
+        float u = fmodf(t, 5.2f), fl = .5f + .3f * sinf(t * 23) + .2f * sinf(t * 37 + 1);
+        uint32_t glow = mix(0xFF9F1C, 0xFFE066, fl);
+        o->sink = -50, o->scale = .84f;
+        sprite_pin(0, SP_JACKFACE, SP_OWN, cx, 391, glow);
+        sprite_pin(1, SP_PUMPKIN, SP_OWN, cx, 386, 0xFF7A1A);
+        sprite_pin(2, SP_STEM, SP_OWN, cx + 4, 322, 0x5E9E3A);
+        f->tint = mix(0xFFFFFF, 0xFFB45A, .22f + .16f * fl);
+        float bx = -40;
+        for (int i = 0; i < 2; i++) { /* two bats across, their wings beating */
+            float v = u - .2f - i * .7f;
+            if (v < 0 || v > 2.2f) continue;
+            float x = i ? 520 - 260 * v : -50 + 260 * v, y = 96 + 30 * i + 18 * sinf(v * 5);
+            sprite_pin(3 + i, fmodf(v, .2f) < .1f ? SP_BAT0 : SP_BAT1, SP_OWN, x, y, 0xA48BE0);
+            if (!i) bx = x;
+        }
+        if (u < 2.2f) { /* warily watching them */
+            show.gaze = true, show.gx = bx > -40 ? fmaxf(-1, fminf(1, (bx - cx) / 170)) : 0, show.gy = -.7f;
+            f->s.lid = .12f, f->s.tilt = -.1f, f->tremble = .3f, f->s.smile = 0;
+        } else if (u < 2.8f) { /* sneaking down */
+            o->sink = 110, o->stiff = 90, f->s.lid = .3f, f->s.tilt = .15f, f->s.smile = .3f;
+            show.gaze = true, show.gx = fmodf(u, .5f) < .25f ? -.6f : .6f, show.gy = -.2f;
+        } else if (u < 3.4f) { /* BU! */
+            o->sink = -10, o->stiff = 320, o->zeta = .45f, o->scale = 1.06f;
+            f->s.h = 150, f->s.w = 128, f->s.lid = 0, f->s.tilt = .2f, f->s.pw = .28f, f->s.ph = .3f, f->s.smile = .3f;
+        } else {
+            f->s.smile = .9f, f->s.h = 104, f->gy = -.3f;
+            if (every(1, .28f, dt)) s.squash.v -= 2.4f;
+        }
+        if (hits(u, dt, 2.8f)) {
+            s.squash.v -= 6;
+            for (int i = 0; i < 8; i++) {
+                float a = i * .7854f;
+                sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1 ? 1 : 0, cx + cosf(a) * 150, 200 + sinf(a) * 110, cosf(a) * 120, sinf(a) * 120, .6f, i & 2 ? 0xFFB02E : 0xFFE066);
+            }
+        }
+        break;
+    }
+    case PIP_PANCAKES: { /* Maslenitsa: a sun like a blin over him; blini drop onto a stack below, one by one; he eats them one at a
+                            time (VOICE_MUNCH), happier with each - and is blissful */
+        static const uint32_t pc[2] = {0xF2B24C, 0xE89E36};
+        float u = fmodf(t, 6.0f);
+        int land = u < 1.5f ? (int)(u / .3f) : 5, eaten = u < 1.8f ? 0 : u < 5.0f ? (int)((u - 1.8f) / .8f) : 4;
+        float bite = u > 1.8f && u < 5.0f ? fmodf(u - 1.8f, .8f) : -1;
+        o->scale = .82f, o->sink = 0;
+        sprite_pin(0, SP_SUN, SP_OWN, cx, 66 + 4 * sinf(t * 2), 0xFFC93C);
+        for (int i = 0; i < 5; i++) {
+            if (i > land || i >= 5 - eaten) continue;
+            float y = 432 - i * 11, drop = i == land ? 120 * (1 - ease(0, .3f, fmodf(u, .3f))) : 0;
+            if (bite >= 0 && i == 4 - eaten) y -= (190 + 40 * fmaxf(0, 0.3f - bite)) * ease(0, .3f, bite) * (bite < .3f) + 999 * (bite >= .3f); /* up to his mouth, then gone */
+            if (y < 0) continue;
+            sprite_pin(1 + i, SP_PANCAKE, SP_OWN, cx, y - drop, pc[i & 1]);
+        }
+        float glad = .25f + .14f * eaten;
+        if (u < 1.8f) show.gaze = true, show.gx = 0, show.gy = .7f, f->s.h = 134, f->s.smile = .3f, f->s.pw = .38f; /* eager */
+        else if (u < 5.0f) {
+            f->s.smile = glad, f->blush = .1f * eaten, f->gy = .2f;
+            if (bite >= .3f && bite < .65f) { /* chewing */
+                float c = fabsf(sinf((bite - .3f) * 27));
+                o->pull[0][1] = o->pull[1][1] = 6 * c, f->s.lid = .2f + .2f * c, f->s.smile = glad + .2f;
+            }
+        } else f->s.smile = .85f, f->s.h = 108, f->gy = -.3f, f->blush = .4f, f->head_roll = .1f * sinf(t * 2.5f);
+        if (bite >= 0 && hits(bite, dt, .3f)) {
+            s.squash.v += 1.5f;
+            for (int i = 0; i < 4; i++) dot(cx + frand(-20, 20), 300, frand(-90, 90), frand(-60, 20), .45f, (int)frand(4, 7), 0xF2B24C);
+        }
+        if (hits(u, dt, 5.0f)) s.squash.v -= 4;
+        break;
+    }
+    case PIP_BOUQUET: { /* 8 March: a bouquet comes up below him, its buds opening one by one (VOICE_BLOSSOMS), his eyes on each;
+                           he holds it out to you, bigger - then goes shy, looking away, blushing, petals falling - and smiles */
+        static const int16_t fx[5] = {-30, 30, 0, -15, 15}, fy[5] = {-58, -58, -66, -40, -40};
+        static const uint32_t fc[5] = {0xFF4D6D, 0xB98CFF, 0xFFD23F, 0xFF8FC8, 0xFF9F43};
+        float u = fmodf(t, 5.6f), by = 520 - 120 * ease(0, .6f, u) - 26 * ease(2.6f, 3.0f, u) * (1 - ease(4.6f, 5.2f, u));
+        bool out = u > 2.6f && u < 4.8f;
+        o->sink = -46, o->scale = .82f;
+        sprite_pin(0, SP_STEMS, SP_OWN, cx, by - 4, 0x4CAF50);
+        for (int i = 0; i < 5; i++) {
+            float w = u - .6f - i * .4f;
+            int z = w < 0 ? -1 : w < .12f ? 1 : out ? 3 : 2;
+            if (z < 0) sprite_pin(1 + i, SP_DOT, 0, cx + fx[i], by + fy[i], mix(fc[i], 0x2E7D32, .6f)); /* a bud */
+            else sprite_pin(1 + i, SP_FLOWER, z, cx + fx[i] * (out ? 1.3f : 1), by + fy[i] * (out ? 1.15f : 1), fc[i]);
+            if (hits(w, dt, .12f)) for (int k = 0; k < 3; k++) sprite_go(SP_SPARK, 0, cx + fx[i], by + fy[i], cosf(k * 2.1f) * 70, sinf(k * 2.1f) * 70, .4f, 0xFFF3C0);
+        }
+        sprite_pin(6, SP_WRAP, SP_OWN, cx, by + 38, 0xFFB3D1);
+        sprite_pin(7, SP_BOW, SP_OWN, cx, by + 46, 0xE23B6B);
+        if (u < 2.6f) { /* each flower as it opens */
+            int i = u < .6f ? 2 : (int)fminf(4, (u - .6f) / .4f);
+            show.gaze = true, show.gx = fx[i] / 90.0f, show.gy = .75f, f->s.smile = .35f;
+        } else if (u < 3.4f) f->s.h = 132, f->s.pw = .4f, f->s.ph = .43f, f->s.glint = .4f, f->s.smile = .3f, f->gy = -.1f; /* for you */
+        else if (u < 5.0f) { /* shy */
+            f->s.lid = .38f, f->s.smile = .45f, f->blush = .6f, f->head_roll = -.14f;
+            show.gaze = true, show.gx = -.55f, show.gy = .4f;
+        } else f->s.smile = .55f, f->blush = .45f;
+        if (u > 3.2f && u < 5.2f && every(0, .3f, dt)) {
+            int i = (int)frand(0, 4.99f);
+            if ((p = sprite_go(SP_HEART, 0, cx + fx[i] * 1.3f, by + fy[i], frand(-30, 30), 20, 1.6f, fc[i]))) p->ay = 40, p->sway = 30, p->ph = t;
+        }
+        if (hits(u, dt, 2.6f)) s.squash.v -= 3;
+        if (hits(u, dt, 3.4f)) s.squash.v += 2;
+        break;
+    }
+    case PIP_SALUTE: { /* 23 February: a forage cap with a red star; at attention, a salute; marching on the spot to the drum
+                          (VOICE_DRUMROLL), and fireworks of a salute over him */
+        static const uint32_t fw[3] = {0xFF4D4D, 0xFFD23F, 0x7CF06B};
+        float u = fmodf(t, 5.0f), top = fminf(ey0 - s.face.eye[0].h * .5f, ey1 - s.face.eye[1].h * .5f);
+        o->scale = .84f, o->sink = 24;
+        sprite_pin(0, SP_PILOTKA, SP_OWN, (ex0 + ex1) / 2, top - 22, 0x6E8440);
+        sprite_pin(1, SP_STAR, 0, (ex0 + ex1) / 2 - 42, top - 14, 0xE53935);
+        f->s.lid = .18f, f->s.tilt = .16f, f->s.smile = .1f, f->s.h = 120; /* at attention */
+        if (u > .5f && u < 1.8f) { /* the salute */
+            float k = ease(.5f, .8f, u) * (1 - ease(1.6f, 1.8f, u));
+            sprite_pin(2, SP_HAND, SP_OWN, ex1 + 66, ey1 - 40 + 300 * (1 - k), 0xFFE0B8);
+            f->s.smile = .2f, f->head_roll = -.05f;
+        } else if (u > 1.8f && u < 3.7f) { /* marching on the spot */
+            float m = sinf((u - 1.8f) * 6.283f * 1.25f);
+            o->pull[0][1] = -16 * fmaxf(0, m), o->pull[1][1] = -16 * fmaxf(0, -m), f->head_roll = .05f * m;
+        } else if (u >= 3.7f) { /* the salute's fireworks */
+            f->s.lid = 0, f->s.tilt = 0, f->s.h = 136, f->s.smile = .45f, show.gaze = true, show.gx = sinf(u * 2) * .3f, show.gy = -.8f;
+            f->tint = mix(0xFFFFFF, fw[(int)(u * 3) % 3], .12f);
+        }
+        for (int b = 0; b < 3; b++)
+            if (hits(u, dt, 3.75f + b * .4f)) {
+                float bx = cx + (b - 1) * 110, byy = 110 + (b & 1) * 30;
+                s.squash.v -= 2;
+                for (int i = 0; i < 8; i++) sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1 ? 0 : 1, bx, byy, cosf(i * .785f) * 110, sinf(i * .785f) * 110, .7f, fw[(b + i) % 3]);
+            }
+        if (hits(u, dt, .5f) || hits(u, dt, 1.8f)) s.squash.v -= 2;
+        break;
+    }
+    case PIP_SCHOOL: { /* 1 September: round glasses; the school bell rings (VOICE_SCHOOLBELL), he looks up at it; then reads an open
+                          book below, his eyes going along each line; "a-ha!" - a bulb lights over him and he hops */
+        float u = fmodf(t, 6.0f);
+        o->scale = .68f, o->sink = -36;
+        float lx0 = ex0, lx1 = ex1, ly0 = ey0, ly1 = ey1;
+        sprite_pin(0, SP_LENS, SP_OWN, lx0, ly0, 0xD9A440);
+        sprite_pin(1, SP_LENS, SP_OWN, lx1, ly1, 0xD9A440);
+        sprite_bar(2, (lx0 + lx1) / 2, (ly0 + ly1) / 2 - 14, (int)fmaxf(8, lx1 - lx0 - 116), 7, 0xD9A440);
+        sprite_pin(3, SP_BOOK, SP_OWN, cx, 400, 0xF4F1EA);
+        if (u < 1.3f) { /* the bell */
+            float sw = sinf(u * 15.7f) * (1 - ease(.9f, 1.3f, u));
+            sprite_pin(4, SP_BELL, SP_OWN, cx + 104 + 10 * sw, 88, 0xFFC53D);
+            show.gaze = true, show.gx = .45f, show.gy = -.6f, f->s.h = 122, f->s.smile = .35f;
+            if (every(0, .2f, dt)) s.squash.v -= 1.2f, sprite_go(SP_SPARK, 0, cx + 104 + 30 * (sw > 0 ? 1 : -1), 70, (sw > 0 ? 60 : -60), -40, .35f, 0xFFF3C0);
+        } else if (u < 4.3f) { /* reading: six lines, three a page */
+            int ln = (int)fminf(5, (u - 1.3f) / .5f);
+            float k = fmodf(u - 1.3f, .5f) / .5f, page = ln < 3 ? -1 : 1, row = -24 + 12 * (ln % 3);
+            float px = cx + page * (12 + 72 * (page < 0 ? 1 - k : k)); /* along the line, left to right */
+            if (page < 0) px = cx - 84 + 72 * k;
+            sprite_bar(5, px, 400 + row + 6, 14, 4, 0xFFD23F);
+            show.gaze = true, show.gx = (px - cx) / 110, show.gy = .55f + .08f * (ln % 3);
+            f->s.lid = .22f, f->s.tilt = .06f, f->s.smile = .15f, f->s.pw = .3f;
+        } else { /* a-ha! */
+            float w = u - 4.3f, pop = w < .12f ? 10 * (1 - w / .12f) : 0;
+            bool on = w > .25f || fmodf(w, .12f) < .06f;
+            sprite_pin(6, SP_BULB, SP_OWN, cx, 66 + pop, on ? 0xFFDD33 : 0x6A6350);
+            sprite_pin(7, SP_SCREW, SP_OWN, cx, 119 + pop, 0x9AA3AE);
+            if (on) sprite_pin(8, SP_SPARK, 2, cx, 56 + pop, 0xFFF8D8);
+            f->s.h = 126, f->s.pw = .28f, f->s.ph = .3f, f->s.smile = w > .5f ? .55f : .1f, show.gaze = true, show.gx = 0, show.gy = w > .8f ? 0 : -.6f;
+            if (w > .4f) f->tint = 0xFFF6CF;
+            if (hits(w, dt, .5f) || hits(w, dt, .9f) || hits(w, dt, 1.3f)) s.squash.v -= 3.2f;
+        }
+        if (hits(u, dt, 4.3f)) s.squash.v -= 5;
+        break;
+    }
+    case PIP_PIPDAY: { /* his own birthday (each year from his first switching on): balloons in the shape of his age over him, a
+                          cake with candles below; he admires it, breathes in, blows (VOICE_BLOWOUT) and they go out one by one -
+                          or at once, if you blow on the mic with him - poppers, and a party */
+        static const uint32_t bal[2] = {0xFF5470, 0x5AB8FF}, cc[4] = {0x5AB8FF, 0xFFD23F, 0x7CF06B, 0xFF8FC8};
+        float u = fmodf(t, 7.0f);
+        if (u < pipday.last_u) pipday.out_at = -1, pipday.helped = false; /* a new round: the candles lit again */
+        pipday.last_u = u, pipday.seen = s.t;
+        int days = pet_age_days(&s.pet, s.tz), years = days > 365 ? (days - 1) / 365 : 1;
+        if (pipday_years > 0) years = pipday_years; /* pipsim, the approval page: another age */
+        if (years > 99) years = 99;
+        int nd = years > 9 ? 2 : 1, n = years < 4 ? years : 4;
+        o->scale = .8f, o->sink = -6;
+        for (int i = 0; i < nd; i++) { /* the balloons: a digit each, on a string, bobbing */
+            int d = nd == 2 && !i ? years / 10 : years % 10;
+            float x = cx + (nd == 2 ? (i ? 36 : -36) : 0) + 8 * sinf(t * 1.3f + i * 2), y = 86 + 6 * sinf(t * 1.9f + i);
+            sprite_bar(i * 2, x + (cx - x) * .1f, y + 66, 2, 44, 0xC9CED6);
+            sprite_pin(i * 2 + 1, SP_DIGIT0 + d, SP_OWN, x, y, bal[(years + i) & 1]);
+        }
+        sprite_pin(4, SP_CAKE, SP_OWN, cx, 404, 0xFF9EC4);
+        if (pipday.helped && pipday.out_at < 0 && u < 3.4f) pipday.out_at = u, s.squash.v += 3; /* blown out with you: all at once */
+        for (int i = 0; i < n; i++) {
+            float x = cx + (i - (n - 1) * .5f) * 24;
+            sprite_bar(5 + i * 2, x, 352, 6, 24, cc[i & 3]);
+            float out = pipday.out_at >= 0 ? pipday.out_at : 2.5f + i * .2f;
+            if (u < out) sprite_pin(6 + i * 2, SP_FLAME0 + (int)(t * 9 + i) % 3, 1, x, 328 + 2 * sinf(t * 17 + i), 0xFFB02E);
+            else if (u - out < dt * 1.5f) sprite_go(SP_PUFF, 0, x, 318, frand(-10, 10), -40, 1.0f, 0xB8BEC8);
+        }
+        float blow = pipday.out_at >= 0 ? pipday.out_at : 2.4f, done = blow + (pipday.out_at >= 0 ? .4f : .2f + .2f * n);
+        if (u < 1.6f && u < blow) { /* admiring it, the candles' light on his eyes */
+            show.gaze = true, show.gx = .2f * sinf(t * 1.5f), show.gy = .55f, f->s.smile = .5f, f->s.h = 128, f->head_roll = .06f * sinf(t * 2);
+            f->tint = mix(0xFFFFFF, 0xFFD08A, .2f);
+        } else if (u < blow) { /* breathing in */
+            float k = ease(1.6f, 2.3f, u);
+            o->scale = .8f + .1f * k, f->s.h = 128 + 12 * k, f->blush = .3f * k, f->s.smile = .2f, show.gaze = true, show.gx = 0, show.gy = .5f;
+        } else if (u < done) { /* blowing */
+            f->s.lid = .45f, f->s.smile = .1f, f->s.w = 104, o->pull[0][1] = o->pull[1][1] = 10, show.gaze = true, show.gx = 0, show.gy = .6f;
+            if (pipday.out_at >= 0) f->s.lid = 0, f->s.h = 140, f->s.smile = 0; /* with you: surprised */
+        } else { /* the party */
+            f->s.smile = .9f, f->s.h = 104, f->gy = -.3f, f->blush = .3f, f->head_roll = .1f * sinf(t * 3);
+            if (u < 6.4f && every(1, .3f, dt)) s.squash.v -= 2.4f;
+            if (u < 6.4f && every(2, .5f, dt) && (p = sprite_go(SP_HEART, 1, cx + frand(-120, 120), 300, 0, -70, 1.4f, 0xFF8FB5))) p->sway = 24, p->ph = t;
+        }
+        if (hits(u, dt, done) && u < 6.4f) confetti_go(true), s.squash.v -= 4;
         break;
     }
     }

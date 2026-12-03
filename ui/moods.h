@@ -158,5 +158,18 @@ enum {
     PIP_TAUNTING,   /* "come on then!": bouncing like a boxer from side to side, grinning, then beckoning with two winks */
     PIP_SNEAKY,     /* a giggle held in: shaking, swelling, blushing, bubbles escaping - then it bursts out with tears */
     PIP_MAKEFACES,  /* pulls faces: flat, tall, odd sizes, crossed, one up one down - each with a boing - and a grin */
+    /* the holidays (Dec 2026, on approval: not in the mood tree yet, nor tied to dates; show_face, sprites only) */
+    PIP_VALENTINE,  /* 14 February: a card opens, a heart rises and beats, hearts fly; he hides his eyes, shy, and peeks out */
+    PIP_CUPID,      /* 14 February: a heart over him, Cupid's arrow flies into it - it beats - and he melts */
+    PIP_EASTEREGG,  /* Easter: paints an egg - a zigzag, a wave, dots one by one, his eyes on the brush - and is proud of it */
+    PIP_CHICK,      /* Easter: an egg rocks, cracks, the top pops off - a chick! - he beams at it as it peeps */
+    PIP_PRANK,      /* 1 April: "breaks" - eyes sliding apart, odd sizes, interference - snaps back, winks: just kidding! */
+    PIP_COSMONAUT,  /* 12 April: in a round glass helmet, weightless, stars about; a little rocket goes by, his eyes after it */
+    PIP_PUMPKIN,    /* Halloween: a jack-o'-lantern flickering on his eyes, bats overhead; he ducks - and pops up "BU!" - and laughs */
+    PIP_PANCAKES,   /* Maslenitsa: a sun like a blin; blini stack up below, he eats them one by one, happier each time */
+    PIP_BOUQUET,    /* 8 March: a bouquet comes up, the flowers open one by one, he holds it out to you - and goes shy */
+    PIP_SALUTE,     /* 23 February: a forage cap, a salute, marching on the spot to the drum, fireworks of a salute */
+    PIP_SCHOOL,     /* 1 September: round glasses, the school bell, reads a book line by line - "a-ha!" - a bulb lights */
+    PIP_PIPDAY,     /* his own birthday: balloons in the shape of his age, a cake; he blows the candles out (blow with him!) */
     PIP_MOOD_COUNT
 };

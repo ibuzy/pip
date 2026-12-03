@@ -112,6 +112,7 @@ void pip_care(int level);          /* how much looking after he needs, 0..2 (pet
    by the real clock only (pip_clock_known), he sings and pops confetti the first time he is seen awake, and is festive
    all day */
 void pip_birthday(int day, int month);
+void pip_pipday_years(int years); /* his own birthday's scene shows this age (0: his own); pipsim #<n> */
 bool pip_birthday_get(int *day, int *month); /* false: off */
 void pip_clock_known(bool known);            /* the shell's: a phone or the panel has told the real time since power-on */
 int pip_care_get(void);

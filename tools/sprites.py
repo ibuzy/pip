@@ -325,6 +325,289 @@ def flake(x, y):  # a snowflake: six arms, each with two little branches
     return (abs(Y) < 0.1 and X < 0.93) or r < 0.2 or min(seg(X, abs(Y), 0.5, 0, 0.76, 0.24), seg(X, abs(Y), 0.25, 0, 0.42, 0.17)) < 0.075
 
 
+# ---- the holidays (Dec 2026, on approval): Valentine's, Easter, 1 April, Cosmonautics Day, Halloween, Maslenitsa, 8 March,
+# 23 February, 1 September and his own birthday. Shading by coverage: a flat colour at less than full is darker on the black glass
+
+def rbox(x, y, hw, hh, r):  # a rounded box's signed distance
+    qx, qy = abs(x) - hw + r, abs(y) - hh + r
+    return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r
+
+
+def sub(f, W, H, w, h, dx, dy):  # a w x h piece of a W x H picture, its middle dx, dy px from the picture's (pip.c adds them)
+    def g(x, y):
+        return f((x * h / 2 + dx) / (H / 2), (y * h / 2 + dy) / (H / 2))
+    return g
+
+
+def envelope(x, y):  # a card's envelope: the body, the folds from the lower corners to the middle a shade darker
+    if rbox(x, y, 1.38, 0.95, 0.12) > 0: return 0
+    return 0.62 if min(seg(x, y, -1.3, 0.9, 0, 0.05), seg(x, y, 1.3, 0.9, 0, 0.05)) < 0.05 else 1
+
+
+def flap(up):  # its flap: shut, pointing down over the body; open, standing up behind it
+    def f(x, y):
+        q = ((-1.08, 1), (1.08, 1), (0, -0.92)) if up else ((-1.08, -1), (1.08, -1), (0, 0.92))
+        return poly(x, y, q) < 0.04
+    return f
+
+
+def arrow(x, y):  # Cupid's: a shaft, the head to the right, feathers to the left
+    if seg(x, y, -3.0, 0, 2.6, 0) < 0.11: return 1
+    if poly(x, y, ((2.3, -0.62), (3.55, 0), (2.3, 0.62), (2.55, 0))) < 0.02: return 1
+    return any(seg(x, y, a, 0, a - 0.55, s * 0.62) < 0.12 for a in (-2.2, -2.6, -3.0) for s in (-1, 1)) * 0.8
+
+
+def egg_in(x, y):
+    a = 0.66 + 0.1 * y  # wider below
+    return (x / a) ** 2 + (y / 0.97) ** 2 < 1
+
+
+def egg(x, y):
+    return 1 if egg_in(x, y) else 0
+
+
+def eggband(kind):  # a painted band round the egg: a zigzag or a wave
+    def f(x, y):
+        if not egg_in(x, y): return 0
+        if kind == 0:
+            t = (x * 2.6) % 1
+            return abs(y + 0.2 - 0.13 * (abs(t - 0.5) * 4 - 1)) < 0.075
+        return abs(y - 0.38 - 0.07 * math.sin(x * 11)) < 0.07
+    return f
+
+
+def brush(x, y):  # a little paintbrush leaning right: the handle, the ferrule a shade darker; the tip is a dot of paint
+    if seg(x, y, 0.25, -0.95, -0.12, 0.35) < 0.1: return 1
+    return 0.6 if seg(x, y, -0.12, 0.35, -0.2, 0.6) < 0.13 else 0
+
+
+ZAG = [(-0.9 + 0.15 * i, -0.18 + (0.12 if i % 2 else -0.1)) for i in range(13)]
+
+
+def zag_y(x):
+    for (ax, ay), (bx, by) in zip(ZAG, ZAG[1:]):
+        if ax <= x <= bx: return ay + (by - ay) * (x - ax) / (bx - ax)
+    return -0.18
+
+
+def crack(x, y):  # the egg's crack along the zigzag, and two little ones off it
+    if not egg_in(x, y): return 0
+    d = min(seg(x, y, *a, *b) for a, b in zip(ZAG, ZAG[1:]))
+    d = min(d, seg(x, y, -0.15, -0.06, -0.05, 0.2), seg(x, y, 0.3, -0.06, 0.42, 0.14))
+    return d < 0.035
+
+
+def shell(top):  # the egg's two halves, broken along the zigzag
+    def f(x, y):
+        return egg_in(x, y) and ((y < zag_y(x)) == top)
+    return f
+
+
+def chick(x, y):  # round, a tuft on top, two little wings
+    if math.hypot(x, y - 0.12) < 0.78: return 1
+    if any(seg(x, y, 0.0, -0.62, a, -0.95) < 0.07 for a in (-0.18, 0.05, 0.22)): return 1
+    return 0.8 if ell(x, y, -0.78, 0.3, 0.2, 0.32, 0.5) < 1 or ell(x, y, 0.78, 0.3, 0.2, 0.32, -0.5) < 1 else 0
+
+
+def beak(x, y):
+    return poly(x, y, ((-1.1, -0.6), (1.1, -0.6), (0, 0.9))) < 0.08
+
+
+HELM_R, HELM_T, HELM_N = 176, 13, 12  # the helmet's rim, px from its middle: radius, half its thickness; in 12 pieces (30 degrees)
+HELM_A = 360 / HELM_N
+
+
+def helm_box(k):  # one piece of the rim, its box set round its middle (pip.c puts it at HELM_R along k * 30 degrees)
+    a0, a1 = math.radians(k * HELM_A - HELM_A / 2), math.radians(k * HELM_A + HELM_A / 2)
+    mx, my = HELM_R * math.cos(math.radians(k * HELM_A)), HELM_R * math.sin(math.radians(k * HELM_A))
+    xs, ys = [], []
+    for i in range(41):
+        a = a0 + (a1 - a0) * i / 40
+        for r in (HELM_R - HELM_T, HELM_R + HELM_T):
+            xs.append(r * math.cos(a) - mx), ys.append(r * math.sin(a) - my)
+    hw, hh = max(abs(v) for v in xs) + 2, max(abs(v) for v in ys) + 2
+    return 2 * math.ceil(hw), 2 * math.ceil(hh)
+
+
+def helm(k):
+    w, h = helm_box(k)
+    mx, my = HELM_R * math.cos(math.radians(k * HELM_A)), HELM_R * math.sin(math.radians(k * HELM_A))
+    def f(x, y):
+        px, py = x * h / 2 + mx, y * h / 2 + my
+        a = math.degrees(math.atan2(py, px))
+        if (a - (k * HELM_A - HELM_A / 2)) % 360 > HELM_A + 0.5: return 0
+        d = abs(math.hypot(px, py) - HELM_R)
+        return 0 if d > HELM_T else 0.7 + 0.3 * (1 - d / HELM_T) ** 0.5  # a round tube: lighter along its middle
+    return f
+
+
+def glint(x, y):  # the glass's shine: a streak along the rim, up on the left (its middle 140 px from the helmet's, down-right of it)
+    r, a = math.hypot(x - 2.83, y - 2.83), math.degrees(math.atan2(y - 2.83, x - 2.83))
+    da = (a + 135 + 180) % 360 - 180
+    if abs(da) > 13: return 0
+    return 0.85 if abs(r - 4.0) < 0.22 * math.cos(da / 13 * math.pi / 2) else 0
+
+
+def rocket(x, y):  # flying right: a body, the nose, two fins, a porthole cut out
+    if math.hypot(x - 0.35, y) < 0.24: return 0
+    body = ell(x, y, 0.1, 0, 1.25, 0.5) < 1
+    nose = poly(x, y, ((0.9, -0.38), (1.85, 0), (0.9, 0.38))) < 0.04
+    fins = poly(x, y, ((-0.75, -0.4), (-1.35, -0.95), (-1.15, -0.25))) < 0.03 or poly(x, y, ((-0.75, 0.4), (-1.35, 0.95), (-1.15, 0.25))) < 0.03
+    return 1 if body or nose else 0.75 if fins else 0
+
+
+def jack_holes(x, y):  # the jack-o'-lantern's face: two eyes, a nose, a grin with two teeth
+    eyes = poly(x, y, ((-0.68, -0.05), (-0.22, -0.05), (-0.45, -0.45))) < 0 or poly(x, y, ((0.68, -0.05), (0.22, -0.05), (0.45, -0.45))) < 0
+    nose = poly(x, y, ((-0.1, 0.18), (0.1, 0.18), (0, 0.02))) < 0
+    m = 0.3 + 0.18 * (1 - (x / 0.85) ** 2)  # the grin's lower edge
+    grin = abs(x) < 0.85 and 0.28 + 0.1 * (1 - (x / 0.85) ** 2) < y < m + 0.12 * (1 - (x / 0.85) ** 2)
+    teeth = (abs(x - 0.3) < 0.09 or abs(x + 0.25) < 0.09) and y < 0.47
+    return eyes or nose or (grin and not teeth)
+
+
+def pumpkin(x, y):  # lobes, the lines between them a shade darker, the face cut out
+    if not any(ell(x, y, a, 0.1, rx, 0.86) < 1 for a, rx in ((-0.62, 0.62), (0.62, 0.62), (-0.3, 0.6), (0.3, 0.6), (0, 0.55))): return 0
+    if jack_holes(x, y): return 0
+    return 0.72 if any(abs(abs(x) - a * math.sqrt(max(0, 1 - ((y - 0.1) / 0.86) ** 2))) < 0.035 for a in (0.38, 0.95)) else 1
+
+
+def jackface(x, y):
+    return 1 if jack_holes(x, y) else 0
+
+
+def stem(x, y):
+    return seg(x, y, -0.05, 0.95, 0.15, -0.6) < 0.32 or seg(x, y, 0.15, -0.6, 0.6, -0.85) < 0.2
+
+
+def bat(up):
+    def f(x, y):
+        if ell(x, y, 0, 0.05, 0.22, 0.32) < 1: return 1
+        if poly(x, y, ((-0.17, -0.18), (-0.1, -0.42), (-0.03, -0.2))) < 0.02 or poly(x, y, ((0.17, -0.18), (0.1, -0.42), (0.03, -0.2))) < 0.02: return 1
+        X = abs(x)
+        if X < 0.15 or X > 1.72: return 0
+        tip = -0.85 if up else 0.55  # the wing's tip
+        v = (X - 0.15) / 1.57
+        top = -0.12 + (tip + 0.12) * v ** 1.2 if up else -0.15 + (tip + 0.3) * v
+        bot = top + 0.55 * (1 - v) + 0.1 - 0.16 * abs(math.sin(v * math.pi * 3))  # scalloped below
+        return top < y < bot
+    return f
+
+
+def pancake(x, y):  # a blin seen from the side: a flat ellipse with a lacy edge, browned spots a shade darker
+    r = ell(x, y, 0, 0, 4.85, 0.9)
+    if r > 1 + 0.03 * math.sin(x * 9): return 0
+    return 0.8 if (math.sin(x * 5.3) * math.sin(y * 6 + x * 2) > 0.55) else 1
+
+
+def sun(x, y):  # the sun as a blin: a lacy disc and twelve rays
+    r, a = math.hypot(x, y), math.atan2(y, x)
+    if r < 0.6:
+        return 0.78 if math.sin(x * 14) * math.sin(y * 14) > 0.45 else 1
+    k = (a % (math.pi / 6)) - math.pi / 12
+    return r < 0.97 and abs(k) * r < 0.11 * (0.97 - r) / 0.37 + 0.005 and r > 0.66
+
+
+def stems(x, y):  # a bouquet's stems from one point below, two leaves
+    if any(seg(x, y, 0, 0.98, a, -0.9) < 0.045 for a in (-0.62, -0.3, 0, 0.3, 0.62)): return 1
+    return 0.85 if leaf(1)((x - 0.35) * 3, (y - 0.15) * 3) or leaf(-1)((x + 0.35) * 3, (y - 0.15) * 3) else 0
+
+
+def wrap(x, y):  # its paper: a cone, the top edge zigzag, a fold a shade darker
+    v = (y + 1) / 2
+    w = 1.15 - 0.85 * v
+    top = -0.88 + 0.12 * abs(((x * 2.4) % 1) - 0.5) * 2
+    if not (abs(x) < w and top < y < 0.98): return 0
+    return 0.7 if abs(x - 0.25 * (1 - v)) < 0.03 else 1
+
+
+def pilotka(x, y):  # a forage cap side on: low, its two ends peaked, the turned-up side a shade lighter than the crown
+    u = x / 2.25
+    if abs(u) > 1: return 0
+    top, bot, fold = -0.15 - 0.68 * u ** 4, 0.86 - 0.22 * u ** 2, 0.14 + 0.12 * u ** 2
+    if not (top < y < bot): return 0
+    if abs(y - fold) < 0.05: return 0.6
+    return 1 if y > fold else 0.8
+
+
+def hand(x, y):  # a mitt at the brow in a salute: the palm, the fingers' lines a shade darker
+    c, s = math.cos(-0.55), math.sin(-0.55)
+    X, Y = x * c + y * s, -x * s + y * c
+    if rbox(X, Y, 0.42, 0.78, 0.3) > 0 and ell(X, Y, 0.45, 0.45, 0.18, 0.3, 0.6) > 1: return 0
+    return 0.7 if Y < 0.05 and any(abs(X - a) < 0.03 for a in (-0.14, 0.14)) else 1
+
+
+def lens(x, y):
+    return abs(math.hypot(x, y) - 0.9) < 0.07
+
+
+def bell(x, y):  # a school handbell: the bell flaring out, the handle, the clapper
+    if seg(x, y, 0, -0.95, 0, -0.55) < 0.14: return 1
+    v = (y + 0.55) / 1.25
+    if 0 <= v <= 1:
+        w = 0.32 + 0.52 * v ** 2.2
+        if abs(x) < w: return 0.72 if abs(y - 0.55) < 0.05 else 1
+    return 1 if math.hypot(x, y - 0.85) < 0.14 else 0
+
+
+def book(x, y):  # an open book: two pages bowed at the spine, the lines of text a shade darker
+    X = abs(x)
+    if X < 0.06 or X > 2.05: return 0
+    top = -0.8 + 0.12 * math.sqrt(X / 2.05)
+    if not (top < y < 0.85 + 0.08 * math.sqrt(X / 2.05)): return 0
+    if 0.25 < X < 1.85 and y > top + 0.22 and y < 0.7 and ((y - top - 0.22) % 0.27) < 0.09: return 0.5
+    return 1
+
+
+def cake(x, y):  # a birthday cake: the sponge a shade darker, the icing dripping over it and a cream line, the plate below
+    if abs(y - 0.9) < 0.07 and abs(x) < 1.42: return 1
+    if rbox(x, y - 0.04, 1.15, 0.8, 0.14) > 0: return 0
+    if y < -0.3 + 0.22 * max(0, math.cos(x * 6.5)) ** 3: return 1
+    return 1 if abs(y - 0.35) < 0.05 else 0.7
+
+
+# a balloon in the shape of each digit: fat round strokes, lighter along the middle like a tube; (strokes as points)
+def _arc(cx, cy, r, a0, a1, ry=None, n=28):
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + (ry or r) * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+def _bez(a, c, b, n=20):
+    return [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]) for t in (i / n for i in range(n + 1))]
+
+
+_SIX = [_arc(0, 0.3, 0.36, 0, 360), _bez((-0.36, 0.3), (-0.38, -0.62), (0.3, -0.7))]
+DIGITS = [
+    [_arc(0, 0, 0.36, 0, 360, 0.66)],
+    [[(0.05, 0.72), (0.05, -0.72), (-0.25, -0.45)]],
+    [_arc(0, -0.36, 0.34, 180, 395) + [(-0.36, 0.68), (0.38, 0.68)]],
+    [_arc(0, -0.38, 0.31, 200, 450), _arc(0, 0.32, 0.36, 270, 520)],
+    [[(0.18, 0.72), (0.18, -0.72), (-0.38, 0.3), (0.4, 0.3)]],
+    [[(0.34, -0.7), (-0.26, -0.7), (-0.32, -0.06)] + _arc(0, 0.3, 0.38, 230, 510)],
+    _SIX,
+    [[(-0.38, -0.7), (0.38, -0.7), (-0.1, 0.72)]],
+    [_arc(0, -0.38, 0.28, 0, 360), _arc(0, 0.32, 0.36, 0, 360)],
+    [[(-x, -y) for x, y in s] for s in _SIX],
+]
+
+
+def digit(n, w=60, h=86):
+    import numpy as np
+    S = SS * 2
+    ys, xs = np.mgrid[0:h * S, 0:w * S]
+    X, Y = ((xs + 0.5) / (w * S) * 2 - 1) * (w / h), (ys + 0.5) / (h * S) * 2 - 1
+    d = np.full(X.shape, 9.0)
+    for s in DIGITS[n]:
+        for (ax, ay), (bx, by) in zip(s, s[1:]):
+            dx, dy = bx - ax, by - ay
+            t = np.clip(((X - ax) * dx + (Y - ay) * dy) / max(1e-9, dx * dx + dy * dy), 0, 1)
+            d = np.minimum(d, np.hypot(X - ax - dx * t, Y - ay - dy * t))
+    R = 0.2
+    v = np.where(d < R, 0.62 + 0.38 * np.sqrt(np.clip(1 - (d / R) ** 2, 0, 1)), 0)
+    def f(x, y):
+        i, j = int((y + 1) / 2 * h * S), int((x / (w / h) + 1) / 2 * w * S)
+        return v[min(h * S - 1, max(0, i)), min(w * S - 1, max(0, j))]
+    return f
+
+
 # name (the enum in sprite.h, in its order): the shape, the sizes used
 ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4)), ("SPARK", spark, (0, 1, 2, 3)), ("NOTE", note, (2,)), ("NOTE2", note2, (2,)),
        ("ZED", zed, (0, 1, 2)), ("RING", ring, (0, 1, 2, 3)), ("BFLY0", bfly(1), (3,)), ("BFLY1", bfly(0.42), (3,)), ("EARL", ear(1), (2, 4)),
@@ -338,7 +621,19 @@ ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4
        ("SHEEP", sheepdark, (), (92, 84)), ("SHUR0", shur(0), (2, 3)), ("SHUR1", shur(.785), (3,)), ("TOPHAT", tophat, (), (150, 92)),
        ("BUNNY", bunny, (), (40, 104)), ("WEED0", weed(0), (), (76, 76)), ("WEED1", weed(-.8), (), (76, 76)), ("WEED2", weed(-1.6), (), (76, 76)),
        ("GHOST", ghost, (), (96, 108)), ("COOKIE", cookie(0), (3,)), ("COOKIE2", cookie(1), (3,)), ("PUFF", puff, (1, 2, 3)), ("ANGER", anger, (3,)),
-       ("FIR", fir, (), (132, 136)), ("FLAKE", flake, (0, 1)), ("WREATH", wreath, (), (150, 150)), ("BOW", bow, (), (76, 58))]
+       ("FIR", fir, (), (132, 136)), ("FLAKE", flake, (0, 1)), ("WREATH", wreath, (), (150, 150)), ("BOW", bow, (), (76, 58)),
+       ("ENVELOPE", envelope, (), (120, 84)), ("FLAP", flap(0), (), (120, 50)), ("FLAPUP", flap(1), (), (120, 50)), ("ARROW", arrow, (), (150, 40)),
+       # the egg 96 x 120; its bands, the crack and the halves are pieces of that frame (sub: pip.c puts each at the egg's middle + its dy)
+       ("EGG", egg, (), (96, 120)), ("EGGZIG", sub(eggband(0), 96, 120, 96, 28, 0, -12), (), (96, 28)), ("EGGWAVE", sub(eggband(1), 96, 120, 96, 20, 0, 23), (), (96, 20)),
+       ("BRUSH", brush, (), (34, 80)), ("CRACK", sub(crack, 96, 120, 96, 32, 0, -3), (), (96, 32)),
+       ("SHELLTOP", sub(shell(True), 96, 120, 96, 58, 0, -32), (), (96, 58)), ("SHELLBOT", sub(shell(False), 96, 120, 96, 80, 0, 21), (), (96, 80)),
+       ("CHICK", chick, (), (84, 80)), ("BEAK", beak, (), (22, 16)),
+       ("HELM0", helm(0), (), helm_box(0)), ("HELM1", helm(1), (), helm_box(1)), ("HELM2", helm(2), (), helm_box(2)), ("HELM3", helm(3), (), helm_box(3)), ("HELM4", helm(4), (), helm_box(4)), ("HELM5", helm(5), (), helm_box(5)), ("HELM6", helm(6), (), helm_box(6)), ("HELM7", helm(7), (), helm_box(7)), ("HELM8", helm(8), (), helm_box(8)), ("HELM9", helm(9), (), helm_box(9)), ("HELM10", helm(10), (), helm_box(10)), ("HELM11", helm(11), (), helm_box(11)),
+       ("GLINT", glint, (), (70, 70)), ("ROCKET", rocket, (), (100, 50)), ("PUMPKIN", pumpkin, (), (150, 120)), ("JACKFACE", sub(jackface, 150, 120, 108, 68, 0, 5), (), (108, 68)),
+       ("STEM", stem, (), (24, 30)), ("BAT0", bat(True), (), (70, 40)), ("BAT1", bat(False), (), (70, 40)), ("PANCAKE", pancake, (), (130, 26)),
+       ("SUN", sun, (), (110, 110)), ("STEMS", stems, (), (90, 110)), ("WRAP", wrap, (), (110, 90)), ("PILOTKA", pilotka, (), (170, 70)),
+       ("HAND", hand, (), (60, 76)), ("LENS", lens, (), (130, 130)), ("BELL", bell, (), (70, 80)), ("BOOK", book, (), (190, 90)), ("CAKE", cake, (), (150, 100)),
+       ("DIGIT0", digit(0), (), (60, 86)), ("DIGIT1", digit(1), (), (60, 86)), ("DIGIT2", digit(2), (), (60, 86)), ("DIGIT3", digit(3), (), (60, 86)), ("DIGIT4", digit(4), (), (60, 86)), ("DIGIT5", digit(5), (), (60, 86)), ("DIGIT6", digit(6), (), (60, 86)), ("DIGIT7", digit(7), (), (60, 86)), ("DIGIT8", digit(8), (), (60, 86)), ("DIGIT9", digit(9), (), (60, 86))]
 
 
 def mask(f, w, h=0):

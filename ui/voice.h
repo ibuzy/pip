@@ -284,6 +284,30 @@ enum {
     VOICE_INNOHUM,     /* innocent: an idle little tune hummed with the mouth shut, "mm-mm-mmm~", in his own low voice */
     VOICE_HIHIHI,      /* sneaky: tiny held-in "hi-hi-hi" */
     VOICE_HUSHGIGGLE,  /* sneaky: "mm-mm" held in, then a little giggle escapes */
+    VOICE_LOVENOTE,   /* valentine: the card's paper "fwip" as it opens, a little harp of hearts */
+    VOICE_SHYHI,      /* valentine: "mm..." hiding, "mi?" peeking, a tiny "hi-hi" */
+    VOICE_TWANG,      /* cupid: the bow's soft twang, "thup" in the heart, and it beats */
+    VOICE_SWOONY,     /* cupid: "a-a-aahh~" melting, a contented "mm~" */
+    VOICE_DABDAB,     /* easteregg: the brush's "tip-tip-tip" for each band, a "pip" for each dot */
+    VOICE_ARTIST,     /* easteregg: a pleased hum and a little "ta-da" */
+    VOICE_PEEPPEEP,   /* chick: the chick's soft "pip-pip... piii?" */
+    VOICE_HATCH,      /* chick: taps on the shell, a small crack, "o!" as the top pops off */
+    VOICE_GLITCH,     /* prank: a robot breaking down, stuttering and winding down */
+    VOICE_KIDDING,    /* prank: "hee! e-he-he - da!" just kidding */
+    VOICE_ORBIT,      /* cosmonaut: a slow floating "ooo-wee-ooo" */
+    VOICE_COUNTDOWN,  /* cosmonaut: "pi... pi... pi..." and a soft climbing "whee-ooh" */
+    VOICE_SPOOKY,     /* pumpkin: a little ghost's minor "oo-OO-ooo" */
+    VOICE_BOOHAHA,    /* pumpkin: "BU!" and "ha-ha-ha-ha" */
+    VOICE_MUNCH,      /* pancakes: "nom-nom-nom... mmm~" */
+    VOICE_BLINY,      /* pancakes: a jolly folk tune "la-la-lai-la, la-la-lai!" */
+    VOICE_FORYOU,     /* bouquet: a shy "m-m?.. e-to... te-be~?" */
+    VOICE_BLOSSOMS,   /* bouquet: a bud's "o?" and five soft bells as the flowers open */
+    VOICE_DRUMROLL,   /* salute: a soft drum roll and the march's beat */
+    VOICE_BUGLE,      /* salute: a little bugle call "ta-ta-taa, ta-ta-TAAA" */
+    VOICE_SCHOOLBELL, /* school: the handbell's "ding-dong" */
+    VOICE_READING,    /* school: "m-m-m-m" along the lines and "a-ha!" */
+    VOICE_PARTY,      /* pipday: "pa-ra-pa-PAM!" and "yay" */
+    VOICE_BLOWOUT,    /* pipday: breathes in, blows, "pf-pf-pf" and "yay!" */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };
