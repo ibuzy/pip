@@ -213,9 +213,9 @@ static void config(void) /* @C: everything the settings page shows */
     static char b[420];
     int bd, bm;
     pip_birthday_get(&bd, &bm);
-    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"sound\":[%d,%d],\"feat\":[",
+    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"sound\":[%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
-                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), voice_pip_level(), voice_ui_level());
+                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), voice_pip_level(), voice_ui_level());
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
     snprintf(b + n, sizeof b - n, "]}\n");
     put(b);
@@ -315,6 +315,7 @@ static void command(char *line)
     else if (!strcmp(c, "btlock") && n > 1) phone_set_bt_closed(a1 != 0), settings_save(); /* new devices refused (Приватность > Bluetooth) */
     else if (!strcmp(c, "eyes") && n > 1) pip_eyes((int)a1), settings_save();          /* eye colours, 0 standard */
     else if (!strcmp(c, "care") && n > 1) pip_care((int)a1), settings_save();          /* how much care he needs, 0..2 */
+    else if (!strcmp(c, "mlock") && n > 1) shell_menu_lock(a1 != 0), settings_save(); /* the menu locked: the top key opens nothing */
     else if (!strcmp(c, "chat") && n > 1) pip_chat((int)a1), settings_save();          /* how much he talks, 0..2 */
     else if (!strcmp(c, "theme") && n > 1) shell_set_theme((int)a1);                   /* kept by main.c theme_keep */
     else if (!strcmp(c, "bday") && n > 2) pip_birthday((int)a1, (int)a2), settings_save(); /* the owner's birthday, day month; 0 0 off */

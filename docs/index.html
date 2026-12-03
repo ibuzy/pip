@@ -235,6 +235,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .devDot{width:8px;height:8px;border-radius:50%;background:#55555c;flex:none}
 .devDot.on{background:var(--good);box-shadow:0 0 0 4px rgba(48,209,88,.18)}
 .devState:has(.devDot.on){color:var(--text)}
+.menuLock{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.menuLock .toggle{justify-content:flex-start}
+.menuLock .toggle>div{flex:1;min-width:0}
+.lockIc{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accbg);color:var(--acc2);transition:background .25s,color .25s}
+.lockIc svg{width:20px;height:20px}
+.lockIc path{transition:transform .25s var(--ease,ease)}
+.menuLock.locked .lockIc{background:rgba(255,69,58,.12);color:#ff8a80}
+.menuLock:not(.locked) .lockIc path{transform:translate(4px,-1px) rotate(12deg);transform-origin:16px 10px} /* the shackle open: unlocked */
+#menuEd,#menuBody>p.muted,.menuFoot{transition:opacity .25s}
+#menuBody.locked #menuEd,#menuBody.locked>p.muted,#menuBody.locked .menuFoot{opacity:.4} /* locked: the layout waits for the menu to come back */
+.mlockTag{color:#ff8a80}
 .toggle.soon{position:relative}
 .sashBox{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} /* clips the sash, not the hint over the tile */
 .toggle.soon>div,.toggle.soon .switch{opacity:.4}
@@ -785,12 +796,17 @@ dialog[open]::backdrop{opacity:1}
 
         <div class="card wide">
           <button class="card-h fold" id="menuFold" aria-expanded="false" aria-controls="menuBody"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
-            <div><h2>Меню брелока</h2><p>Порядок приложений и их названия</p></div>
+            <div><h2>Меню брелока</h2><p>Порядок приложений и их названия<span class="mlockTag" id="mlockTag" hidden> · меню выключено</span></p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body" id="menuBody" hidden>
             <p class="muted" style="margin:12px 0">Перетаскивай строки за ручку слева: блоки меняются местами, приложения переходят из блока в блок или в главное меню. Нажми на название, чтобы переименовать</p>
             <div class="menued needs-link" id="menuEd"><div class="mlist" id="mTop" aria-label="Главное меню"></div></div>
             <div class="menuFoot needs-link"><button type="button" class="ghost" id="menuReset" disabled>Отменить все изменения</button></div>
+            <div class="menuLock needs-link">
+              <div class="toggle"><span class="lockIc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path id="mlockShackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                <div><b>Меню на брелоке</b><small id="mlockNote">верхняя кнопка открывает меню</small></div>
+                <label class="switch"><input type="checkbox" id="mlockOn" checked autocomplete="off" aria-label="Меню на брелоке"><span></span></label></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1252,7 +1268,8 @@ dialog[open]::backdrop{opacity:1}
               <div class="theme t2"><span class="tw">Меню</span><b>Барби</b><small>розовая, рукописная</small></div>
             </div>
             <p class="muted">Тема меняет меню и приложения, а Пип остаётся собой. Порядок строк и их названия можно поменять
-              на панели, в «Меню брелока».</p>
+              на панели, в «Меню брелока». Там же меню можно выключить совсем («Меню на брелоке»): верхняя кнопка перестанет его открывать,
+              останется только Пип — уведомления и звонки при этом работают.</p>
           </article>
 
           <article class="dsec" id="d-iphone">
@@ -1638,12 +1655,12 @@ function offline() { toast('Сначала подключи Пипа', true); }
    with nothing left to send the bar goes down again. base: what the board has (its @C, or the defaults it ships with). */
 const staged = new Map(), base = new Map();
 const keyOf = cmd => { const w = cmd.split(' '); return w[0] === 'feat' ? w[0] + ' ' + w[1] : w[0]; };
-const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, theme: 0, privacy: 1, calls: 1, btlock: 0, eyes: 0, care: 1, chat: 1, sound: [5, 3], bday: [0, 0], feat: []};
+const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, theme: 0, privacy: 1, calls: 1, btlock: 0, eyes: 0, care: 1, chat: 1, mlock: 0, sound: [5, 3], bday: [0, 0], feat: []};
 function baseFrom(c) {
   base.clear();
   const b = v => (v ? 1 : 0);
   for (const cmd of [`power ${c.power}`, `bright ${c.bright}`, `eco ${b(c.eco)}`, `abright ${b(c.abright)}`, `theme ${c.theme}`,
-    `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
+    `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
     `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`,
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
   for (const [k, cmd] of staged) if (base.get(k) === cmd) staged.delete(k); /* the board has it already */
@@ -1857,6 +1874,7 @@ function showSettings(cfg) {
   $('btlock').checked = !!cfg.btlock;
   mark($('care'), cfg.care ?? 1);
   mark($('chat'), cfg.chat ?? 1);
+  mlockShow(!!cfg.mlock);
   showEyes(cfg.eyes || 0);
   const snd = Array.isArray(cfg.sound) ? cfg.sound : [5, 5];
   volShow('sndPip', snd[0]); volShow('sndUi', snd[1]);
@@ -1914,6 +1932,15 @@ $('tabs').onclick = e => {
   if (t === 'dev') { drawBat(); if (!batLog || Date.now() - batAsked > 60000) batFetch(); } /* the log: fresh, at most once a minute */
 };
 $('openDebug').onclick = async () => { await panelOff(); await closePort(); if (bleDev) { const d = bleDev; bleDev = ble = null; cfg = null; try { d.gatt.disconnect(); } catch (e) {} } state('Отладка открыта в новой вкладке', false); window.open(served ? 'debug/' : 'debug/index.html', '_blank'); };
+/* the menu on the keychain: on, the top key opens it; off (mlock 1), it opens nothing and he shakes his head. Staged as any setting */
+function mlockShow(locked) {
+  $('mlockOn').checked = !locked;
+  $('mlockNote').textContent = locked ? 'выключено: верхняя кнопка не открывает меню, Пип только мотает головой' : 'верхняя кнопка открывает меню';
+  $('mlockOn').closest('.menuLock').classList.toggle('locked', locked);
+  $('menuBody').classList.toggle('locked', locked);
+  $('mlockTag').hidden = !locked;
+}
+$('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
 /* the developer overlay: the board says in @C whether it is on ("dev"), and answers a "dev" with a fresh @C; the button for
    what it already is stays dead, so the page never says "on" to a board that is on. A board that says nothing (older): both work */
 var devIs = null; /* var: state() may ask before this line has run */

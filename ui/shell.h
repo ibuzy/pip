@@ -56,6 +56,8 @@ const char *shell_battery_text(void);           /* "82%", "82%+" while charging,
 #define MENU_TEXT_MAX 2048
 #define MENU_NAME_MAX 40   /* bytes of UTF-8 */
 #define MENU_NAME_CHARS 16 /* letters: the panel's NAME_MAX */
+void shell_menu_lock(bool on);   /* the top key on Pip opens no menu (the panel's "Меню на брелоке" off; NVS "mlock"; pipsim &1) */
+bool shell_menu_locked(void);
 bool shell_menu_set(const char *text);                     /* false: too long; the menu is left as it was */
 const char *shell_menu_text(void);                         /* what is set, "" for the default */
 void shell_menu_on_change(void (*cb)(const char *text));   /* main.c keeps it in NVS */

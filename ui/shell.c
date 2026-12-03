@@ -630,6 +630,17 @@ static void go(lv_obj_t *scr, lv_screen_load_anim_t anim, uint32_t ms, bool dele
     if (delete_old && old != scr) lv_obj_delete_async(old);
 }
 
+/* the menu locked (the panel's "Меню брелока" > "Меню на брелоке" off, NVS "mlock"): the top key on Pip opens nothing - he
+   shakes his head - and the way back from an app (a banner's notification) goes straight to him. Calls, banners, the
+   timer's card work as ever */
+static bool menu_locked;
+bool shell_menu_locked(void) { return menu_locked; }
+void shell_menu_lock(bool on)
+{
+    menu_locked = on;
+    if (on && sh.menu_scr && lv_screen_active() == sh.menu_scr) shell_home(); /* locked with the menu showing: back to him */
+}
+
 static void show_menu(lv_screen_load_anim_t anim)
 {
     list_layout();
@@ -688,6 +699,7 @@ static void group_return(int i) /* the list shows app i's group, on app i */
 static void back_to_menu(void)
 {
     if (sh.open < 0) return;
+    if (menu_locked) { shell_home(); return; } /* no menu to go back to */
     int i = sh.open;
     bool grouped = mn.par[i] != TOP;
     close_app();
@@ -828,7 +840,10 @@ void shell_button(int id)
     bool twice = id == PIP_BTN_BOOT && back_armed && lv_tick_elaps(back_tick) < BACK_TWICE_MS;
     back_armed = false;
     if (now == sh.pip_scr) {
-        if (id == PIP_BTN_PWR) show_menu(LV_SCREEN_LOAD_ANIM_FADE_IN);
+        if (id == PIP_BTN_PWR) {
+            if (menu_locked) pip_react(PIP_NO, 1.4f, "menu locked"); /* no menu: he shakes his head */
+            else show_menu(LV_SCREEN_LOAD_ANIM_FADE_IN);
+        }
         else if (boot_tapped && lv_tick_elaps(boot_tap_tick) < WASH_AFTER_MS) { /* right after a tap: a wash, if held */
             boot_tapped = false;
             if (!wash_hold) wash_hold = lv_timer_create(wash_held, WASH_HOLD_MS, NULL), lv_timer_set_repeat_count(wash_hold, 1);

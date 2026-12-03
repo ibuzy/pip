@@ -83,7 +83,7 @@ The menu editor (Настройки > Меню брелока, folded until open
 list, renamed in place (16 characters, glyphs every theme's menu font has); under it "Отменить все изменения" (`menuReset`: the standard menu back in the editor, staged as any edit; dead while the editor shows the standard one), the bar applies or cancels it with the rest. Board side: `menu new`,
 `menu put <top|block> ids…` (lines ≤ ~110 bytes, the BLE line is 160), `menu name <id> <text>`, `menu apply` (shell.c
 `shell_menu_set`, main.c keeps the text in NVS "menu"), `menu reset`; `menu` answers `@M [[id,default,name,[apps…]?]…]`.
-A block is an app with no `.open`; an empty one is not listed on the board. An app added to `apps[]` goes into the panel's `MENU_DEFAULT` too. pipsim: `g<layout>` (';' a newline, '_' a space).
+A block is an app with no `.open`; an empty one is not listed on the board. Under the editor "Меню на брелоке" (`mlock 0|1`, NVS "mlock", `@C` `mlock`, shell.c `shell_menu_lock`, pipsim `&1`, status `mlock=`): off, the top key on Pip opens no menu (he shakes his head, reaction "menu locked"), an app's way back goes to him (`back_to_menu`), locked with the menu showing he is shown; calls, banners and the timer's card as ever; the editor dims, the card's header says "меню выключено". An app added to `apps[]` goes into the panel's `MENU_DEFAULT` too. pipsim: `g<layout>` (';' a newline, '_' a space).
 The panel's "Документация" tab (to the right of the advanced one): the user guide, short and plain (no technical detail),
 drawn icon tiles (`.tiles`, inline SVG) and CSS theme cards rather than screenshots; only a few of Pip's faces from
 `docs/guide/*.webp` (made by `py tools/guide_shots.py <pipsim> [names…]`). Keep it in step when mechanics change.

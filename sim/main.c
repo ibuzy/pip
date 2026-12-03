@@ -248,6 +248,7 @@ static void run_event(const char *ev)
     else if (ev[0] == 'l') fake_phone('A', atoi(ev + 1)); /* the fake Android phone */
     else if (ev[0] == 'r') phone_set_bt_closed(atoi(ev + 1) != 0); /* Приватность > Bluetooth: r1 closed to new devices */
     else if (ev[0] == 'i') fake_phone_rssi(atoi(ev + 1)); /* the phone's signal, dBm, as the locator reads it */
+    else if (ev[0] == '&') shell_menu_lock(atoi(ev + 1) != 0); /* &1: the menu locked (the top key opens nothing) */
     else if (ev[0] == '^') pip_time_synced(); /* ^ then T<h> at once: the real clock comes after the keychain lay off */
     else if (ev[0] == '%') pip_holiday_force(atoi(ev + 1)); /* %1: 14 February's day (pip.c HOL_*), %-1 by the clock */
     else if (ev[0] == '#') pip_pipday_years(atoi(ev + 1)); /* #3: his birthday's scene shows 3 years (the approval page) */
@@ -434,10 +435,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }

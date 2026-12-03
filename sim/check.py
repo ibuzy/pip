@@ -1788,6 +1788,19 @@ def tall(img):
     return sum(1 for q in col if q[0] > 200 and q[1] > 200)
 flat, high = tall(picture("makefaces", 0.4)), tall(picture("makefaces", 0.85))
 ok &= check("makefaces: a flat face, then a tall one", high > flat * 1.6, (flat, high))
+# the menu locked (the panel's "Меню на брелоке" off): the top key on Pip opens nothing, he shakes his head; back from an app goes to him
+_, st = run("0.1:&1 0.3:P", 1.6)
+ok &= check("menu locked: the top key opens no menu, he shakes his head", st["screen"] == "pip" and st["reaction"] == "menu" and st["mlock"] == "1", st)
+_, st = run("0.3:P 0.9:&1", 1.6)
+ok &= check("...locked with the menu open: back to him", st["screen"] == "pip", st)
+_, st = run("0.1:&1 0.2:onotify 0.8:B", 1.6)
+ok &= check("...from an app the way back is to him, not the menu", st["screen"] == "pip", st)
+_, st = run("0.1:&1 0.2:N1 0.5:d233,60 0.55:u 1.0:B", 1.5)
+ok &= check("...a notification's banner tapped, then back: to him", st["screen"] == "pip", st)
+_, st = run("0.2:N1 0.5:d233,60 0.55:u 1.0:B 1.7:B", 2.3)
+ok &= check("...the same unlocked: back to the menu", st["screen"] == "menu", st)
+_, st = run("0.3:P", 1.6)
+ok &= check("...not locked: the top key opens the menu", st["screen"] == "menu" and st["mlock"] == "0", st)
 # the keychain lay off for days, then the real clock came (^ then T at once, pip_time_synced): caught up, but never death on the spot
 _, st = run("0.1:^ 0.1:T120", 1.0)
 ok &= check("off 5 days, then synced: alive, starving, 'forgotten', trust almost gone",

@@ -205,6 +205,7 @@ void settings_save(void)
     nvs_set_u8(h, "eyes", (uint8_t)pip_eyes_get());
     nvs_set_u8(h, "care", (uint8_t)pip_care_get());
     nvs_set_u8(h, "chat", (uint8_t)pip_chat_level());
+    nvs_set_u8(h, "mlock", shell_menu_locked());
     nvs_set_u8(h, "abright", auto_bright);
     nvs_set_i16(h, "tz", (int16_t)tz_min), tz_saved = tz_min;
     int bd, bm;
@@ -233,6 +234,8 @@ static void settings_load(void)
         if (nvs_get_u8(h, "care", &care) == ESP_OK) pip_care(care); /* none yet: Уравновешенный */
         uint8_t chat;
         if (nvs_get_u8(h, "chat", &chat) == ESP_OK) pip_chat(chat); /* none yet: as he is */
+        uint8_t ml;
+        if (nvs_get_u8(h, "mlock", &ml) == ESP_OK) shell_menu_lock(ml); /* none yet (after a clean flash): the menu opens */
         int16_t tz;
         if (nvs_get_i16(h, "tz", &tz) == ESP_OK) tz_min = tz_saved = tz; /* the last zone the phone or the panel told */
         uint8_t ab, snd;
