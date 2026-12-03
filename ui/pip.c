@@ -227,11 +227,11 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .cross = .65f, .look_rate = .05f, .look_amp = .05f, .tremble = .6f, .blink = .2f},  /* squeezed to his nose, crossed */
     [PIP_BEAMING]     = {"beaming", S(.w = 126, .h = 132, .taper = -.1f, .smile = .6f, .pw = .34f, .ph = .36f, .glint = .3f), .gy = -.4f,
                          .head_roll = .08f, .look_rate = .4f, .look_amp = .3f, .blink = .5f},               /* + a bounce (react_fx) */
-    /* soft glad arcs on you (not shy's look away and down, nor a blush to the ears): the eye on the side he rubs against
-       your hand screws up with the pleasure of it; kept open enough to stay eyes (lid + smile over ~1 closes them to dots) */
-    [PIP_CUDDLY]      = {"cuddly", S(.w = 122, .h = 114, .roll = -.06f, .taper = -.08f, .lid = .08f, .tilt = -.12f, .smile = .55f, .pw = .36f, .ph = .38f),
-                         .gy = -.1f, .head_roll = .2f, .lid_asym = .2f, .blush = .3f, .look_rate = .15f, .look_amp = .1f, .slow = .6f,
-                         .blink = .5f},                                                                      /* leaning into the hand */
+    /* round soft eyes up at you, glad underneath, a shine (not shy's look away and down, nor a blush to the ears); kept
+       open: lid + smile near 1 close an eye to dots, as they once did here */
+    [PIP_CUDDLY]      = {"cuddly", S(.w = 124, .h = 128, .roll = -.06f, .taper = -.1f, .smile = .4f, .pw = .4f, .ph = .42f,
+                                    .glint = .5f), .gy = -.2f, .head_roll = .16f, .look_rate = .1f, .look_amp = .08f, .slow = .6f,
+                         .blink = .45f}, /* leaning into the hand */
     [PIP_EAGER]       = {"eager", S(.w = 118, .h = 134, .taper = -.08f, .pw = .32f, .ph = .36f), .gy = -.9f,
                          .look_rate = .1f, .look_amp = .1f, .nod = .07f, .tremble = .4f, .blink = .4f},     /* where is it? */
     [PIP_YUMMY]       = {"yummy", S(.w = 124, .h = 112, .taper = -.1f, .smile = .8f, .pw = .36f, .ph = .38f), .gy = -.2f, .head_roll = .1f,
@@ -274,9 +274,9 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .blink = .5f},
     [PIP_STARTLED]    = {"startled", S(.w = 130, .h = 156, .taper = -.06f, .pw = .2f, .ph = .22f), .gy = -.05f, .look_rate = 1.8f,
                          .look_amp = .3f, .tremble = 1.4f, .blink = 2.5f},
-    [PIP_DELIGHTED]   = {"delighted", S(.w = 128, .h = 150, .taper = -.08f, .smile = .28f, .pw = .36f, .ph = .38f, .glint = .7f), .gy = -.35f,
+    [PIP_DELIGHTED]   = {"delighted", S(.w = 128, .h = 144, .taper = -.08f, .smile = .28f, .pw = .34f, .ph = .36f, .glint = .5f), .gy = -.35f,
                          .head_roll = .1f, .look_rate = .6f, .look_amp = .3f, .blink = .4f},
-    [PIP_INTRIGUED]   = {"intrigued", S(.w = 122, .h = 132, .taper = -.04f, .lid = .22f, .tilt = .06f, .pw = .4f, .ph = .44f, .glint = .3f),
+    [PIP_INTRIGUED]   = {"intrigued", S(.w = 122, .h = 132, .taper = -.04f, .lid = .22f, .tilt = .06f, .pw = .38f, .ph = .42f),
                          .gx = .5f, .gy = -.3f, .head_roll = .2f, .lid_asym = -.24f, .size_asym = .14f, .look_rate = .4f, .look_amp = .25f},
     [PIP_PEERING]     = {"peering", S(.w = 128, .h = 82, .lid = .4f, .tilt = .04f, .pw = .46f, .ph = .44f), .gy = .35f, .lid_asym = .18f,
                          .cross = .3f, .look_rate = .15f, .look_amp = .1f, .tremble = .15f, .blink = .3f},   /* squinting at something close */
@@ -5859,8 +5859,8 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
         case PIP_CUDDLY: { /* rubbing his head on your hand, side to side: the eye on that side screws up with pleasure, the other
                               stays a soft arc on you; settling in, and now and then a little heart from the cheek he rubs */
             float k = fminf(1, t / 1.5f), rub = sinf(t * 1.7f), r = fmaxf(0, rub), l = fmaxf(0, -rub);
-            f.head_roll = 0.24f * rub, pull[0][0] = pull[1][0] = 14 * rub;
-            f.s.smile = 0.55f + 0.1f * k, f.s.lid = 0.08f + 0.26f * l, f.lid_asym = 0.26f * r - 0.26f * l, sink = 8 * k;
+            f.head_roll = 0.16f + 0.14f * rub, f.gx = 0.22f * rub; /* the head turns into the hand (no pull: it stretches the eye) */
+            f.s.lid = 0.18f * l, f.s.tilt = -0.03f, f.lid_asym = 0.18f * r - 0.18f * l, sink = 6 * k; /* the eye on the hand's side half shut */
             if (t > 0.6f && (sc.puff -= dt) <= 0) {
                 int e = rub > 0;
                 sc.puff = 1.1f;
