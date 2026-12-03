@@ -33,6 +33,7 @@
                                 zombie; without a name picked by the day's weights)
                  L<0|1|2> N C<0|1> M<0|1>  the fake iPhone: link off/pairing/on, a notification (connected or not), a call, music
                  l<0|1|2>       the fake Android phone instead: link off/pairing/on (notifications and music: not supported)
+                 r<0|1>         Приватность > Bluetooth: r1 closed (a new phone is refused, L1 shows no pairing), r0 open
                  i<dBm>         the phone link's signal the locator reads (the Bluetooth page too), e.g. i-75; i0 none
                  b<d>,<m>       the owner's birthday (the panel's "Дни рождения"; b0,0 off): runs start 10 October
                  t<0|1>         t0: the clock was never set since power-on (the clock app says so), t1 set
@@ -245,6 +246,7 @@ static void run_event(const char *ev)
     }
     else if (ev[0] == 'L' || ev[0] == 'N' || ev[0] == 'C' || ev[0] == 'M') fake_phone(ev[0], atoi(ev + 1)); /* the fake iPhone */
     else if (ev[0] == 'l') fake_phone('A', atoi(ev + 1)); /* the fake Android phone */
+    else if (ev[0] == 'r') phone_set_bt_closed(atoi(ev + 1) != 0); /* Приватность > Bluetooth: r1 closed to new devices */
     else if (ev[0] == 'i') fake_phone_rssi(atoi(ev + 1)); /* the phone's signal, dBm, as the locator reads it */
     else if (ev[0] == 'b' && sscanf(ev + 1, "%d,%d", &x, &y) == 2) pip_birthday(x, y); /* b10,10: the owner's birthday (b0,0 off) */
     else if (ev[0] == 't') shell_clock_known(atoi(ev + 1) != 0); /* t0: no phone or panel told the time since power-on */
@@ -429,10 +431,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }

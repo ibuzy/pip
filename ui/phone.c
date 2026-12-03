@@ -169,6 +169,7 @@ static void pair_show(void)
     th_button_at(o, 128, 306, 210, "подтвердить", true, pair_ok_cb);
 }
 
+static bool bt_closed;
 void phone_link(int state, uint32_t code)
 {
     int was = ph.link;
@@ -241,6 +242,17 @@ void phone_set_calls(bool on)
 }
 bool phone_calls(void) { return calls_on; }
 int phone_privacy(void) { return privacy; }
+/* Bluetooth closed (Приватность's "Bluetooth", the panel's "btlock 1"): only devices already paired may link; a new
+   one is never shown the pairing screen (the host refuses it and lets it go) */
+static void (*bt_closed_cb)(bool);
+static void bt_kick(void);
+void phone_on_bt_closed(void (*cb)(bool)) { bt_closed_cb = cb; }
+void phone_set_bt_closed(bool closed)
+{
+    bt_closed = closed;
+    bt_kick(); /* hidden from new devices; links up now stay, a pairing under way ends as it would */
+}
+bool phone_bt_closed(void) { return bt_closed; }
 
 static void lower(char *d, size_t n, const char *s) /* UTF-8 lower case for Latin and Russian, to search in */
 {
@@ -430,7 +442,9 @@ static void offline(lv_obj_t *scr, const char *name) /* the same words in every 
     th_header(scr, name, 40);
     bool pairing = ph.link == PHONE_PAIRING;
     th_text_at(scr, th->body, th->text, pairing ? "Сверьте код" : "Нет связи", -1, 176);
-    lv_obj_t *l = th_text_at(scr, th->small, th->dim, pairing ? "на телефоне и подтвердите\nверхней кнопкой" : "Нужно Bluetooth подключение", -1, 226);
+    lv_obj_t *l = th_text_at(scr, th->small, th->dim, pairing ? "на телефоне и подтвердите\nверхней кнопкой"
+                                 : bt_closed ? "Скрыт от новых телефонов\nв Настройки > Приватность" /* how to pair a new one while it is hidden */
+                                             : "Нужно Bluetooth подключение", -1, 226);
     lv_obj_set_style_text_line_space(l, 6, 0);
 }
 
@@ -509,68 +523,84 @@ static void nt_read(lv_event_t *e) /* "прочитано": gone here and on the
     else nt.detail = false, nt_build();
 }
 
-/* ================= Настройки > Приватность: a row each, as in Темы; a tap on one puts it on ================= */
-static struct { lv_obj_t *marks[PHONE_PRIV_COUNT], *about, *calls; } pv;
+/* ================= Настройки > Приватность =================
+   What a notification shows and whether new devices may link: one row each, "<  Скрыто  >", a tap on an arrow's half
+   or a swipe across the row steps round the choices (only the word changes: no objects come or go, nothing moves).
+   Notifications, calls, Bluetooth: three such rows, each under its caption. */
+typedef struct { lv_obj_t *box, *val; int n, x; void (*step)(int dir); } pick_t;
+static struct { pick_t notes, calls, bt; } pv;
 
-#define PV_ROW_Y 104  /* the three rows of what a notification shows */
-#define PV_ROW_H 54
-#define PV_PITCH 62
-#define PV_CALLS_Y 326 /* the calls row, under the line about the chosen one */
+#define PV_NOTES_Y 124 /* what a notification shows; each row's caption over it */
+#define PV_CALLS_Y 222 /* calls on the keychain or not */
+#define PV_BT_Y 320    /* new devices: open or closed */
+#define PV_ROW_H 50
+#define PV_SWIPE 30    /* px across: a swipe, not a tap */
+static const char *const pv_names[PHONE_PRIV_COUNT] = {"Открыто", "Скрыто", "Выключено"};
+
 static void pv_show(void)
 {
-    static const char *const about[PHONE_PRIV_COUNT] = {"видно, от кого и что пишут", "видно только, что пришло", "уведомления не приходят"};
-    for (int i = 0; i < PHONE_PRIV_COUNT; i++) {
-        bool on = i == privacy;
-        lv_label_set_text(pv.marks[i], TH_TERMINAL ? (on ? "[X]" : "[ ]") : th_label(on ? "вкл" : ""));
-        lv_obj_set_style_text_color(pv.marks[i], lv_color_hex(on ? (TH_TERMINAL ? th->text : th->accent) : th->dim), 0);
-    }
-    lv_label_set_text(pv.about, th_label(about[privacy]));
-    lv_label_set_text(pv.calls, TH_TERMINAL ? (calls_on ? "[X]" : "[ ]") : th_label(calls_on ? "вкл" : "выкл"));
-    lv_obj_set_style_text_color(pv.calls, lv_color_hex(calls_on ? (TH_TERMINAL ? th->text : th->accent) : th->dim), 0);
+    lv_label_set_text(pv.notes.val, th_label(pv_names[privacy]));
+    lv_label_set_text(pv.bt.val, th_label(bt_closed ? "Скрыт" : "Виден"));
+    lv_label_set_text(pv.calls.val, th_label(calls_on ? "Включены" : "Выключены"));
 }
 
-static void pv_calls_tap(lv_event_t *e)
+static void pv_calls_step(int dir)
 {
-    (void)e;
+    (void)dir; /* two of them: either way is the other one */
     phone_set_calls(!calls_on);
     if (calls_cb) calls_cb(calls_on); /* the board keeps it, as the panel's "calls 0|1" */
-    pv_show();
-    voice_say(VOICE_TICK);
 }
 
-static void pv_tap(lv_event_t *e)
+static void pv_notes_step(int dir)
 {
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
-    if (i == privacy) return;
-    phone_set_privacy(i);
+    phone_set_privacy((privacy + dir + PHONE_PRIV_COUNT) % PHONE_PRIV_COUNT); /* round and round */
     if (privacy_cb) privacy_cb(privacy); /* the board keeps it, as the panel's "privacy i" */
+}
+
+static void pv_bt_step(int dir)
+{
+    (void)dir; /* two of them: either way is the other one */
+    phone_set_bt_closed(!bt_closed);
+    if (bt_closed_cb) bt_closed_cb(bt_closed); /* the board keeps it, as the panel's "btlock 0|1" */
+}
+
+static void pick_cb(lv_event_t *e)
+{
+    pick_t *p = lv_event_get_user_data(e);
+    lv_point_t pt;
+    lv_indev_get_point(lv_indev_active(), &pt);
+    if (lv_event_get_code(e) == LV_EVENT_PRESSED) { p->x = pt.x; return; }
+    int dx = pt.x - p->x, dir;
+    if (dx <= -PV_SWIPE || dx >= PV_SWIPE) dir = dx < 0 ? 1 : -1; /* drawn left: the next, as pages turn */
+    else dir = p->x < SCR / 2 ? -1 : 1;                             /* a tap: the arrow on that half */
+    p->step(dir);
     pv_show();
     voice_say(VOICE_TICK);
 }
 
+static void pick_make(lv_obj_t *scr, pick_t *p, int y, const char *caption, void (*step)(int))
+{
+    const int radius = th->radius ? 16 : 0;
+    th_text_at(scr, th->tiny, th->dim, caption, -1, y - lv_font_get_line_height(th->tiny) - 4);
+    p->step = step;
+    p->box = th_box(scr, 73, y, 320, PV_ROW_H, radius, th->panel);
+    lv_obj_add_flag(p->box, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_remove_flag(p->box, LV_OBJ_FLAG_GESTURE_BUBBLE | LV_OBJ_FLAG_SCROLL_CHAIN);
+    lv_obj_add_event_cb(p->box, pick_cb, LV_EVENT_PRESSED, p);
+    lv_obj_add_event_cb(p->box, pick_cb, LV_EVENT_RELEASED, p);
+    uint32_t ink = TH_TERMINAL ? th->text : th->accent;
+    lv_obj_align(th_text(p->box, th->small, ink, "<"), LV_ALIGN_LEFT_MID, 20, 0);
+    lv_obj_align(th_text(p->box, th->small, ink, ">"), LV_ALIGN_RIGHT_MID, -20, 0);
+    p->val = th_text(p->box, th->small, th->text, "");
+    lv_obj_align(p->val, LV_ALIGN_CENTER, 0, 0);
+}
 
 void phone_privacy_open(lv_obj_t *scr)
 {
-    static const char *const names[PHONE_PRIV_COUNT] = {"Открыто", "Скрыто", "Выключено"};
     th_header(scr, shell_title("privacy"), 40);
-
-    const int radius = th->radius ? 16 : 0;
-    for (int i = 0; i < PHONE_PRIV_COUNT; i++) {
-        lv_obj_t *r = th_box(scr, 73, PV_ROW_Y + i * PV_PITCH, 320, PV_ROW_H, radius, th->panel);
-        lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_add_event_cb(r, pv_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        lv_obj_align(th_text(r, th->small, th->text, names[i]), LV_ALIGN_LEFT_MID, 20, 0);
-        pv.marks[i] = th_text(r, th->small, th->accent, "");
-        lv_obj_align(pv.marks[i], LV_ALIGN_RIGHT_MID, -20, 0);
-    }
-    pv.about = th_text_at(scr, TH_TERMINAL ? th->tiny : th->small, th->dim, "", -1, PV_ROW_Y + 3 * PV_PITCH); /* what the one that is on means */
-    /* calls: a row of their own under that, a little apart - on or off, a tap switches */
-    lv_obj_t *r = th_box(scr, 73, PV_CALLS_Y, 320, PV_ROW_H, radius, th->panel);
-    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(r, pv_calls_tap, LV_EVENT_CLICKED, NULL);
-    lv_obj_align(th_text(r, th->small, th->text, "Звонки"), LV_ALIGN_LEFT_MID, 20, 0);
-    pv.calls = th_text(r, th->small, th->accent, "");
-    lv_obj_align(pv.calls, LV_ALIGN_RIGHT_MID, -20, 0);
+    pick_make(scr, &pv.notes, PV_NOTES_Y, "Уведомления", pv_notes_step);
+    pick_make(scr, &pv.calls, PV_CALLS_Y, "Звонки", pv_calls_step);
+    pick_make(scr, &pv.bt, PV_BT_Y, "Bluetooth", pv_bt_step);
     pv_show();
 }
 
@@ -1251,6 +1281,7 @@ static struct {
 } bt;
 
 void phone_on_bt(void (*query)(phone_bt_t *), void (*act)(int)) { bt.query = query, bt.act = act; }
+static void bt_kick(void) { if (bt.act) bt.act(BT_LOCK_CHANGED); } /* the host lets go of links it no longer allows */
 
 #define BT_TOP 76     /* the rows sit centred between the header and the line over the buttons */
 #define BT_BOTTOM 322

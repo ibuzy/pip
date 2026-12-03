@@ -72,7 +72,7 @@ typedef struct {
     bool android;                       /* the phone is an Android one */
 } phone_peer_t;
 typedef struct { int n, bonds; bool advertising; phone_peer_t peer[5]; } phone_bt_t;
-enum { BT_RECONNECT_PHONE, BT_FORGET_ALL };
+enum { BT_RECONNECT_PHONE, BT_FORGET_ALL, BT_LOCK_CHANGED }; /* BT_LOCK_CHANGED: phone_bt_closed() switched */
 void phone_on_bt(void (*query)(phone_bt_t *out), void (*act)(int what));
 void phone_bt_open(lv_obj_t *scr);
 /* Настройки > Приватность: how much of a notification the keychain shows (the panel's "privacy i") */
@@ -85,3 +85,8 @@ void phone_on_privacy(void (*cb)(int mode)); /* the host keeps the choice */
 void phone_set_calls(bool on);
 bool phone_calls(void);
 void phone_on_calls(void (*cb)(bool on));
+/* Bluetooth closed (Приватность's "Bluetooth", the panel's "btlock 0|1"): only devices already paired (bonded) may
+   link; a new one is refused before any pairing screen and let go. Open by default */
+void phone_set_bt_closed(bool closed);
+bool phone_bt_closed(void);
+void phone_on_bt_closed(void (*cb)(bool closed));

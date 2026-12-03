@@ -10,7 +10,7 @@
    @S "bl": [loudest dBFS, its low share, share blowing, his go of breaths (s), its step, in a go, wet, quietest, room, spread, zcr]
    why = [kind, which, value]: the branch of the tree that picked the mood (ui/pet.h pet_mood_why).
    Commands in: mood <i> | auto | react <i> <s> | need <0-5> <v> | day <v> | annoy <v> | grudge <v> | urge <i> <line>
-                set <knob> <v> | time <unix> [tz min] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | die | eco <0|1> | abright <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
+                set <knob> <v> | time <unix> [tz min] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | btlock <0|1> | die | eco <0|1> | abright <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
                 open <app> | home | btn <0|1> | meet | feed | play | sleep | wake | mictrace <0|1> | rare [mood] | game <0 won|1 lost|2 record> */
 #include "board.h"
 #include "esp_pm.h"
@@ -213,9 +213,9 @@ static void config(void) /* @C: everything the settings page shows */
     static char b[420];
     int bd, bm;
     pip_birthday_get(&bd, &bm);
-    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"sound\":[%d,%d],\"feat\":[",
+    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"sound\":[%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
-                     phone_privacy(), phone_calls(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), voice_pip_level(), voice_ui_level());
+                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), voice_pip_level(), voice_ui_level());
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
     snprintf(b + n, sizeof b - n, "]}\n");
     put(b);
@@ -312,6 +312,7 @@ static void command(char *line)
     else if (!strcmp(c, "abright") && n > 1) settings_set_auto_bright(a1 != 0), settings_save(); /* by the battery */
     else if (!strcmp(c, "privacy") && n > 1) phone_set_privacy((int)a1), settings_save();
     else if (!strcmp(c, "calls") && n > 1) phone_set_calls(a1 != 0), settings_save(); /* calls on the keychain or not */
+    else if (!strcmp(c, "btlock") && n > 1) phone_set_bt_closed(a1 != 0), settings_save(); /* new devices refused (Приватность > Bluetooth) */
     else if (!strcmp(c, "eyes") && n > 1) pip_eyes((int)a1), settings_save();          /* eye colours, 0 standard */
     else if (!strcmp(c, "care") && n > 1) pip_care((int)a1), settings_save();          /* how much care he needs, 0..2 */
     else if (!strcmp(c, "chat") && n > 1) pip_chat((int)a1), settings_save();          /* how much he talks, 0..2 */

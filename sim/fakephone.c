@@ -74,7 +74,7 @@ static void bt_query(phone_bt_t *s) /* the Bluetooth page: the pretend phone */
 }
 static void bt_act(int what)
 {
-    fp.last = what == BT_RECONNECT_PHONE ? "bt reconnect" : "bt forget";
+    fp.last = what == BT_RECONNECT_PHONE ? "bt reconnect" : what == BT_LOCK_CHANGED ? "bt_lock" : "bt forget";
     if (what == BT_FORGET_ALL && fp.link != PHONE_OFF) fp.link = PHONE_OFF, fp.music = false, phone_link(PHONE_OFF, 0); /* forgotten: gone, as on the board */
 }
 
@@ -92,6 +92,7 @@ void fake_phone(char kind, int arg)
     if (kind == 'L' || kind == 'A') { /* the iPhone, or the Android phone (A): one phone at a time, as on the board */
         fp.android = kind == 'A';
         fp.link = arg == 1 ? PHONE_PAIRING : arg == 2 ? PHONE_ON : PHONE_OFF;
+        if (fp.link == PHONE_PAIRING && phone_bt_closed()) { fp.link = PHONE_OFF, fp.last = "pair_refused"; return; } /* a new one while closed: as ble.c, no screen */
         phone_kind(fp.android ? PHONE_ANDROID : PHONE_IOS);
         phone_link(fp.link, 482913);
         if (fp.link == PHONE_ON) linked();

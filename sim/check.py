@@ -707,7 +707,7 @@ _, st = run("0.1:H0 0.3:odice 0.6:B", 1.4)
 ok &= check("back out of a game lands in the list menu (on the games)", st["screen"] == "menu", st)
 _, st = run("0.1:L2 0.4:N", 0.9)
 ok &= check("a notification shows a banner (its text hidden by default)", st["screen"] == "banner", st)
-_, st = run("0.1:L2 0.3:oprivacy 0.6:d233,255 0.65:u 0.9:B 1.3:N 1.5:onotify", 1.9)  # Настройки > Приватность > Выключено
+_, st = run("0.1:L2 0.3:oprivacy 0.6:d356,149 0.65:u 0.9:B 1.3:N 1.5:onotify", 1.9)  # Настройки > Приватность: "> " to Выключено
 ok &= check("privacy off: no banner, nothing kept", st["screen"] == "notify", st)
 _, st = run("0.05:H0", 33)
 ok &= check("left alone 30 s: the screen sleeps", st["display"] == "0", st)
@@ -969,9 +969,9 @@ ok &= check("panel gone: the keys work again", st["screen"] == "menu", st)
 _, st = run("0.3:X1 0.6:Z", 1.0)
 ok &= check("flashing over the setup screen: the update notice takes over", st["screen"] == "pip", st)
 # Настройки > Приватность: a row each, a tap puts it on
-_, st = run("0.2:oprivacy 0.5:d233,131 0.55:u 0.8:N", 1.1)
+_, st = run("0.2:oprivacy 0.5:d110,149 0.55:u 0.8:N", 1.1)  # "<": Скрыто -> Открыто
 ok &= check("privacy: Открыто chosen, the banner still comes", st["screen"] == "banner", st)
-_, st = run("0.2:oprivacy 0.5:d233,255 0.55:u 0.8:N", 1.1)
+_, st = run("0.2:oprivacy 0.5:d356,149 0.55:u 0.8:N", 1.1)  # ">": Скрыто -> Выключено
 ok &= check("privacy: Выключено -> notifications do not come", st["screen"] == "privacy", st)
 # notifications (the fake phone sends one connected or not): a banner that slides away by itself
 _, st = run("0.3:N", 0.8)
@@ -1465,10 +1465,36 @@ _, st = run("0.1:H0 0.2:L2 4:N 4.5:C1", 6)
 ok &= check("...awake they do", int(st["voices"]) > 0, st)
 
 # Приватность > Звонки: off, a call never shows on the keychain; on again, it does
-_, st = run("0.1:H0 0.2:L2 0.4:oprivacy 0.7:d233,353 0.75:u 1.0:B 1.4:C1", 2.0)
+_, st = run("0.1:H0 0.2:L2 0.4:oprivacy 0.7:d356,247 0.75:u 1.0:B 1.4:C1", 2.0)
 ok &= check("calls switched off: a call does not show", st["screen"] != "call", st)
-_, st = run("0.1:H0 0.2:L2 0.4:oprivacy 0.7:d233,353 0.75:u 1.0:d233,353 1.05:u 1.3:B 1.7:C1", 2.2)
+_, st = run("0.1:H0 0.2:L2 0.4:oprivacy 0.7:d356,247 0.75:u 1.0:d110,247 1.05:u 1.3:B 1.7:C1", 2.2)
 ok &= check("...switched on again: it rings here", st["screen"] == "call", st)
+
+# Приватность: one row each, "< Скрыто >" - a tap on a half steps that way round, a swipe across turns it like a page
+_, st = run("0.1:H0 0.3:oprivacy " + " ".join(f"{0.6 + i * 0.3:.1f}:d356,149 {0.65 + i * 0.3:.2f}:u" for i in range(3)), 1.7)
+ok &= check("privacy: three taps on '>' go round to Скрыто again", st["privacy"] == "1" and st["screen"] == "privacy", st)
+_, st = run("0.1:H0 0.3:oprivacy 0.6:d110,149 0.65:u 0.9:d110,149 0.95:u", 1.2)
+ok &= check("privacy: '<' twice: Скрыто -> Открыто -> Выключено", st["privacy"] == "2", st)
+_, st = run("0.1:H0 0.3:oprivacy 0.6:d320,149 0.63:m260,149 0.66:m200,149 0.7:u", 1.0)
+ok &= check("privacy: a swipe left is the next one (Выключено)", st["privacy"] == "2", st)
+_, st = run("0.1:H0 0.3:oprivacy 0.6:d150,149 0.63:m210,149 0.66:m270,149 0.7:u", 1.0)
+ok &= check("privacy: a swipe right the one before (Открыто)", st["privacy"] == "0", st)
+# Приватность > Bluetooth: hidden from new devices - a new phone is refused (no pairing screen), a bonded one links
+_, st = run("0.1:H0 0.3:oprivacy 0.6:d356,345 0.65:u", 0.9)
+ok &= check("bluetooth: a tap hides Pip from new devices", st["btlock"] == "1" and st["phone"] == "bt_lock", st)
+_, st = run("0.1:H0 0.3:oprivacy 0.6:d356,345 0.65:u 0.9:d110,345 0.95:u", 1.2)
+ok &= check("...and again shows him", st["btlock"] == "0", st)
+_, st = run("0.1:H0 0.2:r1 0.4:L1", 1.0)
+ok &= check("bluetooth hidden: a new phone gets no pairing screen", st["screen"] == "pip" and st["phone"] == "pair_refused" and st["link"] == "off", st)
+_, st = run("0.1:H0 0.4:L1", 1.0)
+ok &= check("...shown: it does", st["screen"] == "pair", st)
+_, st = run("0.1:H0 0.2:r1 0.4:L2 0.6:N", 1.0)
+ok &= check("bluetooth hidden: the bonded phone links and its notifications come", st["link"] == "iphone" and st["screen"] == "banner", st)
+_, st = run("0.1:H0 0.2:L2 0.4:r1", 0.8)
+ok &= check("bluetooth hidden while linked: the link stays", st["link"] == "iphone" and st["btlock"] == "1", st)
+for h in (0, 1, 2):
+    _, st = run(f"0.1:H{h} 0.2:r1 0.3:onotify", 0.8)
+    ok &= check(f"bluetooth hidden, no phone (theme {h}): the phone apps say where to open it", st["screen"] == "notify", st)
 
 # a feature number out of range (the panel's or a terminal's garbage) changes nothing: "feat 35 0" once shifted
 # past the word (on x86 the same as 3, the voice) and silenced him

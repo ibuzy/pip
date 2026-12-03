@@ -572,6 +572,33 @@ static void claim_phone(struct ble_npl_event *ev) { (void)ev; if (pending != BLE
    writes within a second or two; one still unsure, pending2, gets PENDING2_S) */
 #define FOREIGN_S 10
 #define PENDING2_S 30
+/* Bluetooth closed (phone_bt_closed, Приватность > Bluetooth): hidden from new devices, links already up stay.
+   Advertising leaves out the discoverable flag and the name (advertise): a phone's search does not list Pip, a bonded
+   one still reconnects to the address it knows. A link that comes while closed: a pairing is refused before any screen
+   and the link let go, no new bond is stored, and one still not encrypted on a bond CLOSED_S after it came is let go
+   (a bonded iPhone encrypts within a second or two; the claim waits 4 s); its writes to the data service are refused
+   (the panel in Chrome on a computer is never bonded: by cable then; in Chrome on the phone it rides the bonded link).
+   Links up when it was closed (closed_at) are left alone: closing never cuts anyone off. */
+#define CLOSED_S 8
+static int64_t closed_at; /* when it was closed (0: closed since boot) */
+static bool newcomer(uint16_t c) { return phone_bt_closed() && (c >= 8 || since[c] >= closed_at); } /* came while closed */
+static bool trusted(uint16_t c)
+{
+    struct ble_gap_conn_desc d;
+    return !ble_gap_conn_find(c, &d) && d.sec_state.encrypted && d.sec_state.bonded;
+}
+static int64_t refused_at; /* a new bond not stored (closed): the link that made it goes too */
+static ble_store_write_fn *store_write_real;
+static int store_write(int type, const union ble_store_value *v)
+{
+    bool old_pairing = pair_conn != BLE_HS_CONN_HANDLE_NONE && !newcomer(pair_conn); /* begun before it was closed: let it end */
+    if (phone_bt_closed() && !old_pairing && (type == BLE_STORE_OBJ_TYPE_OUR_SEC || type == BLE_STORE_OBJ_TYPE_PEER_SEC)) {
+        refused_at = esp_timer_get_time();
+        ESP_LOGW(TAG, "closed: a new bond not stored");
+        return BLE_HS_ESTORE_FAIL; /* not ESTORE_CAP: that would make room by forgetting the oldest bond */
+    }
+    return store_write_real(type, v);
+}
 static struct ble_npl_callout sweep;
 static void sweep_now(struct ble_npl_event *ev)
 {
@@ -580,7 +607,14 @@ static void sweep_now(struct ble_npl_event *ev)
     int64_t now = esp_timer_get_time();
     for (uint16_t h = 0; h < 8; h++) {
         struct ble_gap_conn_desc d;
-        if (h == b.conn || h == dbg_conn || h == pending || ble_gap_conn_find(h, &d) != 0) continue;
+        if (ble_gap_conn_find(h, &d) != 0) continue;
+        if (newcomer(h) && !(d.sec_state.encrypted && d.sec_state.bonded)) { /* came while closed: whoever it is */
+            if (now - since[h] < CLOSED_S * 1000000LL) { more = true; continue; }
+            ESP_LOGI(TAG, "closed: not bonded, let go");
+            ble_gap_terminate(h, BLE_ERR_REM_USER_CONN_TERM);
+            continue;
+        }
+        if (h == b.conn || h == dbg_conn || h == pending) continue;
         if (now - since[h] < (h == pending2 ? PENDING2_S : FOREIGN_S) * 1000000LL) { more = true; continue; }
         ESP_LOGI(TAG, "neither the phone nor the panel: let go");
         ble_gap_terminate(h, BLE_ERR_REM_USER_CONN_TERM);
@@ -656,6 +690,7 @@ static int on_who_early(uint16_t conn, const struct ble_gatt_error *err, struct 
 static int dbg_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
 {
     if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) return 0;
+    if (newcomer(conn) && !trusted(conn)) return BLE_ATT_ERR_WRITE_NOT_PERMITTED; /* came while closed: bonded links only */
     if (conn == pending) ble_npl_callout_stop(&claim), pending = BLE_HS_CONN_HANDLE_NONE;
     if (conn == pending2) pending2 = BLE_HS_CONN_HANDLE_NONE;
     static char line[200];
@@ -747,6 +782,13 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         break;
     case BLE_GAP_EVENT_PASSKEY_ACTION: {
         uint16_t pc = e->passkey.conn_handle;
+        if (newcomer(pc)) { /* came while closed: no pairing, no screen for it; the link goes */
+            if (e->passkey.params.action == BLE_SM_IOACT_NUMCMP)
+                ble_sm_inject_io(pc, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
+            ESP_LOGI(TAG, "closed: pairing refused");
+            ble_gap_terminate(pc, BLE_ERR_REM_USER_CONN_TERM);
+            break;
+        }
         if (pc == pending2 || kind_of(pc) > 1 || (pc != pending && pc != b.conn)) { /* not the phone: no pairing with us */
             if (e->passkey.params.action == BLE_SM_IOACT_NUMCMP)
                 ble_sm_inject_io(pc, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
@@ -775,6 +817,11 @@ static int gap_event(struct ble_gap_event *e, void *arg)
             if (c == pending2) pending2 = BLE_HS_CONN_HANDLE_NONE;
             break;
         }
+        if (newcomer(c) && (esp_timer_get_time() - refused_at < 3000000 || !trusted(c))) { /* paired without a screen (Just Works): not kept */
+            ESP_LOGI(TAG, "closed: a new device, let go");
+            ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM);
+            break;
+        }
         if (c == pending) phone_take(pending); /* the debug page never asks for encryption */
         if (c == pending2) pending2 = BLE_HS_CONN_HANDLE_NONE;
         ESP_LOGI(TAG, "encryption on");
@@ -789,6 +836,7 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         break;
     }
     case BLE_GAP_EVENT_REPEAT_PAIRING: { /* the phone forgot us: forget it too and pair again */
+        if (phone_bt_closed()) return BLE_GAP_REPEAT_PAIRING_IGNORE; /* closed: its bond stays, no pairing anew */
         struct ble_gap_conn_desc d;
         if (!ble_gap_conn_find(e->repeat_pairing.conn_handle, &d)) ble_store_util_delete_peer(&d.peer_id_addr);
         return BLE_GAP_REPEAT_PAIRING_RETRY;
@@ -855,6 +903,11 @@ static void forget_over(struct ble_npl_event *ev) { (void)ev; forgetting = false
 
 static void bt_act(int what)
 {
+    if (what == BT_LOCK_CHANGED) { /* hidden or shown: advertising anew; the links up now stay either way */
+        closed_at = esp_timer_get_time();
+        if (ble_gap_adv_active()) ble_gap_adv_stop(), advertise();
+        return;
+    }
     if (what == BT_RECONNECT_PHONE) { /* drop the phone's link: iOS comes straight back and everything is looked up anew */
         if (b.connected) ble_gap_terminate(b.conn, BLE_ERR_REM_USER_CONN_TERM);
         return;
@@ -891,12 +944,14 @@ static void advertise(void)
                                   3, 0x03, 0x12, 0x18,    /* services: HID */
                                   3, 0x19, 0xC1, 0x03,    /* appearance: keyboard */
                                   4, 0x09, 'P', 'i', 'p'}; /* name */
+    static const uint8_t hidden[] = {2, 0x01, 0x04};      /* closed: not discoverable, no name - bonded ones know the address */
+    bool closed = phone_bt_closed();
     uint8_t rsp[18] = {17, 0x15};
     memcpy(rsp + 2, ANCS.value, 16);
-    ble_gap_adv_set_data(adv, sizeof adv);
-    ble_gap_adv_rsp_set_data(rsp, sizeof rsp);
+    ble_gap_adv_set_data(closed ? hidden : adv, closed ? sizeof hidden : sizeof adv);
+    ble_gap_adv_rsp_set_data(rsp, closed ? 0 : sizeof rsp);
     if (ble_gap_adv_active()) return;
-    struct ble_gap_adv_params p = {.conn_mode = BLE_GAP_CONN_MODE_UND, .disc_mode = BLE_GAP_DISC_MODE_GEN};
+    struct ble_gap_adv_params p = {.conn_mode = BLE_GAP_CONN_MODE_UND, .disc_mode = closed ? BLE_GAP_DISC_MODE_NON : BLE_GAP_DISC_MODE_GEN};
     int rc = ble_gap_adv_start(b.own_addr, NULL, BLE_HS_FOREVER, &p, gap_event, NULL);
     if (rc) ESP_LOGW(TAG, "advertising failed: %d", rc);
 }
@@ -965,6 +1020,7 @@ void ble_start(void)
     ble_svc_gap_device_appearance_set(0x03C1); /* keyboard */
     if (ble_gatts_count_cfg(services) || ble_gatts_add_svcs(services)) ESP_LOGE(TAG, "HID services did not register");
     ble_store_config_init(); /* bonds in NVS: pair once */
+    store_write_real = ble_hs_cfg.store_write_cb, ble_hs_cfg.store_write_cb = store_write; /* closed: no new bonds */
     phone_on_command(command);
     phone_on_bt(bt_query, bt_act);
     phone_on_rssi(rssi_read, rssi_active);

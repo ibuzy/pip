@@ -109,6 +109,14 @@ static void calls_save(bool on) /* calls on the keychain or not (Приватн�
     nvs_close(h);
 }
 
+static void btlock_save(bool closed) /* Bluetooth closed to new devices or not (Приватность > Bluetooth) */
+{
+    nvs_handle_t h;
+    if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_u8(h, "btlock", closed) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+}
+
 static void privacy_load(void)
 {
     nvs_handle_t h;
@@ -117,10 +125,12 @@ static void privacy_load(void)
     if (nvs_open("keypet", NVS_READONLY, &h) == ESP_OK) {
         if (nvs_get_i8(h, "privacy", &v) == ESP_OK) phone_set_privacy(v);
         if (nvs_get_u8(h, "calls", &c) == ESP_OK) phone_set_calls(c != 0); /* none yet: calls come */
+        if (nvs_get_u8(h, "btlock", &c) == ESP_OK) phone_set_bt_closed(c != 0); /* none yet: open */
         nvs_close(h);
     }
     phone_on_privacy(privacy_save);
     phone_on_calls(calls_save);
+    phone_on_bt_closed(btlock_save);
 }
 
 /* the menu's layout set on the panel (shell_menu_set): a text kept as it came, "" = the default menu */
@@ -191,6 +201,7 @@ void settings_save(void)
     nvs_set_u8(h, "eco", pip_eco_on());
     nvs_set_i8(h, "privacy", (int8_t)phone_privacy());
     nvs_set_u8(h, "calls", phone_calls());
+    nvs_set_u8(h, "btlock", phone_bt_closed());
     nvs_set_u8(h, "eyes", (uint8_t)pip_eyes_get());
     nvs_set_u8(h, "care", (uint8_t)pip_care_get());
     nvs_set_u8(h, "chat", (uint8_t)pip_chat_level());
