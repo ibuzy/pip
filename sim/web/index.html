@@ -421,6 +421,16 @@ const RU = {
   heartbroken: 'разбитое сердце', fuming: 'злость 2', burning: 'злость 3', sulking: 'обида 2', spooked: 'страх 2', tumbleweed: 'скука 2',
   lowbatt: 'усталость 2', hungry: 'голодные мечты', knockout: 'нокаут', wilted: 'тоска', sniffles: 'простуда',
   charged: 'зарядился', cutoff: 'не дали допить', empty: 'обесточен', queasy: 'тошнит',
+  newtree: 'ёлочка', wreath: 'рождественский венок',
+  serene: 'безмятежный', attentive: 'внимательный', cheerful: 'весёлый', chipper: 'бодрый', smiley: 'улыбчивый', glum: 'приуныл',
+  teary: 'вот-вот заплачет', grumpy: 'ворчун', stern: 'строгий', drowsy: 'клюёт носом', lazy: 'ленивый', startled: 'встрепенулся',
+  delighted: 'приятно удивлён', intrigued: 'заинтригован', peering: 'присматривается', listless: 'вялый', indifferent: 'безразличный',
+  fond: 'нежность', timid: 'робкий', anxious: 'тревожится',
+  nyanya: 'бе-бе-бе!', catchme: 'не поймаешь!', innocent: 'это не я!', smirk: 'ухмылочка', mocking: 'передразнивает', gotcha: 'попался!',
+  snooty: 'задавака', taunting: 'ну давай!', sneaky: 'хихикает в кулачок', makefaces: 'кривляка',
+  'poke: startled': 'тычок: встрепенулся', 'poke: stern': 'тычок: строго', 'poke: timid': 'тычок: робеет', 'mocks you': 'передразнивает',
+  'teases nya-nya': 'дразнится: бе-бе-бе', "can't catch me": 'не поймаешь!', "wasn't me": 'это не я!', smirks: 'ухмыляется',
+  'come on then': 'ну давай!', 'giggles in his paw': 'хихикает в кулачок', 'pulls faces': 'кривляется', 'new year tree': 'ёлочка (1 января)',
   'unplugged: full': 'кабель вытащили: зарядился', 'unplugged: low': 'кабель вытащили: не допил', 'unplugged: empty': 'кабель вытащили: обесточен',
   squeals: 'хохочет «> <»', 'rolls laughing': 'катается со смеху', bounces: 'скачет мячиком', blooms: 'цветы вокруг', 'heart eyes': 'глаза-сердечки',
   'eyes pop': 'глаза на лоб', 'bright idea': 'лампочка: придумал!', 'hides in paws': 'прячется в лапки',
@@ -1033,7 +1043,19 @@ const VOICE_RU = { poke: 'тычок', happy: 'радость', sad: 'груст
   lovesmenot: '«Любит… не любит…»', fading: 'шкатулка затихает', sniffle: '«Шмыг… шмыг»', achoolet: 'тихое «пчи»',
   popfull: '«пок — ах» и колокольчик', chargedup: 'вилка выходит, «м-м»', yank: '«пок — э?!»', notfull: '«бип-бип… ух»',
   powerfail: 'выключается', feeble: 'слабое «м… мм»', retch: 'рыга',
-  skylit: 'звёздное небо', heart: 'сердце', riser: 'нарастание', grand: 'тема рождения', anthem: 'тема, радостно' };
+  skylit: 'звёздное небо', heart: 'сердце', riser: 'нарастание', grand: 'тема рождения', anthem: 'тема, радостно',
+  jingle: 'бубенцы и звезда', ohtree: '«о-о!» ёлочке', hangup: 'венок опускается', aah: '«а-ах» венку',
+  softhum: 'тихое «мммм»', breathe: 'вдох-выдох', listen: '«м… хм?»', uhhuh: '«у-гу»', trala: '«тра-ля-ля!»', heyhey: '«хэй-хэй!»',
+  pipipi: '«пи-пи-пи-пи!»', oppa: '«оп-па!»', hehe: '«хе-хе, хм»', mmhi: '«мм-хи~»', ohwell: '«о-ох…»', droop: 'три «м» вниз',
+  quiver: 'дрожащее «у-у-у»', wobble: 'срывается голос', grumble: 'ворчит «брр-мм»', mrrph: '«мр-рф»', nuhuh: '«ну-ну»', firm: 'твёрдое «хм.»',
+  nodoff: '«мммм…» и «м?»', dozy: '«а-ахм…»', meeh: '«мееех»', yawnlet: 'маленький зевок', erp: '«ип!»', wha: '«ва-?»',
+  ohho: '«о-хо!»', oohla: '«ооох!»', hmmup: '«хмммм?»', oowhat: '«о? о?»', squint: '«ннн?»', hmmso: '«хм… хм»',
+  blah: '«бла-а»', hohum: '«хо-хум»', whatever: '«м-мех»', shrug: '«э-э»', awsoft: '«а-ау»', warmhum: 'тёплое «мм~»',
+  umm: '«у-ум…»', peep: '«пи? пи?»', uhoh: '«ой-ой»', fret: 'дрожащее «э-э-э»',
+  heh: '«хех»', hmhm: '«хм-хм»', mimimi: '«ми-ми-ми»', bleh: '«бе-е-е»', tink: '«пи» и «дзинь»', goofy: '«уа-уи-уа-ои»',
+  nyanya: '«ня-ня-ня-ня-няя»', notlisten: '«ля-ля-ля» — не слышу', knowit: '«а-хэм»', obviously: '«ну-у-у»', tiptoe: 'шажки на цыпочках',
+  popface: '«поп-пуп-пип»', gotcha: '«а-га!»', boopy: '«пип!» и смешок', comeon: '«ну-ка?»', dudu: '«ду-ду-ду-ДУ»', whome: '«кто? я?»',
+  innohum: 'напевает «мм-мм~»', hihihi: 'сдержанное «хи-хи-хи»', hushgiggle: '«мм-мм» и смешок' };
 let audioCtx = null;
 function startAudio() {
   if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
