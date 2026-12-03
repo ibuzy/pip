@@ -1847,7 +1847,7 @@ function fill() {
   /* he died on the board (forgotten until he starved): an update keeps it so, only a clean flash brings a new Pip */
   const dead = +cfg.dead || 0;
   $('deadBar').hidden = !dead;
-  if (dead) $('deadText').innerHTML = `<b>Пип умер.</b> О нём слишком долго забывали, и он прожил ${days(dead)}. Обновление его не вернёт: завести нового Пипа можно только через «Прошить начисто»`;
+  if (dead) $('deadText').innerHTML = `<b>Пип прожил ${days(dead)} и умер.</b> Завести нового питомца можно только через «Прошить начисто»`;
   $('needlink').textContent = 'Изменения уходят в брелок по кнопке «Применить изменения» внизу';
   lockOutdated(fw && newer(fw.version, cfg.ver) ? cfg.ver || 'старая' : null);
   send('menu'); /* the menu's layout answers as @M */
