@@ -1269,14 +1269,30 @@ void pip_die(void) { if (!s.dead && !unmet()) die(); }
 static lv_point_precise_t crack_ray[CRACK_RAYS][CRACK_SEGS + 1], crack_twig[CRACK_RAYS][CRACK_TWIGS + 1],
     crack_ring[CRACK_RAYS][CRACK_RINGS][2];
 
-static void crack_line(lv_obj_t *g, const lv_point_precise_t *pts, int n, int w, lv_opa_t opa)
+/* every crack drawn by the black screen itself: 36 lv_lines (small objects, in internal RAM) took what Bluetooth needs
+   at boot, and a dead Pip's board aborted in esp_nimble_enable on every start (a boot loop) */
+static void crack_line(lv_layer_t *layer, const lv_area_t *at, const lv_point_precise_t *pts, int n, int w, lv_opa_t opa)
 {
-    lv_obj_t *l = lv_line_create(g);
-    lv_line_set_points(l, pts, n);
-    lv_obj_set_style_line_width(l, w, 0);
-    lv_obj_set_style_line_color(l, lv_color_hex(th->dim), 0);
-    lv_obj_set_style_line_opa(l, opa, 0);
-    lv_obj_set_style_line_rounded(l, false, 0);
+    lv_draw_line_dsc_t d;
+    lv_draw_line_dsc_init(&d);
+    d.color = lv_color_hex(th->dim), d.width = w, d.opa = opa;
+    for (int i = 0; i + 1 < n; i++) {
+        d.p1 = (lv_point_precise_t){at->x1 + pts[i].x, at->y1 + pts[i].y};
+        d.p2 = (lv_point_precise_t){at->x1 + pts[i + 1].x, at->y1 + pts[i + 1].y};
+        lv_draw_line(layer, &d);
+    }
+}
+
+static void cracks_draw(lv_event_t *e)
+{
+    lv_layer_t *layer = lv_event_get_layer(e);
+    lv_area_t at;
+    lv_obj_get_coords(lv_event_get_target_obj(e), &at);
+    for (int i = 0; i < CRACK_RAYS; i++) {
+        for (int k = 0; k < CRACK_RINGS; k++) crack_line(layer, &at, crack_ring[i][k], 2, 1, LV_OPA_40);
+        crack_line(layer, &at, crack_twig[i], CRACK_TWIGS + 1, 1, LV_OPA_50);
+        crack_line(layer, &at, crack_ray[i], CRACK_SEGS + 1, 2, LV_OPA_70);
+    }
 }
 
 static void cracks(lv_obj_t *g)
@@ -1309,11 +1325,7 @@ static void cracks(lv_obj_t *g)
             crack_ring[i][k][0] = crack_ray[i][at], crack_ring[i][k][1] = crack_ray[(i + 1) % CRACK_RAYS][at];
         }
 #undef CR_RND
-    for (int i = 0; i < CRACK_RAYS; i++) {
-        for (int k = 0; k < CRACK_RINGS; k++) crack_line(g, crack_ring[i][k], 2, 1, LV_OPA_40);
-        crack_line(g, crack_twig[i], CRACK_TWIGS + 1, 1, LV_OPA_50);
-        crack_line(g, crack_ray[i], CRACK_SEGS + 1, 2, LV_OPA_70);
-    }
+    lv_obj_add_event_cb(g, cracks_draw, LV_EVENT_DRAW_MAIN, NULL);
 }
 
 static lv_obj_t *grave_text(lv_obj_t *g, const lv_font_t *font, uint32_t color, const char *text, int y)

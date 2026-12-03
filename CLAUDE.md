@@ -475,11 +475,14 @@ A bad night: `night_notes` notifications while he sleeps 23–7 (`PET_NIGHT_NOTE
 The chase: a finger kept moving (> 70 px/s, not petting) for `chase_s` is a game (`PET_CHASED` once a touch): his eyes
 lead the finger, he hops, crouches and pounces when it stops, "caught" on release (pip.c `chase_step`).
 Death: food at zero for `die_h` hours (faster with no energy or filthy too, and by his character: pet.c `starve_pace`,
-die_h 27, x0.85 / 1 / 2: from full, dead in ~72 / 47 / 28 h; `pet_t.starve_h`, a meal clears it) and he dies (`pet_dead`, pip.c `die`): the pet is wiped, his screen says "Пип умер" and how many days he lived over cracked glass (pip.c `cracks`: fixed lv_lines made once),
+die_h 27, x0.85 / 1 / 2: from full, dead in ~72 / 47 / 28 h; `pet_t.starve_h`, a meal clears it) and he dies (`pet_dead`, pip.c `die`): the pet is wiped, his screen says "Пип умер" and how many days he lived over cracked glass (pip.c `cracks`: drawn by the black screen itself, `cracks_draw`; 36 lv_lines took the internal RAM
+Bluetooth needs at boot and a dead Pip's board aborted in `esp_nimble_enable` on every start),
 goes dark after `DEAD_DARK_S` (5 s) and only a button lights it again (no touch, no motion: `pip_imu` ignores it), nothing answers
 (shell.c, phone.c, `shell_open`). main.c erases NVS "pet" and keeps "dead" (days), read back at boot (`pip_set_dead`), so
 an update leaves him dead and only a clean flash brings a new one; `@C` has `dead`, the panel shows it; debug `die`.
-pipsim: `q<v>` sets trust, status `dead=` `trust=`; the web sim keeps `keypet.dead` until "Новый питомец".
+pipsim: `q<v>` sets trust, status `dead=` `trust=`; time switched off is not lived: the real clock is lost with the power, he goes on
+from the saved `last` + uptime, and when the phone or the panel sets the real time main.c rebases him (`pip_pet_rebase`), always
+(a Pip off 5 days, linked after an update, once starved in a minute on the catch-up); the web sim keeps `keypet.dead` until "Новый питомец".
 Anger's ladder by `annoy` (pet.c `cross`): angry, furious, rage, swearing, then berserk, weighed by his life: a good day
 takes more (`cross_good`), swearing only under `swear_v` valence, berserk only under `berserk_v` (`berserk` knob; `PIP_BERSERK`, "безумие":
 red, pinpoint spiral pupils darting, jolted about, a hail of grawlix `FX_RAGE`, `VOICE_RANT`).
