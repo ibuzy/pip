@@ -808,6 +808,18 @@ dialog[open]::backdrop{opacity:1}
 /* the panes are solid: the glow and the dots stay behind them */
 .card,.hero,.dsec{background-color:#0d0d12}
 .toc{background:var(--glass),#0d0d12}
+/* phone and tablet: the contents ride along at the top, the section being read lit and kept in view */
+@media (max-width:1180px){
+  .toc{position:sticky;top:10px;z-index:5;gap:2px;border-radius:999px;padding:5px;scroll-padding:0 40px;
+    background:rgba(13,13,18,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+    box-shadow:var(--rim),0 10px 30px -10px rgba(0,0,0,.8)}
+  .toc a{border-radius:999px;padding:8px 14px;font-size:13.5px}
+  .toc a.on{color:#111;background:var(--text);box-shadow:none}
+  .dsec{scroll-margin-top:72px}
+}
+@media (max-width:700px){
+  .dsec p,.dsec .tip,.dsec li{text-align:left;hyphens:manual;-webkit-hyphens:manual}
+}
 @media (min-width:1001px){.tabs{background:var(--glass),#0d0d12}}
 /* with no keychain the whole control is dimmed once: a row that is locked or not made yet is not dimmed again */
 body:not(.linked) .toggle.off>*,body:not(.linked) .field.off>*,body:not(.linked) .toggle.soon>div,body:not(.linked) .toggle.soon .switch,
@@ -2658,8 +2670,10 @@ $('openList').onclick = () => location.assign(served ? 'list/' : 'list/index.htm
 /* ---------- documentation: the contents list marks the section being read ---------- */
 {
   const links = [...document.querySelectorAll('#toc a')];
+  /* the lit link is brought to the middle of the strip by scrolling the strip alone, never the page */
+  const inView = a => { const t = $('toc'); if (t.scrollWidth > t.clientWidth) t.scrollTo({left: a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2, behavior: 'smooth'}); };
   const spy = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    for (const e of es) if (e.isIntersecting) links.forEach(a => { const on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) inView(a); });
   }, {rootMargin: '-20% 0px -70% 0px'});
   document.querySelectorAll('.dsec[id]').forEach(s => spy.observe(s));
   $('toc').onclick = e => {
@@ -2667,7 +2681,7 @@ $('openList').onclick = () => location.assign(served ? 'list/' : 'list/index.htm
     if (!a) return;
     e.preventDefault();
     document.querySelector(a.getAttribute('href')).scrollIntoView({behavior: 'smooth', block: 'start'});
-    a.scrollIntoView({block: 'nearest', inline: 'center'});
+    links.forEach(x => x.classList.toggle('on', x === a)); inView(a);
   };
 }
 
