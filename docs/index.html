@@ -304,7 +304,7 @@ body:not(.linked) .needs-link,body.outdated .needs-link{opacity:.4;pointer-event
 .switch input:focus-visible+span{outline:2px solid var(--acc2);outline-offset:2px}
 
 /* a labelled field */
-.field>.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:550;color:var(--text);margin:0 0 10px}
+.field>.lbl{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:550;color:var(--text);margin:0 0 10px}
 .field>.lbl output{font:600 13px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
 /* sliders as the control centre's: a thick bar filled up to the value, no knob to aim at */
 .range{display:flex;align-items:center;gap:12px;color:var(--faint)}
@@ -382,16 +382,16 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 #privacy .opt+.opt:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
 #privacy .opt:first-child{border-radius:var(--r2) var(--r2) 0 0}#privacy .opt:last-child{border-radius:0 0 var(--r2) var(--r2)}
 #privacy .opt:hover{background:rgba(255,255,255,.04)}
-#privacy .opt.on{box-shadow:none;background:transparent}
-#privacy .opt.on:after{top:calc(50% - 11px);right:14px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff7a33' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:none}
+#privacy .opt.on{box-shadow:none;background:rgba(255,122,51,.08)}
+#privacy .opt.on:after{top:calc(50% - 10px);right:14px}
 
 /* the sound levels: a slider each */
 .vols{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--sep)}
 .vol{display:flex;flex-direction:column;gap:8px}
-.vol .lbl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vol .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .vol .lbl b{display:block;font-weight:550;font-size:14.5px}
 .vol .lbl small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35}
-.vol output{font:600 13px var(--sans);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vol output,.field>.lbl output{flex:none;min-width:52px;text-align:center;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font:600 13px/1.2 var(--sans);color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 .vol output.off{color:var(--faint)}
 
 /* the owner's birthday: the date unfolds under the list */
@@ -2274,8 +2274,11 @@ $('tabs').onclick = e => {
   const t = e.target.closest('[data-tab]')?.dataset.tab;
   if (!t) return;
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
-  scrollTo({top: 0, behavior: 'smooth'}); /* a section opens at its top */
   document.querySelectorAll('section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== t);
+  /* a section opens at its top; on a phone the keychain's card above it is passed by (the settings keep it: it is theirs) */
+  const head = t !== 'settings' && matchMedia('(max-width:1000px)').matches && document.querySelector(`section[data-tab=${t}] .page-h`);
+  let y = 0; for (let el = head; el; el = el.offsetParent) y += el.offsetTop; /* by layout: the section's rise animation moves it on screen */
+  scrollTo({top: Math.max(0, y - 16), behavior: 'smooth'});
   tabInd();
   if (t === 'dev') { drawBat(); if (!batLog || Date.now() - batAsked > 60000) batFetch(); } /* the log: fresh, at most once a minute */
 };
