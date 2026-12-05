@@ -846,6 +846,8 @@ body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.op
   background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;text-align:left}
 .hero .stat span{font-size:12.5px}.hero .stat b{font-size:13.5px}
 @media (min-width:1001px) and (max-width:1239px){body:not(.linked) .hero .stats{flex-direction:row}body:not(.linked) .hero .stat{flex:1}}
+/* on a phone the empty age / battery / firmware rows wait until a Pip is linked */
+@media (max-width:1000px){body:not(.linked) .hero .stats{display:none}}
 /* Apple's capsules: buttons, the segmented control and the date's pickers are pills */
 button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select{border-radius:999px}
 .chips{border-radius:999px}.chips button{border-radius:999px}
