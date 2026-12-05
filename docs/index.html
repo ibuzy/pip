@@ -788,7 +788,8 @@ dialog[open]::backdrop{opacity:1}
   .stat span{font-size:11px}
   .tabs .ts{font-size:9.5px}
 }
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+/* the owner wants the motion everywhere, so a system's "reduce motion" (Windows' animation effects off) keeps it; only the scroll jumps */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* no backdrop filter: the floating panes go nearly opaque, still readable */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tabs,.toc,.applybar,.toast,dialog,#linking .box,.bat-note,.bat-tip{background-color:var(--solid)}}
@@ -2237,7 +2238,7 @@ $('tabs').onclick = e => {
   const t = e.target.closest('[data-tab]')?.dataset.tab;
   if (!t) return;
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
-  scrollTo({top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth'}); /* a section opens at its top */
+  scrollTo({top: 0, behavior: 'smooth'}); /* a section opens at its top */
   document.querySelectorAll('section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== t);
   tabInd();
   if (t === 'dev') { drawBat(); if (!batLog || Date.now() - batAsked > 60000) batFetch(); } /* the log: fresh, at most once a minute */
@@ -2491,10 +2492,8 @@ baseFrom(DEFAULT_CFG); /* what a board fresh from a flash has, until one answers
 /* names: typed in place; only glyphs the keychain can draw */
 /* the editor folds away: only its title shows until opened (it is long) */
 /* open or fold a block by its height, smoothly (hidden once folded, so it takes no room or focus) */
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function slide(el, open) {
   el.getAnimations({subtree: true}).forEach(a => a.cancel());
-  if (reducedMotion.matches) { el.hidden = !open; return; }
   if (open) el.hidden = false;
   const h = el.scrollHeight;
   const dur = Math.min(650, 320 + h / 6); /* a long block opens a little slower */
