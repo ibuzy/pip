@@ -814,6 +814,13 @@ body:not(.linked) .toggle .ri,body.outdated .toggle .ri{filter:none;opacity:1}
 .bdayPick{transition:opacity .25s}
 .bdayWrap:not(.open) .bdayPick{opacity:.4}
 body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.open) .bdayPick{opacity:1}
+/* nothing square: a lit or hovered row is a rounded plate inside its list, the keychain's numbers three rounded tiles */
+.opts.three,#privacy{padding:4px}
+.opts.three .opt,.opts.three .opt:first-child,.opts.three .opt:last-child,#privacy .opt,#privacy .opt:first-child,#privacy .opt:last-child{border-radius:12px}
+.opts.three .opt+.opt:before,#privacy .opt+.opt:before{right:12px}
+.opts.three .opt:hover+.opt:before,#privacy .opt:hover+.opt:before,#privacy .opt:hover:before,.opts.three .opt:hover:before{opacity:0}
+.hero .stats{background:none;border:0;gap:8px}
+.hero .stat,.hero .stat+.stat{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:var(--r3)}
 </style>
 </head>
 <body>
@@ -2321,7 +2328,7 @@ function drawBat() {
   s += '<g class="bars">';
   bars.forEach((b, i) => {
     if (!b) return;
-    const x = x0 + i * slotW + gap / 2, top = y(Math.max(b.pct, 1.5)), h = y(0) - top, r = Math.min(4, bw / 2, h);
+    const x = x0 + i * slotW + gap / 2, top = y(Math.max(b.pct, 1.5)), h = y(0) - top, r = Math.min(8, bw / 2, h);
     /* rounded at the top, square on the baseline */
     const d = `M${x},${y(0)}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${y(0)}Z`;
     s += `<rect class="hit" data-i="${i}" x="${x - gap / 2}" y="${T}" width="${slotW}" height="${ph}"/><path class="bar${b.pct <= 20 ? ' low' : ''}" d="${d}"/>`;
