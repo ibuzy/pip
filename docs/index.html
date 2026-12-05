@@ -358,11 +358,7 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .opt.on:after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;
   background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat;
   box-shadow:0 3px 10px -2px rgba(255,122,51,.8);animation:pop .45s var(--spring)}
-.dots,.talk{display:flex;gap:4px;margin-bottom:8px}
-.dots i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.16);transition:background .3s}
-.dots i.on{background:var(--acc)}
-.talk svg{width:18px;height:16px;color:rgba(255,255,255,.18);transition:color .3s}
-.talk svg.on{color:var(--acc)}
+.chars .lvl{margin-bottom:10px}
 /* the themes: each a tiny keychain screen - its black, a row lit in its colour, a line of its text */
 #theme{grid-template-columns:repeat(3,minmax(0,1fr))}
 #theme .opt{align-items:center;justify-content:center;text-align:center;padding:16px 10px 14px}
@@ -465,10 +461,10 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 
 /* ---------- flashing ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s;margin:0;padding:0;list-style:none;position:relative}
-.steps li{position:relative;padding:0 14px 0 0;counter-increment:s;font-size:13px}
+.steps li{position:relative;padding:0 12px;counter-increment:s;font-size:13px;text-align:center}
 .steps li:before{content:counter(s);position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg2);color:var(--acc2);font:700 14px var(--sans);
-  margin-bottom:12px;box-shadow:inset 0 0 0 1.5px var(--accline),0 0 0 5px rgba(6,6,9,.4)}
-.steps li:not(:last-child):after{content:"";position:absolute;left:38px;right:8px;top:15px;height:1.5px;background:linear-gradient(90deg,var(--accline),rgba(255,122,51,.08))}
+  margin:0 auto 12px;box-shadow:inset 0 0 0 1.5px var(--accline),0 0 0 5px rgba(6,6,9,.4)}
+.steps li:not(:last-child):after{content:"";position:absolute;left:calc(50% + 24px);right:calc(-50% + 24px);top:15px;height:1.5px;background:linear-gradient(90deg,var(--accline),rgba(255,122,51,.08))}
 .steps li>b{display:block;margin-bottom:3px;font-size:14.5px;font-weight:600}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mode{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -726,7 +722,7 @@ dialog[open]::backdrop{opacity:1}
   body.pending{padding-bottom:70px}
   .cards{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr;gap:14px}
-  .steps li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;padding:0}
+  .steps li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;padding:0;text-align:left}
   .steps li:before{grid-row:span 2;margin:0}
   .steps li:not(:last-child):after{left:14.5px;right:auto;top:34px;bottom:-14px;width:1.5px;height:auto;background:linear-gradient(180deg,var(--accline),rgba(255,122,51,.08))}
   .split,.games,.chars{grid-template-columns:1fr}
@@ -820,8 +816,12 @@ body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.op
 .fgroup{display:flex;flex-direction:column;gap:8px;min-width:0}
 .fh{margin:0 0 0 16px;font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .fcol{display:flex;flex-direction:column;gap:18px;min-width:0}
-@media (min-width:1100px){.fgroups{grid-template-columns:repeat(2,minmax(0,1fr))}.fcol{justify-content:space-between}} /* the columns end level */
-.fgroup>.bdayWrap{margin-top:0}
+@media (min-width:1100px){ /* the columns end level: the last list of each takes the rest */
+  .fgroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fcol>.fgroup:last-child,.fcol>.fgroup:last-child>.toggles{flex:1}
+  .fcol>.fgroup:last-child>.toggles>.toggle{flex:1}
+}
+.fgroup>.bdayWrap{margin-top:4px}
 /* the keychain's numbers: three pills, the word on the left, the number on the right */
 .hero .stats{flex-direction:column;justify-content:center;gap:6px;background:none;border:0}
 .hero .stat,.hero .stat+.stat{flex:none;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;height:30px;padding:0 14px;
@@ -835,12 +835,15 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
 .mi input,.mh input{border-radius:999px}
 .mb{border-radius:24px}
 .mb>.mlist,.mb>.mlist:empty:after{border-radius:18px}
-/* the date in one row: each picker a pill with its word inside on the left */
-.bdayPick{align-items:center;gap:8px;padding:9px}
-.bdayPick label{position:relative;display:block;font-size:12px}
-.bdayPick label>span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px;pointer-events:none}
-.bdayPick select{min-height:40px;padding-left:58px}
-.bdayPick label:last-child select{padding-left:72px}
+/* "Характер" and "Болтливость": compact rows with an icon tile, the chosen one a lit capsule */
+.opts.three .opt{grid-template-columns:32px minmax(0,1fr);column-gap:12px;padding:10px 46px 10px 12px;font-size:14.5px}
+.opts.three .opt small{font-size:12.5px;line-height:1.35}
+.lvl{grid-row:span 2;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.lvl svg{width:18px;height:18px}
+.opts.three .opt+.opt:before{left:56px}
+.opts.three .opt.on:after{right:14px}
+.opts.three .opt:not(.on) .lvl{filter:saturate(.55);opacity:.8;transition:filter .25s,opacity .25s}
+.opts.three .opt:hover .lvl{filter:none;opacity:1}
 /* nothing square: a lit or hovered row is a rounded plate inside its list, the keychain's numbers three rounded tiles */
 .opts.three,#privacy{padding:4px}
 .opts.three .opt,.opts.three .opt:first-child,.opts.three .opt:last-child,#privacy .opt,#privacy .opt:first-child,#privacy .opt:last-child{border-radius:12px}
@@ -1027,7 +1030,7 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
             <div class="fcol">
               <div class="fgroup"><h3 class="fh">Движения</h3>
                 <div class="toggles ico needs-link" id="feats"></div></div>
-              <div class="fgroup"><h3 class="fh">Ещё</h3>
+              <div class="fgroup"><h3 class="fh">Прочее</h3>
                 <div class="toggles ico needs-link" id="featsMore"></div></div>
             </div>
             <div class="fcol">
@@ -1036,8 +1039,8 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
               <div class="fgroup"><h3 class="fh">Особые дни</h3>
                 <div class="toggles ico needs-link" id="feats2"></div>
                 <div class="bdayWrap needs-link" id="bdayWrap"><div><div class="bdayPick" id="bdayPick">
-                  <label><span>День</span><select id="bdayD" aria-label="День"></select></label>
-                  <label><span>Месяц</span><select id="bdayM" aria-label="Месяц"></select></label>
+                  <label>День<select id="bdayD" aria-label="День"></select></label>
+                  <label>Месяц<select id="bdayM" aria-label="Месяц"></select></label>
                 </div></div></div></div>
             </div>
           </div>
@@ -1074,7 +1077,7 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
           </ol>
           <div class="modes">
             <div class="mode">
-              <div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></div>
+              <div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></div>
               <h3>Обновить прошивку</h3>
               <span class="keep"><i>✓</i>Данные сохранятся</span>
               <p class="muted">Новая версия поверх старой. Питомец, настройки, цвет глаз и сопряжение с телефоном остаются</p>
@@ -1375,11 +1378,11 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
             <h2>Каким будет твой Пип</h2>
             <p class="lead">Характер решает, сколько заботы нужно Пипу. Выбирается он только на панели и меняется в любой момент.</p>
             <div class="chars">
-              <div><span class="dots"><i class="on"></i><i></i><i></i></span><b>Неприхотливый</b>
+              <div><span class="lvl c-green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8.5 5.5-13.5 14-14-.5 8.5-5.5 14-14 14z" fill="currentColor" stroke="none"/><path d="M5 19l7.5-7.5" stroke="rgba(0,0,0,.35)"/></svg></span><b>Неприхотливый</b>
                 <ul><li>печенье раз в день</li><li>короткие прогулки</li><li>легко обыграть</li><li>дольше всех держится без еды</li></ul></div>
-              <div class="on"><span class="dots"><i class="on"></i><i class="on"></i><i></i></span><b>Уравновешенный</b><small>по умолчанию</small>
+              <div class="on"><span class="lvl c-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15.5M7 19.5h10M4.5 7.5h15"/><path d="M4.5 8l-2.5 5.5h5zM19.5 8L17 13.5h5z" fill="currentColor"/></svg></span><b>Уравновешенный</b><small>по умолчанию</small>
                 <ul><li>печенье два раза в день</li><li>прогулка каждый день</li><li>иногда просит поиграть</li><li>играет в полную силу</li></ul></div>
-              <div><span class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></span><b>Требовательный</b>
+              <div><span class="lvl c-red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1 3.2 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.3 2.7-5.3.3 1.7 1 2.7 2.1 3.2-.2-3.2-.8-5.8.7-8.4z" fill="currentColor" stroke="none"/></svg></span><b>Требовательный</b>
                 <ul><li>часто хочет есть</li><li>долгие прогулки и игры</li><li>спит только экраном вниз</li><li>обыграть его трудно</li></ul></div>
             </div>
           </article>
@@ -2023,11 +2026,15 @@ radios($('theme'), THEMES.map(([v, name, note, c]) =>
   [v, `<span class="swatch">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${name}<small>${note}</small>`]), 'opt', v => set('theme ' + v));
 
 /* how much looking after he needs: the same levels as pet.c levels[] */
-const CARE = [[0, 'Неприхотливый', 'Ест раз в день, хватает короткой прогулки, мыть раз в день. Играть можно по желанию, обыграть его легко', 1],
-  [1, 'Уравновешенный', 'Ест два раза в день, гуляет каждый день, мыть раз в день, иногда хочет поиграть', 2],
-  [2, 'Требовательный', 'Ест до трёх раз в день, нужны долгая прогулка и игры каждый день, мыть дважды в день. Спит только экраном вниз, обыграть его трудно, без еды погибает быстрее', 3]];
-radios($('care'), CARE.map(([v, name, note, n]) =>
-  [v, `<span class="dots">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>${name}<small>${note}</small>`]), 'opt', v => { featsShow(); set('care ' + v); });
+const CARE = [[0, 'Неприхотливый', 'Ест и моется раз в день, хватает короткой прогулки. Обыграть его легко', 'c-green',
+    '<path d="M5 19c0-8.5 5.5-13.5 14-14-.5 8.5-5.5 14-14 14z" fill="currentColor" stroke="none"/><path d="M5 19l7.5-7.5" stroke="rgba(0,0,0,.35)"/>'],
+  [1, 'Уравновешенный', 'Ест дважды в день, гуляет каждый день, иногда хочет поиграть', 'c-blue',
+    '<path d="M12 4v15.5M7 19.5h10M4.5 7.5h15"/><path d="M4.5 8l-2.5 5.5h5zM19.5 8L17 13.5h5z" fill="currentColor"/>'],
+  [2, 'Требовательный', 'Ест трижды в день, моется дважды, нужны прогулки и игры. Спит только экраном вниз', 'c-red',
+    '<path d="M12 2.5c1 3.2 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.3 2.7-5.3.3 1.7 1 2.7 2.1 3.2-.2-3.2-.8-5.8.7-8.4z" fill="currentColor" stroke="none"/>']];
+/* each choice's icon: a tile of colour with its glyph, as the rows of the lists below */
+const lvl = (c, g) => `<span class="lvl ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g}</svg></span>`;
+radios($('care'), CARE.map(([v, name, note, c, g]) => [v, `${lvl(c, g)}${name}<small>${note}</small>`]), 'opt', v => { featsShow(); set('care ' + v); });
 
 const PRIVACY = [[1, 'Скрыто', 'приложение и время'], [0, 'Открыто', 'весь текст'],
   [2, 'Выключены', 'не показывать']];
@@ -2042,19 +2049,21 @@ const powerNote = v => {
 };
 radios($('power'), POWER.map(([v, name]) => [v, name]), '', v => { powerNote(v); set('power ' + v); });
 /* how much he talks (pip_chat): the board's "chat i" */
-const CHAT = [[0, 'Тихоня', 'Говорит редко: больше молчит и смотрит', 1], [1, 'Обычный', 'Болтает сам с собой и рассказывает, что случилось', 2],
-  [2, 'Болтун', 'Почти не замолкает, особенно когда ты рядом', 3]];
-const BUBBLE = '<path d="M4 3h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor"/>';
-radios($('chat'), CHAT.map(([v, name, note, n]) =>
-  [v, `<span class="talk">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 20" class="${k <= n ? 'on' : ''}" aria-hidden="true">${BUBBLE}</svg>`).join('')}</span>${name}<small>${note}</small>`]),
-  'opt', v => set('chat ' + v));
+const BUB = 'M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7.5L7 20v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z';
+const CHAT = [[0, 'Тихоня', 'Говорит редко: больше молчит и смотрит', 'c-indigo',
+    `<path d="${BUB}"/><path d="M9 10.5h6"/>`],
+  [1, 'Обычный', 'Болтает сам с собой и рассказывает, что случилось', 'c-green',
+    `<path d="${BUB}" fill="currentColor" stroke="none"/><circle cx="8.5" cy="10.5" r="1.1" fill="#24b04a" stroke="none"/><circle cx="12" cy="10.5" r="1.1" fill="#24b04a" stroke="none"/><circle cx="15.5" cy="10.5" r="1.1" fill="#24b04a" stroke="none"/>`],
+  [2, 'Болтун', 'Почти не замолкает, особенно когда ты рядом', 'c-orange',
+    '<path d="M3 4h11a1.5 1.5 0 0 1 1.5 1.5v5.5A1.5 1.5 0 0 1 14 12.5H9l-3.5 3v-3H3A1.5 1.5 0 0 1 1.5 11V5.5A1.5 1.5 0 0 1 3 4z" fill="currentColor" stroke="none"/><path d="M18 9h3a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5h-1.5v3l-3.5-3H12a1.5 1.5 0 0 1-1.5-1.5v-1"/>']];
+radios($('chat'), CHAT.map(([v, name, note, c, g]) => [v, `${lvl(c, g)}${name}<small>${note}</small>`]), 'opt', v => set('chat ' + v));
 const powerNow = () => $('power').querySelector('button.on')?.dataset.v ?? 30;
 /* pip_feature 9 (PIP_F_WAKE), on by default: kept with the screen's settings, not in "Что Пип замечает" */
 $('f9').onchange = e => { powerNote(powerNow()); featsShow(); set('feat 9 ' + (e.target.checked ? 1 : 0)); };
 
 for (const [f, name, note, , where] of FEATS) $(where).insertAdjacentHTML('beforeend',
   `<div class="toggle">${ricon(f)}<div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
-/* the last of "Ещё": other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
+/* the last of "Прочее": other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
 $('featsMore').insertAdjacentHTML('beforeend',
   `<div class="toggle soon" data-tip="Данная функция находится в разработке">${ricon('soon')}<div><b>Других Пипов</b><small>узнаёт брелоки друзей рядом</small></div>
     <label class="switch"><input type="checkbox" disabled aria-label="Других Пипов (в разработке)"><span></span></label><span class="sashBox" aria-hidden="true"><i class="sash">soon</i></span></div>`);
