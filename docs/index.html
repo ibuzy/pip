@@ -7,499 +7,766 @@
 <!-- ?v= changes with the picture: browsers keep a favicon by its address -->
 <link rel="icon" href="favicon.svg?v=curious" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=curious">
-<meta name="theme-color" content="#060607">
+<meta name="theme-color" content="#050508">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* The keychain's world: AMOLED black, the Стандартная orange. A header with the link, a live Pip that wears the chosen
-   eyes, then tabs; settings are things you can see (eye balls, theme tiles, chips) rather than drop-downs.
+/* Pip's panel, in glass. Laid out as a computer's settings app: a sidebar with the keychain itself (its screen
+   wearing the chosen eyes, the link, its numbers) and the sections, each with its own coloured icon; the page beside it
+   in one calm column of grouped lists (as a phone's settings: rows under hairlines, switches on the right). On a phone
+   the sidebar's card leads the page and the sections become a glass tab bar at the bottom.
+   Glass: a translucent fill, a hairline rim, a lit top edge and a soft shadow, over a few still glows of light. Real
+   backdrop blur only where something passes under it (the tab bar, the bars, toasts, hints, dialogs, the docs' contents):
+   the cards lie on a still, already soft background, where a blur shows nothing and costs every frame of a scroll.
+   Motion moves transform and opacity only; "reduce motion" stops all of it (the last rules).
    Everything that talks to the board is disabled (and says why) until Pip is linked. */
 :root{
-  --bg:#060607; --bg2:#0d0d10; --card:#131317; --card2:#1a1a1f; --line:#25252c; --line2:#34343d;
-  --text:#f3f1ec; --dim:#9a978f; --faint:#6b6962;
-  --acc:#ff6a2b; --acc2:#ff9a3d; --accbg:rgba(255,106,43,.12); --good:#30d158; --bad:#ff453a;
-  --r:20px; --r2:14px;
-  --sans:"Manrope",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace;
+  --bg:#060609; --bg2:#101017;
+  --card:rgba(255,255,255,.05); --cell:rgba(255,255,255,.045); --cell2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.15); --sep:rgba(255,255,255,.08);
+  --solid:#18181f; --solid2:#22222b;
+  --text:#f5f5f7; --dim:rgba(235,235,245,.62); --faint:rgba(235,235,245,.4); --body:rgba(235,235,245,.84);
+  --acc:#ff7a33; --acc2:#ffa45e; --accbg:rgba(255,122,51,.14); --accline:rgba(255,122,51,.55);
+  --good:#30d158; --bad:#ff453a; --fill:rgba(120,120,128,.28);
+  --r:22px; --r2:16px; --r3:12px; --side:0px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,monospace;
   --pupil:#1c1c1c; --white:#ffffff;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.035));
+  --rim:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.03);
+  --shadow:0 24px 50px -30px rgba(0,0,0,.9);
+  --float:rgba(28,28,36,.66);
+  --blur:blur(26px) saturate(180%);
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
+  interpolate-size:allow-keywords;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
-  background-image:radial-gradient(700px 500px at -10% 10%,rgba(120,90,255,.06),transparent 60%)}
-/* the simulator's backdrop: a faint dot grid (the Ретро theme's) behind everything, fixed to the screen, clear in the
-   middle where the cards are and showing towards the edges */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background-image:radial-gradient(rgba(255,255,255,.085) 1px,transparent 1.3px);background-size:22px 22px;
-  -webkit-mask-image:radial-gradient(75% 70% at 50% 45%,transparent 25%,#000 100%);mask-image:radial-gradient(75% 70% at 50% 45%,transparent 25%,#000 100%)}
-/* no text selection by mouse: the page is an app, not a document (fields still select) */
-body{-webkit-user-select:none;user-select:none}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} /* an app, not a document: no selection by mouse (fields still select) */
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
-/* the loading screen: black with Pip's eyes blinking, over the page until it has laid itself out (the script builds
-   the settings, the fonts come in); then it fades away. Without the script it goes by itself after 6 s */
-#loader{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+/* the light behind the glass: still glows (anything moving under glass would have every pane redrawn each frame) */
+body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:
+  radial-gradient(38vmax 30vmax at 8% 4%,rgba(255,122,51,.24),transparent 70%),
+  radial-gradient(36vmax 32vmax at 96% 14%,rgba(124,92,255,.2),transparent 70%),
+  radial-gradient(44vmax 34vmax at 72% 100%,rgba(48,140,255,.15),transparent 70%),
+  radial-gradient(30vmax 26vmax at 2% 82%,rgba(255,70,140,.1),transparent 70%)}
+/* over it the simulator's faint dot grid (the Ретро theme's), fixed to the screen, clear in the middle and showing towards the edges */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(80% 75% at 50% 45%,rgba(0,0,0,.25) 20%,#000 100%);mask-image:radial-gradient(80% 75% at 50% 45%,rgba(0,0,0,.25) 20%,#000 100%)}
+a{color:var(--acc2);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font:500 13px var(--mono);background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+b,strong{font-weight:650}
+
+/* ---------- the loading screen: Pip's eyes blinking over the page until it has laid itself out; without the script
+   it goes by itself after 6 s. Faded by one Web Animation and then only hidden (the script) ---------- */
+#loader{position:fixed;inset:0;z-index:1000;background:radial-gradient(60vmax 50vmax at 50% 40%,#16100c,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
   animation:ldgone .45s 6s forwards}
 @keyframes ldgone{to{opacity:0;visibility:hidden}}
 .ld-eyes{display:flex;gap:14px}
-.ld-eyes i{width:22px;height:30px;border-radius:44% 44% 46% 46%;background:var(--white);animation:ldblink 2.4s infinite}
-.ld-bar{width:72px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.ld-eyes i{width:22px;height:30px;border-radius:44% 44% 46% 46%;background:var(--white);box-shadow:0 0 24px rgba(255,255,255,.25);animation:ldblink 2.4s infinite}
+.ld-bar{width:72px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .ld-bar:after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:var(--acc);animation:ldrun 1.1s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes ldblink{0%,42%,50%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}
 @keyframes ldrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-/* linking: the port or Bluetooth is open, but the board has not told its settings (@C) and status (@S) yet - the panel
-   stays locked under this until they are in (linkStart / linkReady) */
-#linking{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
-.connecting #linking{opacity:1;visibility:visible;transition:opacity .25s}
-#linking .box{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 36px;border-radius:24px;background:var(--card);
-  border:1px solid var(--line);box-shadow:0 30px 60px -25px #000;text-align:center;max-width:min(360px,calc(100vw - 48px))}
-#linking b{font:700 17px/1.3 var(--sans)}
+/* linking: the port is open, the board has not told its settings (@C) and status (@S) yet - locked under this */
+#linking{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,9,.45);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.connecting #linking{opacity:1;visibility:visible;transition:opacity .3s}
+#linking .box{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 40px;border-radius:30px;background:var(--glass),var(--float);
+  border:1px solid var(--line2);box-shadow:var(--rim),0 40px 80px -30px #000;text-align:center;max-width:min(360px,calc(100vw - 48px));
+  transform:translateY(12px) scale(.95);transition:transform .5s var(--spring)}
+.connecting #linking .box{transform:none}
+#linking b{font:650 17px/1.3 var(--sans);letter-spacing:-.01em}
 #linking small{color:var(--dim);font-size:13px;margin-top:-8px}
 .connecting .dot{background:var(--acc2);animation:ldpulse 1s ease-in-out infinite alternate}
 @keyframes ldpulse{to{opacity:.35}}
 .connecting .connect{display:none}
-a{color:var(--acc2)}
-code{font:500 13px var(--mono);background:var(--card2);padding:2px 6px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px 72px}
 
-/* ---- header ---- */
-.top{display:flex;align-items:center;gap:16px;padding:20px 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
-.logo{width:40px;height:40px;border-radius:12px;background:#000;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px}
-.logo i{width:8px;height:13px;border-radius:4px;background:var(--white);box-shadow:inset 0 0 0 0 var(--pupil)}
-.brand b{font:800 20px/1 var(--sans);letter-spacing:-.3px;display:block}
-.brand small{font-size:12px;color:var(--dim);font-weight:500}
-.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}
-.linked .dot{background:var(--good);box-shadow:0 0 0 4px rgba(48,209,88,.18)}
-.connect{display:flex;gap:8px}
-.linked .connect{display:none}
+/* ---------- the frame: the keychain's card and the sections across the top, the page under them ---------- */
+.app{min-height:100vh}
+.side{display:flex;flex-direction:column;gap:14px}
+.page{min-width:0;padding:30px 48px 120px}
+.page-in{max-width:1180px;margin:0 auto}
+footer{margin-top:48px;color:var(--faint);font-size:12.5px;text-align:center}
 
-/* ---- buttons, inputs ---- */
-button{font:700 14px var(--sans);border-radius:12px;padding:0 18px;height:44px;border:1px solid var(--line2);background:var(--card2);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,transform .1s,filter .15s}
-button:hover{border-color:var(--faint)}
-button:active{transform:scale(.98)}
-button.main{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:transparent;color:#140800;box-shadow:0 6px 20px -8px rgba(255,106,43,.7)}
-button.main:hover{filter:brightness(1.07)}
-button.ghost{background:transparent}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none;background:var(--card2);border-color:var(--line);color:var(--faint);box-shadow:none;filter:none}
-button.danger{border-color:rgba(255,69,58,.45);color:#ff8a82;background:rgba(255,69,58,.08)}
-button.danger:hover{border-color:var(--bad)}
-button svg{width:18px;height:18px;flex:none}
-:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px}
+.logo{width:38px;height:38px;border-radius:11px;background:#000;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -8px #000}
+.logo i{width:7.5px;height:12px;border-radius:4px;background:#fff;animation:blink 7s infinite}
+.brand b{font:700 18px/1.1 var(--sans);letter-spacing:-.02em;display:block}
+.brand small{font-size:12px;color:var(--dim)}
 
-/* ---- hero: Pip and his numbers ---- */
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:28px;padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden}
-.screen{width:188px;aspect-ratio:1;border-radius:50%;background:#000;display:grid;place-items:center;position:relative;
-  box-shadow:0 0 0 7px #1b1b20,0 0 0 8px var(--line2),0 30px 60px -25px #000,inset 0 0 30px rgba(255,255,255,.03)}
-.eyes{display:flex;gap:22px;align-items:center}
-.eyes i{position:relative;width:46px;height:60px;border-radius:44% 44% 46% 46%;background:var(--white);transition:height .45s,transform .45s,opacity .45s,background .3s;animation:blink 6s infinite;overflow:hidden}
-.eyes i:after{content:"";position:absolute;width:44%;height:46%;left:42%;top:30%;border-radius:50%;background:var(--pupil);transition:background .3s}
-body:not(.linked) .eyes i{height:10px;opacity:.5;transform:translateY(12px);animation:none}
+/* the keychain's card: its round screen with Pip, the link, its numbers */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:20px 16px 16px;border-radius:26px;
+  background:radial-gradient(240px 180px at 50% 0%,rgba(255,122,51,.14),transparent 70%),var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow)}
+.screen{width:116px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0d0d12,#000 70%);display:grid;place-items:center;position:relative;flex:none;
+  box-shadow:0 0 0 6px rgba(255,255,255,.055),0 0 0 7px rgba(255,255,255,.14),0 26px 50px -22px #000,0 0 60px -10px rgba(255,122,51,.25)}
+.screen:before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,0) 40%)}
+.eyes{display:flex;gap:14px;align-items:center}
+.eyes i{position:relative;width:29px;height:39px;border-radius:44% 44% 46% 46%;background:var(--white);overflow:hidden;animation:blink 6s infinite;
+  transition:height .55s var(--spring),transform .55s var(--spring),opacity .4s,background .3s}
+.eyes i:after{content:"";position:absolute;width:44%;height:46%;left:42%;top:30%;border-radius:50%;background:var(--pupil);transition:background .3s,opacity .3s}
+body:not(.linked) .eyes i{height:8px;opacity:.5;transform:translateY(10px);animation:none}
 body:not(.linked) .eyes i:after{opacity:0}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-.hero h1{font:800 30px/1.15 var(--sans);letter-spacing:-.6px;margin:0 0 6px;text-wrap:balance}
-.hero p{margin:0 0 18px;color:var(--dim);max-width:52ch}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;min-width:0}
-.stat span{display:block;font-size:12px;color:var(--dim);font-weight:600}
-.stat b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.hero-t{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero h1{font:700 21px/1.2 var(--sans);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.hero p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.45;text-wrap:pretty}
+.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  font-weight:550;font-size:12px;color:var(--dim);white-space:nowrap;max-width:100%}
+.pill #state{overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bad);flex:none;transition:background .3s,box-shadow .3s}
+.linked .dot{background:var(--good);box-shadow:0 0 0 3px rgba(48,209,88,.2),0 0 10px rgba(48,209,88,.7)}
+.linked .pill{color:var(--text)}
+.connect{display:flex;flex-direction:column;gap:8px;width:100%}
+.linked .connect{display:none}
+.stats{width:100%;display:flex;flex-direction:column;border-radius:var(--r3);background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;min-width:0}
+.stat+.stat{border-top:1px solid var(--sep)}
+.stat span{font-size:12.5px;color:var(--dim)}
+.stat b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 
-/* ---- tabs ---- */
-.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 20px;max-width:100%;overflow-x:auto}
-.tabs::-webkit-scrollbar{display:none}.tabs{scrollbar-width:none}
-.tabs button{height:38px;border:0;background:transparent;color:var(--dim);border-radius:10px;padding:0 16px;white-space:nowrap}
-.tabs button:hover{color:var(--text)}
-.tabs button.on{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -6px #000}
+/* the sections: a list in the sidebar, the chosen one on a lit pane that slides (the script: .ind) */
+.tabs{position:relative;display:flex;flex-direction:column;gap:2px}
+.tabs button{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-start;gap:12px;height:40px;padding:0 10px;border:0;border-radius:var(--r3);
+  background:transparent;box-shadow:none;color:var(--dim);font:550 14.5px var(--sans);letter-spacing:-.01em;text-align:left}
+.tabs button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.tabs button:active{transform:none}
+.tabs button.on{color:var(--text);background:rgba(255,255,255,.1)}
+.tabs .ts{display:none}
+.ni{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px -4px rgba(0,0,0,.6)}
+.ni svg{width:17px;height:17px}
+.tabs .ind{position:absolute;left:0;top:0;z-index:0;border-radius:var(--r3);pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.04);
+  transition:transform .5s var(--spring),width .5s var(--spring),height .5s var(--spring),opacity .2s}
+.tabs.has-ind .ind{opacity:1}
+.tabs.has-ind button.on{background:transparent}
+body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-tab=lic]){opacity:.4;pointer-events:none}
 
-/* ---- cards ---- */
-.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,106,43,.35);background:var(--accbg);color:#ffd2bd;border-radius:var(--r2);padding:14px 16px;margin:0 0 16px}
+@media (min-width:1001px){
+  /* the header: the brand, the keychain's card and the sections, as wide as the page under them */
+  .side{display:contents}
+  .brand,.side>.hero,.side>.tabs{width:min(1180px,calc(100% - 96px));margin-inline:auto}
+  .brand{margin-top:26px;padding:0}
+  .side>.hero{margin-top:18px}
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(280px,360px) 200px;align-items:center;text-align:left;gap:6px 28px;padding:22px 26px;
+    background:radial-gradient(320px 220px at 80px 50%,rgba(255,122,51,.15),transparent 70%),var(--glass)}
+  .linked .hero{grid-template-columns:auto minmax(0,1fr) minmax(320px,420px)}
+  .screen{grid-row:1/3;width:108px}
+  .hero-t{grid-column:2;align-items:flex-start;align-self:end}
+  .hero h1{font-size:24px}
+  #needlink{grid-column:2;align-self:start;font-size:13.5px}
+  .stats{grid-column:3;grid-row:1/3;flex-direction:row}
+  .stat{flex:1;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 16px}
+  .stat+.stat{border-top:0;border-left:1px solid var(--sep)}
+  .stat b{font-size:16px}
+  .connect{grid-column:4;grid-row:1/3}
+  .tabs{flex-direction:row;margin-top:14px;padding:5px;border-radius:18px;
+    background:var(--glass),rgba(18,18,26,.4);border:1px solid var(--line);box-shadow:var(--rim)}
+  .tabs button{flex:1;justify-content:center;height:44px;gap:10px;padding:0 12px;white-space:nowrap}
+  .tabs .ni{width:24px;height:24px;border-radius:7px}.tabs .ni svg{width:15px;height:15px}
+}
+@media (min-width:1001px) and (max-width:1239px){
+  .hero{grid-template-columns:auto minmax(0,1fr) 190px}
+  .linked .hero{grid-template-columns:auto minmax(0,1fr) minmax(280px,340px)}
+  .connect{grid-column:3}
+  body:not(.linked) .stats{grid-column:2/-1;grid-row:3;margin-top:8px}
+  body:not(.linked) .screen{grid-row:1/4}
+}
+
+/* the icons: a white glyph on a tile of colour, as a phone's settings */
+.c-gray{background:linear-gradient(180deg,#a1a1a8,#636369)}
+.c-blue{background:linear-gradient(180deg,#5ac8fa,#0a7aff)}
+.c-orange{background:linear-gradient(180deg,#ffb04a,#ff7314)}
+.c-pink{background:linear-gradient(180deg,#ff7aa2,#ff2d55)}
+.c-green{background:linear-gradient(180deg,#5fe07e,#24b04a)}
+.c-teal{background:linear-gradient(180deg,#6be4dc,#22a7c4)}
+.c-indigo{background:linear-gradient(180deg,#9b99ff,#5856e0)}
+.c-purple{background:linear-gradient(180deg,#d98fff,#a646d8)}
+.c-red{background:linear-gradient(180deg,#ff8070,#f2362b)}
+.c-yellow{background:linear-gradient(180deg,#ffd426,#ff9500)}
+.c-brown{background:linear-gradient(180deg,#cfa67a,#9a7a55)}
+
+/* ---------- the page ---------- */
+.page-h{margin:0 0 26px}
+.page-h h2{font:700 34px/1.1 var(--sans);letter-spacing:-.035em;margin:0 0 8px}
+.page-h p{margin:0;color:var(--dim);font-size:15px}
+
+/* buttons */
+button{font:600 14px var(--sans);letter-spacing:-.01em;border-radius:var(--r3);padding:0 18px;height:44px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  transition:background .2s,border-color .2s,color .2s,box-shadow .25s,transform .3s var(--spring),filter .15s,opacity .2s}
+button:hover{background:rgba(255,255,255,.12);border-color:var(--line2)}
+button:active{transform:scale(.97)}
+button svg{width:18px;height:18px;flex:none}
+button.main{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--acc);border-color:rgba(255,200,160,.35);color:#1d0a00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -10px rgba(0,0,0,.7)}
+button.main:hover{filter:brightness(1.07)}
+button.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--acc2)}
+button.ghost:hover{background:rgba(255,255,255,.07)}
+button.danger{border-color:rgba(255,69,58,.35);color:#ff8a82;background:rgba(255,69,58,.12)}
+button.danger:hover{border-color:var(--bad);background:rgba(255,69,58,.18)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;background:rgba(255,255,255,.05);border-color:var(--line);color:var(--faint);box-shadow:none;filter:none}
+
+/* notices */
+.notice{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,122,51,.3);background:linear-gradient(180deg,rgba(255,122,51,.16),rgba(255,122,51,.08));color:#ffdcc9;
+  border-radius:var(--r2);padding:14px 16px;margin:0 0 18px;box-shadow:var(--rim)}
 .notice svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--acc2)}
 .notice.mid{align-items:center}.notice.mid svg{margin-top:0}
-.notice.warn{border-color:rgba(255,69,58,.4);background:rgba(255,69,58,.1);color:#ffc0bb}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.notice.warn{border-color:rgba(255,69,58,.4);background:linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));color:#ffc8c3}
+.notice.warn svg{color:#ff8a82}
+.notice.info{margin:0;padding:11px 14px;font-size:13px;border-color:var(--line);background:var(--cell);color:var(--dim);align-items:center;box-shadow:none}
+.notice.info svg{color:var(--dim);width:18px;height:18px;margin:0}
+.notice.info b{color:var(--text)}
+
+/* cards: one calm column of groups in the settings, tiles side by side elsewhere */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+section[data-tab=settings] .cards{grid-template-columns:minmax(0,1fr)}
+/* a computer: the cards in pairs, each row as tall as its taller card, every edge in line; the senses across in two
+   columns of rows (twelve: six rows each) */
+@media (min-width:1100px){
+  section[data-tab=settings] .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section[data-tab=settings] .cards>.card>:last-child:is(.toggles,.opts,.vols),section[data-tab=settings] .cards>.card>.toggles.ico{flex:1}
+  section[data-tab=settings] .cards>.card>.toggles.ico>.toggle{flex:1}
+  section[data-tab=settings] .cards>.card>.toggles:last-child>.toggle,
+  section[data-tab=settings] .cards>.card>.opts.three:last-child>.opt{flex:1}
+  section[data-tab=settings] .cards>.card>.vols:last-child{justify-content:space-around}
+  #theme{align-content:stretch}
+  section[data-tab=settings] .opts.three .opt{align-content:center}
+}
+/* the docs keep a line one can read; the flashing page two columns of its own */
 .wide{grid-column:1/-1}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.card-h{display:flex;align-items:center;gap:12px}
-.card-h.fold{width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.card-h.fold>div:nth-child(2){flex:1}
-.card-h.fold .chev{width:22px;height:22px;flex:none;color:var(--dim);transition:transform .2s}
-.card-h.fold[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc2);flex:none}
+.card{position:relative;background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card-h{display:flex;align-items:center;gap:13px}
+.card-h>div:not(.ic){min-width:0}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px -6px rgba(0,0,0,.7)}
 .ic svg{width:19px;height:19px}
-.card h2{font:700 16px/1.2 var(--sans);margin:0}
-.card-h p{margin:2px 0 0;font-size:13px;color:var(--dim)}
-.muted{color:var(--dim);font-size:13px;margin:0}
-/* licences: a list of what is used, by whom, under what */
-.lic{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.lic li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
-.lic li:first-child{border-top:0;padding-top:2px}
-.lic li>div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.lic-n{font-weight:700;font-size:14px;color:var(--text);text-decoration:none}
-.lic-n:hover{color:var(--acc2)}
-.lic li span{font-size:13px;color:var(--dim)}
-.lic li small{font-size:11.5px;color:var(--faint)}
-.lic em{font-style:normal;flex:none;font:600 11.5px var(--mono);padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
-.lic em a{color:inherit;text-decoration:none}
-/* the two repositories as tiles: the whole tile is the link, an arrow in the corner */
-.repos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.repo{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 44px 16px 18px;border-radius:14px;background:var(--card2);
-  border:1px solid var(--line);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s,background .15s}
-.repo:hover{border-color:var(--acc);background:#1d1d23;transform:translateY(-1px)}
-.repo-tag{font:700 10.5px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
-.repo b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
-.repo b+span{font-size:13px;color:var(--dim)}
-.repo .go{position:absolute;top:16px;right:16px;width:18px;height:18px;color:var(--faint);transition:color .15s,transform .15s}
-.repo:hover .go{color:var(--acc2);transform:translate(2px,-2px)}
-@media (max-width:620px){.repos{grid-template-columns:1fr}}
-@media (max-width:520px){.lic li{flex-direction:column;align-items:flex-start;gap:8px}}
-.field>.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--text);margin:0 0 10px}
-.field>.lbl output{font:600 13px var(--mono);color:var(--acc2)}
-body:not(.linked) .needs-link,body.outdated .needs-link{opacity:.42;pointer-events:none;filter:saturate(.4)}
-body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-tab=lic]){opacity:.4;pointer-events:none}
-/* the update prompt */
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line2);border-radius:24px;padding:28px;max-width:440px;width:calc(100% - 32px);box-shadow:0 30px 80px -20px #000}
-dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
-dialog h2{font:800 22px/1.2 var(--sans);margin:14px 0 8px;letter-spacing:-.3px}
-dialog p{margin:0 0 10px;color:var(--dim)}
-dialog .vers{display:flex;align-items:center;gap:10px;margin:14px 0 18px;font:600 15px var(--mono)}
-dialog .vers span{padding:6px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
-dialog .vers span.new{background:var(--accbg);border-color:rgba(255,106,43,.45);color:var(--acc2)}
-dialog .acts{display:flex;gap:10px;flex-wrap:wrap}
-dialog .acts button{flex:1}
-.ic.big{width:52px;height:52px;border-radius:16px}.ic.big svg{width:26px;height:26px}
-/* flashing: two ways, side by side */
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mode{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;gap:10px}
-.mode h3{margin:0;font:700 15px var(--sans)}
-.mode p{margin:0;flex:1}
-.mode.clean{border-color:rgba(255,69,58,.3)}
-.keep{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--good)}
-.keep.no{color:#ff8a82}
-.keep i{font-style:normal;font-size:13px;line-height:1}
-.needs-link{transition:opacity .25s,filter .25s}
+.ic.big{width:56px;height:56px;border-radius:16px}.ic.big svg{width:30px;height:30px}
+.card h2{font:650 16.5px/1.25 var(--sans);letter-spacing:-.015em;margin:0}
+.card-h p{margin:2px 0 0;font-size:13px;color:var(--dim);line-height:1.4}
+.muted{color:var(--dim);font-size:13px;margin:0;line-height:1.5}
+.subh{padding-top:18px;border-top:1px solid var(--sep);margin-top:4px}
+.card-h.fold{width:100%;height:auto;background:none;border:0;box-shadow:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:var(--r3)}
+.card-h.fold:hover{background:none}
+.card-h.fold:active{transform:none}
+.card-h.fold>div:nth-child(2){flex:1}
+.card-h.fold .chev{width:30px;height:30px;padding:6px;flex:none;color:var(--dim);border-radius:50%;background:rgba(255,255,255,.07);transition:transform .45s var(--spring),background .2s,color .2s}
+.card-h.fold:hover .chev{background:rgba(255,255,255,.12);color:var(--text)}
+.card-h.fold[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.fold-body{overflow:hidden}
+.fold-body.stack{display:flex;flex-direction:column;gap:16px}
 
-/* eye colours: a round ball, the pupil's colour on the left, the white's on the right */
-.eyepick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.eyepick button{flex-direction:column;gap:10px;height:auto;padding:16px 6px 12px;font-size:13px;font-weight:600;line-height:1.2;text-align:center;background:var(--card2);border-color:var(--line);position:relative}
-.ball{width:46px;height:46px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 18px -8px #000;transition:transform .2s}
-.eyepick button:hover .ball{transform:scale(1.08)}
-.eyepick button.on{border-color:var(--acc);background:var(--accbg)}
-.eyepick button.on:after,.opt.on:after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23140800' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat}
+/* locked until linked (and while the firmware is old) */
+.needs-link{transition:opacity .3s,filter .3s}
+body:not(.linked) .needs-link,body.outdated .needs-link{opacity:.4;pointer-events:none;filter:saturate(.3)}
 
-/* theme tiles and privacy options: choices you can see */
-.opts{display:grid;gap:10px}
-.opts.three,.toggles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;height:auto;padding:14px;text-align:left;background:var(--card2);border-color:var(--line);font-weight:700}
-.opt small{font-weight:500;color:var(--dim);font-size:12.5px;line-height:1.35}
-.opt.on{border-color:var(--acc);background:var(--accbg)}
-.swatch{display:flex;gap:4px;margin-bottom:6px}
-.swatch i{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.opts.list .opt{padding-right:40px}
-.dots{display:flex;gap:4px;margin-bottom:6px}
-.dots i{width:18px;height:6px;border-radius:3px;background:var(--line2)}
-.dots i.on{background:var(--acc)}
-/* a second choice inside a card, under a thin rule (Болтливость under the character) */
-.subh{padding-top:16px;border-top:1px solid var(--line)}
-/* how much he talks: one to three speech bubbles, as the character's bars */
-.talk{display:flex;gap:4px;margin-bottom:6px}
-.talk svg{width:18px;height:16px;color:var(--line2)}
-.talk svg.on{color:var(--acc)}
-
-/* chips: the sleep timer */
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{height:38px;border-radius:999px;padding:0 15px;font-size:13px;background:var(--card2);border-color:var(--line)}
-.chips button.on{background:var(--acc);border-color:var(--acc);color:#140800}
-
-/* slider */
-/* the input is as tall as a finger (the thumb is hit inside it), the 6 px track is drawn inside */
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;outline:none;
-  --track:linear-gradient(90deg,var(--acc) var(--p,78%),var(--line2) var(--p,78%))}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--track)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;cursor:pointer}
-.range{display:flex;align-items:center;gap:12px;color:var(--faint)}
-.range svg{width:18px;height:18px;flex:none}
-
-/* switches */
-.toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.menuFoot{display:flex;justify-content:flex-end;margin-top:14px}
-.menuFoot button{height:38px;padding:0 16px}
-.menuFoot button:disabled{opacity:.4;cursor:default}
-#feats > .toggle:first-child{grid-column:1/-1} /* eleven tiles: "Других Пипов" across, the birthday next to "Праздники" */
-.logTile{flex-direction:row;align-items:center;gap:14px;padding:16px 20px}
-.logTile>div:not(.ic){flex:1;min-width:0}
-.logTile b{display:block;font-weight:700;font-size:15px}
-.logTile small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;margin-top:2px;text-wrap:balance}
-.menuLock{margin-top:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.menuLock .toggle{justify-content:flex-start}
-.menuLock .toggle>div{flex:1;min-width:0}
-.lockIc{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accbg);color:var(--acc2);transition:background .25s,color .25s}
-.lockIc svg{width:20px;height:20px}
-.lockIc path{transition:transform .25s var(--ease,ease)}
-.menuLock.locked .lockIc{background:rgba(255,69,58,.12);color:#ff8a80}
-.menuLock:not(.locked) .lockIc path{transform:translate(4px,-1px) rotate(12deg);transform-origin:16px 10px} /* the shackle open: unlocked */
-#menuEd,#menuBody>p.muted,.menuFoot{transition:opacity .25s}
-#menuBody.locked #menuEd,#menuBody.locked>p.muted,#menuBody.locked .menuFoot{opacity:.4} /* locked: the layout waits for the menu to come back */
-.mlockTag{color:#ff8a80}
-.toggle.soon{position:relative}
-.sashBox{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} /* clips the sash, not the hint over the tile */
+/* ---------- controls ---------- */
+/* a grouped list: rows under hairlines inside one rounded pane, the switch on the right */
+.toggles{display:flex;flex-direction:column;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.toggle{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:58px;padding:11px 14px 11px 16px}
+.toggles>.toggle+.toggle:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep);pointer-events:none}
+.toggles>.toggle:first-child{border-radius:var(--r2) var(--r2) 0 0}
+.toggles>.toggle:last-child{border-radius:0 0 var(--r2) var(--r2)}
+.toggles>.toggle:only-child{border-radius:var(--r2)}
+.toggle>div{min-width:0}
+.toggle b{display:block;font-weight:550;font-size:14.5px;letter-spacing:-.01em}
+.toggle small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;text-wrap:pretty}
+.toggle.off>*,.field.off>*{opacity:.45} /* the children: the hint over it stays bright */
+.toggle.off .switch input{cursor:not-allowed}
 .toggle.soon>div,.toggle.soon .switch{opacity:.4}
 .toggle.soon .switch input{cursor:not-allowed}
-.sash{position:absolute;right:-32px;bottom:14px;width:116px;height:18px;transform:rotate(-45deg);background:#2a2a30;color:#8a8780;box-shadow:inset 0 1px 0 #44444c,inset 0 -1px 0 #44444c,inset 0 3px 0 #2a2a30,inset 0 4px 0 #36363d,inset 0 -3px 0 #2a2a30,inset 0 -4px 0 #36363d;
-  display:flex;align-items:center;justify-content:center;font:800 9.5px/1 var(--sans);letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;font-style:normal;pointer-events:none} /* a quiet grey sash: not ready yet (text-indent evens out the spacing after the last letter) */
-#feats{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch} /* the tiles fill the card (the card beside sets its height); each row gives way down to its own size, not the tallest's */
-.bdayWrap{flex:none;display:grid;grid-template-rows:0fr;margin-top:-16px;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),margin-top .35s cubic-bezier(.2,.8,.2,1)}
-.bdayWrap.open{grid-template-rows:1fr;margin-top:0} /* the card's gap comes back with it */
-#feats .toggle{transition:padding .35s cubic-bezier(.2,.8,.2,1)}
-#feats{transition:gap .35s cubic-bezier(.2,.8,.2,1)}
-.card:has(.bdayWrap.open) #feats{gap:8px}
-.card:has(.bdayWrap.open) #feats .toggle{padding:5px 14px} /* the tiles give the date its room: the card keeps its height, the block beside does not grow */
-.bdayWrap > div{overflow:hidden;min-height:0}
-.bdayPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:10px 14px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}
-.bdayPick label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
-.bdayPick select{appearance:none;-webkit-appearance:none;width:100%;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a978f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 34px 8px 12px;font:600 14px/1.2 inherit;cursor:pointer;min-width:0}
-.bdayPick select:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
-
-.toggle{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}
-.toggle b{display:block;font-weight:700;font-size:14px}
-.toggle small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;text-wrap:balance}
-.switch{position:relative;width:46px;height:28px;flex:none}
-.switch input{position:absolute;opacity:0;inset:-8px;margin:0;cursor:pointer;z-index:1} /* a 62 x 44 target for a finger */
-.switch span{position:absolute;inset:0;background:#3a3a42;border-radius:14px;transition:.2s;pointer-events:none}
-.switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+/* not ready yet: a quiet badge before its switch */
+.sashBox{position:absolute;right:78px;top:50%;transform:translateY(-50%);pointer-events:none}
+.sash{display:block;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--dim);
+  font:650 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+/* the switch: as a phone's */
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{position:absolute;opacity:0;inset:-7px;margin:0;cursor:pointer;z-index:1} /* a 65 x 45 target for a finger */
+.switch span{position:absolute;inset:0;background:var(--fill);border-radius:16px;transition:background .3s;pointer-events:none}
+.switch span:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;
+  box-shadow:0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.16);transition:transform .45s var(--spring),width .2s var(--ease)}
+.switch input:active+span:before{width:32px} /* it stretches under the finger */
 .switch input:checked+span{background:var(--good)}
-.switch input:checked+span:before{transform:translateX(18px)}
+.switch input:checked+span:before{transform:translateX(20px)}
+.switch input:checked:active+span:before{transform:translateX(15px)}
 .switch input:focus-visible+span{outline:2px solid var(--acc2);outline-offset:2px}
 
-/* flashing */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:s;margin:0;padding:0;list-style:none}
-.steps li{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:16px;counter-increment:s}
-.steps li:before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accbg);color:var(--acc2);font:700 14px var(--mono);margin-bottom:10px}
-.steps li>b{display:block;margin-bottom:2px}
-.flashbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.bar{height:10px;background:var(--card2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
-details{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:12px 16px}
-details summary{cursor:pointer;color:var(--text);font-weight:700}
+/* a labelled field */
+.field>.lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:550;color:var(--text);margin:0 0 10px}
+.field>.lbl output{font:600 13px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+/* sliders as the control centre's: a thick bar filled up to the value, no knob to aim at */
+.range{display:flex;align-items:center;gap:12px;color:var(--faint)}
+.range svg{width:18px;height:18px;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:36px;margin:0;background:transparent;outline:none;cursor:pointer;border-radius:12px;
+  --track:linear-gradient(90deg,var(--acc),var(--acc2) var(--p,78%),rgba(255,255,255,.1) var(--p,78%))}
+input[type=range]::-webkit-slider-runnable-track{height:28px;border-radius:10px;background:var(--track);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+input[type=range]::-moz-range-track{height:28px;border-radius:10px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:28px;border-radius:3px;background:transparent;box-shadow:none}
+input[type=range]::-moz-range-thumb{width:6px;height:30px;border:0;background:transparent}
+input[type=range]:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba(255,255,255,.3) var(--p,78%),rgba(255,255,255,.08) var(--p,78%))}
+.ticks{display:none}
+/* a tick box (under the brightness): a round one, as a phone's lists */
+.check{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:13px;line-height:1.35;padding:12px 14px;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;cursor:pointer;
+  transition:background .25s,border-color .25s,transform .35s var(--spring)}
+.check input:active{transform:scale(.88)}
+.check input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/15px no-repeat;border-color:var(--acc)}
+.check b{display:block;font-weight:550;font-size:14.5px;color:var(--text)}
+.check small{display:block;color:var(--dim);font-size:12.5px}
+
+/* the sleep timer: a segmented control */
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px;border-radius:12px;background:var(--fill)}
+.chips button{height:34px;border:0;border-radius:9px;padding:0 4px;font-size:13px;font-weight:550;background:transparent;box-shadow:none;color:var(--text)}
+.chips button:hover{background:rgba(255,255,255,.06)}
+.chips button.on{background:rgba(255,255,255,.22);box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+.chips button:active{transform:scale(.95)}
+
+/* the eye colours: round balls, the chosen one ringed */
+.eyepick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 8px}
+.eyepick button{flex-direction:column;gap:9px;height:auto;padding:10px 4px;font-size:12.5px;font-weight:500;line-height:1.2;text-align:center;background:transparent;border:0;box-shadow:none;color:var(--dim);border-radius:var(--r2)}
+.eyepick button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.eyepick button.on{color:var(--text)}
+.ball{width:50px;height:50px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 20px -10px #000,inset 0 2px 3px rgba(255,255,255,.2);transition:transform .4s var(--spring),box-shadow .3s}
+.eyepick button:hover .ball{transform:scale(1.07)}
+.eyepick button.on .ball{box-shadow:0 0 0 3px #15151b,0 0 0 5px var(--acc),0 10px 22px -8px rgba(255,122,51,.6)}
+
+/* choices you can see: the character and the talk as three cards */
+.opts{display:grid;gap:10px}
+.opts.three{display:flex;flex-direction:column;gap:0;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.opts.three .opt{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;justify-items:start;border:0;border-radius:0;background:transparent;box-shadow:none;padding:14px 52px 14px 16px}
+.opts.three .opt>span{grid-row:span 2;margin:0;justify-self:start}
+.opts.three .opt+.opt:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
+.opts.three .opt:first-child{border-radius:var(--r2) var(--r2) 0 0}.opts.three .opt:last-child{border-radius:0 0 var(--r2) var(--r2)}
+.opts.three .opt:hover{background:rgba(255,255,255,.04)}
+.opts.three .opt.on{background:var(--accbg);box-shadow:none}
+.opts.three .opt.on:before,.opts.three .opt.on+.opt:before{opacity:0} /* the chosen row is lit edge to edge */
+.opts.three .opt.on:after{top:calc(50% - 10px);right:16px}
+.opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;height:auto;padding:16px;text-align:left;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);
+  box-shadow:none;font-weight:600;font-size:14.5px;color:var(--text)}
+.opt:hover{background:var(--cell2)}
+.opt small{font-weight:450;color:var(--dim);font-size:12.5px;line-height:1.4;letter-spacing:0}
+.opt.on{background:var(--accbg);border-color:transparent;box-shadow:inset 0 0 0 2px var(--acc)}
+.opt.on:after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;
+  background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat;
+  box-shadow:0 3px 10px -2px rgba(255,122,51,.8);animation:pop .45s var(--spring)}
+.dots,.talk{display:flex;gap:4px;margin-bottom:8px}
+.dots i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.16);transition:background .3s}
+.dots i.on{background:var(--acc)}
+.talk svg{width:18px;height:16px;color:rgba(255,255,255,.18);transition:color .3s}
+.talk svg.on{color:var(--acc)}
+/* the themes: each a tiny keychain screen - its black, a row lit in its colour, a line of its text */
+#theme{grid-template-columns:repeat(3,minmax(0,1fr))}
+#theme .opt{align-items:center;text-align:center;padding:18px 10px 14px}
+.swatch{position:relative;width:64px;height:64px;margin:0 0 10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 0 0 4px rgba(255,255,255,.14),0 12px 20px -12px #000;overflow:hidden}
+.swatch i{position:absolute;display:block}
+.swatch i:nth-child(1){inset:0}
+.swatch i:nth-child(2){left:12px;right:12px;top:25px;height:10px;border-radius:4px}
+.swatch i:nth-child(3){left:20px;right:20px;top:40px;height:4px;border-radius:2px;opacity:.85}
+.swatch i:nth-child(2):before{content:"";position:absolute;left:4px;right:14px;top:4px;height:2px;border-radius:1px;background:rgba(0,0,0,.45)}
+#theme .opt.on:after{top:10px;right:10px}
+/* what a notification shows: a list of choices, a tick on the chosen */
+#privacy{display:flex;flex-direction:column;gap:0;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+#privacy .opt{flex-direction:row;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:2px 10px;background:transparent;border:0;border-radius:0;padding:14px 48px 14px 16px;min-height:52px}
+#privacy .opt{flex-wrap:nowrap;align-items:center}
+#privacy .opt>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#privacy .opt+.opt:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
+#privacy .opt:first-child{border-radius:var(--r2) var(--r2) 0 0}#privacy .opt:last-child{border-radius:0 0 var(--r2) var(--r2)}
+#privacy .opt:hover{background:rgba(255,255,255,.04)}
+#privacy .opt.on{box-shadow:none;background:transparent}
+#privacy .opt.on:after{top:calc(50% - 11px);right:14px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff7a33' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:none}
+
+/* the sound levels: a slider each */
+.vols{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--sep)}
+.vol{display:flex;flex-direction:column;gap:8px}
+.vol .lbl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.vol .lbl b{display:block;font-weight:550;font-size:14.5px}
+.vol .lbl small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35}
+.vol output{font:600 13px var(--sans);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vol output.off{color:var(--faint)}
+
+/* the owner's birthday: the date unfolds under the list */
+.bdayWrap{flex:none;display:grid;grid-template-rows:0fr;margin-top:-16px;transition:grid-template-rows .4s var(--ease),margin-top .4s var(--ease)}
+.bdayWrap.open{grid-template-rows:1fr;margin-top:0}
+.bdayWrap>div{overflow:hidden;min-height:0}
+.bdayPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:12px 14px;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.bdayPick label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}
+.bdayPick select{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3a3ad' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:8px 34px 8px 12px;font:550 14px/1.2 var(--sans);cursor:pointer;min-width:0}
+
+/* the menu: its switch, then the editor */
+.menuLock{margin-top:16px}
+.menuLock .toggle{justify-content:flex-start;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.menuLock .toggle>div{flex:1;min-width:0}
+.lockIc{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(180deg,#5fe07e,#24b04a);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:background .3s}
+.lockIc svg{width:19px;height:19px}
+.lockIc path{transition:transform .35s var(--spring)}
+.menuLock.locked .lockIc{background:linear-gradient(180deg,#ff8070,#f2362b)}
+.menuLock:not(.locked) .lockIc path{transform:translate(4px,-1px) rotate(12deg);transform-origin:16px 10px} /* the shackle open: unlocked */
+#menuEd,#menuBody>p.muted,.menuFoot{transition:opacity .3s}
+#menuBody.locked #menuEd,#menuBody.locked>p.muted,#menuBody.locked .menuFoot{opacity:.4}
+.mlockTag{color:#ff8a80}
+.menuFoot{display:flex;justify-content:flex-end;margin-top:14px}
+.menuFoot button{height:38px;padding:0 14px}
+.menuFoot button:disabled{opacity:.4;cursor:default;background:transparent;border-color:transparent}
+.menued{display:flex;flex-direction:column;gap:6px}
+.mlist{display:flex;flex-direction:column;gap:6px;min-height:8px}
+.mi,.mb>.mh{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 2px;border-radius:var(--r3);background:var(--cell);border:1px solid var(--line);min-width:0}
+.mb{border:1px solid var(--line);border-radius:calc(var(--r3) + 6px);background:rgba(255,255,255,.02);padding:6px;display:flex;flex-direction:column;gap:6px}
+.mb>.mh{background:var(--cell2);border-color:var(--line2)}
+.mb>.mlist{gap:4px;padding:2px 0 2px 22px;min-height:40px;border-radius:var(--r3);position:relative}
+.mb>.mlist:empty:after{content:"Пусто — блок не виден на брелоке. Перетащи сюда приложения";display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px dashed var(--line2);border-radius:var(--r3);color:var(--faint);font-size:12.5px}
+.grip{width:34px;height:34px;padding:0;flex:none;border:0;background:transparent;box-shadow:none;color:var(--faint);cursor:grab;touch-action:none;border-radius:9px}
+.grip:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.grip svg{width:16px;height:16px}
+.num{font:600 12px var(--sans);color:var(--faint);width:22px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.mi input,.mh input{flex:1;min-width:0;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:550 14px var(--sans);padding:0 10px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.mh input{font-weight:700}
+.mi input:hover,.mh input:hover{background:rgba(255,255,255,.04)}
+.mi input:focus,.mh input:focus{border-color:var(--accline);background:rgba(0,0,0,.3);box-shadow:0 0 0 3px rgba(255,122,51,.16)}
+.mi input::placeholder,.mh input::placeholder{color:var(--faint)}
+.renamed input{color:var(--acc2)}
+.tag{font-size:11px;font-weight:600;color:var(--dim);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:2px 8px;flex:none}
+.undo{width:34px;height:34px;padding:0;flex:none;border:0;background:transparent;box-shadow:none;color:var(--faint);border-radius:9px;visibility:hidden}
+.undo:hover{color:var(--acc2);background:rgba(255,255,255,.06)}
+.undo svg{width:16px;height:16px}
+.renamed>.undo{visibility:visible}
+.dragging{position:fixed!important;z-index:20;pointer-events:none;background:var(--solid2)!important;box-shadow:0 24px 50px -14px #000,0 0 0 1.5px var(--acc);opacity:.97}
+.dragging .grip{cursor:grabbing}
+.ph{border:1.5px dashed var(--accline);background:var(--accbg);border-radius:var(--r3);flex:none}
+body.menu-drag,body.menu-drag *{cursor:grabbing!important;user-select:none}
+
+/* why a control is locked: a hint over it on hover (or a tap, which focuses it) */
+[data-tip]{position:relative}
+[data-tip]:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px) scale(.96);width:max-content;max-width:min(280px,80vw);
+  padding:8px 12px;border-radius:12px;background:rgba(44,44,54,.96);border:1px solid var(--line2);color:var(--text);font:500 12.5px/1.35 var(--sans);text-align:center;
+  box-shadow:var(--rim),0 14px 30px -10px #000;opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--spring);z-index:5}
+[data-tip]:hover:after,[data-tip]:focus-within:after{opacity:1;transform:translate(-50%,0)}
+
+/* the update prompt */
+dialog{background:var(--glass),var(--float);color:var(--text);border:1px solid var(--line2);border-radius:30px;padding:30px;max-width:420px;width:calc(100% - 32px);
+  box-shadow:var(--rim),0 40px 90px -24px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);text-align:center}
+dialog .ic.big{margin:0 auto}
+dialog::backdrop{background:rgba(6,6,9,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+dialog h2{font:700 22px/1.2 var(--sans);margin:18px 0 8px;letter-spacing:-.02em}
+dialog p{margin:0 0 10px;color:var(--dim);font-size:14px}
+dialog .vers{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 18px;font:600 15px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+dialog .vers span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text)}
+dialog .vers span.new{background:var(--accbg);border-color:var(--accline);color:var(--acc2)}
+dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+
+/* ---------- flashing ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s;margin:0;padding:0;list-style:none;position:relative}
+.steps li{position:relative;padding:0 14px 0 0;counter-increment:s;font-size:13px}
+.steps li:before{content:counter(s);position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg2);color:var(--acc2);font:700 14px var(--sans);
+  margin-bottom:12px;box-shadow:inset 0 0 0 1.5px var(--accline),0 0 0 5px rgba(6,6,9,.4)}
+.steps li:not(:last-child):after{content:"";position:absolute;left:38px;right:8px;top:15px;height:1.5px;background:linear-gradient(90deg,var(--accline),rgba(255,122,51,.08))}
+.steps li>b{display:block;margin-bottom:3px;font-size:14.5px;font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.mode h3{margin:4px 0 0;font:650 16px var(--sans);letter-spacing:-.01em}
+.mode p{margin:0;flex:1}
+.mode button{align-self:stretch;margin-top:4px}
+.mode.clean{border-color:rgba(255,69,58,.22)}
+.keep{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--good);background:rgba(48,209,88,.12);padding:3px 10px 3px 8px;border-radius:999px}
+.keep.no{color:#ff8a82;background:rgba(255,69,58,.12)}
+.keep i{font-style:normal;font-size:12px;line-height:1}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 14px rgba(255,122,51,.6);transition:width .3s var(--ease)}
+details{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:13px 16px}
+details summary{cursor:pointer;color:var(--text);font-weight:600;font-size:14px;transition:color .15s}
 details p{margin:8px 0 0}
+details::details-content{block-size:0;overflow:hidden;opacity:0;transition:block-size .35s var(--ease),opacity .25s,content-visibility .35s allow-discrete}
+details[open]::details-content{block-size:auto;opacity:1}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .saved{color:var(--good);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
+.saved.show{opacity:1}
+
+/* ---------- the advanced tab ---------- */
+section[data-tab=dev] .card:not(.wide):not(.logTile) .row{margin-top:auto}
+.logTile{flex-direction:row;align-items:center;gap:14px;padding:16px 18px}
+.logTile>div:not(.ic){flex:1;min-width:0}
+.logTile b{display:block;font-weight:600;font-size:15px}
+.logTile small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;margin-top:2px;text-wrap:pretty}
 /* the battery log: bars of the charge, the level on the right, the time under it (drawBat) */
-.batchart{position:relative;margin:14px 0 16px;height:220px;user-select:none}
+.batchart{position:relative;margin:4px 0 6px;height:220px;user-select:none}
 .batchart svg{display:block;width:100%;height:100%;overflow:visible}
-.batchart .grid{stroke:var(--line);stroke-width:1}
-.batchart .ax{fill:var(--faint);font:600 11px/1 inherit;font-variant-numeric:tabular-nums}
-.batchart .bar{fill:var(--good);pointer-events:none} /* the hover is the slot's (.hit under it): over the bar it flickered */
+.batchart .grid{stroke:var(--sep);stroke-width:1}
+.batchart .ax{fill:var(--faint);font:500 11px/1 var(--sans);font-variant-numeric:tabular-nums}
+.batchart .bar{fill:var(--good);pointer-events:none} /* the hover is the slot's (.hit under it) */
 .batchart .bar.low{fill:var(--bad)}
 .batchart .hit{fill:transparent;cursor:default}
 .batchart .hit:hover+.bar,.batchart .bar.on{filter:brightness(1.25)}
-.batchart.demo svg .bars{opacity:.28}
-.bat-tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;color:var(--dim);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:2}
+.batchart.demo svg .bars{opacity:.25}
+.bat-tip{position:absolute;pointer-events:none;background:var(--float);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line2);border-radius:12px;padding:8px 11px;
+  font-size:12px;line-height:1.45;color:var(--dim);white-space:nowrap;box-shadow:var(--rim),0 10px 24px rgba(0,0,0,.45);z-index:2}
 .bat-tip b{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
-.bat-note{position:absolute;left:50%;top:calc(50% - 11px);transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 80px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:12px 18px;background:rgba(19,19,23,.88);border:1px solid var(--line2);border-radius:14px;backdrop-filter:blur(4px)}
+.bat-note{position:absolute;left:50%;top:calc(50% - 11px);transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 60px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  padding:14px 20px;background:var(--glass),var(--float);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--rim),0 20px 40px -20px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .bat-note b{font-size:15px;color:var(--text)}
 .bat-note b:empty{display:none}
 .bat-note span{font-size:13px;color:var(--dim);max-width:340px}
-.saved.show{opacity:1}
 
-/* the "saved" toast */
-.applybar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 30px));display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);
-  background:#1f1f25;border:1px solid var(--line2);border-radius:999px;padding:6px 6px 6px 18px;font-weight:700;font-size:13px;color:var(--text);
-  box-shadow:0 12px 30px -10px #000;transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:9}
-.applybar.show{transform:translate(-50%,0)}
-.applybar .adot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 4px var(--accbg)}
-.applybar button{height:36px;border-radius:999px;padding:0 16px;font-size:13px;white-space:nowrap}
-.applybar #applyText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-body.pending{padding-bottom:84px} /* the bar never covers the last controls */
-body.pending .toast{bottom:84px}
-@media (max-width:520px){.applybar #applyText{display:none}.applybar{padding-left:14px}.applybar button{height:44px}
-  .bdayPick select{min-height:44px}} /* a finger's target on a phone */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1f1f25;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:10px 18px;font-weight:700;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:0 12px 30px -10px #000;transition:.25s;z-index:10}
+/* ---------- licences ---------- */
+.lic{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
+.lic li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 16px}
+.lic li+li:before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
+.lic li>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lic-n{font-weight:600;font-size:14.5px;color:var(--text)}
+.lic-n:hover{color:var(--acc2);text-decoration:none}
+.lic li span{font-size:13px;color:var(--dim)}
+.lic li small{font-size:11.5px;color:var(--faint)}
+.lic em{font-style:normal;flex:none;font:600 11.5px var(--sans);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.lic em a{color:inherit}
+.repos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.repo{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 44px 16px 18px;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line);color:var(--text);
+  transition:border-color .2s,transform .35s var(--spring),background .2s}
+.repo:hover{border-color:var(--accline);background:var(--cell2);transform:translateY(-2px);text-decoration:none}
+.repo-tag{font:600 10.5px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
+.repo b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.repo b+span{font-size:13px;color:var(--dim)}
+.repo .go{position:absolute;top:16px;right:16px;width:18px;height:18px;color:var(--faint);transition:color .2s,transform .35s var(--spring)}
+.repo:hover .go{color:var(--acc2);transform:translate(2px,-2px)}
+
+/* ---------- the apply bar and the toast: floating glass over the page ---------- */
+.applybar{position:fixed;left:calc(50% + var(--side) / 2);bottom:22px;transform:translate(-50%,calc(100% + 40px)) scale(.94);opacity:0;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
+  background:var(--glass),var(--float);border:1px solid var(--line2);border-radius:999px;padding:6px 6px 6px 18px;font-weight:600;font-size:13.5px;color:var(--text);
+  box-shadow:var(--rim),0 22px 46px -16px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .55s var(--spring),opacity .25s;z-index:9}
+.applybar.show{transform:translate(-50%,0);opacity:1}
+.applybar .adot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 4px var(--accbg);animation:ldpulse 1.2s ease-in-out infinite alternate}
+.applybar #applyText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:6px}
+.applybar button{height:38px;border-radius:999px;padding:0 16px;font-size:13.5px;white-space:nowrap}
+.applybar button.ghost{color:var(--text)}
+body.pending{padding-bottom:90px} /* the bar never covers the last controls */
+.toast{position:fixed;left:calc(50% + var(--side) / 2);bottom:24px;transform:translate(-50%,24px) scale(.92);opacity:0;pointer-events:none;background:var(--glass),var(--float);border:1px solid var(--line2);color:var(--text);
+  border-radius:999px;padding:11px 18px;font-weight:600;font-size:13.5px;display:flex;gap:10px;align-items:center;box-shadow:var(--rim),0 22px 46px -16px #000;
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .5s var(--spring),opacity .25s,bottom .45s var(--ease);z-index:10;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.toast i{width:8px;height:8px;border-radius:50%;background:var(--good)}
-.toast.bad i{background:var(--bad)}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--good);flex:none;box-shadow:0 0 10px var(--good)}
+.toast.bad i{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+body.pending .toast{bottom:88px}
 
-/* the menu editor: rows dragged by their grip, a block holds its apps; names edited in place */
-.menued{display:flex;flex-direction:column;gap:6px}
-.mlist{display:flex;flex-direction:column;gap:6px;min-height:8px}
-.mi,.mb>.mh{display:flex;align-items:center;gap:10px;padding:3px 6px 3px 2px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line);min-width:0}
-.mb{border:1px solid var(--line);border-radius:calc(var(--r2) + 4px);background:rgba(255,255,255,.02);padding:6px;display:flex;flex-direction:column;gap:6px}
-.mb>.mh{border-color:var(--line2);background:#202027}
-.mb>.mlist{gap:4px;padding:2px 0 2px 22px;min-height:40px;border-radius:var(--r2);position:relative}
-.mb>.mlist:empty:after{content:"Пусто — блок не виден на брелоке. Перетащи сюда приложения";display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px dashed var(--line2);border-radius:var(--r2);color:var(--faint);font-size:12.5px}
-.grip{width:34px;height:34px;padding:0;flex:none;border:0;background:transparent;color:var(--faint);cursor:grab;touch-action:none;border-radius:9px}
-.grip:hover{color:var(--text);background:rgba(255,255,255,.05);border:0}
-.grip svg{width:16px;height:16px}
-.num{font:600 12px var(--mono);color:var(--faint);width:22px;flex:none;text-align:right}
-.mi input,.mh input{flex:1;min-width:0;height:32px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:600 14px var(--sans);padding:0 10px;outline:none;transition:border-color .15s,background .15s}
-.mh input{font-weight:800}
-.mi input:hover,.mh input:hover{border-color:var(--line2)}
-.mi input:focus,.mh input:focus{border-color:var(--acc);background:var(--bg2)}
-.mi input::placeholder,.mh input::placeholder{color:var(--faint)}
-.renamed input{color:var(--acc2)}
-.tag{font-size:11px;font-weight:700;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px;flex:none}
-.undo{width:34px;height:34px;padding:0;flex:none;border:0;background:transparent;color:var(--faint);border-radius:9px;visibility:hidden}
-.undo:hover{color:var(--acc2);background:rgba(255,255,255,.05)}
-.undo svg{width:16px;height:16px}
-.renamed>.undo{visibility:visible}
-.dragging{position:fixed!important;z-index:20;pointer-events:none;box-shadow:0 18px 40px -12px #000,0 0 0 1px var(--acc);opacity:.95}
-.dragging .grip{cursor:grabbing}
-.ph{border:1px dashed var(--acc);background:var(--accbg);border-radius:var(--r2);flex:none}
-body.menu-drag,body.menu-drag *{cursor:grabbing!important;user-select:none}
-.toggle.span{grid-column:1/-1}
-/* the sound levels: a stepped slider each, 0 (off) .. 5, a tick under every step */
-.vols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vol{display:flex;flex-direction:column;padding:14px 16px 10px;border-radius:var(--r2);background:var(--card2);border:1px solid var(--line)}
-.vol .lbl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.vol .lbl b{display:block;font-weight:700;font-size:14px}
-.vol .lbl small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35}
-.vol output{font:600 13px var(--mono);color:var(--acc2);white-space:nowrap}
-.vol output.off{color:var(--dim)}
-.vol .range{margin-top:auto;padding-top:6px} /* the cards stretch alike: the sliders line up whatever the captions */
-.ticks{display:flex;justify-content:space-between;margin:5px 40px 0;height:6px} /* under a slider with an icon each side: 40 + half a 2 px tick = the thumb's centre at each end; 5 px under the 22 px thumb, clear of it and its shadow */
-.ticks i{width:2px;height:6px;border-radius:1px;background:var(--line2)}
-.toggle.off>*,.field.off>*{opacity:.45} /* the children: the hint over it stays bright */
-.toggle.off .switch input{cursor:not-allowed}
-/* a plain tick box with its words (under the brightness slider) */
-.check{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:13px;line-height:1.35}
-.check input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border-radius:6px;border:1.5px solid var(--line2);background:var(--card2);cursor:pointer;transition:background .15s,border-color .15s}
-.check input:checked{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23140800' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--acc)}
-.check b{display:block;font-weight:600;color:var(--text)}
-.check small{display:block;color:var(--dim);font-size:12.5px}
-/* why a control is locked: a hint over it on hover (or a tap, which focuses it) */
-[data-tip]{position:relative}
-[data-tip]:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);width:max-content;max-width:min(280px,80vw);
-  padding:8px 12px;border-radius:10px;background:#26262d;border:1px solid var(--line2);color:var(--text);font:600 12.5px/1.35 var(--sans);text-align:center;
-  box-shadow:0 10px 24px -8px #000;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
-[data-tip]:hover:after,[data-tip]:focus-within:after{opacity:1;transform:translate(-50%,0)}
-input[type=range]:disabled{cursor:not-allowed;--track:var(--line2)}
-input[type=range]:disabled::-webkit-slider-thumb{background:#8a8a92;cursor:not-allowed}
-input[type=range]:disabled::-moz-range-thumb{background:#8a8a92;cursor:not-allowed}
-
-/* ---- documentation: a contents column that stays in view, sections as cards, the keychain's screen as round shots ---- */
-.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
-.toc{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
-.toc b{font:800 13px var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.6px;padding:4px 10px 8px}
-.toc a{color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;padding:7px 10px;border-radius:10px;transition:background .15s,color .15s}
-.toc a:hover{color:var(--text);background:rgba(255,255,255,.04)}
-.toc a.on{color:var(--text);background:var(--accbg);box-shadow:inset 3px 0 0 var(--acc)}
-.dbody{display:flex;flex-direction:column;gap:16px;min-width:0}
-.dsec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;scroll-margin-top:16px;min-width:0}
-.dsec h2{font:800 24px/1.2 var(--sans);letter-spacing:-.4px;margin:4px 0 12px}
-.dsec h3{font:700 16px/1.3 var(--sans);margin:22px 0 10px}
-.dsec p{margin:0 0 12px;color:#d6d3cc;line-height:1.6}
+/* ---------- documentation: contents beside, sections as cards, the keychain's screen as round shots ---------- */
+.doc{display:grid;grid-template-columns:184px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:1px;padding:10px;background:var(--glass),rgba(20,20,26,.4);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--rim),var(--shadow);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.toc b{font:600 11.5px var(--sans);color:var(--faint);text-transform:uppercase;letter-spacing:.08em;padding:6px 10px 8px}
+.toc a{color:var(--dim);font-weight:500;font-size:13.5px;padding:7px 10px;border-radius:9px;transition:background .2s,color .2s}
+.toc a:hover{color:var(--text);background:rgba(255,255,255,.06);text-decoration:none}
+.toc a.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.dbody{display:flex;flex-direction:column;gap:18px;min-width:0}
+.dsec{background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:28px 30px;scroll-margin-top:24px;min-width:0}
+.dsec h2{font:700 25px/1.18 var(--sans);letter-spacing:-.025em;margin:6px 0 12px}
+.dsec h3{font:650 16.5px/1.3 var(--sans);letter-spacing:-.01em;margin:24px 0 10px}
+.dsec p{margin:0 0 12px;color:var(--body);line-height:1.62}
 .dsec p.muted{color:var(--dim);font-size:14px}
-.dsec p.lead{font-size:15.5px;color:#e4e1da;margin-bottom:4px;text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.dsec p.lead{font-size:15.5px;color:rgba(245,245,247,.9);margin-bottom:4px;text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .dsec>h3:first-of-type{margin-top:18px}
-/* a few numbered steps in a row (pairing a phone) */
-.steps-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
-.steps-mini div{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);font-size:13.5px;color:#d6d3cc;line-height:1.45}
-.steps-mini div>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accbg);color:var(--acc2);font:800 13px var(--mono)}
-.steps-mini span b{color:var(--text)}
-@media (max-width:680px){.steps-mini{grid-template-columns:1fr}}
-.kicker{font:700 12px var(--mono);color:var(--acc2);text-transform:uppercase;letter-spacing:1px}
-.dhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(135deg,rgba(255,106,43,.10),var(--card) 55%)}
+.kicker{font:600 11.5px var(--sans);color:var(--acc2);text-transform:uppercase;letter-spacing:.09em}
+.dhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;background:radial-gradient(420px 300px at 0% 40%,rgba(255,122,51,.14),transparent 70%),var(--glass)}
 .dhero h2{font-size:32px}
+.dwarn{border-color:rgba(255,69,58,.3);background:radial-gradient(420px 300px at 0% 0%,rgba(255,69,58,.12),transparent 70%),var(--glass)}
+.dwarn .kicker{color:#ff8a82}
+.steps-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.steps-mini div{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);font-size:13.5px;color:var(--body);line-height:1.45}
+.steps-mini div>b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accbg);color:var(--acc2);font:700 13px var(--sans);box-shadow:inset 0 0 0 1.5px var(--accline)}
+.steps-mini span b{color:var(--text)}
 .shot{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.shot img,.shot .torch{width:150px;aspect-ratio:1;border-radius:50%;display:block;background:#000;box-shadow:0 0 0 5px #1b1b20,0 0 0 6px var(--line2),0 16px 34px -16px #000}
-.shot.big img{width:210px;box-shadow:0 0 0 7px #1b1b20,0 0 0 8px var(--line2),0 30px 60px -25px #000}
+.shot img,.shot .torch{width:150px;aspect-ratio:1;border-radius:50%;display:block;background:#000;box-shadow:0 0 0 5px rgba(255,255,255,.055),0 0 0 6px rgba(255,255,255,.14),0 16px 34px -16px #000}
+.shot.big img{width:200px;box-shadow:0 0 0 7px rgba(255,255,255,.055),0 0 0 8px rgba(255,255,255,.14),0 30px 60px -25px #000,0 0 80px -20px rgba(255,122,51,.35)}
 .shot .torch{background:radial-gradient(circle at 50% 45%,#fff,#f4f1ea 60%,#d9d4c8)}
-.shot figcaption{font-size:13px;color:var(--dim);font-weight:600;line-height:1.4}
+.shot figcaption{font-size:13px;color:var(--dim);font-weight:500;line-height:1.4}
 .shot figcaption b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;margin:18px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 14px;margin:18px 0}
 .gallery.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .gallery.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.gallery.apps{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.gallery .shot img,.gallery .shot .torch{width:min(140px,100%)}
-.tip{border-left:3px solid var(--acc);background:var(--accbg);color:#ffd9c7;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:14px;line-height:1.55}
+.gallery.apps{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.gallery .shot img,.gallery .shot .torch{width:min(130px,100%)}
+.tip{border:1px solid rgba(255,122,51,.22);background:linear-gradient(180deg,rgba(255,122,51,.13),rgba(255,122,51,.06));color:#ffdccb;border-radius:var(--r3);padding:13px 16px;margin:14px 0;font-size:14px;line-height:1.55}
 .tip b{color:#fff}
-.key{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line2);border-bottom-width:2px;font:600 12.5px var(--mono);color:var(--text);white-space:nowrap}
-.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
-.rows>div{display:grid;grid-template-columns:240px minmax(0,1fr);gap:6px 16px;align-items:center;padding:11px 14px;background:var(--card2);font-size:13px;color:var(--dim)}
-.rows>div+div{border-top:1px solid var(--line)}
-.lk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--dim);font-size:13px;font-weight:600}
-.rows p{margin:0!important;font-size:14px;color:#d6d3cc}
-.rows.compact>div{grid-template-columns:170px minmax(0,1fr);padding:8px 14px}
+.key{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--line2);border-bottom-width:2px;font:600 12.5px var(--sans);color:var(--text);white-space:nowrap}
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--cell)}
+.rows>div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:6px 16px;align-items:center;padding:11px 16px;font-size:13px;color:var(--dim)}
+.rows>div+div{border-top:1px solid var(--sep)}
+.lk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--dim);font-size:13px;font-weight:550}
+.rows p{margin:0!important;font-size:14px;color:var(--body)}
+.rows.compact>div{grid-template-columns:170px minmax(0,1fr);padding:8px 16px}
 .ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 12px}
-.ladder div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:12px;text-align:center}
-.ladder b{display:block;font:800 22px var(--mono);color:var(--acc2)}
-.ladder span{font-size:13px;color:var(--dim);font-weight:600}
-.ladder .warn{border-color:rgba(255,69,58,.35);background:rgba(255,69,58,.07)}
+.ladder div{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:12px 8px;text-align:center}
+.ladder b{display:block;font:700 24px var(--sans);letter-spacing:-.02em;color:var(--acc2);font-variant-numeric:tabular-nums}
+.ladder span{font-size:12.5px;color:var(--dim);font-weight:500}
+.ladder .warn{border-color:rgba(255,69,58,.3);background:rgba(255,69,58,.08)}
 .ladder .warn b{color:#ff8a82}
 .split{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
 .pair{display:flex;gap:18px;justify-content:center}
 .needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.needs div{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r2)}
-.needs i{grid-row:span 2;width:12px;height:36px;border-radius:6px;background:var(--c);box-shadow:0 0 14px -2px var(--c)}
+.needs div{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2)}
+.needs i{grid-row:span 2;width:10px;height:34px;border-radius:5px;background:var(--c);box-shadow:0 0 14px -2px var(--c)}
 .needs b{font-size:14px}
 .needs span{font-size:12.5px;color:var(--dim)}
-.howto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.howto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:18px 0;border-top:1px solid var(--sep)}
 .dsec>.howto:first-of-type{border-top:0;padding-top:4px}
 .howto h3{margin-top:0}
-.howto.slim{border-top:0;margin-top:14px;padding:16px;background:var(--card2);border-radius:var(--r2)}
+.howto.slim{border-top:0;margin-top:14px;padding:16px;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2)}
 .howto.slim .shot img{width:110px}
 .howto.slim p{margin:0}
 .chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 14px}
-.chars>div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
-.chars>div.on{border-color:rgba(255,106,43,.5);background:var(--accbg)}
+.chars>div{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+.chars>div.on{border-color:transparent;background:var(--accbg);box-shadow:inset 0 0 0 2px var(--acc)}
 .chars b{display:block;font-size:16px}
-.chars small{color:var(--acc2);font-weight:700;font-size:12px}
-.chars ul{margin:10px 0 0;padding-left:18px;color:#d6d3cc;font-size:13.5px;line-height:1.7}
+.chars small{color:var(--acc2);font-weight:600;font-size:12px}
+.chars ul{margin:10px 0 0;padding-left:18px;color:var(--body);font-size:13.5px;line-height:1.7}
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.game{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.game{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .game h3{margin:16px 0 6px}
 .game p{font-size:14px;margin:0}
-/* tiles: a drawn icon, a word and a line - no screenshots */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:10px 0 14px}
 .tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.tiles.two>.tile:last-child:nth-child(odd){grid-column:1/-1} /* an odd one out takes the whole row */
-.tile{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r2)}
+.tiles.two>.tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2)}
 .tile.col{flex-direction:column;gap:8px}
 .tile b{display:block;font-size:14.5px;color:var(--text);margin-bottom:3px}
 .tile span:not(.ti){display:block;font-size:13px;color:var(--dim);line-height:1.45}
-.ti{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accbg);color:var(--acc2)}
-.ti.pipi{border-radius:50%} /* the side buttons: Pip himself, round, a key on his side */
-.ti svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ti{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ffb04a,#ff7314);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -6px rgba(0,0,0,.7)}
+.tile:nth-child(6n+2) .ti{background:linear-gradient(180deg,#5ac8fa,#0a7aff)}
+.tile:nth-child(6n+3) .ti{background:linear-gradient(180deg,#d98fff,#a646d8)}
+.tile:nth-child(6n+4) .ti{background:linear-gradient(180deg,#5fe07e,#24b04a)}
+.tile:nth-child(6n+5) .ti{background:linear-gradient(180deg,#ff7aa2,#ff2d55)}
+.tile:nth-child(6n+6) .ti{background:linear-gradient(180deg,#6be4dc,#22a7c4)}
+.ti.pipi{border-radius:50%}
+.ti svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:14px;margin:16px 0}
 .strip .shot img{width:min(96px,100%)}
 .themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
-.theme{border-radius:var(--r2);padding:18px 16px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+.theme{border-radius:var(--r2);padding:18px 16px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .theme .tw{font-size:22px;font-weight:800;margin-bottom:12px}
 .theme b{font-size:14.5px}.theme small{font-size:12.5px;opacity:.75}
 .theme.t0{background:#000;color:#e8e6e1}.theme.t0 .tw{color:#ff5a1f;letter-spacing:1px;text-transform:uppercase}
 .theme.t1{background:radial-gradient(#5a3530 1px,transparent 1.4px) 0 0/9px 9px,#3a1f1b;color:#e6d8c3}.theme.t1 .tw{font-family:var(--mono);font-weight:700;letter-spacing:2px}
 .theme.t2{background:#200818;color:#ffe0f0}.theme.t2 .tw{color:#ff63b4;font-family:"Pacifico","Segoe Script","Brush Script MT",cursive;font-weight:400}
-.dwarn{border-color:rgba(255,69,58,.35);background:linear-gradient(135deg,rgba(255,69,58,.08),var(--card) 60%)}
-.dwarn .kicker{color:#ff8a82}
-@media (max-width:900px){.tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:680px){
-  .tiles.two,.tiles.three,.themes{grid-template-columns:1fr}
-  .tile.col{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:start}
-  .tile.col .ti{grid-row:span 2}
-}
 .dsec details{margin-top:8px}
 .dsec details p{color:var(--dim)}
-/* prose set to the column's width: justified, with Russian hyphenation so the gaps stay even; cards that centre keep it */
 .dsec p,.dsec .tip,.dsec li{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
 .dsec .game p,.dsec .shot,.dsec .shot figcaption{text-align:center;text-align-last:center;hyphens:manual;-webkit-hyphens:manual}
-@media (max-width:900px){
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+/* a section as it opens: its title, then its cards one after another (a short stagger, the first few only) */
+section[data-tab]:not([hidden])>.page-h{animation:rise .45s var(--ease) backwards}
+section[data-tab]:not([hidden]) .cards>.card,section[data-tab]:not([hidden]) .dbody>.dsec,section[data-tab]:not([hidden]) .toc{animation:rise .55s var(--ease) backwards;animation-delay:.05s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(2),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(2){animation-delay:.09s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(3),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(3){animation-delay:.13s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(4){animation-delay:.17s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(n+5){animation-delay:.2s}
+.notice:not([hidden]),#flashProg:not([hidden]){animation:rise .4s var(--ease)}
+.side>*{animation:rise .55s var(--ease) backwards}
+.side>.hero{animation-delay:.05s}.side>.tabs{animation-delay:.1s}
+/* the update dialog fades and rises in, and back out */
+dialog{opacity:0;transform:translateY(16px) scale(.96);transition:opacity .25s,transform .45s var(--spring),overlay .35s allow-discrete,display .35s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(16px) scale(.96)}}
+dialog::backdrop{opacity:0;transition:opacity .25s,overlay .35s allow-discrete,display .35s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+
+/* ---------- narrower: the sidebar's card leads the page, the sections become a tab bar at the bottom ---------- */
+@media (max-width:1180px){
   .doc{grid-template-columns:1fr}
-  .toc{position:sticky;top:0;z-index:4;flex-direction:row;overflow-x:auto;border-radius:14px;padding:6px;scrollbar-width:none}
+  .toc{position:static;flex-direction:row;overflow-x:auto;border-radius:16px;padding:6px;scrollbar-width:none}
   .toc::-webkit-scrollbar{display:none}
   .toc b{display:none}
   .toc a{white-space:nowrap;flex:none}
-  .toc a.on{box-shadow:none}
-  .dsec{scroll-margin-top:64px}
+  .dsec{scroll-margin-top:16px}
+}
+@media (max-width:1000px){
+  :root{--side:0px}
+  .app{display:block}
+  .side{position:static;height:auto;overflow:visible;background:none;border:0;box-shadow:none;padding:16px 16px 0;max-width:720px;margin:0 auto;gap:14px}
+  .page{padding:28px 16px 130px}
+  .page-in{max-width:720px}
+  /* the keychain's card across: the screen on the left */
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;gap:12px 18px;padding:18px}
+  .screen{width:104px;grid-row:span 2}
+  .eyes{gap:12px}.eyes i{width:26px;height:35px}
+  body:not(.linked) .eyes i{height:7px;transform:translateY(8px)}
+  .hero-t{align-items:flex-start}
+  .hero p,.connect,.stats{grid-column:1/-1}
+  .linked .hero-t{align-self:end}
+  .connect{flex-direction:row}.connect button{flex:1;padding:0 10px}
+  .stats{flex-direction:row}
+  .stat{flex:1;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px}
+  .stat+.stat{border-top:0;border-left:1px solid var(--sep)}
+  /* the tab bar */
+  .tabs{position:fixed;z-index:8;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 20px));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;
+    background:var(--glass),rgba(24,24,32,.6);border:1px solid var(--line2);box-shadow:var(--rim),0 20px 44px -14px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:none}
+  .tabs button{flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 2px;border-radius:20px;font-size:10.5px;font-weight:600;text-align:center}
+  .tabs .tl{display:none}
+  .tabs .ts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tabs .ni{width:26px;height:26px;border-radius:8px;opacity:.75;transition:opacity .2s,transform .4s var(--spring)}
+  .tabs button.on .ni{opacity:1;transform:translateY(-1px) scale(1.06)}
+  .tabs button:hover{background:transparent}
+  .tabs .ind{border-radius:20px}
+  .side>.tabs{animation:none}
+  .applybar,.toast{left:50%}
+  .applybar{bottom:calc(88px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+  body.pending .toast{bottom:calc(152px + env(safe-area-inset-bottom))}
+  body.pending{padding-bottom:70px}
+  .cards{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:14px}
+  .steps li{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;padding:0}
+  .steps li:before{grid-row:span 2;margin:0}
+  .steps li:not(:last-child):after{left:14.5px;right:auto;top:34px;bottom:-14px;width:1.5px;height:auto;background:linear-gradient(180deg,var(--accline),rgba(255,122,51,.08))}
   .split,.games,.chars{grid-template-columns:1fr}
   .gallery.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles.three{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:680px){
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .page-h{margin-bottom:20px}
+  .page-h h2{font-size:28px}
+  .page-h p{font-size:14px}
+  .card{padding:16px;gap:14px;border-radius:20px}
+  .card h2{font-size:16px}
+  .card-h p{font-size:12.5px}
+  .eyepick{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ball{width:46px;height:46px}
+  .opts.three{grid-template-columns:1fr}
+  .opts.three .opt{grid-template-columns:54px minmax(0,1fr);padding:13px 46px 13px 14px}
+  .opts.three .opt.on:after{right:14px}
+  #theme{gap:8px}
+  #theme .opt{padding:14px 6px 12px;font-size:13.5px}
+  #theme .opt small{display:none}
+  .swatch{width:54px;height:54px}
+  .swatch i:nth-child(2){left:10px;right:10px;top:21px;height:9px}
+  .swatch i:nth-child(3){left:17px;right:17px;top:34px}
+  .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chips button{height:36px}
+  .modes,.repos{grid-template-columns:1fr}
+  .row button{flex:1 1 auto}
+  .toggle{min-height:56px;padding:10px 12px 10px 14px}
+  .toggles>.toggle+.toggle:before,#privacy .opt+.opt:before,.lic li+li:before{left:14px}
+  .applybar #applyText{display:none}.applybar{padding-left:14px}.applybar button{height:42px}
+  .toast{width:max-content;white-space:normal;text-align:left}
+  .undo{display:none}.renamed>.undo{display:inline-flex}
+  .mb>.mlist{padding-left:10px}
+  .mi input,.mh input{font-size:16px} /* no zoom when typing on a phone */
+  .grip{width:38px;height:38px}
+  .tag{padding:2px 6px;font-size:10.5px}
+  .lic li{flex-direction:column;align-items:flex-start;gap:8px}
+  dialog{padding:24px}
+  footer{margin-top:28px;font-size:12px;padding:0 8px}
   .dsec{padding:20px 18px}
   .dhero{grid-template-columns:1fr;justify-items:center;text-align:center}
   .shot.big img{width:170px}
@@ -511,115 +778,34 @@ input[type=range]:disabled::-moz-range-thumb{background:#8a8a92;cursor:not-allow
   .gallery.apps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gallery .shot img,.gallery .shot .torch{width:100%}
   .pair .shot img{width:120px}
+  .steps-mini,.tiles.two,.tiles.three,.themes{grid-template-columns:1fr}
+  .tile.col{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:start}
+  .tile.col .ti{grid-row:span 2}
+  .needs{grid-template-columns:1fr}
 }
-
-footer{margin-top:40px;color:var(--faint);font-size:13px;text-align:center}
-
-@media (max-width:900px){
-  .cards,.steps{grid-template-columns:1fr}
-  .toggles,.vols{grid-template-columns:1fr}
-  .eyepick{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media (max-width:680px){
-  .wrap{padding:0 16px 56px}
-  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:24px 18px;gap:20px}
-  .hero p{margin-left:auto;margin-right:auto}
-  .screen{width:150px}.eyes{gap:16px}.eyes i{width:36px;height:48px}
-  .stats{text-align:left}
-  .top{gap:10px}
-  .connect{width:100%}.connect button{flex:1;padding:0 10px}
+@media (max-width:380px){
+  .side{padding:12px 12px 0}.page{padding:24px 12px 130px}
+  .screen{width:88px}.eyes i{width:22px;height:30px}
   .eyepick{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .opts.three,.toggles.three{grid-template-columns:1fr}
-  .flashbox{grid-template-columns:1fr}
-  .modes{grid-template-columns:1fr}
-  .card{padding:18px}
-}
-/* ---- phones: one column, nothing wider than the screen, fingers-sized targets, no zoom when typing ---- */
-html{-webkit-text-size-adjust:100%}
-body{-webkit-tap-highlight-color:transparent}
-@media (max-width:680px){
-  body{font-size:14.5px}
-  .top{padding:14px 0 12px}
-  .brand b{font-size:18px}
-  .logo{width:36px;height:36px}
-  .pill{height:32px;padding:0 12px;font-size:12px;min-width:0}
-  .pill #state{overflow:hidden;text-overflow:ellipsis}
-  .hero{padding:20px 16px;gap:14px;border-radius:22px;margin-bottom:14px}
-  .screen{width:116px}.eyes{gap:12px}.eyes i{width:28px;height:38px}
-  .hero h1{font-size:23px}
-  .hero p{font-size:14px;margin-bottom:14px}
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
-  .stat{padding:9px 6px}
-  .stat span{font-size:11px}
-  .stat b{font-size:14px}
-  /* the tabs as a 2-column block, every name whole; the odd last one spans the row */
-  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:14px}
-  .tabs button:last-child:nth-child(odd){grid-column:1/-1}
-  .tabs button{padding:0 8px;font-size:13.5px;height:40px}
-  .cards{gap:12px}
-  .card{padding:16px;gap:14px;border-radius:18px}
-  .card h2{font-size:15.5px}
-  .card-h p{font-size:12.5px}
-  .eyepick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .eyepick button{padding:12px 4px 10px;font-size:12px}
-  .ball{width:40px;height:40px}
-  .toggle{padding:12px 14px}
-  input[type=range]{height:44px}
-  input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-10px}
-  input[type=range]::-moz-range-thumb{width:26px;height:26px}
-  .chips button{height:40px}
-  /* the menu editor: shallower indent, 16 px text (no zoom on iPhone), the two buttons one under the other */
-  .mb>.mlist{padding-left:10px}
-  .mi input,.mh input{font-size:16px}
-  .grip{width:38px;height:38px}
-  /* flashing: the steps as compact rows, number on the left */
-  .steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 12px;padding:12px 14px}
-  .steps li:before{grid-row:span 2;margin:0}
-  .mode{padding:16px}
-  .row button{flex:1 1 auto}
-  .toast{width:max-content;max-width:calc(100vw - 32px);white-space:normal;text-align:left;bottom:16px}
-  .undo{display:none}
-  .renamed>.undo{display:inline-flex}
-  .tag{padding:2px 6px;font-size:10.5px}
-  dialog{padding:22px}
-  footer{margin-top:28px;font-size:12px;padding:0 8px}
-}
-@media (max-width:360px){
-  .wrap{padding:0 12px 48px}
   .connect button{font-size:13px;gap:6px}
-  .eyepick{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat span{font-size:10.5px}
-  .tabs button{font-size:12.5px}
+  .stat span{font-size:11px}
+  .tabs .ts{font-size:9.5px}
 }
-/* ---------- motion: every switch and opening eases in (off with "reduce motion", the rule at the end) ---------- */
-:root{interpolate-size:allow-keywords;--ease:cubic-bezier(.2,.8,.2,1)}
-html{scroll-behavior:smooth}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@keyframes pop{from{opacity:0;transform:scale(.4)}}
-/* a tab's page, a notice or the flashing bar as it shows */
-section[data-tab]:not([hidden]){animation:rise .32s var(--ease)}
-.notice:not([hidden]),#flashProg:not([hidden]){animation:rise .3s var(--ease)}
-/* the tabs' pill and every choice's tick */
-.tabs button{transition:background .25s,color .25s,box-shadow .25s}
-.eyepick button.on:after,.opt.on:after{animation:pop .25s var(--ease)}
-button{transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .1s,filter .15s,opacity .2s}
-/* spoilers (licence text, "Не получается?", the questions in the guide) open and close by height */
-details::details-content{block-size:0;overflow:hidden;opacity:0;
-  transition:block-size .3s var(--ease),opacity .25s,content-visibility .3s allow-discrete}
-details[open]::details-content{block-size:auto;opacity:1}
-details summary{transition:color .15s}
-/* the update dialog fades and rises in, and back out */
-dialog{opacity:0;transform:translateY(12px) scale(.97);
-  transition:opacity .25s,transform .3s var(--ease),overlay .3s allow-discrete,display .3s allow-discrete}
-dialog[open]{opacity:1;transform:none}
-@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.97)}}
-dialog::backdrop{opacity:0;transition:opacity .25s,overlay .3s allow-discrete,display .3s allow-discrete}
-dialog[open]::backdrop{opacity:1}
-@starting-style{dialog[open]::backdrop{opacity:0}}
-/* folded cards (the menu editor, the licences' lists) open by height (JS: slide) */
-.fold-body{overflow:hidden}
-.fold-body.stack{display:flex;flex-direction:column;gap:16px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+/* no backdrop filter: the floating panes go nearly opaque, still readable */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tabs,.toc,.applybar,.toast,dialog,#linking .box,.bat-note,.bat-tip{background-color:var(--solid)}}
+/* a list row with its own icon, as a phone's settings: the hairline starts where the words do */
+.toggle .ri{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.toggle .ri svg{width:17px;height:17px}
+.toggle .ri+div{flex:1}
+.toggles.ico>.toggle{padding-left:14px}
+.toggles.ico>.toggle+.toggle:before{left:58px}
+.toggle.off .ri,.toggle.soon .ri{filter:saturate(.25);opacity:.6}
+/* the panes are solid: the glow and the dots stay behind them */
+.card,.hero,.dsec{background-color:#0d0d12}
+.toc{background:var(--glass),#0d0d12}
+@media (min-width:1001px){.tabs{background:var(--glass),#0d0d12}}
 </style>
 </head>
 <body>
@@ -649,19 +835,38 @@ dialog[open]::backdrop{opacity:1}
 </script>
 <div id="linking" role="status" aria-live="polite"><div class="box"><div class="ld-eyes"><i></i><i></i></div><div class="ld-bar"></div>
   <b>Подключаюсь к Пипу…</b><small id="linkingText">Получаю его настройки</small></div></div>
-<div class="wrap">
-  <header class="top">
+<div class="app">
+  <aside class="side">
     <div class="brand">
       <div class="logo" aria-hidden="true"><i></i><i></i></div>
       <div><b>Пип</b><small>панель брелока</small></div>
     </div>
-    <div class="pill" role="status"><span class="dot"></span><span id="state">Не подключён</span></div>
-    <div class="connect">
-      <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>По кабелю</button>
-      <button id="ble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>По Bluetooth</button>
-    </div>
-  </header>
-
+    <section class="hero" aria-label="Брелок">
+      <div class="screen" aria-hidden="true"><div class="eyes"><i></i><i></i></div></div>
+      <div class="hero-t">
+        <h1 id="heroTitle">Пип не подключён</h1>
+        <div class="pill" role="status"><span class="dot"></span><span id="state">Не подключён</span></div>
+      </div>
+      <p id="needlink">Кабелем USB-C или по Bluetooth. Настройки брелока появятся здесь, а изменения уйдут в него по кнопке «Применить изменения»</p>
+      <div class="connect">
+        <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>По кабелю</button>
+        <button id="ble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>По Bluetooth</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Возраст</span><b id="age">—</b></div>
+        <div class="stat"><span>Батарея</span><b id="bat">—</b></div>
+        <div class="stat"><span>Прошивка</span><b id="ver">—</b></div>
+      </div>
+    </section>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы"><span class="ind" aria-hidden="true"></span>
+      <button data-tab="settings" class="on" role="tab" aria-label="Настройки"><span class="ni c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tl">Настройки</span><span class="ts" aria-hidden="true">Настройки</span></button>
+      <button data-tab="flash" role="tab" aria-label="Прошивка"><span class="ni c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></span><span class="tl">Прошивка</span><span class="ts" aria-hidden="true">Прошивка</span></button>
+      <button data-tab="docs" role="tab" aria-label="Документация"><span class="ni c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/></svg></span><span class="tl">Документация</span><span class="ts" aria-hidden="true">Справка</span></button>
+      <button data-tab="dev" role="tab" aria-label="Продвинутые настройки"><span class="ni c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tl">Продвинутые настройки</span><span class="ts" aria-hidden="true">Продвинутые</span></button>
+      <button data-tab="lic" role="tab" aria-label="Лицензии"><span class="ni c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="tl">Лицензии</span><span class="ts" aria-hidden="true">Лицензии</span></button>
+    </nav>
+  </aside>
+  <div class="page"><div class="page-in">
   <div class="notice warn" id="nobrowser" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
     <div id="nobrowserText">Этот браузер несовместим с брелоком. Используй <b>Google Chrome</b> или <b>Microsoft Edge</b></div>
@@ -679,7 +884,7 @@ dialog[open]::backdrop{opacity:1}
   </div>
 
   <dialog id="updDlg" aria-labelledby="updTitle">
-    <div class="ic big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
+    <div class="ic big c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
     <h2 id="updTitle">Нужно обновить прошивку</h2>
     <p>Вышла новая версия прошивки. Настройки Пипа на устаревшей версии недоступны</p>
     <div class="vers"><span id="updOld">—</span>→<span class="new" id="updNew">—</span></div>
@@ -687,50 +892,36 @@ dialog[open]::backdrop{opacity:1}
     <div class="acts"><button class="main" id="updGo">Обновить сейчас</button><button class="ghost" id="updLater">Позже</button></div>
   </dialog>
 
-  <section class="hero">
-    <div class="screen" aria-hidden="true"><div class="eyes"><i></i><i></i></div></div>
-    <div>
-      <h1 id="heroTitle">Пип не подключён</h1>
-      <p id="needlink">Кабелем USB-C или по Bluetooth. Настройки брелока появятся здесь, а изменения уйдут в него по кнопке «Применить изменения»</p>
-      <div class="stats">
-        <div class="stat"><span>Возраст</span><b id="age">—</b></div>
-        <div class="stat"><span>Батарея</span><b id="bat">—</b></div>
-        <div class="stat"><span>Прошивка</span><b id="ver">—</b></div>
-      </div>
-    </div>
-  </section>
-
-  <nav class="tabs" id="tabs" role="tablist">
-    <button data-tab="settings" class="on" role="tab">Настройки</button>
-    <button data-tab="flash" role="tab">Прошивка</button>
-    <button data-tab="docs" role="tab">Документация</button>
-    <button data-tab="dev" role="tab">Продвинутые настройки</button>
-    <button data-tab="lic" role="tab">Лицензии</button>
-  </nav>
-
   <main>
     <section data-tab="settings">
+      <header class="page-h"><h2>Настройки</h2><p>Изменения копятся здесь и уходят в брелок по кнопке «Применить изменения»</p></header>
       <div class="cards">
-        <div class="card wide">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="card">
+          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg></div>
             <div><h2>Глаза Пипа</h2><p>Слева цвет зрачка, справа — цвет вокруг него</p></div></div>
           <div class="eyepick needs-link" id="eyes" role="radiogroup" aria-label="Цвет глаз"></div>
         </div>
 
-        <div class="card wide">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
-            <div><h2>Характер Пипа</h2><p>Как часто Пипа нужно кормить, выгуливать и развлекать. Меняется только здесь</p></div></div>
-          <div class="opts three needs-link" id="care" role="radiogroup" aria-label="Характер Пипа"></div>
-          <div class="card-h subh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></div>
-            <div><h2>Болтливость</h2><p>Как часто Пип говорит сам с собой и с тобой</p></div></div>
-          <div class="opts three needs-link" id="chat" role="radiogroup" aria-label="Болтливость"></div>
-          <div class="card-h subh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15a5 5 0 1 1 3-9 4 4 0 0 1 7 2 3.5 3.5 0 0 1-1 7z"/><path d="M7 19h.01M11 20h.01M15 19h.01"/></svg></div>
-            <div><h2>Неловкие звуки</h2><p>Чихает, рыгает и пукает сам по себе. Выключи то, что не нравится</p></div></div>
-          <div class="toggles three needs-link" id="noises"></div>
+        <div class="card">
+          <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.2-1.8-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="10" cy="7.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.2" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+            <div><h2>Оформление</h2><p>Тема меняет меню и приложения, сам Пип не меняется</p></div></div>
+          <div class="opts list needs-link" id="theme" role="radiogroup" aria-label="Оформление"></div>
         </div>
 
-        <div class="card" style="justify-content:space-between">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+        <div class="card">
+          <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" fill="currentColor" stroke="none"/></svg></div>
+            <div><h2>Характер Пипа</h2><p>Как часто Пипа нужно кормить, выгуливать и развлекать. Меняется только здесь</p></div></div>
+          <div class="opts three needs-link" id="care" role="radiogroup" aria-label="Характер Пипа"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4.5 19.5l1.2-3.6C4 14.6 3 12.9 3 11c0-3.9 4-7 9-7z" fill="currentColor" stroke="none"/></svg></div>
+            <div><h2>Болтливость</h2><p>Как часто Пип говорит сам с собой и с тобой</p></div></div>
+          <div class="opts three needs-link" id="chat" role="radiogroup" aria-label="Болтливость"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ic c-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></div>
             <div><h2>Экран и батарея</h2><p>Ранний сон и низкая яркость берегут заряд</p></div></div>
           <div class="field needs-link" id="brightField"><div class="lbl"><span>Яркость</span> <output id="brightOut">60%</output></div>
             <div class="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
@@ -751,9 +942,24 @@ dialog[open]::backdrop{opacity:1}
         </div>
 
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
-            <div><h2>Оформление и звук</h2><p>Тема меняет меню и приложения, сам Пип не меняется</p></div></div>
-          <div class="opts list needs-link" id="theme" role="radiogroup" aria-label="Оформление"></div>
+          <div class="card-h"><div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6z" fill="currentColor" stroke="none"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg></div>
+            <div><h2>Уведомления с телефона</h2><p>Что показывать на экране брелока</p></div></div>
+          <div class="opts list needs-link" id="privacy" role="radiogroup" aria-label="Уведомления"></div>
+          <div class="toggles needs-link">
+            <div class="toggle"><div><b>Звонки</b><small>входящий звонок появится на брелоке: ответить или отклонить</small></div>
+              <label class="switch"><input type="checkbox" id="calls" autocomplete="off" aria-label="Звонки"><span></span></label></div>
+            <div class="toggle"><div><b>Скрытие от новых устройств</b><small>Брелок не будет отображаться в списке доступных Bluetooth-подключений на новых устройствах</small></div>
+              <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
+          </div>
+          <div class="notice info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <div>На <b>Android</b> музыка и уведомления работать не будут</div>
+          </div>
+          <p class="muted">Чтобы подключить брелок, открой на телефоне «Настройки» → Bluetooth → Pip и подтверди код верхней кнопкой</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></div>
+            <div><h2>Звук</h2><p>Громкость голоса Пипа и звуков меню, отдельно</p></div></div>
           <div class="vols needs-link">
             <div class="vol"><div class="lbl"><span><b>Голос Пипа</b><small>звуки, которые издаёт&nbsp;Пип</small></span><output id="sndPipOut">100%</output></div>
               <div class="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
@@ -769,25 +975,21 @@ dialog[open]::backdrop{opacity:1}
         </div>
 
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
-            <div><h2>Уведомления с телефона</h2><p>Что показывать на экране брелока</p></div></div>
-          <div class="opts list needs-link" id="privacy" role="radiogroup" aria-label="Уведомления"></div>
-          <div class="toggles needs-link" style="grid-template-columns:1fr">
-            <div class="toggle"><div><b>Звонки</b><small>входящий звонок появится на брелоке: ответить или отклонить</small></div>
-              <label class="switch"><input type="checkbox" id="calls" autocomplete="off" aria-label="Звонки"><span></span></label></div>
-            <div class="toggle"><div><b>Скрытие от новых устройств</b><small>Брелок не будет отображаться в списке доступных Bluetooth-подключений на новых устройствах</small></div>
-              <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
-          </div>
-          <div class="notice" style="margin:12px 0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-            <div>На <b>Android</b> музыка и уведомления работать не будут</div>
-          </div>
-          <p class="muted">Чтобы подключить брелок, открой на телефоне «Настройки» → Bluetooth → Pip и подтверди код верхней кнопкой</p>
+          <div class="card-h"><div class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></svg></div>
+            <div><h2>Неловкие звуки</h2><p>Чихает, рыгает и пукает сам по себе. Выключи то, что не нравится</p></div></div>
+          <div class="toggles needs-link" id="noises"></div>
         </div>
 
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></div>
-            <div><h2>Что Пип замечает</h2><p>Отключи то, что мешает</p></div></div>
-          <div class="toggles needs-link" id="feats"></div>
+          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 3-4.5 6-4.5 9a4.5 4.5 0 0 0 9 0c0-3-1.5-6-4.5-9z" fill="currentColor" stroke="none"/></svg></div>
+            <div><h2>Что Пип чувствует</h2><p>Движения брелока. Отключи то, что мешает</p></div></div>
+          <div class="toggles ico needs-link" id="feats"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+            <div><h2>Что Пип слышит</h2><p>Звуки вокруг и особые дни</p></div></div>
+          <div class="toggles ico needs-link" id="feats2"></div>
           <div class="bdayWrap needs-link" id="bdayWrap"><div><div class="bdayPick" id="bdayPick">
             <label>День<select id="bdayD" aria-label="День"></select></label>
             <label>Месяц<select id="bdayM" aria-label="Месяц"></select></label>
@@ -795,7 +997,7 @@ dialog[open]::backdrop{opacity:1}
         </div>
 
         <div class="card wide">
-          <button class="card-h fold" id="menuFold" aria-expanded="false" aria-controls="menuBody"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          <button class="card-h fold" id="menuFold" aria-expanded="false" aria-controls="menuBody"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5"/><circle cx="4.8" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.8" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></div>
             <div><h2>Меню брелока</h2><p>Порядок приложений и их названия<span class="mlockTag" id="mlockTag" hidden> · меню выключено</span></p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body" id="menuBody" hidden>
@@ -813,9 +1015,10 @@ dialog[open]::backdrop{opacity:1}
     </section>
 
     <section data-tab="flash" hidden>
+      <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p></header>
       <div class="cards">
         <div class="card wide">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
+          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></div>
             <div><h2>Обновить или прошить Пипа</h2><p id="fwinfo"></p></div></div>
           <ol class="steps">
             <li><b>Подключи кабель</b><span class="muted">USB-C с передачей данных, а не «только для зарядки»</span></li>
@@ -824,12 +1027,14 @@ dialog[open]::backdrop{opacity:1}
           </ol>
           <div class="modes">
             <div class="mode">
+              <div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></div>
               <h3>Обновить прошивку</h3>
               <span class="keep"><i>✓</i>Данные сохранятся</span>
               <p class="muted">Новая версия поверх старой. Питомец, настройки, цвет глаз и сопряжение с телефоном остаются</p>
               <button class="main" id="flash">Обновить</button>
             </div>
             <div class="mode clean">
+              <div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg></div>
               <h3>Прошить начисто</h3>
               <span class="keep no"><i>✕</i>Всё сотрётся</span>
               <p class="muted">Как с завода: новый питомец, настройки по умолчанию, сопряжения, история и лог батареи удаляются. Помогает, если что-то сломалось</p>
@@ -847,43 +1052,44 @@ dialog[open]::backdrop{opacity:1}
     </section>
 
     <section data-tab="dev" hidden>
+      <header class="page-h"><h2>Продвинутые настройки</h2><p>Симулятор, отладка и записи для тех, кому интересно, как устроен Пип</p></header>
       <div class="cards">
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/></svg></div>
+          <div class="card-h"><div class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
             <div><h2>Симулятор</h2><p>Пип в браузере: брелок в 3D, все приложения и эмоции</p></div></div>
           <p class="muted">Попробуй Пипа без брелока: покорми, погладь, поиграй и посмотри все приложения</p>
           <div class="row"><button id="openSim">Открыть симулятор</button></div>
         </div>
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></div>
+          <div class="card-h"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 3.5v17"/></svg></div>
             <div><h2>Таблица эмоций</h2><p>Все эмоции Пипа с картинками и тем, как их вызвать</p></div></div>
           <p class="muted">С поиском и фильтрами: хорошие, плохие, автоматические и редкие</p>
           <div class="row"><button id="openList">Открыть таблицу</button></div>
         </div>
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <div class="card-h"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></div>
             <div><h2>Отладка</h2><p>Дерево эмоций, история за сутки, любая эмоция и настройки правил</p></div></div>
           <p class="muted">Откроется в новой вкладке. Брелок на кабеле она подключит сама, по Bluetooth — нажми там «По Bluetooth»</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
         <div class="card">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
+          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
             <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
           <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
           <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff" class="ghost">Выключить</button></div>
         </div>
         <div class="card logTile">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+          <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
           <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для графика на странице отладки</small></div>
           <label class="switch needs-link"><input type="checkbox" id="histLogOn" autocomplete="off" aria-label="История эмоций"><span></span></label>
         </div>
         <div class="card logTile">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2"/><path d="M6 12h6"/></svg></div>
+          <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
           <div><b>Запись лога батареи</b><small>Раз в минуту записывает заряд для графика ниже</small></div>
           <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Запись лога батареи"><span></span></label>
         </div>
         <div class="card wide">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2"/></svg></div>
+          <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
             <div><h2>Лог батареи</h2><p>Сколько держит заряд</p></div></div>
           <p class="muted">Раз в минуту Пип записывает заряд, памяти хватает примерно на 17 часов. Включи запись выше, заряди до 100%, отключи кабель и дождись, пока сядет, а потом подключи его сюда</p>
           <div class="batchart" id="batChart">
@@ -896,9 +1102,10 @@ dialog[open]::backdrop{opacity:1}
       </div>
     </section>
     <section data-tab="lic" hidden>
+      <header class="page-h"><h2>Лицензии</h2><p>Открытый код, шрифты и библиотеки, из которых сделан Пип</p></header>
       <div class="cards">
         <div class="card wide">
-          <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></div>
+          <div class="card-h"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg></div>
             <div><h2>Пип — открытый проект</h2><p>Прошивка, симуляторы и эта панель</p></div></div>
           <div class="repos">
             <a class="repo" href="https://github.com/ibuzy/pip" target="_blank" rel="noopener"><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
@@ -909,7 +1116,7 @@ dialog[open]::backdrop{opacity:1}
           <p class="muted">Оба проекта открыты и распространяются по <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">лицензии MIT</a>: код можно свободно использовать, менять и распространять, сохраняя уведомление об авторских правах</p>
         </div>
         <div class="card wide">
-          <button class="card-h fold" id="fontsFold" aria-expanded="false" aria-controls="fontsBody"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg></div>
+          <button class="card-h fold" id="fontsFold" aria-expanded="false" aria-controls="fontsBody"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7"/><path d="M17 10h4M19 10v9"/></svg></div>
             <div><h2>Шрифты</h2><p>Все под SIL Open Font License 1.1: свободны для любого использования, в том числе встроенными в прошивку</p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body stack" id="fontsBody" hidden>
@@ -925,7 +1132,7 @@ dialog[open]::backdrop{opacity:1}
           </div>
         </div>
         <div class="card wide">
-          <button class="card-h fold" id="libsFold" aria-expanded="false" aria-controls="libsBody"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>
+          <button class="card-h fold" id="libsFold" aria-expanded="false" aria-controls="libsBody"><div class="ic c-brown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a1 1 0 0 1 1-1h4v16H5a1 1 0 0 1-1-1zM9 4h4v16H9zM14.5 5.5l3.8-1 3.2 14.5-3.8 1z"/></svg></div>
             <div><h2>Библиотеки</h2><p>Чужой код, на котором держится Пип</p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body stack" id="libsBody" hidden>
@@ -945,6 +1152,7 @@ dialog[open]::backdrop{opacity:1}
       </div>
     </section>
     <section data-tab="docs" hidden>
+      <header class="page-h"><h2>Документация</h2><p>Всё о Пипе: кнопки и жесты, уход, характер, игры и приложения</p></header>
       <div class="doc">
         <nav class="toc" id="toc" aria-label="Разделы документации">
           <b>Документация</b>
@@ -1376,6 +1584,7 @@ dialog[open]::backdrop{opacity:1}
   </main>
 
   <footer>На странице используется Web Serial (USB-C) и Web Bluetooth (BLE). Работает только в Chrome и Edge</footer>
+  </div></div>
 </div>
 <div class="applybar" id="applyBar" role="region" aria-label="Изменения настроек" aria-hidden="true">
   <span class="adot"></span><span id="applyText">Есть изменения</span>
@@ -1392,17 +1601,32 @@ const $ = id => document.getElementById(id);
 /* pip_feature() switches: [index, name, note, needs the mic]. 3 (his voice) is not something he notices: how loud his
    voice and the menu's clicks are is the "sound p u" command (0..5 each, the Звуки app) in "Оформление и звук". Energy saving closes the mic,
    so the ones that listen go dark with it. */
-const FEATS = [ /* in the order shown: two to a row */
+const FEATS = [ /* in the order shown; 'hear' ones go to the second list */
   [0, 'Тряска', 'встряхнёшь — закружится голова'],
   [10, 'Перевороты', 'кувыркается от восторга'],
-  [1, 'Дуновение', 'подуешь — зажмурится', true],
+  [1, 'Дуновение', 'подуешь — зажмурится', true, 'hear'],
   [8, 'Падения', 'пугается и обижается'],
-  [6, 'Громкие звуки', 'пугается хлопков', true],
-  [7, 'Музыка', 'танцует под музыку', true],
+  [6, 'Громкие звуки', 'пугается хлопков', true, 'hear'],
+  [7, 'Музыка', 'танцует под музыку', true, 'hear'],
   [2, 'Сон экраном вниз', 'уснёт, экран погаснет'],
   [4, 'Еда от зарядки', 'наедается на зарядке'],
-  [14, 'Праздники', 'Новый год и другие'],
+  [14, 'Праздники', 'Новый год и другие', false, 'hear'],
 ];
+/* each row's icon: its colour and its glyph (24 x 24, stroked) */
+const FICON = {
+  0: ['c-orange', '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8v8M19.5 8v8"/>'],
+  10: ['c-purple', '<path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M18 3v4h-4M6 21v-4h4"/>'],
+  8: ['c-red', '<path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M5 20h14"/>'],
+  2: ['c-indigo', '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" fill="currentColor" stroke="none"/>'],
+  4: ['c-green', '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z" fill="currentColor" stroke="none"/>'],
+  1: ['c-teal', '<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/>'],
+  6: ['c-yellow', '<path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"/>'],
+  7: ['c-pink', '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.5" fill="currentColor"/>'],
+  14: ['c-orange', '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="none"/>'],
+  bday: ['c-blue', '<path d="M4 20.5h16M5.5 20.5v-7h13v7M12 13.5V9.5"/><path d="M12 7.5c-1 0-1.6-.7-1.6-1.5 0-1.1 1.6-2.7 1.6-2.7s1.6 1.6 1.6 2.7c0 .8-.6 1.5-1.6 1.5z" fill="currentColor" stroke="none"/><path d="M5.5 17c2.2 1 4.3-1 6.5 0s4.3 1 6.5 0"/>'],
+  soon: ['c-gray', '<circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M3 19.5c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7M14.5 15.2c.5-.3 1-.4 1.5-.4 2.3 0 4 1.5 4.5 4.2"/>'],
+};
+const ricon = k => `<span class="ri ${FICON[k][0]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FICON[k][1]}</svg></span>`;
 /* his body's noises (PIP_F_SNEEZE, BURP, TOOT): pip_feature switches too, shown under Болтливость */
 const BODY = [
   [11, 'Чихает', 'от пыли, щекотки и аллергии'],
@@ -1758,8 +1982,8 @@ const CARE = [[0, 'Неприхотливый', 'Ест раз в день, хв
 radios($('care'), CARE.map(([v, name, note, n]) =>
   [v, `<span class="dots">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>${name}<small>${note}</small>`]), 'opt', v => { featsShow(); set('care ' + v); });
 
-const PRIVACY = [[1, 'Скрыто', 'приложение и время, текст — по нажатию'], [0, 'Открыто', 'весь текст сразу'],
-  [2, 'Выключены', 'текст не приходит']];
+const PRIVACY = [[1, 'Скрыто', 'приложение и время'], [0, 'Открыто', 'весь текст'],
+  [2, 'Выключены', 'не показывать']];
 radios($('privacy'), PRIVACY.map(([v, name, note]) => [v, `${name}<small>${note}</small>`]), 'opt', v => set('privacy ' + v));
 
 const POWER = [[15, '15 с', 'Дольше всего держит заряд'], [30, '30 с', 'Оптимально'], [60, '1 мин', ''], [120, '2 мин', ''],
@@ -1781,18 +2005,18 @@ const powerNow = () => $('power').querySelector('button.on')?.dataset.v ?? 30;
 /* pip_feature 9 (PIP_F_WAKE), on by default: kept with the screen's settings, not in "Что Пип замечает" */
 $('f9').onchange = e => { powerNote(powerNow()); featsShow(); set('feat 9 ' + (e.target.checked ? 1 : 0)); };
 
-/* the first tile, across: other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
+/* the first row: other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
 $('feats').insertAdjacentHTML('beforeend',
-  `<div class="toggle soon" data-tip="Данная функция находится в разработке"><div><b>Других Пипов</b><small>узнаёт брелоки друзей рядом</small></div>
+  `<div class="toggle soon" data-tip="Данная функция находится в разработке">${ricon('soon')}<div><b>Других Пипов</b><small>узнаёт брелоки друзей рядом</small></div>
     <label class="switch"><input type="checkbox" disabled aria-label="Других Пипов (в разработке)"><span></span></label><span class="sashBox" aria-hidden="true"><i class="sash">soon</i></span></div>`);
-for (const [f, name, note] of FEATS) $('feats').insertAdjacentHTML('beforeend',
-  `<div class="toggle"><div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
+for (const [f, name, note, , where] of FEATS) $(where === 'hear' ? 'feats2' : 'feats').insertAdjacentHTML('beforeend',
+  `<div class="toggle">${ricon(f)}<div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 for (const [f, name, note] of BODY) $('noises').insertAdjacentHTML('beforeend',
   `<div class="toggle"><div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 $('noises').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
-/* the last tile, next to "Праздники": the owner's birthday (its own command, off after a flash; the date under the grid) */
-$('feats').insertAdjacentHTML('beforeend',
-  `<div class="toggle bdayTile"><div><b>Дни рождения</b><small id="bdayNote">праздник в твой день</small></div>
+/* the last row, under "Праздники": the owner's birthday (its own command, off after a flash; the date under the list) */
+$('feats2').insertAdjacentHTML('beforeend',
+  `<div class="toggle bdayTile">${ricon('bday')}<div><b>Дни рождения</b><small id="bdayNote">праздник в твой день</small></div>
     <label class="switch"><input type="checkbox" id="bdayOn" aria-label="Дни рождения"><span></span></label>
     </div>`);
 /* what each switch really is on the board; under energy saving the mic ones show off and cannot be touched */
@@ -1808,7 +2032,7 @@ function featsShow() {
     i.disabled = byEco || byCare || byWake;
     const t = i.closest('.toggle');
     t.classList.toggle('off', byEco || byCare || byWake);
-    if (f === 0) t.querySelector('small').textContent = byWake ? 'включено вместе с пробуждением' : FEATS[0][2];
+    if (f === 0) t.querySelector('small').textContent = byWake ? 'вместе с пробуждением' : FEATS[0][2];
     tip(t, byEco ? 'Нельзя изменить, потому что включено энергосбережение'
       : byCare ? 'Нельзя изменить, потому что установлен характер «Требовательный»'
       : byWake ? 'Нельзя изменить, потому что включено пробуждение от движения' : '');
@@ -1828,7 +2052,7 @@ $('calls').onchange = e => set('calls ' + (e.target.checked ? 1 : 0));
 $('btlock').onchange = e => set('btlock ' + (e.target.checked ? 1 : 0));
 $('abright').onchange = e => { abrightShow(e.target.checked); set('abright ' + (e.target.checked ? 1 : 0)); };
 const featSet = e => { const f = +e.target.id.slice(1); featOn[f] = e.target.checked; set(`feat ${f} ${e.target.checked ? 1 : 0}`); };
-$('feats').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
+$('feats').onchange = $('feats2').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
 /* how loud his voice and the menu's sounds are, 0 (off) .. 5: one command for both, as the Звуки app keeps them */
 const volShow = (id, v) => {
   const o = $(id + 'Out');
@@ -1943,11 +2167,28 @@ $('outdatedGo').onclick = goUpdate;
 $('updLater').onclick = () => $('updDlg').close();
 
 /* ---------- tabs ---------- */
+/* the glass pane under the selected tab slides to it (a row on a computer, a 2-column grid on a phone: its box is read
+   back either way); placed without a slide the first time and on a resize, so it never sweeps in from the corner */
+function tabInd(still) {
+  const bar = $('tabs'), ind = bar.querySelector('.ind'), on = bar.querySelector('button.on');
+  if (!ind || !on || !on.offsetWidth) return;
+  if (still) ind.style.transition = 'none';
+  ind.style.width = on.offsetWidth + 'px';
+  ind.style.height = on.offsetHeight + 'px';
+  ind.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+  bar.classList.add('has-ind');
+  if (still) { ind.offsetWidth; ind.style.transition = ''; }
+}
+tabInd(true);
+addEventListener('resize', () => tabInd(true));
+if (document.fonts) document.fonts.ready.then(() => tabInd(true));
 $('tabs').onclick = e => {
-  const t = e.target.dataset.tab;
+  const t = e.target.closest('[data-tab]')?.dataset.tab;
   if (!t) return;
   document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+  scrollTo({top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth'}); /* a section opens at its top */
   document.querySelectorAll('section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== t);
+  tabInd();
   if (t === 'dev') { drawBat(); if (!batLog || Date.now() - batAsked > 60000) batFetch(); } /* the log: fresh, at most once a minute */
 };
 $('openDebug').onclick = async () => { await panelOff(); await closePort(); if (bleDev) { const d = bleDev; bleDev = ble = null; cfg = null; try { d.gatt.disconnect(); } catch (e) {} } state('Отладка открыта в новой вкладке', false); window.open(served ? 'debug/' : 'debug/index.html', '_blank'); };
