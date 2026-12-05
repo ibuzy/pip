@@ -248,7 +248,7 @@ const REACT = { /* reaction names (ui/pip.c react) */
   fumes: 'закипает', burns: 'горит от злости', 'turns away': 'отвернулся: хмф!', spooked: 'привидение!', tumbleweed: 'перекати-поле',
   'run down': 'батарейка села', 'dreams of food': 'мечтает о печенье', 'knocked out': 'нокаут', wilts: 'тоска', sniffles: 'простудился',
   'unplugged: full': 'кабель вытащили: зарядился', 'unplugged: low': 'кабель вытащили: не допил', 'unplugged: empty': 'кабель вытащили: обесточен', queasy: 'тошнит от еды', 'new year tree': 'ёлочка (1 января)', wreath: 'рождественский венок (1 января)',
-  'poke: startled': 'тычок: встрепенулся', 'poke: stern': 'тычок: строго', 'poke: timid': 'тычок: робеет', 'mocks you': 'передразнивает', gotcha: 'попался!',
+  'poke: startled': 'тычок: встрепенулся', 'poke: stern': 'тычок: строго', 'poke: timid': 'тычок: робеет', 'poke: jelly': 'тычки: желе', 'poke: pinball': 'тычки: рикошет', 'poke: counts': 'тычки: считает', 'poke: puffs up': 'тычки: надулся', 'poke: hides': 'тычки: прячется', 'poke: pouts': 'тычки: дуется', 'mocks you': 'передразнивает', gotcha: 'попался!',
   'teases nya-nya': 'дразнится: бе-бе-бе', "can't catch me": 'не поймаешь!', "wasn't me": 'это не я!', smirks: 'ухмыляется', snooty: 'задаётся',
   'come on then': 'ну давай!', 'giggles in his paw': 'хихикает в кулачок', 'pulls faces': 'кривляется',
   valentine: 'валентинка (14 февраля)', cupid: 'стрела Купидона (14 февраля)', 'paints an egg': 'красит яйцо (Пасха)', 'chick hatches': 'цыплёнок (Пасха)',
@@ -547,7 +547,7 @@ $('legend2').innerHTML = 'Полоса — почему было такое на
 function drawHist() {
   const c = $('chart'), g = c.getContext('2d'), W = c.width, H = c.height;
   g.clearRect(0, 0, W, H);
-  if (!hist.length) return;
+  if (!hist.length) { $('strip').innerHTML = ''; $('hinfo').textContent = 'Лога нет: история эмоций выключена (панель, «Продвинутые настройки» → «История эмоций») или ещё ничего не записала'; return; }
   const t0 = hist[0].t, t1 = hist[hist.length - 1].t || t0 + 1, X = t => (t - t0) / Math.max(60, t1 - t0) * (W - 20) + 10;
   g.strokeStyle = '#25252c'; g.lineWidth = 1;
   for (let k = 0; k <= 4; k++) { const y = 10 + k * (H - 20) / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }

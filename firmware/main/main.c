@@ -172,6 +172,11 @@ void settings_bright(int pct) /* the Яркость app's copy first: the main l
     shell_brightness(v), bright = v, bright_recalc = true;
 }
 void settings_set_auto_bright(bool on) { auto_bright = on, bright_recalc = true; }
+/* The logs kept in flash (the battery's a row a minute, the moods' history a row a minute): off unless the panel's
+   advanced tab switches them on, so an owner's keychain writes nothing and wakes for nothing of theirs */
+static int logs_on;
+int settings_logs(void) { return logs_on; }
+void settings_set_logs(int bits) { logs_on = bits & 3; }
 
 
 /* The panel's clock (debug.c "time"): without it the real date comes only from the iPhone (ble.c CTS), and power off
@@ -207,6 +212,7 @@ void settings_save(void)
     nvs_set_u8(h, "chat", (uint8_t)pip_chat_level());
     nvs_set_u8(h, "mlock", shell_menu_locked());
     nvs_set_u8(h, "abright", auto_bright);
+    nvs_set_u8(h, "logs", (uint8_t)logs_on);
     nvs_set_i16(h, "tz", (int16_t)tz_min), tz_saved = tz_min;
     int bd, bm;
     pip_birthday_get(&bd, &bm);
@@ -240,6 +246,8 @@ static void settings_load(void)
         if (nvs_get_i16(h, "tz", &tz) == ESP_OK) tz_min = tz_saved = tz; /* the last zone the phone or the panel told */
         uint8_t ab, snd;
         if (nvs_get_u8(h, "abright", &ab) == ESP_OK) auto_bright = ab;
+        uint8_t lg;
+        if (nvs_get_u8(h, "logs", &lg) == ESP_OK) logs_on = lg & 3; /* none yet (after a flash): both off */
         if (nvs_get_u8(h, "sounds", &snd) == ESP_OK) voice_levels(snd & 15, snd >> 4), sound_saved = snd; /* none yet: him full, the interface at 60% */
         uint16_t bday;
         if (nvs_get_u16(h, "bday", &bday) == ESP_OK) pip_birthday(bday & 255, bday >> 8); /* none yet: off */
@@ -322,12 +330,26 @@ static TaskHandle_t lvgl_handle, sens_handle, audio_handle, panel_handle;
 #define PANEL_STREAM 1u
 #define PANEL_WAKE 2u
 static lv_indev_t *touch_indev;
+static uint32_t touch_ok, touch_bad; /* @P "tint" [2..3]: the touch's reads that worked and that failed */
 static bool touch_paused; /* dark: the touch is not polled, its INT line wakes us (touch_gate) */
 static volatile bool touch_irq, spk_warm; /* a touch woke us; a sound is likely soon: open the speaker */
 static volatile int64_t boost_until;                /* lit off his face: full clock until then */
 static volatile uint32_t wk_touch, wk_press; /* touch interrupts, touch readings with a finger down: for perf and the log */
 #define DARK_POLL_MS 500  /* dark: LVGL's task, a wake each */
-#define DARK_SENS_MS 40   /* dark: the sensors' task (the accelerometer, the top key, the battery) */
+#define DARK_SENS_MS 60   /* dark: the sensors' task (the accelerometer, the top key, the battery): ~17 a second (was 25) */
+#define DOWN_SENS_MS 80   /* asleep face down: 12.5 a second - steps in a pocket and turning him over are still seen */
+/* Asleep face down for DEEP_AFTER_S (a glance under him is not it) the keychain sleeps deeper: Bluetooth off the air (the
+   iPhone links again by itself when he is turned over; what came meanwhile it hands over as old notifications: into the
+   list, no banner), the touch controller in its deep sleep (nothing can touch the glass face down; a reset wakes it), LVGL
+   every DEEP_POLL_MS, the accelerometer every DEEP_SENS_MS while he lies still and DOWN_SENS_MS for DEEP_MOVE_S after a
+   movement (steps in a pocket) */
+#define DEEP_AFTER_S 60
+#define DEEP_POLL_MS 2000
+#define DEEP_SENS_MS 200
+#define DEEP_MOVE_S 5
+static volatile bool face_down_asleep, deep, deep_force;
+void board_deep(bool on) { deep_force = on; } /* debug "deep 1": as if asleep face down a minute (tried on the cable) */ /* pip_sleeping_face_down, as the last round saw it; deep: that, for DEEP_AFTER_S */
+static int ble_pace_at = -1;
 #define BOOST_MS 400      /* after a refresh or a touch off his face, the full clock stays this long */
 #define SPK_IDLE_MS 4000  /* lit and silent this long (and the mic shut): the speaker's codec and amplifier go off */
 static void boot_isr(void *arg);
@@ -380,8 +402,8 @@ int board_perf(char *out, int cap)
                      wk[0], wk[1], wk[2], wk[3], wk[4], wk[5], pn, pn ? psum / pn : 0, pmax, A(pf_face), A(pf_band0));
     if (n < cap) n += snprintf(out + n, cap - n, "\"b1\":[%d,%.1f,%.1f],\"refr\":[%d,%.1f,%.1f],\"render\":[%d,%.1f,%.1f],\"stream\":[%d,%.1f,%.1f],",
                                A(pf_band1), A(pf_refr), A(pf_render), A(pf_stream));
-    if (n < cap) n += snprintf(out + n, cap - n, "\"te\":[%d,%.1f,%.1f],\"rows\":[%d,%.0f,%.0f],\"tint\":[%d,%d],\"scr\":\"%s\",\"mhz\":%d,\"t\":%lld,\"heap\":%d,\"dstack\":%d}",
-                               A(pf_te), A(pf_rows), gpio_get_level(BSP_LCD_TOUCH_INT), touch_paused, shell_where(), (int)(esp_clk_cpu_freq() / 1000000),
+    if (n < cap) n += snprintf(out + n, cap - n, "\"te\":[%d,%.1f,%.1f],\"rows\":[%d,%.0f,%.0f],\"tint\":[%d,%d,%u,%u],\"scr\":\"%s\",\"mhz\":%d,\"t\":%lld,\"heap\":%d,\"dstack\":%d}",
+                               A(pf_te), A(pf_rows), gpio_get_level(BSP_LCD_TOUCH_INT), touch_paused, (unsigned)touch_ok, (unsigned)touch_bad, shell_where(), (int)(esp_clk_cpu_freq() / 1000000),
                                (long long)(esp_timer_get_time() / 1000000), (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                                (int)uxTaskGetStackHighWaterMark(NULL)); /* the least stack this (debug) task has had left, bytes */
     if (n >= cap) n = cap - 1;
@@ -602,7 +624,7 @@ static void batlog_load(void)
 
 static void batlog_put(int lit_pct)
 {
-    if (!batlog || bat.pct < 0) return;
+    if (!batlog || bat.pct < 0 || !(logs_on & 1)) return;
     time_t now = time(NULL);
     uint32_t seq = batlog_seq++;
     batrow_t r = {now > 1735689600 ? (uint32_t)now : 0, (uint32_t)(esp_timer_get_time() / 1000000), (uint16_t)bat.mv, (uint8_t)bat.pct,
@@ -730,7 +752,8 @@ static void sensors_task(void *arg)
     gpio_config(&io);
     sens_handle = xTaskGetCurrentTaskHandle();
     gpio_isr_handler_add(BOOT_GPIO, boot_isr, NULL), gpio_intr_disable(BOOT_GPIO);
-    bool dark_imu = false;
+    bool dark_imu = false, now_moving = true;
+    int64_t moved_at = 0, down_at = 0;
     float lit_s = 0, all_s = 0; /* the battery log's "lit" share, by time (the loop's pace changes with the screen) */
     int64_t last = esp_timer_get_time(), last_log = last, last_save = last;
     int boot_prev = 1;
@@ -741,7 +764,7 @@ static void sensors_task(void *arg)
         if (imu && dark != dark_imu) dark_imu = dark, qmi_dark(dark), settle = 3; /* the gyro off and back: a few readings dropped */
         if (dark) wake_arm(BOOT_GPIO, gpio_get_level(BOOT_GPIO)); /* the key's next change wakes us (pressed: low) */
         else wake_off(BOOT_GPIO);
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(dark ? DARK_SENS_MS : 20)); /* dark: 25 times a second, or the key */
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(!dark ? 20 : deep ? (now_moving ? DOWN_SENS_MS : DEEP_SENS_MS) : face_down_asleep ? DOWN_SENS_MS : DARK_SENS_MS)); /* or the key */
         wk_sens++;
         int64_t now = esp_timer_get_time();
         float dt = (now - last) / 1e6f, a[3] = {0}, g[3] = {0};
@@ -750,6 +773,8 @@ static void sensors_task(void *arg)
         static int skip;
         if (settle) skip = settle;
         bool have_a = imu && !skip && qmi_read(a, g);
+        if (have_a && fabsf(sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) - 1) > 0.08f) moved_at = now; /* not lying still */
+        now_moving = now - moved_at < DEEP_MOVE_S * 1000000LL;
         if (skip > 0) skip--; /* just switched: nothing of the start-up */
         bool pwr = power && pmu_pwr_pressed();
 
@@ -815,8 +840,15 @@ static void sensors_task(void *arg)
         pip_info_t in;
         pip_get_info(&in);
         panel_want = pip_display_level();
-        bool quiet = pip_eco_on() && !panel_want; /* saving energy: Bluetooth sleeps with the screen */
+        bool quiet = (pip_eco_on() && !panel_want) || deep; /* saving energy: Bluetooth sleeps with the screen; asleep face down too */
+        face_down_asleep = pip_sleeping_face_down();
+        if (!face_down_asleep || panel_want) down_at = now;
+        deep = (deep_force && !panel_want) || (now - down_at > DEEP_AFTER_S * 1000000LL && now >= panel_until); /* not while the panel is linked */
+        int pace = panel_want ? 0 : face_down_asleep ? 2 : 1; /* the radio's pace: lit, dark, asleep face down */
         ui_unlock();
+        if (pace != ble_pace_at) ble_pace_at = pace, ble_pace(pace);
+        static bool deep_was;
+        if (deep != deep_was && !(deep_was = deep) && lvgl_handle) xTaskNotifyGive(lvgl_handle); /* deep over: the touch woken now, not at LVGL's next 2 s */
         boot_prev = boot;
         if (quiet != ble_off) ble_off = quiet, ble_quiet(quiet);
         if (lit_held != (panel_want > 0)) {
@@ -1087,10 +1119,56 @@ static void touch_gate(bool dark)
     }
 }
 
+/* The CST9217's deep sleep (0xD105, as Hynitron's driver sends it): no scanning, no INT; only a reset brings it back.
+   Asleep its INT is not a wake-up (a pocket's cloth would wake us for nothing); woken, its reads fail while it boots,
+   so touch_read skips the reads for TOUCH_BOOT_MS (polled at once, the failures ran into bus resets; blocking LVGL's
+   task for it held the screen's light-up back) */
+#define TOUCH_BOOT_MS 400
+#define TOUCH_SETTLE_MS 2000
+static bool touch_asleep;
+static int64_t touch_boot_until, touch_reset_at;
+static void touch_sleep(bool on)
+{
+    touch_asleep = on;
+    if (on) {
+        wake_off(BSP_LCD_TOUCH_INT);
+        ui_lock();
+        lv_timer_t *rt = touch_indev ? lv_indev_get_read_timer(touch_indev) : NULL;
+        if (rt) lv_timer_pause(rt), touch_paused = true;
+        esp_lcd_panel_io_tx_param(lcd_touch->io, 0xD1, (uint8_t[]){0x05}, 1);
+        ui_unlock();
+        ESP_LOGI(TAG, "deep: touch asleep, Bluetooth off the air");
+        return;
+    }
+    gpio_set_level(BSP_LCD_TOUCH_RST, 0), vTaskDelay(pdMS_TO_TICKS(10));
+    gpio_set_level(BSP_LCD_TOUCH_RST, 1);
+    touch_reset_at = esp_timer_get_time(), touch_boot_until = touch_reset_at + TOUCH_BOOT_MS * 1000LL;
+    touch_irq = true; /* touch_gate: polling again, as after a touch */
+    ESP_LOGI(TAG, "deep over: touch reset");
+}
+
 static void brightness(int percent) /* the CO5300's 0x51, as the BSP sends it */
 {
     uint8_t v = (uint8_t)(percent * 255 / 100);
     esp_lcd_panel_io_tx_param(lcd_io, 0x02 << 24 | 0x51 << 8, &v, 1);
+}
+
+/* Dark, the panel's controller sleeps (SLPIN: its oscillator and charge pumps stop; display-off alone left them running
+   all night); its frame memory is kept, so waking is SLPOUT and a short settle. Not the driver's disp_sleep: with a reset
+   pin it goes to deep standby, which loses the memory and needs a reset and the whole init (over a second). The
+   controller wants 120 ms after SLPIN before SLPOUT, and some time after SLPOUT before the picture is right */
+#define PANEL_SLEEP_MS 120
+#define PANEL_WAKE_MS 60
+static void panel_sleep(bool on)
+{
+    static bool asleep;
+    static int64_t at;
+    if (on == asleep) return;
+    int64_t since = (esp_timer_get_time() - at) / 1000;
+    if (!on && since < PANEL_SLEEP_MS) vTaskDelay(pdMS_TO_TICKS(PANEL_SLEEP_MS - since));
+    esp_lcd_panel_io_tx_param(lcd_io, 0x02 << 24 | (on ? 0x10 : 0x11) << 8, NULL, 0);
+    asleep = on, at = esp_timer_get_time();
+    if (!on) vTaskDelay(pdMS_TO_TICKS(PANEL_WAKE_MS));
 }
 
 /* both edges of TE: high is the vertical blanking, so the falling edge is the scan starting at row 0. Their times give
@@ -1265,9 +1343,9 @@ static void panel_task(void *arg)
             bright_changed = false;
             int was = panel_lit;
             panel_lit = panel_want;
-            if (!panel_lit) brightness(0), esp_lcd_panel_disp_on_off(lcd_panel, false);
+            if (!panel_lit) brightness(0), esp_lcd_panel_disp_on_off(lcd_panel, false), panel_sleep(true);
             else {
-                if (!was) esp_lcd_panel_disp_on_off(lcd_panel, true);
+                if (!was) panel_sleep(false), esp_lcd_panel_disp_on_off(lcd_panel, true);
                 brightness(bright_shown * panel_lit / 100);
             }
             ESP_LOGI(TAG, "screen %s, %d%%", !panel_lit ? "off" : panel_lit < 100 ? "dimmed" : "on", bright_shown * panel_lit / 100);
@@ -1382,6 +1460,7 @@ static void touch_read(lv_indev_t *indev, lv_indev_data_t *data)
 {
     esp_lcd_touch_point_data_t p;
     uint8_t n = 0;
+    if (touch_asleep || esp_timer_get_time() < touch_boot_until) { data->state = LV_INDEV_STATE_RELEASED; return; } /* in its deep sleep, or just woken: still booting */
     if (esp_lcd_touch_read_data(lcd_touch) != ESP_OK) { /* timed out or NACKed: no finger this round */
         /* the third failure in a row: the bus stuck - clock it free (nine pulses, a stop), once a run of failures (a read
            that works ends the run). Runs of failures are ordinary (at boot ~100 in a row: the CST9217 not answering yet).
@@ -1389,7 +1468,9 @@ static void touch_read(lv_indev_t *indev, lv_indev_data_t *data)
            kept the reads failing, ~15 a second for good, on a bus the IMU, the PMU and the codecs share: at boot the ES7210
            failed to open, the BSP asserted and the board rebooted again and again (Nov 2026, bench logs). The freeze
            ("nothing but the top key") is TOUCH_I2C_MS's to prevent: no read waits longer than that */
-        if (++touch_errs == 3) {
+        touch_bad++;
+        bool booting = esp_timer_get_time() < touch_boot_until + TOUCH_SETTLE_MS * 1000LL; /* just woken: it misses a read now and then for a second or so - not a stuck bus */
+        if (!booting && ++touch_errs == 3) {
             if (codec_mx && xSemaphoreTake(codec_mx, 0) != pdTRUE) touch_errs = 2; /* a codec being set up: at the next failure */
             else {
                 i2c_master_bus_reset(bsp_i2c_get_handle());
@@ -1401,7 +1482,11 @@ static void touch_read(lv_indev_t *indev, lv_indev_data_t *data)
         data->state = LV_INDEV_STATE_RELEASED;
         return;
     }
-    touch_errs = 0;
+    touch_errs = 0, touch_ok++;
+    if (touch_reset_at) {
+        ESP_LOGI(TAG, "touch answering %d ms after its reset", (int)((esp_timer_get_time() - touch_reset_at) / 1000));
+        touch_reset_at = 0;
+    }
     esp_lcd_touch_point_data_t pts[TOUCH_PTS];
     esp_lcd_touch_get_data(lcd_touch, pts, &n, TOUCH_PTS); /* mirrored as the config says, every point */
     int16_t xs[TOUCH_PTS], ys[TOUCH_PTS];
@@ -1422,6 +1507,7 @@ static void lvgl_task(void *arg)
     for (;;) {
         wk_lvgl++;
         bool dark = !panel_lit && !panel_want;
+        if (deep != touch_asleep) touch_sleep(deep);
         ui_lock();
         touch_gate(dark);
         if (kicked) pip_frame_ready(); /* the face's next frame is done: swap it in now, not at the tick's next 4 ms */
@@ -1432,7 +1518,7 @@ static void lvgl_task(void *arg)
         for (int i = 0; i < 20 && ui_waiting; i++) vTaskDelay(1); /* someone is waiting for the lock: let them have it */
         /* Pip's tick asks every 4 ms (a finished frame wakes us anyway); off his face nothing needs us oftener than every
            8 ms (LVGL's refresh and the touch are 16 ms); dark, nothing is drawn: twice a second, or a touch, or the light */
-        uint32_t floor = face ? 1 : 8, cap = dark ? DARK_POLL_MS : 10;
+        uint32_t floor = face ? 1 : 8, cap = dark ? deep ? DEEP_POLL_MS : DARK_POLL_MS : 10;
         if (dark) wait = cap;
         kicked = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(wait < floor ? floor : wait > cap ? cap : wait)) > 0;
     }

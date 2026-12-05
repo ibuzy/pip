@@ -308,6 +308,50 @@ enum {
     VOICE_READING,    /* school: "m-m-m-m" along the lines and "a-ha!" */
     VOICE_PARTY,      /* pipday: "pa-ra-pa-PAM!" and "yay" */
     VOICE_BLOWOUT,    /* pipday: hums "Happy Birthday", blows the candles out, "yay!" */
+    /* pokes (Dec 2026): a short sound for each poke of a series, and two of their own for each poke scene */
+    VOICE_OOF,        /* a poke: "oof!" pushed out of him, low and short */
+    VOICE_AIAI,       /* a poke: "ai-ai!" two quick falling cries */
+    VOICE_HMF,        /* a poke: "hmf!" through a shut mouth, cross */
+    VOICE_TIK,        /* a poke counted: one round "tik" (voice_tone sets which step) */
+    VOICE_JIGGLY,     /* jelly: "bl-bl-blub" wobbling down, then a giggle */
+    VOICE_WOBBLY,     /* jelly: "wee-oo-wee-oo" a spring's warble dying away */
+    VOICE_RICOCHET,   /* pinball: "pin-pon-pin-pin" bounces, each quicker */
+    VOICE_DINGDING,   /* pinball: two bells and a "whee!" */
+    VOICE_COUNTUP,    /* counting: "m-hm... one, two, three?" */
+    VOICE_TSKTSK,     /* counting: "ts-ts-ts" and a low "hm" */
+    VOICE_PUFFUP,     /* puffed: "mmmMMM!" a strained hum through a shut mouth, rising */
+    VOICE_AIROUT,       /* puffed: the air let out, "pfff-uuu", and a little "hm" */
+    VOICE_NONONO,     /* cover-up: a whiny "nu-nu-nuuu" */
+    VOICE_PEEKOUT,    /* cover-up: a small timid "m?.. all over?" */
+    /* the bottom key and the rhythm game (Dec 2026) */
+    VOICE_DINGDONG,   /* doorbell: "ding-dong" (a press: voice_tone shifts it) */
+    VOICE_WHOSTHERE,  /* doorbell: "who-o's there?" rising */
+    VOICE_TRALALA,    /* piano: "tra-la-la-laa" sung up and down */
+    VOICE_PLINK,      /* piano: one sung "la" (a press: voice_tone sets the note) */
+    VOICE_LALALOUD,   /* not listening: "LA-LA-LA-LA" loud and flat, drowning you out */
+    VOICE_NANANA,     /* not listening: "na-na-na-naa" in a sing-song */
+    VOICE_BOPPING,    /* headphones: "mm-m-mm" humming along */
+    VOICE_YEAHBEAT,   /* headphones: "ye-eah!" with a glad wobble */
+    VOICE_BOOMTS,     /* beatbox: "boom - ka - boom-boom - ka" in his voice */
+    VOICE_BOOM,       /* beatbox: one low round "boom" (a beat) */
+    VOICE_KA,         /* beatbox: one short "ka" (an off beat) */
+    VOICE_DRUMFILL,   /* drummer: a quick fill "ta-ra-ta-ta-TAM" */
+    VOICE_ROCKON,     /* drummer: "ye-e-e-ah!" a rock singer's rise and shake */
+    VOICE_XYLORUN,    /* xylophone: a run up the bars and down */
+    VOICE_XYLOHUM,    /* xylophone: he hums the tune he plays, "do-mi-sol-do" */
+    VOICE_CHOMP,     /* apple: "am!" a quick bite */
+    VOICE_CRUNCH,    /* apple: a crisp crunch, tonal clicks */
+    VOICE_JUICY,     /* watermelon: "mmm-ah!" juicy */
+    VOICE_SPIT,      /* watermelon: "ptyu!" a seed spat out */
+    VOICE_SLURP,     /* noodles: a rising slurp and a pop */
+    VOICE_NOODLEHUM, /* noodles: contented "mm-mm-mmm" */
+    VOICE_DONUTNOM,  /* donut: "nom-nom-nom" */
+    VOICE_SUGAR,     /* donut: a sugar-rush squeal */
+    VOICE_GULPAP,    /* strawberry: "ap!" and a mouthful "mm-mm" */
+    VOICE_BERRYMM,   /* strawberry: "mmm-a!" sweet */
+    VOICE_PLOPWEE,   /* a palm lifted: "plop!" like a cork, and a glad "wee-ee" */
+    VOICE_PEEKABOO,  /* a palm lifted: "pee-ka-BOO!" */
+    VOICE_BLBLB,     /* a palm lifted: shaking it off, lips flapping "blblblb", then "ha!" */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

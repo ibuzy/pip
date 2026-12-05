@@ -220,6 +220,11 @@ HOW = {
     "salute": ("Салют", "23 февраля: при первом включении за день, иногда днём. Пройти норму шагов в этот день — часто салют."),
     "school": ("День знаний", "1 сентября: утром при первом включении, и иногда в течение дня."),
     "pipday": ("День рождения Пипа", "Каждый год в день его первого включения: когда первый раз за день видит тебя. Подуй в микрофон — задуете свечи вместе."),
+    "jelly": ("Желе", "Быстро тыкать его несколько раз подряд — после первых одного-двух тычков, чаще когда весело. Каждый тычок заново раскачивает его, как желе."),
+    "pinball": ("Рикошет", "Быстро тыкать несколько раз подряд — после первых тычков, чаще когда весело. Тычок отбрасывает глаза от пальца, они отскакивают от края экрана."),
+    "counting": ("Считает тычки", "Быстро тыкать несколько раз подряд — после первых тычков или позже, когда уже надоедает. Над ним точка за каждый тычок: белые, жёлтые, красные."),
+    "puffed": ("Надулся", "Тыкать долго, когда уже надоело (перед «надоел»). С каждым тычком раздувается и краснеет, потом выпускает воздух «пфф» и косится."),
+    "coverup": ("Прячется", "Тыкать долго, когда уже надоело, особенно при низком доверии. Зажмуривается и отворачивается, вздрагивает от каждого тычка, выглядывает одним глазом."),
 }
 
 
@@ -253,11 +258,12 @@ WHEN = {"starstruck": 1.0, "singing": 2.2, "kiss": 1.2, "flirty": 1.15, "peeking
         "xd": 1.05, "rofl": 0.75, "bouncy": 0.55, "blooming": 2.95, "hearteyes": 1.15, "fireworks": 2.5, "medal": 1.25, "disco": 1.25, "popeyed": 1.2, "lightbulb": 3.1,
         "paws": 2.2, "hello": 1.0, "king": 0.35, "angel": 2.75, "imp": 1.5, "juggler": 0.85, "balloon": 1.6, "icecream": 1.0, "umbrella": 1.15, "strongman": 2.75,
         "magician": 3.5, "sunrise": 3.25, "sheep": 1.75, "ninja": 0.75, "sprout": 4.05, "raincloud": 1.35, "sobbing": 2.65, "heartbroken": 2.15, "fuming": 2.75, "burning": 1.35,
-        "sulking": 2.75, "spooked": 3.25, "tumbleweed": 1.75, "lowbatt": 0.25, "hungry": 2.35, "knockout": 1.25, "wilted": 1.85, "sniffles": 1.4,
+        "sulking": 2.4, "spooked": 3.25, "tumbleweed": 1.75, "lowbatt": 0.25, "hungry": 2.35, "knockout": 1.25, "wilted": 1.85, "sniffles": 1.4,
         "charged": 1.55, "cutoff": 1.25, "empty": 3.05, "queasy": 1.4, "newtree": 2.0, "wreath": 2.6,
         "nyanya": 0.3, "catchme": 0.9, "innocent": 1.2, "smirk": 1.1, "mocking": 0.5, "gotcha": 1.8, "snooty": 1.0, "taunting": 1.7, "sneaky": 1.5, "makefaces": 0.8,
         "valentine": 2.0, "cupid": 2.2, "easteregg": 3.6, "chick": 2.6, "prank": 1.5, "cosmonaut": 3.0, "pumpkin": 3.0, "pancakes": 3.2,
-        "bouquet": 2.9, "salute": 1.0, "school": 4.7, "pipday": 1.0}
+        "bouquet": 2.9, "salute": 1.0, "school": 4.7, "pipday": 1.0,
+        "jelly": 0.35, "pinball": 0.45, "counting": 3.9, "puffed": 1.2, "coverup": 1.7}
 
 
 def shot(i, name):
@@ -283,7 +289,8 @@ LOOP = {"starstruck": 3.36, "singing": 4.48, "kiss": 2.8, "flirty": 2.0, "rainbo
         "charged": 4.0, "cutoff": 4.4, "empty": 4.6, "queasy": 4.2, "newtree": 4.8, "wreath": 5.0,
         "nyanya": 2.0, "catchme": 3.2, "innocent": 3.6, "smirk": 2.8, "mocking": 2.6, "gotcha": 3.4, "snooty": 3.4, "taunting": 2.4, "sneaky": 3.0, "makefaces": 3.0,
         "valentine": 5.0, "cupid": 4.6, "easteregg": 5.6, "chick": 5.2, "prank": 4.4, "cosmonaut": 6.0, "pumpkin": 5.2, "pancakes": 6.0,
-        "bouquet": 5.6, "salute": 5.0, "school": 6.0, "pipday": 7.0}
+        "bouquet": 5.6, "salute": 5.0, "school": 6.0, "pipday": 7.0,
+        "jelly": 2.4, "pinball": 4.4, "counting": 5.6, "puffed": 3.15, "coverup": 4.8}
 FPS, SIDE = 25, 240
 
 

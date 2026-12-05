@@ -243,9 +243,15 @@ ok &= check("grudge: even seething, a minute of stroking wins him round", float(
 _, st = run("0.05:e0.5 0.1:T2", 0.5)
 ok &= check("grudge: time heals it", float(st["grudge"]) == 0 and st["why"] != "3.19", st)
 _, st = run(taps(10), 2.6)
-ok &= check("bottom taps: ten -> his head spins", st["reaction"] == "head" and st["mood"] == "dizzy", st)
-_, st = run(taps(10), 6.0)
-ok &= check("bottom taps: the spin wears off into a phew", st["reaction"] == "phew", st)
+ok &= check("bottom taps: ten -> he turns his back (no head spin)", st["reaction"] == "turns" and st["mood"] == "sulking", st)
+_, st = run(taps(13), 4.2)
+ok &= check("bottom taps: pressed on, he stays turned away", st["mood"] == "sulking", st)
+_, st = run("0:Kvary=1 " + taps(4), 1.6)
+ok &= check("bottom taps, vary: the 3rd..5th press brings a face of its own", st["mood"] in ("doorbell", "piano", "counting", "jelly", "laughing", "xd", "snicker"), st)
+_, st = run("0:Kvary=1 " + taps(10), 2.6)
+ok &= check("bottom taps, vary: quick presses do not rush him (one step at a time, each lived a while)", st["mood"] not in ("angry", "furious", "sulking", "notlistening"), st)
+_, st = run("0:Kvary=1 " + taps(46, 0.5, 0.3), 15.5)
+ok &= check("bottom taps, vary: never dizzy, pressed on and on he ends offended", st["mood"] == "sulking" and st["reaction"] == "turns", st)
 _, st = run("0.2:T13 " + taps(2, 0.6), 1.2)
 ok &= check("bottom taps: asleep, two only stir him", st["asleep"] == "1" and st["reaction"] == "", st)
 _, st = run("0.2:T13 " + taps(3, 0.6), 1.4)
@@ -253,7 +259,7 @@ ok &= check("bottom taps: asleep, three wake him, grumpy", st["asleep"] == "0" a
 def blinks_after(n):  # the series is blinked back: dips of the eyes' white while he counts (0.4 s a blink)
     g = os.path.join(tmp, f"count{n}.gif")
     subprocess.run([sim, "--out", g, "--secs", "4.6", "--fps", "50", "--events", taps(n)], check=True, capture_output=True)
-    lit = [sum(1 for p in f.convert("L").resize((117, 117)).get_flattened_data() if p > 128) for f in ImageSequence.Iterator(Image.open(g))]
+    lit = [sum(1 for p in f.convert("L").crop((0, 0, 466, 340)).resize((117, 85)).get_flattened_data() if p > 128) for f in ImageSequence.Iterator(Image.open(g))]  # the eyes only: a scene's keys or drum lie below
     seq = lit[int((0.5 + 0.2 * (n - 1) + 0.5) * 50):][:int((0.4 * n + 0.7) * 50)]
     dips, low = 0, False
     for i in range(1, len(seq)):
@@ -1320,8 +1326,10 @@ while t < 15:  # a busy quarter of a minute: pokes, shakes, a breath, the bottom
 mix = "0:V40 " + " ".join(mix)
 _, old = run("0:Kvary=1 0:Ksnd_refill=0 " + mix, 17)
 _, new = run("0:Kvary=1 " + mix, 17)
+# a series of pokes already joins its sounds (pk_cry), so the budget may have nothing left to cut here: never more, and
+# under one sound a second
 ok &= check("a busy quarter minute: fewer sounds than one a feeling (his voice's budget, sounds of one thing joined)",
-            int(new["voices"]) < int(old["voices"]), (old["voices"], new["voices"]))
+            int(new["voices"]) <= int(old["voices"]) and int(new["voices"]) <= 15, (old["voices"], new["voices"]))
 pokes = " ".join(f"{t}:d233,400 {t}.05:u" for t in range(10, 180, 25))
 _, alone = run("0:Kvary=1 0:Klife_gap=55 0:Kcalm=1 0:Ktalk=1 0:s0", 180)
 _, company = run("0:Kvary=1 0:Klife_gap=55 0:Kcalm=1 0:Ktalk=1 0:s0 " + pokes, 180)

@@ -737,12 +737,18 @@ void ble_debug_send(const char *s, int n) /* notifications as big as the link al
    for 30..60 ms with 4 events we may skip when we have nothing to say (a notification or a press still goes at the next
    one: ~300 ms at most), a 5 s timeout - inside Apple's rules (max x (latency + 1) <= 2 s, x 3 < the timeout, min >= 15 ms,
    min + 15 <= max). The panel riding the phone's link (Chrome on Android) gets the quick pace back while it is there. */
+/* Dark (ble_pace) it gets easier still: 60..90 ms, 6 skipped (~0.6 s at most), and asleep face down - when a notification
+   or a call is neither heard nor shown - 120..150 ms, 12 skipped (just under Apple's 2 s), a 6 s timeout (Apple's most) */
+static int pace = 0; /* 0 lit, 1 dark, 2 asleep face down */
 static void link_pace(uint16_t conn, bool easy)
 {
-    struct ble_gap_upd_params p = {.itvl_min = 24, .itvl_max = easy ? 48 : 36, .latency = easy ? 4 : 0,
-                                   .supervision_timeout = 500, .min_ce_len = 0, .max_ce_len = 0};
+    static const struct ble_gap_upd_params easy_p[3] = {
+        {.itvl_min = 24, .itvl_max = 48, .latency = 4, .supervision_timeout = 500},
+        {.itvl_min = 48, .itvl_max = 72, .latency = 6, .supervision_timeout = 500},
+        {.itvl_min = 96, .itvl_max = 120, .latency = 12, .supervision_timeout = 600}};
+    struct ble_gap_upd_params p = easy ? easy_p[pace] : (struct ble_gap_upd_params){.itvl_min = 24, .itvl_max = 36, .supervision_timeout = 500};
     int rc = ble_gap_update_params(conn, &p);
-    ESP_LOGI(TAG, "link pace %s: %d", easy ? "easy" : "quick", rc);
+    ESP_LOGI(TAG, "link pace %s: %d", easy ? pace == 2 ? "face down" : pace ? "dark" : "easy" : "quick", rc);
 }
 
 /* ---------- GAP ---------- */
@@ -937,6 +943,14 @@ void ble_quiet(bool q)
     ESP_LOGI(TAG, "asleep: Bluetooth off the air");
 }
 
+void ble_pace(int level)
+{
+    if (!up || level == pace) return;
+    pace = level;
+    if (ble_gap_adv_active()) ble_gap_adv_stop(), advertise(); /* again at the new interval */
+    if (b.connected && b.ready && b.conn != BLE_HS_CONN_HANDLE_NONE && dbg_conn != b.conn && !locating) link_pace(b.conn, true);
+}
+
 static void advertise(void)
 {
     if (quiet || forgetting) return; /* a link that just went down would call us back on air */
@@ -951,7 +965,12 @@ static void advertise(void)
     ble_gap_adv_set_data(closed ? hidden : adv, closed ? sizeof hidden : sizeof adv);
     ble_gap_adv_rsp_set_data(rsp, closed ? 0 : sizeof rsp);
     if (ble_gap_adv_active()) return;
-    struct ble_gap_adv_params p = {.conn_mode = BLE_GAP_CONN_MODE_UND, .disc_mode = closed ? BLE_GAP_DISC_MODE_NON : BLE_GAP_DISC_MODE_GEN};
+    /* how often we say "here": NimBLE's default for a connectable one is 30..60 ms - all night long, a phone linked or not
+       (it is for the panel then), the radio up ~20 times a second. Lit 152.5 ms (Apple's first step: a phone finds us at
+       once), dark ~1 s, asleep face down 2 s: a bonded phone or the panel takes a moment longer to link */
+    static const uint16_t itvl[3] = {244, 1636, 3200}; /* 0.625 ms units */
+    struct ble_gap_adv_params p = {.conn_mode = BLE_GAP_CONN_MODE_UND, .disc_mode = closed ? BLE_GAP_DISC_MODE_NON : BLE_GAP_DISC_MODE_GEN,
+                                   .itvl_min = itvl[pace], .itvl_max = itvl[pace] + (pace ? 160 : 32)};
     int rc = ble_gap_adv_start(b.own_addr, NULL, BLE_HS_FOREVER, &p, gap_event, NULL);
     if (rc) ESP_LOGW(TAG, "advertising failed: %d", rc);
 }

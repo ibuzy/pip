@@ -171,5 +171,27 @@ enum {
     PIP_SALUTE,     /* 23 February: a forage cap, a salute, marching on the spot to the drum, fireworks of a salute */
     PIP_SCHOOL,     /* 1 September: round glasses, the school bell, reads a book line by line - "a-ha!" - a bulb lights */
     PIP_PIPDAY,     /* his own birthday: balloons in the shape of his age, a cake; he blows the candles out (blow with him!) */
+    /* pokes (Dec 2026): faces for a series of pokes, each answering every poke of it (pip.c poke_series; show_face, springs and
+       ready sprites) */
+    PIP_JELLY,      /* like jelly: every poke sets his eyes wobbling, squashing and stretching; drops fly off, he giggles */
+    PIP_PINBALL,    /* a pinball: a poke knocks his eyes off across the glass, they bounce off its rim - ding! - stars - and settle */
+    PIP_COUNTING,   /* counting your pokes: one brow up, a dot over him for each, his look to the finger and back at you */
+    PIP_PUFFED,     /* puffed up: each poke blows him bigger and redder, trembling - then "pfff", the air out of him, and a glare */
+    PIP_COVERUP,    /* hides: eyes screwed shut, sunk and turned away, flinching at each poke; peeks out with one eye - over? */
+    /* the bottom key pressed again and again (Dec 2026; pip_tap) */
+    PIP_DOORBELL,   /* "who's there?": each press rings a bell below him, ding-dong; his eyes dart down to it, then all round */
+    PIP_PIANO,      /* each press plays the next note of a tune on keys below him; he sings it, eyes shut, swaying to it */
+    PIP_NOTLISTENING, /* "not listening!": hands (cups) over his ears, eyes shut, "la-la-la" loud, wagging his head */
+    /* the rhythm game (Dec 2026): a face for each of its parts, one of several each game */
+    PIP_HEADPHONES, /* grooving to your beat in headphones: eyes half shut, a dip on every beat, notes from the cups */
+    PIP_BEATBOX,    /* beatboxing: "boom" a squash of both eyes, "ka" a wink, sound waves off both sides */
+    PIP_DRUMMER,    /* a drum below him, two sticks: each beat a stick comes down, the skin flashes; his eyes on it */
+    PIP_XYLOPHONE,  /* four coloured bars below him: each beat his eyes hop to one, it lights and sounds its note */
+    /* food (Dec 2026): what he is fed falls in, and each is eaten its own way (feed_bite) */
+    PIP_APPLE,      /* an apple: three crunching bites to the core, chewing between, the core tossed away */
+    PIP_WATERMELON, /* a watermelon slice eaten left to right like a typewriter ("ding!"), then the seeds spat out */
+    PIP_NOODLES,    /* a bowl of noodles: two noodles slurped up wriggling, a spot of sauce left on his cheek, steam */
+    PIP_DONUT,      /* a glazed doughnut: sniffed, bitten round with sprinkles flying, then a sugar rush */
+    PIP_STRAWBERRY, /* a strawberry tossed up and swallowed whole: cheeks full, chewing, then hearts; the green top falls */
     PIP_MOOD_COUNT
 };

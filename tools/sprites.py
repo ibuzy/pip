@@ -608,6 +608,139 @@ def digit(n, w=60, h=86):
     return f
 
 
+# the bottom key and the rhythm game (Dec 2026)
+def drum(x, y):  # a snare drum: the top an ellipse (the skin, lighter), the shell below with its rims and zigzag cords, a shade darker
+    X = abs(x)
+    if X > 1.25: return 0
+    top = ell(x, y, 0, -0.45, 1.22, 0.32)
+    if top < 1: return 1 if top < 0.82 else 0.85
+    if -0.45 <= y <= 0.55:
+        bot = ell(x, y, 0, 0.55, 1.22, 0.32)
+        if y < 0.55 or bot < 1:
+            if abs(y - 0.45) < 0.07 or abs(y + 0.32) < 0.06: return 1  # the rims
+            k = (x + 1.25) % 0.42
+            zig = -0.25 + 0.6 * (k / 0.42 if k < 0.21 else (0.42 - k) / 0.42) * 2
+            if abs(y - zig) < 0.05 and -0.3 < y < 0.4: return 1  # the cords
+            return 0.62
+    return 0
+
+
+def stick(a):  # a drumstick from the lower end (its grip) up at angle a (rad from upright, + to the right), a round tip
+    def f(x, y):
+        ax, ay = -math.sin(a) * 0.85, math.cos(a) * 0.85
+        bx, by = math.sin(a) * 0.75, -math.cos(a) * 0.75
+        if math.hypot(x - bx, y - by) < 0.13: return 1
+        d = seg(x, y, ax, ay, bx, by)
+        t = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+        return 1 if d < 0.085 - 0.03 * t else 0
+    return f
+
+
+def cup(sd):  # a headphone's ear cup seen from the front: a rounded pad, the cushion lighter on the eye's side
+    def f(x, y):
+        r = rbox(x, y, 0.42, 0.85, 0.38)
+        if r > 0: return 0
+        return 0.75 if x * sd < -0.05 and r > -0.16 else 1
+    return f
+
+
+def band(x, y):  # the headphones' band: an arc over his head
+    r = math.hypot(x / 3.0, (y - 1.6) / 2.45)
+    return 1 if abs(r - 1) < 0.035 and y < 0.85 else 0
+
+
+def wave(x, y):  # a sound wave: three arcs ")))"
+    for i, r in enumerate((0.45, 0.75, 1.05)):
+        if abs(math.hypot(x + 0.9, y) - r) < 0.07 and abs(y) < 0.7 * r and x > -0.9: return 1 - 0.15 * i
+    return 0
+
+
+# ---- food (Dec 2026): what he is fed falls in and is eaten in its own scene; each colour its own picture
+BITES = ((0.92, -0.35, 0.34), (0.95, 0.35, 0.34), (-0.9, 0.0, 0.36))  # apple and donut: bites from the right, then the left
+
+
+def apple(n):  # an apple, n bites out of it (its leaf and stem are pictures of their own)
+    def f(x, y):
+        r = math.hypot(x * (1 - 0.08 * y), (y - 0.05) / 0.92)
+        if r > 0.9 or (y < -0.6 and abs(x) < 0.14 and y < -0.85 + 0.6 * abs(x)): return 0  # round, a dimple at the stem
+        for a, b, rr in BITES[:n]:
+            if math.hypot(x - a, (y - b) * 0.9) < rr: return 0
+        return 0.84 if ell(x, y, -0.42, -0.3, 0.12, 0.22, 0.4) < 1 else 1  # a shine
+    return f
+
+
+def core(x, y):  # what is left: a waist of an apple between its top and bottom
+    w = 0.22 + 0.55 * min(1, abs(y) / 0.9) ** 3
+    if abs(y) > 0.9 or abs(x) > w: return 0
+    return 0.6 if abs(x) < 0.08 and abs(y) < 0.35 and abs(y) % 0.2 < 0.08 else 1  # pips
+
+
+def stalk(x, y):  # the apple's stem and a leaf
+    if seg(x, y, 0, 1, 0.1, -0.2) < 0.17: return 1
+    return 1 if ell(x, y, 0.55, -0.35, 0.5, 0.24, -0.5) < 1 else 0
+
+
+MEL_FRONT = (None, 0.24, 0.4, 0.55, 0.7, 0.9, 2.0)  # how far down the bites have gone at each picture: 1..4 the red, 5 the rind's last
+
+
+def mel_bitten(gx, gy, stage):  # eaten from the cut down: all above a front of round bites, so what is left always hangs together
+    if stage == 0: return False
+    d = MEL_FRONT[stage]
+    if gy < d - 0.13: return True
+    off = 0.11 * (stage % 2)
+    return any(math.hypot(gx - (-1.1 + off + 0.27 * k), gy - (d - 0.08)) < 0.16 for k in range(10))
+
+
+def melon(stage, rind=False):  # a watermelon slice (a half disc, the cut up): the red with its seeds, or the rind; stage: bites taken
+    def f(x, y):
+        gx, gy = x / 2, (y + 1) / 2  # the picture is 160 x 80: x runs -2..2, y -1..1 -> the slice's -1..1 across, 0 (cut)..1 down
+        r = math.hypot(gx, gy)
+        if gy < 0.02 or r > 1: return 0
+        if (r > 0.84) != rind or (not rind and r > 0.8): return 0
+        if mel_bitten(gx, gy, stage): return 0
+        if rind: return 1
+        for sx, sy in ((-0.55, 0.3), (-0.2, 0.45), (0.15, 0.3), (0.5, 0.45), (-0.35, 0.62), (0.3, 0.62), (0.0, 0.18)):
+            if ell(gx, gy, sx, sy, 0.035, 0.06) < 1: return 0.25
+        return 1
+    return f
+
+
+def bowl(x, y):  # a noodle bowl: a deep half, its rim, a band round it a shade darker
+    if abs(y + 0.62) < 0.12 and abs(x) < 1.9: return 1  # the rim
+    Y = y + 0.55
+    if Y < 0 or math.hypot(x / 1.85, Y / 1.45) > 1: return 0
+    return 0.72 if 0.35 < Y < 0.55 else 1
+
+
+def donut(n, icing):  # a ring doughnut from above (dough, or the icing on it with its drips), n bites out
+    def f(x, y):
+        r = math.hypot(x, y)
+        if r < 0.36 or r > 0.95: return 0
+        for a, b, rr in BITES[:n]:
+            if math.hypot(x - a, y - b) < rr + 0.06: return 0
+        if not icing: return 1
+        wav = 0.8 + 0.035 * math.sin(math.atan2(y, x) * 9)
+        return 1 if 0.44 < r < wav else 0
+    return f
+
+
+def berry(x, y):  # a strawberry: round shoulders, a point below; its seeds a shade darker
+    t = (y + 0.85) / 1.8
+    if not 0 <= t <= 1: return 0
+    w = 0.9 * min(1, math.sqrt(t / 0.28)) * (min(1, (1 - t) / 0.72)) ** 0.8
+    if abs(x) > w: return 0
+    if (math.sin(x * 11) * math.sin(y * 11 + x * 4)) > 0.8: return 0.45
+    return 1
+
+
+def calyx(x, y):  # the strawberry's green top: five leaves and a stalk
+    if seg(x, y, 0, -0.2, 0.05, -0.95) < 0.09: return 1
+    for i in range(5):
+        a = math.pi * (0.1 + 0.2 * i)
+        if ell(x, y, math.cos(a) * 0.55, -0.05 + math.sin(a) * 0.25, 0.42, 0.16, a) < 1: return 1
+    return 0
+
+
 # name (the enum in sprite.h, in its order): the shape, the sizes used
 ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4)), ("SPARK", spark, (0, 1, 2, 3)), ("NOTE", note, (2,)), ("NOTE2", note2, (2,)),
        ("ZED", zed, (0, 1, 2)), ("RING", ring, (0, 1, 2, 3)), ("BFLY0", bfly(1), (3,)), ("BFLY1", bfly(0.42), (3,)), ("EARL", ear(1), (2, 4)),
@@ -633,7 +766,18 @@ ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4
        ("STEM", stem, (), (24, 30)), ("BAT0", bat(True), (), (70, 40)), ("BAT1", bat(False), (), (70, 40)), ("PANCAKE", pancake, (), (130, 26)),
        ("SUN", sun, (), (110, 110)), ("STEMS", stems, (), (90, 110)), ("WRAP", wrap, (), (110, 90)), ("PILOTKA", pilotka, (), (170, 70)),
        ("HAND", hand, (), (60, 76)), ("LENS", lens, (), (130, 130)), ("BELL", bell, (), (70, 80)), ("BOOK", book, (), (190, 90)), ("CAKE", cake, (), (150, 100)),
-       ("DIGIT0", digit(0), (), (60, 86)), ("DIGIT1", digit(1), (), (60, 86)), ("DIGIT2", digit(2), (), (60, 86)), ("DIGIT3", digit(3), (), (60, 86)), ("DIGIT4", digit(4), (), (60, 86)), ("DIGIT5", digit(5), (), (60, 86)), ("DIGIT6", digit(6), (), (60, 86)), ("DIGIT7", digit(7), (), (60, 86)), ("DIGIT8", digit(8), (), (60, 86)), ("DIGIT9", digit(9), (), (60, 86))]
+       ("DIGIT0", digit(0), (), (60, 86)), ("DIGIT1", digit(1), (), (60, 86)), ("DIGIT2", digit(2), (), (60, 86)), ("DIGIT3", digit(3), (), (60, 86)), ("DIGIT4", digit(4), (), (60, 86)), ("DIGIT5", digit(5), (), (60, 86)), ("DIGIT6", digit(6), (), (60, 86)), ("DIGIT7", digit(7), (), (60, 86)), ("DIGIT8", digit(8), (), (60, 86)), ("DIGIT9", digit(9), (), (60, 86)),
+       ("DRUM", drum, (), (150, 96)), ("STICKLU", stick(-0.95), (), (80, 80)), ("STICKLD", stick(-0.25), (), (80, 80)),
+       ("STICKRU", stick(0.95), (), (80, 80)), ("STICKRD", stick(0.25), (), (80, 80)),
+       ("CUPL", cup(-1), (), (44, 92)), ("CUPR", cup(1), (), (44, 92)), ("BAND", band, (), (330, 110)), ("WAVE", wave, (1, 2)),
+       ("APPLE0", apple(0), (), (84, 88)), ("APPLE1", apple(1), (), (84, 88)), ("APPLE2", apple(2), (), (84, 88)), ("APPLE3", apple(3), (), (84, 88)),
+       ("CORE", core, (), (40, 84)), ("STALK", stalk, (), (36, 30)),
+       ("MELON0", melon(0), (), (160, 80)), ("MELON1", melon(1), (), (160, 80)), ("MELON2", melon(2), (), (160, 80)), ("MELON3", melon(3), (), (160, 80)),
+       ("MELON4", melon(4), (), (160, 80)), *((f"RIND{k}", melon(k, True), (), (160, 80)) for k in range(6)),
+       ("BOWL", bowl, (), (150, 80)),
+       ("DONUT0", donut(0, 0), (), (110, 110)), ("DONUT1", donut(1, 0), (), (110, 110)), ("DONUT2", donut(2, 0), (), (110, 110)),
+       ("ICING0", donut(0, 1), (), (110, 110)), ("ICING1", donut(1, 1), (), (110, 110)), ("ICING2", donut(2, 1), (), (110, 110)),
+       ("BERRY", berry, (), (64, 76)), ("CALYX", calyx, (), (60, 40))]
 
 
 def mask(f, w, h=0):

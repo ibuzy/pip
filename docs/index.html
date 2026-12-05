@@ -231,6 +231,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .menuFoot button{height:38px;padding:0 16px}
 .menuFoot button:disabled{opacity:.4;cursor:default}
 #feats > .toggle:first-child{grid-column:1/-1} /* eleven tiles: "Других Пипов" across, the birthday next to "Праздники" */
+.logTile{flex-direction:row;align-items:center;gap:14px;padding:16px 20px}
+.logTile>div:not(.ic){flex:1;min-width:0}
+.logTile b{display:block;font-weight:700;font-size:15px}
+.logTile small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35;margin-top:2px;text-wrap:balance}
 .menuLock{margin-top:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .menuLock .toggle{justify-content:flex-start}
 .menuLock .toggle>div{flex:1;min-width:0}
@@ -868,10 +872,20 @@ dialog[open]::backdrop{opacity:1}
           <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
           <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff" class="ghost">Выключить</button></div>
         </div>
+        <div class="card logTile">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+          <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для графика на странице отладки</small></div>
+          <label class="switch needs-link"><input type="checkbox" id="histLogOn" autocomplete="off" aria-label="История эмоций"><span></span></label>
+        </div>
+        <div class="card logTile">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2"/><path d="M6 12h6"/></svg></div>
+          <div><b>Запись лога батареи</b><small>Раз в минуту записывает заряд для графика ниже</small></div>
+          <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Запись лога батареи"><span></span></label>
+        </div>
         <div class="card wide">
           <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2"/></svg></div>
             <div><h2>Лог батареи</h2><p>Сколько держит заряд</p></div></div>
-          <p class="muted">Раз в минуту Пип записывает заряд, памяти хватает примерно на 17 часов. Заряди до 100%, отключи кабель и дождись, пока сядет, а потом подключи его сюда</p>
+          <p class="muted">Раз в минуту Пип записывает заряд, памяти хватает примерно на 17 часов. Включи запись выше, заряди до 100%, отключи кабель и дождись, пока сядет, а потом подключи его сюда</p>
           <div class="batchart" id="batChart">
             <svg id="batSvg" role="img" aria-label="Уровень заряда по времени"></svg>
             <div class="bat-tip" id="batTip" hidden></div>
@@ -1457,7 +1471,7 @@ function lineIn(l) {
     const first = !cfg;
     cfg = JSON.parse(l.slice(3));
     if (connecting()) { cfgAt = Date.now(); linkReady(); } else fill(); /* still linking: filled once it is all in */
-    devShow(cfg.dev);
+    devShow(cfg.dev); logsShow(cfg.logs);
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
@@ -1950,6 +1964,21 @@ function devShow(on) {
   tip($('devOff'), known && !devIs ? 'Режим разработчика уже выключен' : '');
 }
 $('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
+/* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash, a tool, so at once */
+var logsIs = 0;
+function logsShow(v) {
+  logsIs = v | 0;
+  $('batLogOn').checked = !!(logsIs & 1), $('histLogOn').checked = !!(logsIs & 2);
+  if (typeof drawBat === 'function') drawBat();
+}
+function logsSet(bit, on) {
+  if (!linked()) { offline(); logsShow(logsIs); return; }
+  logsShow(on ? logsIs | bit : logsIs & ~bit);
+  setNow('logs ' + logsIs), send('config').catch(() => {});
+  toast(bit === 1 ? (on ? 'Лог батареи пишется' : 'Лог батареи выключен') : (on ? 'История эмоций пишется' : 'История эмоций выключена'));
+}
+$('batLogOn').onchange = e => logsSet(1, e.target.checked);
+$('histLogOn').onchange = e => logsSet(2, e.target.checked);
 /* ---------- the battery log (main.c batlog_*: "bat" answers "@B seq uptime_s mV % flags lit% unix_s" rows, oldest
    first, then "@B end"; "bat clear" erases it and answers with the empty log) ---------- */
 let batRows = null, batLog = null, batWant = null, batAsked = 0;
@@ -1975,7 +2004,7 @@ function batGot(lines) {
   }
   batLog = rows;
   drawBat();
-  if (batWant === 'csv') batCsv();
+  if (batWant === 'csv') { if (rows.length) batCsv(); else toast('Лога нет: ' + (logsIs & 1 ? 'запись только включена' : 'запись выключена'), true); }
   batWant = null;
 }
 function batCsv() {
@@ -2014,6 +2043,7 @@ function drawBat() {
   }
   box.classList.toggle('demo', !real);
   const note = !real && (loading ? ['Загружаю лог…', ''] : !linked() ? ['', 'Подключи Пипа, чтобы посмотреть лог батареи']
+    : !have ? ['Лога нет', logsIs & 1 ? 'Запись включена: первые строки появятся через несколько минут' : 'Запись выключена: включи её выше']
     : ['', 'Недостаточно данных для отображения лога']);
   $('batNote').hidden = !note;
   if (note) $('batNoteH').textContent = note[0], $('batNoteP').textContent = note[1];

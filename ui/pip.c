@@ -451,6 +451,35 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
     [PIP_SALUTE]      = {"salute", S(.w = 118, .h = 120, .lid = .18f, .tilt = .16f, .smile = .1f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .03f},
     [PIP_SCHOOL]      = {"school", S(.w = 116, .h = 122, .taper = -.04f, .smile = .25f, .pw = .32f, .ph = .35f), .look_rate = .1f, .look_amp = .05f},
     [PIP_PIPDAY]      = {"pipday", S(.w = 118, .h = 126, .taper = -.08f, .smile = .5f, .pw = .34f, .ph = .37f), .look_rate = .1f, .look_amp = .05f},
+    /* pokes (Dec 2026) */
+    [PIP_JELLY]       = {"jelly", S(.w = 120, .h = 124, .taper = -.08f, .smile = .38f, .pw = .34f, .ph = .37f, .glint = .3f),
+                         .gy = -.15f, .blush = .15f, .look_rate = .1f, .look_amp = .05f, .blink = .2f},
+    [PIP_PINBALL]     = {"pinball", S(.w = 116, .h = 128, .taper = -.06f, .smile = .2f, .pw = .32f, .ph = .35f, .glint = .3f),
+                         .look_rate = .1f, .look_amp = .05f, .blink = .05f},
+    [PIP_COUNTING]    = {"counting", S(.w = 120, .h = 112, .roll = .03f, .taper = .1f, .lid = .24f, .tilt = .12f, .pw = .3f, .ph = .33f),
+                         .lid_asym = .32f, .look_rate = .05f, .look_amp = .03f, .blink = .15f},
+    [PIP_PUFFED]      = {"puffed", S(.w = 118, .h = 116, .roll = .08f, .taper = .12f, .lid = .26f, .tilt = .2f, .pw = .3f, .ph = .33f),
+                         .blush = .2f, .look_rate = .05f, .look_amp = .03f, .blink = .1f},
+    [PIP_DOORBELL]    = {"doorbell", S(.w = 116, .h = 126, .taper = -.06f, .pw = .32f, .ph = .35f, .glint = .2f), .look_rate = .1f, .look_amp = .05f, .blink = .2f},
+    [PIP_PIANO]       = {"piano", S(.w = 118, .h = 112, .taper = -.08f, .lid = .2f, .smile = .5f, .pw = .34f, .ph = .37f), .gy = -.1f, .blush = .12f,
+                         .look_rate = .1f, .look_amp = .05f, .blink = .3f},
+    [PIP_NOTLISTENING] = {"notlistening", S(.w = 116, .h = 104, .taper = -.04f, .lid = .3f, .tilt = .1f, .smile = .5f, .pw = .32f, .ph = .35f),
+                         .look_rate = .05f, .look_amp = .03f, .blink = .02f},
+    [PIP_HEADPHONES]  = {"headphones", S(.w = 116, .h = 110, .taper = -.08f, .lid = .3f, .smile = .4f, .pw = .34f, .ph = .37f), .gy = -.1f,
+                         .look_rate = .1f, .look_amp = .05f, .blink = .3f},
+    [PIP_BEATBOX]     = {"beatbox", S(.w = 118, .h = 118, .taper = -.06f, .lid = .12f, .smile = .35f, .pw = .33f, .ph = .36f),
+                         .look_rate = .1f, .look_amp = .05f, .blink = .1f},
+    [PIP_DRUMMER]     = {"drummer", S(.w = 118, .h = 112, .roll = .04f, .taper = .06f, .lid = .2f, .tilt = .12f, .smile = .25f, .pw = .32f, .ph = .35f),
+                         .gy = .45f, .look_rate = .05f, .look_amp = .03f, .blink = .1f},
+    [PIP_XYLOPHONE]   = {"xylophone", S(.w = 116, .h = 122, .taper = -.06f, .smile = .35f, .pw = .33f, .ph = .36f, .glint = .3f),
+                         .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .15f},
+    [PIP_APPLE]       = {"apple", S(.w = 116, .h = 120, .taper = -.06f, .smile = .35f, .pw = .33f, .ph = .36f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_WATERMELON]  = {"watermelon", S(.w = 116, .h = 120, .taper = -.06f, .smile = .4f, .pw = .33f, .ph = .36f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_NOODLES]     = {"noodles", S(.w = 116, .h = 118, .taper = -.06f, .smile = .35f, .pw = .32f, .ph = .35f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_DONUT]       = {"donut", S(.w = 116, .h = 122, .taper = -.06f, .smile = .35f, .pw = .34f, .ph = .37f, .glint = .3f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_STRAWBERRY]  = {"strawberry", S(.w = 116, .h = 120, .taper = -.06f, .smile = .4f, .pw = .33f, .ph = .36f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_COVERUP]     = {"coverup", S(.w = 118, .h = 96, .roll = -.06f, .taper = .08f, .lid = .3f, .tilt = -.26f, .smile = .55f, .pw = .32f, .ph = .35f),
+                         .tremble = .8f, .look_rate = .05f, .look_amp = .03f, .blink = .02f},
 };
 #undef S
 
@@ -713,6 +742,12 @@ static int mood_voice(int mood)
     case PIP_CHICK: return VOICE_HATCH; case PIP_PRANK: return VOICE_GLITCH; case PIP_COSMONAUT: return VOICE_ORBIT;
     case PIP_PUMPKIN: return VOICE_SPOOKY; case PIP_PANCAKES: return VOICE_MUNCH; case PIP_BOUQUET: return VOICE_BLOSSOMS;
     case PIP_SALUTE: return VOICE_DRUMROLL; case PIP_SCHOOL: return VOICE_SCHOOLBELL; case PIP_PIPDAY: return VOICE_BLOWOUT;
+    case PIP_JELLY: return VOICE_JIGGLY; case PIP_PINBALL: return VOICE_RICOCHET; case PIP_COUNTING: return VOICE_COUNTUP;
+    case PIP_PUFFED: return VOICE_PUFFUP; case PIP_COVERUP: return VOICE_NONONO;
+    case PIP_DOORBELL: return VOICE_DINGDONG; case PIP_PIANO: return VOICE_TRALALA; case PIP_NOTLISTENING: return VOICE_LALALOUD;
+    case PIP_HEADPHONES: return VOICE_BOPPING; case PIP_BEATBOX: return VOICE_BOOMTS; case PIP_DRUMMER: return VOICE_DRUMFILL; case PIP_XYLOPHONE: return VOICE_XYLORUN;
+    case PIP_APPLE: return VOICE_CHOMP; case PIP_WATERMELON: return VOICE_JUICY; case PIP_NOODLES: return VOICE_SLURP; case PIP_DONUT: return VOICE_DONUTNOM;
+    case PIP_STRAWBERRY: return VOICE_GULPAP;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -828,6 +863,10 @@ static float mood_aro(int m)
     case PIP_PRANK: case PIP_PIPDAY: case PIP_CHICK: case PIP_PUMPKIN: case PIP_SALUTE: return 0.75f;
     case PIP_VALENTINE: case PIP_EASTEREGG: case PIP_PANCAKES: case PIP_SCHOOL: return 0.5f;
     case PIP_CUPID: case PIP_BOUQUET: return 0.4f;
+    case PIP_JELLY: return 0.8f; case PIP_PINBALL: return 0.85f; case PIP_COUNTING: return 0.45f; case PIP_PUFFED: return 0.7f; case PIP_COVERUP: return 0.6f;
+    case PIP_DOORBELL: case PIP_PIANO: return 0.5f; case PIP_NOTLISTENING: case PIP_HEADPHONES: case PIP_XYLOPHONE: return 0.6f;
+    case PIP_APPLE: case PIP_WATERMELON: case PIP_NOODLES: case PIP_STRAWBERRY: return 0.5f; case PIP_DONUT: return 0.7f;
+    case PIP_BEATBOX: return 0.8f; case PIP_DRUMMER: return 0.85f;
     case PIP_COSMONAUT: return 0.3f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
     case PIP_ZEN: case PIP_SWEETDREAM: case PIP_CAMPFIRE: case PIP_STARGAZING: return 0.12f;
@@ -845,10 +884,11 @@ static float mood_aro(int m)
     return 0.5f;
 }
 /* how he sounds just now: glad and lively up and brisk, tired or glum low and slow, sleepy at night */
+static float tone_extra; /* semitones more for the next one (a poke's cry: each a little different) */
 static void tone_now(int mood)
 {
     float a = mood >= 0 ? mood_aro(mood) : 0.5f, e = s.pet.energy;
-    voice_tone(1.0f * s.affect + 1.4f * (e - 0.5f) + 0.8f * (a - 0.5f) - (night_now() ? 0.5f : 0) + vrand(-0.4f, 0.4f),
+    voice_tone(tone_extra + 1.0f * s.affect + 1.4f * (e - 0.5f) + 0.8f * (a - 0.5f) - (night_now() ? 0.5f : 0) + vrand(-0.4f, 0.4f),
                1 + 0.3f * (0.5f - e) - 0.25f * (a - 0.5f));
 }
 static void say(int sound)
@@ -960,6 +1000,14 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_CHICK: o[1] = VOICE_PEEPPEEP; break; case PIP_PRANK: o[1] = VOICE_KIDDING; break; case PIP_COSMONAUT: o[1] = VOICE_COUNTDOWN; break;
     case PIP_PUMPKIN: o[1] = VOICE_BOOHAHA; break; case PIP_PANCAKES: o[1] = VOICE_BLINY; break; case PIP_BOUQUET: o[1] = VOICE_FORYOU; break;
     case PIP_SALUTE: o[1] = VOICE_BUGLE; break; case PIP_SCHOOL: o[1] = VOICE_READING; break; case PIP_PIPDAY: o[1] = VOICE_PARTY; break;
+    /* the poke faces: two of their own each */
+    case PIP_JELLY: o[1] = VOICE_WOBBLY; break; case PIP_PINBALL: o[1] = VOICE_DINGDING; break; case PIP_COUNTING: o[1] = VOICE_TSKTSK; break;
+    case PIP_PUFFED: o[1] = VOICE_AIROUT; break; case PIP_COVERUP: o[1] = VOICE_PEEKOUT; break;
+    case PIP_DOORBELL: o[1] = VOICE_WHOSTHERE; break; case PIP_PIANO: o[1] = VOICE_PLINK; break; case PIP_NOTLISTENING: o[1] = VOICE_NANANA; break;
+    case PIP_HEADPHONES: o[1] = VOICE_YEAHBEAT; break; case PIP_BEATBOX: o[1] = VOICE_BOOM; break; case PIP_DRUMMER: o[1] = VOICE_ROCKON; break;
+    case PIP_XYLOPHONE: o[1] = VOICE_XYLOHUM; break;
+    case PIP_APPLE: o[1] = VOICE_CRUNCH; break; case PIP_WATERMELON: o[1] = VOICE_SPIT; break; case PIP_NOODLES: o[1] = VOICE_NOODLEHUM; break;
+    case PIP_DONUT: o[1] = VOICE_SUGAR; break; case PIP_STRAWBERRY: o[1] = VOICE_BERRYMM; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
     case PIP_FLIRTY: o[1] = VOICE_WINK; break; case PIP_RAINBOW: o[1] = VOICE_PRISM; break; case PIP_PEEKING: o[1] = VOICE_POPUP; break;
@@ -1090,6 +1138,8 @@ static int react_cls(int mood, const char *name)
 /* one held back by the one showing (see react): it comes when that one has had its moment, unless it is stale by then */
 static struct { int mood, cls; float secs, at; const char *name; bool force; } rq = {.mood = -1};
 static void tell_after(int i);
+/* the last cross face he showed and when (crossness(): pokes and the key carry on from how he feels) */
+static float cross_m, cross_t = -100;
 static void react(int mood, float secs, const char *name)
 {
     if (unmet() || (s.hatch >= 0 && strcmp(name, "hello"))) return; /* asleep for good until a button, or waking */
@@ -1109,6 +1159,8 @@ static void react(int mood, float secs, const char *name)
     if (!fresh) return; /* petting refreshes the same reaction every frame */
     if (rq.mood >= 0 && !rq.force) rq.mood = -1; /* something newer came: the one waiting is out of date */
     s.react_at = s.t;
+    if (mood_val[mood] < -0.3f) cross_m = fmaxf(cross_m * expf(-(s.t - cross_t) / 20), -mood_val[mood]), cross_t = s.t;
+    else if (mood_val[mood] > 0.4f && cls >= 2) cross_m *= 0.6f; /* something nice from you: a little less cross */
     s.react_mem = cls >= 2 ? remember(mood, secs) : -1; /* what you did to him: something to tell about after */
     if (cls >= 2 && s.talk_t > 0) voice_hush(), s.talk_t = 0, s.chat_again = 0; /* interrupted mid-sentence */
     if (cls >= 2) s.tell_in = 0;
@@ -1126,7 +1178,7 @@ static void react(int mood, float secs, const char *name)
         {"shakes off", VOICE_SNORT}, {"misses you", VOICE_SAD}, {"head pat", VOICE_AWW}, {"poke: ignore", VOICE_HMPH}, {"poke: again", VOICE_TEASE}, {"blown: chilly", VOICE_BRR}, {"blown: enough", VOICE_HMPH}, {"chats", -1}, {"tells", -1}, {"coughs", -1},
         {"drums", -1}, {"your turn", VOICE_HM}, {"head spin", VOICE_DIZZY}, {"tumbling", VOICE_LOOP}, {"tumbled out", VOICE_DIZZY}, {"birthday", VOICE_BIRTHDAY}, {"festive", VOICE_TADA},
         {"hic", -1}, {"toot", -1}, {"chin rub", VOICE_MMM}, {"hiccups gone", VOICE_PHEW}, {"aha", VOICE_AHA}, {"rolls eyes", VOICE_UGH},
-        {"let go", VOICE_BOING}, {"palm off", VOICE_PHEW}, {"fingers gone", VOICE_PHEW}, {"popped", VOICE_PEEK},
+        {"let go", VOICE_BOING}, {"palm off", VOICE_PLOPWEE}, {"palm off: boo", VOICE_PEEKABOO}, {"palm off: shake", VOICE_BLBLB}, {"fingers gone", VOICE_PHEW}, {"popped", VOICE_PEEK},
     };
     for (unsigned i = 0; i < sizeof said / sizeof said[0]; i++)
         if (!strcmp(name, said[i].name)) { /* the timer's song is the interface's: it rings even with his voice off */
@@ -1157,6 +1209,10 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"gotcha", 3.4f}, {"snooty", 3.4f}, {"come on then", 2.4f}, {"giggles in his paw", 3.0f}, {"pulls faces", 3.0f},
     {"valentine", 5.0f}, {"cupid", 4.6f}, {"paints an egg", 5.6f}, {"chick hatches", 5.2f}, {"april fool", 4.4f}, {"cosmonaut", 6.0f},
     {"jack-o-lantern", 5.2f}, {"pancakes", 6.0f}, {"bouquet", 5.6f}, {"salutes", 5.0f}, {"school bell", 6.0f}, {"his birthday", 7.0f},
+    {"poke: jelly", 2.4f}, {"poke: pinball", 2.6f}, {"poke: counts", 3.0f}, {"poke: puffs up", 3.4f}, {"poke: hides", 3.2f},
+    {"key: who's there", 3.2f}, {"key: piano", 3.0f}, {"key: not listening", 3.0f},
+    {"groove", 2.0f}, {"beatbox", 2.0f}, {"drums", 2.0f}, {"xylophone", 2.0f},
+    {"eats: apple", 4.6f}, {"eats: watermelon", 5.2f}, {"eats: noodles", 5.2f}, {"eats: donut", 4.8f}, {"eats: strawberry", 4.0f},
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -1697,17 +1753,47 @@ static struct {
     float pat[RH_MAX], yours[RH_MAX]; /* his taps and yours, s from the first */
     int len, played, got;           /* the pattern's length, taps he has drummed, taps you have answered */
     bool scored;                    /* this game has counted as a game with him */
-} tp = {.last = -10, .side = 1, .len = 3};
+    /* pressed again and again (pet_tune.vary > 0): the series' step, its face and reaction, where step 2 comes */
+    int stage, mood, k2, note;      /* note: the piano's key (0..6) */
+    const char *name;
+    int gface, dface, bar;          /* the rhythm game's faces this game: grooving, drumming (-1: not yet); the xylophone's bar */
+    float stage_at, played_at;      /* when the series' step began (each is seen a while); when the rhythm game last ran */
+} tp = {.last = -10, .side = 1, .len = 3, .mood = -1, .gface = -1, .dface = -1};
 
+static int beatn; /* the bottom key's presses and his own beats: a beatbox's boom (odd) and ka (even) */
+static void key_hit(void);
 static void bob(float kick) /* on the beat: a hop, eyes to the other side */
 {
+    key_hit();
     s.squash.v -= kick;
     tp.side = -tp.side;
     s.tgx = 0.45f * tp.side, s.tgy = -0.1f, s.idle_roll = 0.1f * tp.side;
     s.next_look = tp.beat > 0 ? tp.beat : 0.6f; /* no wandering gaze between beats */
 }
 
-static void rh_stop(void) { tp.rh = RH_OFF, tp.len = 3, tp.scored = false, tp.n = tp.ng = 0; }
+/* the faces of this game: grooving to your beat, then drumming his pattern - one of several each, weighed (vary 0: the classic) */
+static int pick(const answer_t *a, int n, int *last);
+static void rh_faces(void)
+{
+    static int lg, ld;
+    if (tp.gface >= 0 && s.t - tp.played_at < 90) return; /* games in a row: the same instruments (picked anew after a while) */
+    const answer_t g[] = {{PIP_HAPPY, 0.4f, "groove", 1}, {PIP_HEADPHONES, 1.2f, "groove", 1}, {PIP_BEATBOX, 1.0f, "groove", 1},
+                           {PIP_DRUMMER, 1.0f, "groove", 1}, {PIP_XYLOPHONE, 0.8f, "groove", 1}};
+    const answer_t d[] = {{PIP_DETERMINED, 0.3f, "drums", 1}, {PIP_DRUMMER, 1.3f, "drums", 1}, {PIP_XYLOPHONE, 1.2f, "drums", 1}, {PIP_BEATBOX, 1.0f, "drums", 1}};
+    tp.gface = g[pick(g, 5, &lg)].mood;
+    /* playing along on an instrument: he keeps it for his own pattern too */
+    tp.dface = tp.gface == PIP_DRUMMER || tp.gface == PIP_XYLOPHONE || tp.gface == PIP_BEATBOX ? tp.gface : d[pick(d, 4, &ld)].mood;
+}
+/* his beat's sound: a stick on the drum, a bar of the xylophone, "boom" and "ka" in his own voice */
+static void say(int sound);
+static void say_as(int sound, int mood);
+static void rh_sound(int face) /* the instrument a face plays, struck once (bob() then shows the stroke, in time with it) */
+{
+    if (face == PIP_XYLOPHONE) tp.bar = (int)lv_rand(0, 3), say(VOICE_NOTE0 + tp.bar);
+    else if (face == PIP_BEATBOX) say_as((beatn + 1) & 1 ? VOICE_BOOM : VOICE_KA, PIP_BEATBOX);
+    else if (face == PIP_DRUMMER || face == PIP_DETERMINED) say(VOICE_TOCK);
+}
+static void rh_stop(void) { tp.rh = RH_OFF, tp.len = 3, tp.scored = false, tp.n = tp.ng = 0, tp.played_at = s.t; }
 
 static void rh_compose(void) /* a pattern on your beat: whole and half beats (and one and a half), never all alike */
 {
@@ -1734,12 +1820,18 @@ static void rh_judge(void)
     pet_event(&s.pet, PET_MOVE);
     if (!ok) { int r = vary_to(PIP_SMUG, PIP_SMIRK, 0.45f); if (r >= PIP_XD) show_react(r); else react(r, 2.5f, "wrong beat"); rh_stop(); return; }
     if (!tp.scored) tp.scored = true, pet_event(&s.pet, PET_PLAY); /* one game's worth of fun, however long it runs */
-    if (tp.len >= RH_MAX) { react(PIP_LOVE, 3.0f, "rhythm master"); rh_stop(); return; }
+    if (tp.len >= RH_MAX) {
+        int m = vary_to(PIP_LOVE, vary_to(PIP_FIREWORKS, vary_to(PIP_MEDAL, PIP_STARSTRUCK, 0.4f), 0.6f), 0.7f);
+        if (m >= PIP_XD) show_react(m); else react(m, 3.0f, "rhythm master");
+        rh_stop();
+        return;
+    }
     react(PIP_HAPPY, 1.4f, "right beat");
     tp.len++, tp.rh = RH_PLAY, tp.rh_t = -1.4f; /* a longer one, once he has cheered */
     rh_compose();
 }
 
+static void key_series(int annoy_at, int angry_at);
 void pip_tap(void)
 {
     if (pip_unmet()) return;
@@ -1754,6 +1846,7 @@ void pip_tap(void)
     if (tp.rh == RH_WAIT) {       /* your answer */
         if (!tp.got) tp.first = s.t;
         tp.yours[tp.got++] = s.t - tp.first;
+        rh_sound(tp.dface); /* your strokes on his instrument, heard as his */
         bob(1.5f);
         if (tp.got == tp.len) rh_judge();
         return;
@@ -1770,6 +1863,7 @@ void pip_tap(void)
     else tp.ng = 0;
     if (tp.rh == RH_GROOVE) {
         if (fabsf(gap - tp.beat) < tp.beat * 0.35f) tp.beat = tp.beat * 0.7f + gap * 0.3f; /* follows you speeding up or slowing down */
+        rh_sound(tp.gface); /* he plays along on your beat: a stroke, a bar, "boom"/"ka" */
         bob(3.0f);
         return;
     }
@@ -1779,7 +1873,9 @@ void pip_tap(void)
         for (int i = 0; i < 3; i++) even &= fabsf(tp.gaps[i] - mean) <= mean * k->tap_even;
         if (even) {
             tp.rh = RH_GROOVE, tp.beat = mean, s.meet_pending = false;
-            react(PIP_HAPPY, 1.0f, "groove");
+            rh_faces();
+            react(tp.gface, 1.0f, "groove");
+            if (tp.gface != PIP_HAPPY && tp.gface != PIP_HEADPHONES) voice_hush(), rh_sound(tp.gface); /* on an instrument: its stroke, on your beat */
             bob(3.0f);
             return;
         }
@@ -1795,8 +1891,10 @@ void pip_tap(void)
     /* how many taps it takes before "stop it" and "pestered": one more for Требовательный than the knobs, 3 more for
        Уравновешенный, 5 for Неприхотливый (the head spin past tap_spin stays: a kind one just gets giddy instead) */
     int more = (int)(1 + 4 * (pet_patience() - 1) + 0.5f), annoy_at = (int)k->tap_annoy + more, angry_at = (int)k->tap_angry + more;
-    if (tp.n >= (int)k->tap_spin) { /* drummed silly: the head spins */
-        if (tp.n == (int)k->tap_spin) react(PIP_DIZZY, 3.0f, "head spin"), tp.phew = true, s.squash.v -= 4;
+    if (pet_tune.vary > 0) { key_series(annoy_at, angry_at); return; }
+    if (tp.n >= (int)k->tap_spin) { /* pressed on and on: he turns his back on you (no spinning head: a key is no reason to be giddy) */
+        if (tp.n == (int)k->tap_spin) show_react(PIP_SULKING), s.squash.v -= 3;
+        else s.react_left = fmaxf(s.react_left, 2.0f);
         return;
     }
     if (tp.n >= angry_at && angry_at < (int)k->tap_spin) { /* past funny: angry, then hurt a while */
@@ -1894,7 +1992,8 @@ static void taps_step(float dt)
     tp.rh_t += dt;
     if (tp.rh == RH_GROOVE) {
         if (floorf(since / tp.beat) != floorf((since - dt) / tp.beat)) bob(2.0f); /* keeps the beat between your taps */
-        react(PIP_HAPPY, 1.0f, "groove");
+        if (tp.gface < 0) rh_faces();
+        react(tp.gface, 1.0f, "groove");
         if (since > tp.beat * 2.2f) { /* you stopped: his turn, if he has it in him to play */
             if (!pip_wants_play()) { react(PIP_CONTENT, 2.0f, "groove"); rh_stop(); return; }
             tp.rh = RH_PLAY, tp.rh_t = 0;
@@ -1902,12 +2001,13 @@ static void taps_step(float dt)
         }
     } else if (tp.rh == RH_PLAY) {
         if (tp.rh_t < 0) return; /* still cheering the last one */
-        react(PIP_DETERMINED, 1.0f, "drums"); /* intent on getting it right */
+        if (tp.dface < 0) rh_faces();
+        react(tp.dface, 1.0f, "drums"); /* intent on getting it right */
         float t = tp.rh_t - 0.5f;
-        while (tp.played < tp.len && t >= tp.pat[tp.played]) say(VOICE_TOCK), bob(3.5f), tp.played++;
+        while (tp.played < tp.len && t >= tp.pat[tp.played]) rh_sound(tp.dface), bob(3.5f), tp.played++;
         if (tp.played == tp.len && t > tp.pat[tp.len - 1] + 0.35f) tp.rh = RH_WAIT, tp.rh_t = 0, tp.got = 0;
     } else { /* RH_WAIT */
-        react(PIP_CURIOUS, 1.0f, "your turn");
+        react(tp.dface >= PIP_XD ? tp.dface : PIP_CURIOUS, 1.0f, "your turn"); /* the drum, the bars still there: your go on them */
         if (!tp.got && tp.rh_t > 4) { react(PIP_BORED, 2.0f, "no answer"); rh_stop(); }
         else if (tp.got && since > tp.beat * 2.5f + 0.5f) rh_judge(); /* stopped short */
     }
@@ -1956,6 +2056,205 @@ static void pip_toot(void);
 #define POKE_FED_UP (3.0f + 4.5f * pet_patience())
 /* how pestered he is just now, 0 .. 1 (fed up): what makes a "hey!" likely among his answers - not from the first touch */
 static float irk(void) { return s.annoy / POKE_FED_UP; }
+/* how cross he is right now, 0..1: pestered lately (pokes and the key alike, s.annoy), a cross face shown lately (fading over
+   ~20 s), the grudge he holds, a sour day. A series of pokes or presses starts from it: made angry by pokes, the key does
+   not make him laugh, and the other way round */
+static float crossness(void)
+{
+    float p = pet_patience(); /* 1 Требовательный .. 2 Неприхотливый */
+    float c = fmaxf(irk(), cross_m * expf(-(s.t - cross_t) * p / 20)); /* a cross face is forgotten in ~20 s, ~10 s by a kind one */
+    c = fmaxf(c, s.pet.grudge * 1.2f);
+    float v = pet_valence(&s.pet);
+    if (v < -0.2f) c = fmaxf(c, -v * 0.6f);
+    return fminf(1, c / (0.6f + 0.4f * p));
+}
+/* A series of pokes (quick ones, under PK_GAP apart) is one thing to him, not a string of separate ones: every poke of it
+   gets its own answer in his body (poke_knock: knocked away from the finger, squashed, the eye it hit screwed up, a short
+   cry of a few kinds), while his feeling about it moves on in steps - the first one or two a startle (poke_answer), then
+   a face of the series' second step (jelly, a pinball, counting them, pulling faces...), then of its third, put out
+   (puffed up, hiding, fuming, sulking...), and then the old ladder (fed up, angry...). Where each step starts and which
+   face it brings are dice, weighed by how he is: never the same series twice. pet_tune.vary 0: the classic, a poke at a time */
+#define PK_GAP 1.3f /* s: a poke sooner than this after the last is the same series */
+static struct {
+    int n, stage, mood;     /* pokes in this series; its step (1 startled, 2, 3, 4 fed up); the face it keeps (-1: none yet) */
+    int th2, count;         /* the poke at which step 2 comes; pokes the counting face has counted */
+    float th3;              /* how pestered (irk) he is when step 3 comes */
+    const char *name;       /* the face's reaction */
+    float last, said, x, y; /* the last poke, its cry; where it landed */
+    float stage_at;         /* when this step began: each has its time to be seen, however fast the pokes come */
+    int last_hit;           /* the cry before (never the same twice running) */
+    bool hit;               /* a poke this frame: the scene showing answers it (show_face) */
+} pk = {.mood = -1, .last = -100, .said = -100, .last_hit = -1};
+static void poke_knock(float x, float y, int eye, float k);
+static bool pk_on(void) { return pet_tune.vary > 0 && s.t - pk.last < PK_GAP; }
+static void pk_start(void)
+{
+    pk.n = 0, pk.stage = 1, pk.mood = -1, pk.name = NULL, pk.count = 0, pk.stage_at = s.t;
+    float r = life_rand(0, 1), cr = crossness();
+    pk.th2 = r < 0.2f ? 2 : r < 0.8f ? 3 : 4; /* after one or two pokes, now and then three */
+    pk.th3 = life_rand(0.45f, 0.7f); /* step 3 by how pestered he is, so it always comes before he is fed up */
+    if (cr >= 0.3f) pk.th2 = 1, pk.th3 = cr >= 0.55f ? 0 : 0.3f; /* cross already (pokes, the key, his day): no startle, the cross faces at once */
+}
+/* a cry for one poke: by the step and the face, never the same twice running, a little higher or lower each time */
+static void pk_cry(void)
+{
+    if (!FEAT(PIP_F_VOICE) || s.t - pk.said < 0.16f) return;
+    /* not over the face's own sound just begun (a step's), but over a cry of the last poke at once */
+    if (voice_busy() && s.t - s.react_at < 0.5f && s.react_at > pk.said) return;
+    int m = pk.mood >= 0 ? pk.mood : s.react_mood, c[4], n = 0;
+    float semis = life_rand(-1.6f, 1.6f);
+    switch (m) {
+    case PIP_JELLY: c[n++] = VOICE_BOING, c[n++] = VOICE_OOF, c[n++] = VOICE_GIGGLE; break;
+    case PIP_PINBALL: c[n++] = VOICE_TIK, c[n++] = VOICE_POKE, c[n++] = VOICE_ERP, semis += 7; break;
+    case PIP_COUNTING: c[n++] = VOICE_TIK, semis = 2.0f * (pk.count - 1) - 3; break;
+    case PIP_PUFFED: c[n++] = VOICE_HMF, c[n++] = VOICE_MMPH, c[n++] = VOICE_HMF; break;
+    case PIP_COVERUP: c[n++] = VOICE_AIAI, c[n++] = VOICE_PEEP, c[n++] = VOICE_POKE; break;
+    case PIP_DOORBELL: c[n++] = VOICE_DINGDING, c[n++] = VOICE_TIK, semis += 5; break;
+    case PIP_NOTLISTENING: c[n++] = VOICE_NANANA, c[n++] = VOICE_LALALOUD; break;
+    case PIP_XD: case PIP_SNICKER: c[n++] = VOICE_GIGGLE, c[n++] = VOICE_SNICKER; break;
+    default:
+        if (pk.stage >= 4 || mood_val[m] < -0.5f) c[n++] = VOICE_HMF, c[n++] = VOICE_GROWL, c[n++] = VOICE_OOF;
+        else if (mood_val[m] < 0) c[n++] = VOICE_HMF, c[n++] = VOICE_OOF, c[n++] = VOICE_AIAI;
+        else c[n++] = VOICE_POKE, c[n++] = VOICE_OOF, c[n++] = VOICE_AIAI, c[n++] = VOICE_ERP;
+    }
+    int k = (int)life_rand(0, n - 0.01f);
+    if (n > 1 && c[k] == pk.last_hit) k = (k + 1) % n;
+    if (pk.stage >= 2 && m != PIP_COUNTING && m != PIP_PINBALL && life_rand(0, 1) < 0.25f) return; /* not a word for every one */
+    if (pet_tune.snd_refill > 0) { /* his voice's budget (speak): a cry costs a little, and none once it has run dry */
+        if (snd.tokens < -0.5f) return;
+        snd.tokens -= 0.5f;
+    }
+    pk.last_hit = c[k], pk.said = s.t;
+    tone_extra = semis, say_as(c[k], m), tone_extra = 0;
+}
+static void pk_face(int m, const char *name, float secs)
+{
+    pk.mood = m, pk.name = name;
+    if (m >= PIP_XD) show_react(m), pk.name = show_name(m);
+    else react(m, secs, name);
+}
+/* the face the series' step 2 or 3 brings: the one before it never again in this series */
+static void pk_step(void)
+{
+    static int last2, last3;
+    float v = pet_valence(&s.pet), f = s.pet.fun, tr = s.pet.trust, ir = irk(), cr = crossness(), glad = fmaxf(0.05f, 1 - 1.6f * cr);
+    int was = pk.mood;
+    if (pk.stage == 2) {
+        const answer_t a[] = {
+            {PIP_JELLY, (f > 0.4f && v > 0 ? 1.5f : 0.7f) * glad, "poke: jelly", 2.4f},
+            {PIP_PINBALL, (f > 0.5f ? 1.3f : 0.6f) * glad, "poke: pinball", 2.6f},
+            {PIP_COUNTING, (ir > 0.4f || v < 0 ? 0.9f : 0.5f) * (1 + 2 * cr), "poke: counts", 3.0f},
+            {PIP_COVERUP, tr < 0.35f ? 1.4f : 0.1f, "poke: hides", 3.2f},
+            {PIP_MAKEFACES, (f > 0.5f && v > 0.2f ? 0.5f : 0.05f) * glad, "pulls faces", 3.0f},
+            {PIP_MOCKING, (f > 0.5f && v > 0.2f && tr > 0.5f ? 0.5f : 0) * glad, "mocks you", 2.6f},
+            {PIP_EYEROLL, 0.5f * (1 + 2 * cr), "rolls eyes", 1.6f},
+        };
+        answer_t b[7];
+        for (int i = 0; i < 7; i++) b[i] = a[i], b[i].w = a[i].mood == was ? 0 : a[i].w;
+        int k = pick(b, 7, &last2);
+        pk_face(b[k].mood, b[k].name, b[k].secs);
+    } else {
+        const answer_t a[] = {
+            {PIP_PUFFED, 1.4f, "poke: puffs up", 3.4f},
+            {PIP_COVERUP, tr < 0.5f ? 1.2f : 0.4f, "poke: hides", 3.2f},
+            {PIP_COUNTING, 0.8f, "poke: counts", 3.0f},
+            {PIP_FUMING, ir > 0.5f ? 0.8f : 0.3f, "fumes", 4.0f},
+            {PIP_SULKING, v < 0 ? 0.6f : 0.2f, "turns away", 5.0f},
+            {PIP_POUTY, 0.5f, "poke: pouts", 2.5f},
+            {PIP_STERN, 0.4f, "poke: stern", 2.0f},
+        };
+        answer_t b[7];
+        for (int i = 0; i < 7; i++) b[i] = a[i], b[i].w = a[i].mood == was ? 0 : a[i].w;
+        int k = pick(b, 7, &last3);
+        pk_face(b[k].mood, b[k].name, b[k].secs);
+    }
+    if (pk.mood == PIP_COUNTING) pk.count = 1;
+}
+/* one more poke of the series: its face stays (a little longer), it answers this poke in the body and a cry */
+static void pk_keep(void)
+{
+    if (pk.mood >= 0 && pk.name) {
+        float left = s.react_mood == pk.mood ? s.react_left : 0;
+        float secs = fmaxf(left, pk.mood >= PIP_XD ? 1.8f : 1.2f);
+        if (s.react_mood == pk.mood && s.react_name == pk.name) s.react_left = secs; /* the same reaction: no new sound */
+        else react(pk.mood, secs, pk.name);
+    }
+    if (pk.mood == PIP_COUNTING) pk.count++;
+}
+/* a scene answering pokes or the bottom key is "live" while they come: it does not play itself */
+static bool scene_live(int m)
+{
+    return (pk.mood == m && s.t - pk.last < 4) || (tp.mood == m && s.t - tp.last < 4) || (tp.rh != RH_OFF && s.react_mood == m);
+}
+static void key_hit(void) /* the key pressed, or his beat: the scene showing answers it */
+{
+    pk.hit = true, pk.x = SCR / 2 + frand(-40, 40), pk.y = SCR - 8, beatn++;
+}
+/* the bottom key pressed again and again (pet_tune.vary > 0), each press answered at once: tickled first (a laugh of one
+   kind or another), then from the 3rd..5th press a face of its own - a doorbell he answers, a piano he plays, counting,
+   jelly - then "not listening", puffed up or counting, then pestered, and pressed on and on he turns his back. No head spin:
+   a key is no reason to be giddy */
+static void key_series(int annoy_at, int angry_at)
+{
+    static int l1, l2, l3;
+    const pet_tune_t *k = &pet_tune;
+    float v = pet_valence(&s.pet), f = s.pet.fun, ir = irk();
+    static int lift; /* steps skipped at the start: he was cross already */
+    float cr = crossness();
+    if (tp.n == 2) {
+        tp.stage = 0, tp.mood = -1, tp.k2 = (int)fminf(3 + (int)life_rand(0, 2.99f), annoy_at - 1), tp.note = (int)life_rand(0, 4.99f);
+        lift = cr >= 0.55f ? 2 : cr >= 0.3f ? 1 : 0; /* cross: straight to "not listening" / puffed; put out: no laugh first */
+        tp.stage = lift; /* as if those steps had been lived: the next one comes at once */
+    }
+    s.annoy = fminf(s.annoy + 0.5f, POKE_FED_UP - 0.3f); /* pressing on counts as pestering, as pokes do (not past their fed up) */
+    int away = (int)fmaxf(k->tap_spin, angry_at + 3), was = tp.mood, st = tp.n >= away ? 5 : tp.n >= angry_at ? 4 : tp.n >= annoy_at ? 3 : tp.n >= tp.k2 ? 2 : tp.n >= (int)k->tap_tickle ? 1 : 0;
+    /* alive, not a slot machine: one step at a time, and each face is lived a while however fast the presses come - the
+       laugh 1.5 s, his little game (bell, piano...) 4 s, "not listening" 3 s, cross 2.5 s */
+    static const float hold[5] = {0, 1.5f, 4.0f, 3.0f, 2.5f};
+    if (st >= 1 && st < 5) st = st + lift > 4 ? 4 : st + lift;
+    if (tp.n == 2) tp.stage_at = s.t - 100;
+    if (st > tp.stage + 1) st = tp.stage + 1;
+    if (st > tp.stage && tp.stage > 0 && s.t - tp.stage_at < hold[tp.stage < 5 ? tp.stage : 4]) st = tp.stage;
+    key_hit();
+    if (st == 0) { blink(), s.squash.v -= 1.5f; return; }
+    if (st == 1) pet_event(&s.pet, PET_TICKLE);
+    if (st != tp.stage) { /* a new step: its face */
+        tp.stage = st, tp.stage_at = s.t;
+        if (st == 4) { tp.mood = -1, react(pet_event(&s.pet, PET_PESTER), 2.5f, "pestered"); return; }
+        if (st == 5) { tp.mood = PIP_SULKING, tp.name = show_name(PIP_SULKING), show_react(PIP_SULKING), s.squash.v -= 3; return; }
+        const answer_t a1[] = {{PIP_LAUGHING, 1.0f, "tickled", 1.2f}, {PIP_XD, f > 0.4f ? 0.9f : 0.4f, "tickled: xd", 0}, {PIP_SNICKER, 0.7f + cr, "tickled: snickers", 0}};
+        float glad = fmaxf(0.05f, 1 - 1.6f * cr); /* the playful ones only in a good mood */
+        const answer_t a2[] = {{PIP_DOORBELL, 1.2f * glad, "key: who's there", 0}, {PIP_PIANO, (v > 0 ? 1.3f : 0.6f) * glad, "key: piano", 0},
+                               {PIP_COUNTING, (ir > 0.3f || v < 0 ? 0.9f : 0.5f) * (1 + 2.5f * cr), "poke: counts", 0}, {PIP_JELLY, (f > 0.4f ? 1.0f : 0.5f) * glad, "poke: jelly", 0}};
+        const answer_t a3[] = {{PIP_NOTLISTENING, 1.3f, "key: not listening", 0}, {PIP_PUFFED, 1.1f + cr, "poke: puffs up", 0},
+                               {PIP_COUNTING, 0.8f, "poke: counts", 0}, {PIP_ANNOYED, 0.4f + cr, "stop it", 1.5f}};
+        answer_t b[4];
+        const answer_t *a = st == 1 ? a1 : st == 2 ? a2 : a3;
+        int n = st == 1 ? 3 : 4;
+        for (int i = 0; i < n; i++) b[i] = a[i], b[i].w = a[i].mood == was ? 0 : a[i].w;
+        int i = pick(b, n, st == 1 ? &l1 : st == 2 ? &l2 : &l3);
+        tp.mood = b[i].mood, tp.name = b[i].mood >= PIP_XD ? show_name(b[i].mood) : b[i].name;
+        if (tp.mood >= PIP_XD) show_react(tp.mood); else react(tp.mood, b[i].secs, tp.name);
+        pk.mood = tp.mood, pk.count = 1, pk.stage = st, pk.x = SCR / 2, pk.y = SCR - 8;
+        if (tp.mood == PIP_LAUGHING) s.squash.v -= 2.5f;
+        return;
+    }
+    /* the same step: its face stays a little longer, this press answered in the scene and a sound */
+    if (tp.mood >= 0) {
+        float secs = fmaxf(s.react_mood == tp.mood ? s.react_left : 0, tp.mood >= PIP_XD ? 1.8f : 1.2f);
+        if (s.react_mood == tp.mood && s.react_name == tp.name) s.react_left = secs;
+        else react(tp.mood, secs, tp.name);
+    } else s.react_left = fmaxf(s.react_left, 2.5f);
+    pk.mood = tp.mood, pk.stage = st;
+    if (tp.mood == PIP_COUNTING) pk.count++;
+    if (tp.mood == PIP_PIANO) { /* the next note of his tune, up and down the keys */
+        static const int8_t walk[] = {1, 1, -1, 2, -1, 1, -2, 1};
+        tp.note = (tp.note + walk[(tp.n + tp.k2) & 7] + 7) % 7;
+        static const float semis[7] = {-5, -3, 0, 2, 4, 7, 9};
+        if (FEAT(PIP_F_VOICE) && s.t - pk.said > 0.12f) pk.said = s.t, tone_extra = semis[tp.note], say_as(VOICE_PLINK, PIP_PIANO), tone_extra = 0;
+    } else if (tp.mood == PIP_LAUGHING) s.squash.v -= 2.5f;
+    else pk_cry();
+}
 /* eye -1: a poke at the face (both eyes wince); 0/1: right in that eye, which screws up on its own */
 static void poke_at(int eye)
 {
@@ -1966,17 +2265,36 @@ static void poke_at(int eye)
         return;
     }
     if (s.greet_t > 0) return; /* the touch that brought him back is not a poke */
-    if (s.sneeze_anim >= 0) return; /* mid-sneeze: he does not even notice */
+    if (s.sneeze_anim >= 0) { if (pk_on()) pk.last = s.t; return; } /* mid-sneeze: he does not even notice (the series goes on) */
     pet_event(&s.pet, PET_POKE);
     int up = pet_rouse(&s.pet, s.tz, PET_POKE); /* drowsy: a poke may wake him up too, less surely than a shake */
     if (up >= 0) { react(up, 1.5f, "perked up"); return; }
-    sneeze_poked(); /* poke him enough and his nose tickles */
-    if ((s.annoy += 1) >= POKE_FED_UP) { /* about six quick pokes in a row; keep at it and he goes cross, then furious */
+    bool series = pet_tune.vary > 0;
+    if (series) {
+        if (!pk_on()) pk_start();
+        pk.last = s.t, pk.x = s.fx, pk.y = s.fy, pk.n++;
+    }
+    if (!series || pk.n <= 1) sneeze_poked(); /* poke him enough and his nose tickles */
+    else s.sneeze_due = 0; /* a series on: he has other things on his mind than his nose */
+    s.annoy += 1;
+    if (series && pk.stage < 4 && (pk.stage < 3 || s.t - pk.stage_at < 1.2f * pet_patience())) /* not fed up before the third step has had its moment (longer for a patient one) */
+        s.annoy = fminf(s.annoy, POKE_FED_UP - 0.3f);
+    if (s.annoy >= POKE_FED_UP) { /* about six quick pokes in a row; keep at it and he goes cross, then furious */
         int r = pet_event(&s.pet, PET_FED_UP);
         int m = r == PIP_RAGE ? vary_to(r, PIP_BURNING, 0.5f) : r == PIP_ANGRY || r == PIP_FURIOUS ? vary_to(r, PIP_FUMING, 0.3f) : r;
-        if (m >= PIP_XD) show_react(m);
-        else react(r, r == PIP_SWEARING || r == PIP_BERSERK ? 4.0f : 2.5f, "fed up");
+        if (series) poke_knock(s.fx, s.fy, eye, 1.3f), pk.stage = 4, pk.stage_at = s.t;
+        if (m >= PIP_XD) show_react(m), pk.mood = m, pk.name = show_name(m);
+        else react(r, r == PIP_SWEARING || r == PIP_BERSERK ? 4.0f : 2.5f, "fed up"), pk.mood = r, pk.name = "fed up";
         s.annoy = 0;
+    } else if (series) { /* the series: every poke answered in the body, the feeling moving on in steps */
+        float k = pk.stage == 1 ? 1.0f : pk.stage == 2 ? 0.85f : 0.65f; /* the first ones jolt him most; later he braces himself */
+        poke_knock(s.fx, s.fy, eye, k * life_rand(0.8f, 1.2f));
+        int step = pk.stage < 2 && pk.n >= pk.th2 ? 2 : pk.stage == 2 && s.t - pk.stage_at > 1.5f * pet_patience() && irk() >= pk.th3 ? 3 : 0;
+        if (step) pk.stage = step, pk.stage_at = s.t, pk_step();
+        else if (pk.mood < 0 || (pk.stage == 1 && s.react_mood != pk.mood)) { /* the first of them: a startle */
+            poke_answer(eye >= 0);
+            pk.mood = s.react_mood, pk.name = s.react_name;
+        } else pk_keep(), pk_cry();
     } else if (eye >= 0 && eyes_open) { /* a scowl, a smile or half-shut eyes have nothing to screw up: a plain poke */
         s.squint_t[eye] = 0;
         if (s.t - s.last_voice > 0.4f) say(VOICE_POKE);
@@ -2925,6 +3243,55 @@ static float feed_t = -1; /* s into the bite; < 0: not eating */
 static bool feed_no;      /* this biscuit is turned away: it comes a little way down and goes back up */
 #define REFUSE_DOWN 0.35f
 #define REFUSE_LEN 0.85f
+/* what falls in: the biscuit (an object of its own, as ever), or one of the foods drawn as sprites (pinned while they fall,
+   then the food's own scene holds it at the same place and eats it). pet_tune.vary 0: always the biscuit */
+enum { FOOD_COOKIE, FOOD_ICECREAM, FOOD_APPLE, FOOD_MELON, FOOD_NOODLES, FOOD_DONUT, FOOD_BERRY, FOOD_PANCAKE, FOOD_N };
+static int food = FOOD_COOKIE, food_last = FOOD_COOKIE;
+static float fed_at = -100; /* when a food landed: its scene then starts with it in place, no falling in of its own */
+static bool food_pins;      /* the falling food is pinned this frame (show_after keeps it) */
+static const float food_y[FOOD_N] = {MOUTH_Y, 388, 372, 380, 425, 372, 372, 432}; /* where its scene holds it */
+static const int food_mood[FOOD_N] = {-1, PIP_ICECREAM, PIP_APPLE, PIP_WATERMELON, PIP_NOODLES, PIP_DONUT, PIP_STRAWBERRY, PIP_PANCAKES};
+static void food_draw(int f, float x, float y) /* the whole food, as its scene first shows it (slots 9..13) */
+{
+    switch (f) {
+    case FOOD_ICECREAM:
+        sprite_pin(9, SP_CONE, SP_OWN, x, y + 30, 0xE0A55A), sprite_pin(10, SP_DOT, 3, x, y - 24, 0xFF9AC0);
+        sprite_pin(11, SP_DOT, 2, x, y - 62, 0x9AE8C8), sprite_pin(12, SP_DOT, 0, x + 6, y - 86, 0xFF4D5E);
+        break;
+    case FOOD_APPLE: sprite_pin(9, SP_APPLE0, SP_OWN, x, y, 0xE5383B), sprite_pin(10, SP_STALK, SP_OWN, x + 8, y - 50, 0x6AB04C); break;
+    case FOOD_MELON:
+        sprite_pin(9, SP_MELON0, SP_OWN, x, y, 0xFF4F5E), sprite_pin(10, SP_RIND0, SP_OWN, x, y, 0x4CB050);
+        break;
+    case FOOD_NOODLES: sprite_pin(9, SP_BOWL, SP_OWN, x, y, 0xF2F2F2); break;
+    case FOOD_DONUT: sprite_pin(9, SP_DONUT0, SP_OWN, x, y, 0xD9A35B), sprite_pin(10, SP_ICING0, SP_OWN, x, y, 0xFF8FC8); break;
+    case FOOD_BERRY: sprite_pin(9, SP_BERRY, SP_OWN, x, y, 0xF03A4F), sprite_pin(10, SP_CALYX, SP_OWN, x, y - 40, 0x5CC15C); break;
+    case FOOD_PANCAKE: sprite_pin(9, SP_PANCAKE, SP_OWN, x, y, 0xF2B24C); break;
+    }
+    food_pins = true;
+}
+/* which food: by the season, the hour and how he is - never the same twice running (the biscuit is the everyday one) */
+static int food_pick(void)
+{
+    if (pet_tune.vary <= 0) return FOOD_COOKIE;
+    if (hol_answer(0, HOL_MASLENITSA, 1, 0.5f)) return FOOD_PANCAKE; /* Maslenitsa: blini */
+    int m = pet_month(s.pet.last, s.tz), h = pet_hour(s.pet.last, s.tz);
+    bool summer = m >= 6 && m <= 8, winter = m == 12 || m <= 2, morning = h >= 6 && h < 11, evening = h >= 17 && h < 23;
+    float w[FOOD_N] = {
+        [FOOD_COOKIE] = 1.0f,
+        [FOOD_ICECREAM] = summer ? 1.0f : winter ? 0.15f : 0.4f,
+        [FOOD_APPLE] = 0.6f + (m >= 8 && m <= 10 ? 0.7f : 0) + (morning ? 0.4f : 0),
+        [FOOD_MELON] = m >= 7 && m <= 9 ? 1.2f : 0.15f,
+        [FOOD_NOODLES] = 0.45f + (evening ? 0.9f : 0) + (winter ? 0.5f : 0),
+        [FOOD_DONUT] = 0.5f + (s.pet.fun < 0.4f || pet_valence(&s.pet) < 0 ? 0.5f : 0), /* a treat when he is down */
+        [FOOD_BERRY] = m == 6 || m == 7 ? 1.2f : m == 5 || m == 8 ? 0.6f : 0.25f,
+    };
+    w[food_last] = 0;
+    float sum = 0;
+    for (int i = 0; i < FOOD_N; i++) sum += w[i];
+    float r = life_rand(0, sum);
+    for (int i = 0; i < FOOD_N; i++) if ((r -= w[i]) < 0 && w[i] > 0) return i;
+    return FOOD_COOKIE;
+}
 
 static float sneeze_rand(float a, float b), burp_rand(float a, float b);
 static float xs_rand(uint32_t *r, uint32_t seed, float a, float b);
@@ -2943,11 +3310,12 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
         s.squash.v -= 2.0f;
         return;
     }
-    if (r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL) { /* munching it, an ice cream (in summer more), a bounce */
-        int month = pet_month(s.pet.last, s.tz);
-        r = vary_to(vary_to(r, PIP_YUMMY, 0.45f), PIP_ICECREAM, month >= 6 && month <= 8 ? 0.35f : 0.2f);
-        r = hol_answer(r, HOL_MASLENITSA, PIP_PANCAKES, 0.5f); /* Maslenitsa: blini! */
-        if (r == PIP_HAPPY) r = vary_to(r, PIP_BOUNCY, 0.35f);
+    if (r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL) { /* eaten its own way: the food that fell (a biscuit: munching, a bounce) */
+        if (food != FOOD_COOKIE) r = food_mood[food], fed_at = s.t;
+        else {
+            r = vary_to(r, PIP_YUMMY, 0.45f);
+            if (r == PIP_HAPPY) r = vary_to(r, PIP_BOUNCY, 0.35f);
+        }
     }
     if (r == PIP_NAUSEOUS) r = vary_to(r, PIP_QUEASY, 0.5f); /* too much: now and then it nearly comes back up */
     if (r >= PIP_XD) { show_react(r), s.squash.v -= 3.0f; goto burp; }
@@ -2956,13 +3324,14 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
 burp:
     /* stuffed: a burp is coming, for sure; an ordinary biscuit now and then too, the grubbier the likelier (his own dice:
        no one else's shift) */
+    float done = r >= PIP_XD && food != FOOD_COOKIE ? show_as[r - PIP_XD].secs : 0; /* a food's scene is eaten to the end first */
     if (r == PIP_QUEASY) s.burp_due = 0; /* the scene has its own retch: no burp from an earlier biscuit over it */
     else if (r == PIP_NAUSEOUS || r == PIP_DISGUSTED) s.burp_due = 1.4f;
-    else if (burp_rand(0, 1) < 0.25f + (pet_tune.burp_dirty - 0.25f) * grub()) s.burp_due = 2.6f;
+    else if (burp_rand(0, 1) < 0.25f + (pet_tune.burp_dirty - 0.25f) * grub()) s.burp_due = 2.6f + done;
     else if (pet_tune.vary > 0) { /* or the biscuit goes down the wrong way: hiccups; or it comes out the other end */
         float r2 = xs_rand(&toot.rng, 0x7007F00Du, 0, 1);
-        if (r2 < 0.12f) pip_hiccups(2.2f);
-        else if (r2 < 0.22f) toot.due = 2.8f;
+        if (r2 < 0.12f) pip_hiccups(2.2f + done);
+        else if (r2 < 0.22f) toot.due = 2.8f + done;
     }
 }
 
@@ -2973,8 +3342,9 @@ void pip_feed(void)
     if (feed_t >= 0) return; /* one bite at a time */
     if (s.pet.asleep) { poke(); return; } /* food does not wake him gently: grumpy, and no snack */
     feed_t = 0;
+    food = food_pick(), food_last = food;
     lv_obj_set_pos(biscuit, SCR / 2 - 17, -40);
-    lv_obj_remove_flag(biscuit, LV_OBJ_FLAG_HIDDEN);
+    if (food == FOOD_COOKIE) lv_obj_remove_flag(biscuit, LV_OBJ_FLAG_HIDDEN);
     if ((feed_no = pet_refuses_food(&s.pet))) { /* full and he said so: "no", or angry by now; nothing is eaten */
         int r = pet_event(&s.pet, PET_FEED);
         react(r, r == PIP_SWEARING || r == PIP_BERSERK ? 4.0f : 2.4f, r == PIP_NO ? "no more food" : "stop feeding");
@@ -2991,6 +3361,7 @@ void pip_feed(void)
 
 static void feed_step(float dt)
 {
+    food_pins = false;
     if (feed_t >= 0) {
         float t0 = feed_t;
         feed_t += dt;
@@ -3002,15 +3373,17 @@ static void feed_step(float dt)
             float k = feed_t < REFUSE_DOWN ? feed_t / REFUSE_DOWN : 1 - (feed_t - REFUSE_DOWN) / (REFUSE_LEN - REFUSE_DOWN);
             k = fmaxf(0, k);
             lv_obj_set_pos(biscuit, SCR / 2 - 17, (int32_t)(-40 + 100 * k * (2 - k))); /* eases in and out */
+            if (food != FOOD_COOKIE && feed_t < REFUSE_LEN) food_draw(food, SCR / 2, -70 + 130 * k * (2 - k));
             if (feed_t >= REFUSE_LEN) lv_obj_add_flag(biscuit, LV_OBJ_FLAG_HIDDEN), feed_t = -1;
         } else if (feed_t < FEED_DROP) {
             float k = feed_t / FEED_DROP; /* falls faster and faster */
             lv_obj_set_pos(biscuit, SCR / 2 - 17, (int32_t)(-40 + (MOUTH_Y + 23) * k * k));
+            if (food != FOOD_COOKIE) food_draw(food, SCR / 2, -90 + (food_y[food] + 90) * k * k);
         } else {
             if (t0 < FEED_DROP) {
                 feed_bite();
                 static const uint32_t ink[] = {0xD9A35B, 0xB97A3A, 0xE8C080};
-                for (int i = 0; i < N_CRUMBS; i++) { /* crumbs burst up and out, then drop */
+                for (int i = 0; i < N_CRUMBS && food == FOOD_COOKIE; i++) { /* (the other foods are eaten in their scenes) */ /* crumbs burst up and out, then drop */
                     lv_obj_set_style_bg_color(crumbs[i].o, lv_color_hex(ink[i % 3]), 0);
                     float a = -3.1416f * (0.1f + 0.8f * i / (N_CRUMBS - 1)), v = frand(150, 260);
                     launch(&crumbs[i], SCR / 2 + frand(-8, 8), MOUTH_Y + 6, cosf(a) * v, sinf(a) * v, frand(0.6f, 0.9f));
@@ -3169,6 +3542,8 @@ static void sneeze_step(float dt, bool allergic, bool awake)
     animate(spray, N_SPRAY, dt, 500);
     s.itch = fmaxf(0, s.itch - dt / 10); /* the tickle fades in ten seconds */
     if (!FEAT(PIP_F_SNEEZE)) { s.sneeze_due = 0; return; } /* switched off on the panel: none at all */
+    if (s.react_left > 0 && s.react_mood >= PIP_APPLE && s.react_mood <= PIP_STRAWBERRY) return; /* not with his mouth full */
+    if (pk_on()) { s.sneeze_due = 0; return; } /* in the middle of a series of pokes: no sneeze cuts it short */
     if (s.sneeze_anim >= 0 || !awake || s.dark) return;
     if (s.sneeze_due > 0 && (s.sneeze_due -= dt) <= 0) { pip_sneeze(); return; }
     if (allergic && s.next_sneeze > 9) s.next_sneeze = sneeze_rand(4.5f, 9); /* hay fever: every few seconds */
@@ -3230,7 +3605,8 @@ static const mood_def_t *burp_face(float dt)
 static void burp_step(float dt, bool awake)
 {
     animate(puff, N_PUFF, dt, -40); /* the puffs rise a little faster as they go */
-    if (s.burp_due > 0 && (s.burp_due -= dt) <= 0) pip_burp();
+    bool eating = s.react_left > 0 && s.react_mood >= PIP_APPLE && s.react_mood <= PIP_STRAWBERRY; /* not mid-meal: after it */
+    if (s.burp_due > 0 && (s.burp_due -= eating ? 0 : dt) <= 0) pip_burp();
     float most = pet_tune.burp_min * 180; /* the knob turned down: the wait shortens to match at once */
     if (s.next_burp > most) s.next_burp = burp_rand(most / 3, most);
     if (s.burp_anim >= 0 || !awake || s.dark || s.washing || (s.next_burp -= dt) > 0) return;
@@ -3342,7 +3718,7 @@ static const mood_def_t *laugh_face(void)
 
 static void toot_step(float dt, bool awake)
 {
-    if (toot.due > 0 && (toot.due -= dt) <= 0 && awake) pip_toot();
+    if (toot.due > 0 && (toot.due -= s.react_left > 0 && s.react_mood >= PIP_APPLE && s.react_mood <= PIP_STRAWBERRY ? 0 : dt) <= 0 && awake) pip_toot();
 }
 
 static void sneeze_poked(void) /* each poke tickles his nose a little more: the next may set him off */
@@ -3482,6 +3858,9 @@ static void mood_vals(void)
         {"newtree", 80}, {"wreath", 80},
         {"valentine", 85}, {"cupid", 90}, {"easteregg", 70}, {"chick", 80}, {"prank", 60}, {"cosmonaut", 65}, {"pumpkin", 55},
         {"pancakes", 80}, {"bouquet", 80}, {"salute", 65}, {"school", 55}, {"pipday", 90},
+        {"jelly", 45}, {"pinball", 40}, {"counting", -25}, {"puffed", -35}, {"coverup", -45},
+        {"doorbell", 20}, {"piano", 70}, {"notlistening", -20}, {"headphones", 80}, {"beatbox", 75}, {"drummer", 70}, {"xylophone", 75},
+        {"apple", 70}, {"watermelon", 75}, {"noodles", 70}, {"donut", 80}, {"strawberry", 80},
     }; /* the rest (neutral, asleep, puzzled, hypnotized) sit at 0 */
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
         int m = pip_find_mood(t[i].name);
@@ -3943,7 +4322,7 @@ static bool life_tap(float x, float y)
         if (answer(a, 4, &last) == 3) ninja_at = s.t;
         return true;
     }
-    if (s.pet.asleep) return false;
+    if (s.pet.asleep || pk_on()) return false; /* in a series of pokes a tap anywhere is one more of them */
     /* his nose: the narrow gap between the eyes (an eye's own slack reaches into it: the nose comes first) */
     const eye_t *a = &s.face.eye[0], *b = &s.face.eye[1];
     float mx = (a->x + b->x) / 2, my = (a->y + b->y) / 2;
@@ -4418,6 +4797,7 @@ static struct {
     bool lost;
     bool on, eyes, seen, palm; /* on: a go of fingers under way; two: one on each eye; seen: more than one finger since this press (touch_cb takes none of it) */
     float palm_at;       /* the last palm that paid (as peekaboo: PEEK_GAP_S) */
+    int off_v;           /* how he came out from under the last palm: 0 a pop, 1 peekaboo, 2 a wet-dog shake */
 } mt = {.palm_at = -1000};
 static struct {
     int mood; float t;   /* the face whose scene plays, and how long it has */
@@ -4427,13 +4807,43 @@ static struct {
     int k;               /* the finger the overwhelmed eyes are on */
     bool burst;          /* the scene's one-off (sparkles) done */
     float spin;          /* triumphant: the head turned right round, rad (added to its yaw) */
+    float shx, shy;      /* the pinball: both eyes moved as one, px (not drawn out, as a finger's pull draws them) */
+    spring_t kx[2], ky[2]; /* a poke's knock: each eye jolted away, px, bouncing back (not drawn out either) */
 } sc = {.mood = -1, .scale = {1, 0}, .let_t = 100};
+
+/* a poke knocks him: both eyes pushed away from the finger (the one it hit most) and springing back, a squash, his head
+   jerked away, the eye it hit screwed up (or both, or a blink). k: how hard (the first of a series hardest) */
+static void poke_knock(float x, float y, int eye, float k)
+{
+    float dx = SCR / 2 - x, dy = SCR / 2 - y, d = hypotf(dx, dy);
+    if (d < 20) dx = life_rand(-0.4f, 0.4f), dy = 1, d = hypotf(dx, dy);
+    dx /= d, dy /= d;
+    /* each poke sets the jolt anew rather than adding to it: four a second must not pile up into a wild wobble */
+    for (int e = 0; e < 2; e++) {
+        float w = eye < 0 ? 1 : eye == e ? 1.1f : 0.7f;
+        sc.kx[e].v = dx * 620 * k * w, sc.ky[e].v = dy * 620 * k * w;
+    }
+    s.squash.v = fminf(0.3f * s.squash.v, -3.2f * k), s.head_roll.v = life_rand(-1.1f, 1.1f) * k; /* no yaw or pitch: a turned head foreshortens the eyes to slits */
+    /* the eye it hit screws up; elsewhere now and then the nearer one, or a blink - not every time: four a second
+       would keep his eyes shut */
+    static float shut_at = -10;
+    if (eye >= 0 && s.squint_t[eye] < 0) s.squint_t[eye] = 0;
+    else if (eye < 0 && s.t - shut_at > 0.6f) {
+        float r = life_rand(0, 1);
+        if (r < 0.3f) s.squint_t[x < SCR / 2 ? 0 : 1] = 0, shut_at = s.t;
+        else if (r < 0.42f) blink(), shut_at = s.t;
+    }
+    pk.hit = true;
+}
 
 static void mt_end(void)
 {
     if (mt.kind == MT_PALM && s.react_mood == PIP_SQUISHED) { /* the hand lifts: he pops back up */
-        sc.let_t = 0;
-        react(PIP_SQUISHED, 1.5f, "palm off");
+        static int last = -1; /* three ways to come out from under it, never the same twice running (vary 0: the pop) */
+        int k = pet_tune.vary > 0 ? (int)life_rand(0, 2.99f) : 0;
+        if (pet_tune.vary > 0 && k == last) k = (k + 1 + (int)life_rand(0, 1.99f)) % 3;
+        last = k, mt.off_v = k, sc.let_t = 0;
+        react(PIP_SQUISHED, k == 2 ? 1.8f : 1.5f, k == 0 ? "palm off" : k == 1 ? "palm off: boo" : "palm off: shake");
         if (s.t - mt.palm_at > PEEK_GAP_S) mt.palm_at = s.t, pet_event(&s.pet, PET_PEEKABOO); /* a game: hidden under a hand */
     } else if (mt.kind == MT_STRETCH && s.react_mood == PIP_STRETCHED) {
         sc.let_t = 0;
@@ -4558,6 +4968,15 @@ static void tear_arc(int e, float v) /* a tear of laughter thrown off the eye's 
     float sd = e ? 1 : -1;
     sprite_t *p = sprite_go(SP_DROP, 1, eye_cx(e) + sd * 62, eye_cy(e) - 6, sd * v, -150, .85f, 0x9ED8FF);
     if (p) p->ay = 420;
+}
+/* a food's scene shown without feeding (pinned, the emotions table) brings its food in, falling from the top, at each loop's
+   start; fed, the food is already where it landed */
+static float food_fall(float t, float loop)
+{
+    float u = fmodf(t, loop);
+    if (t < loop && s.t - t - fed_at < 0.3f && s.t - t - fed_at > -0.3f) return 0;
+    float k = fminf(1, u / .4f);
+    return -(1 - k * k) * 450;
 }
 static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o)
 {
@@ -5271,7 +5690,8 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         bool l1 = u > .9f && u < 1.2f, l2 = u > 2.0f && u < 2.3f;
         o->sink = l1 || l2 ? -30 : -52, o->stiff = 320, o->scale = .84f;
         f->gy = .75f;
-        float in = ease(0, .5f, u) * (1 - ease(5.5f, 5.95f, u)), y = 418 + 150 * (1 - in);
+        bool fed = t < 6 && s.t - t - fed_at < 0.3f && s.t - t - fed_at > -0.3f; /* fed: it fell in from the top, it is there */
+        float in = (fed ? 1 : ease(0, .5f, u)) * (1 - ease(5.5f, 5.95f, u)), y = 418 + 150 * (1 - in);
         sprite_pin(0, SP_CONE, SP_OWN, cx, y, 0xE0A55A);
         if (u < 2.15f) sprite_pin(1, SP_DOT, 3, cx, y - 54, 0xFF9AC0);
         else sprite_pin(1, SP_DOT, 2, cx, y - 48, 0xFF9AC0);
@@ -5537,20 +5957,20 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         }
         break;
     }
-    case PIP_SULKING: { /* turned his back on you: a glance over, "hmf", and away again */
+    case PIP_SULKING: { /* offended: nose in the air, eyes shut, "hmf!"; one eye opens a crack and slides over to you - seen! - it
+                           snaps shut, a puff of air, nose up again. Both eyes stay in sight (no turning his back: the owner disliked it) */
         float u = fmodf(t, 5.0f);
-        bool peek = u > 1.9f && u < 3.0f;
-        show.gaze = true, show.out = true, o->scale = .92f;
-        show.gx = peek ? -.35f : 1.2f, show.gy = peek ? .1f : .25f;
-        float k = 1 - ease(1.85f, 2.15f, u) * (1 - ease(2.95f, 3.2f, u));
-        f->size_asym = -k, o->sink = 10, o->spread = .22f * k;
-        f->s.lid = peek ? .22f : .34f, f->blink = .3f;
-        if (hits(u, dt, 3.0f)) {
-            s.squash.v += 4;
-            for (int i = 0; i < 2; i++) sprite_go(SP_PUFF, 1 + i, 170 - i * 24, 350 + i * 12, -60 - 30 * i, -20, .8f, 0xC9CCD4);
+        float peek = ease(1.7f, 2.1f, u) * (1 - ease(2.85f, 2.95f, u)); /* the one eye open */
+        o->scale = .94f, o->sink = -8;
+        show.gaze = true, show.gx = .42f - .55f * ease(2.0f, 2.5f, u) * peek, show.gy = -.38f + .3f * peek;
+        f->head_roll = -.12f + .05f * peek, f->blush = .22f, f->blink = .2f;
+        f->s.lid = .5f - .3f * peek, f->lid_asym = .35f * peek, f->s.smile = 0, f->s.tilt = .2f; /* the left one peeks, the right stays shut */
+        if (u > 2.95f && u < 3.25f) f->s.lid = .62f, f->lid_asym = 0, f->s.h = 104; /* caught: shut tight */
+        if (hits(u, dt, .35f) || hits(u, dt, 2.95f)) {
+            s.squash.v += hits(u, dt, 2.95f) ? 4 : 2.5f, s.head_roll.v -= .8f;
+            for (int i = 0; i < 2; i++) sprite_go(SP_PUFF, 1 + i, cx + 70 + i * 26, 300 + i * 10, 60 + 30 * i, -25, .8f, 0xC9CCD4);
         }
-        if (u > 3.0f && u < 3.4f) f->s.h = 96, f->s.lid = .5f;
-        if (u > 4.0f && hits(u, dt, 4.2f)) s.squash.v -= 2;
+        if (hits(u, dt, 2.95f) && FEAT(PIP_F_VOICE) && !voice_busy()) say_as(VOICE_HMFF, mood);
         break;
     }
     case PIP_SPOOKED: { /* dark: only his pupils glow, darting. A ghost! - eyes wide - it goes by, dark again */
@@ -6035,6 +6455,475 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         if (hits(u, dt, 2.75f)) s.wink_t = 0;
         break;
     }
+    /* ---- the poke faces (Dec 2026): each answers every poke of a series (pk.hit, poke_series); shown on their own (pinned,
+       the emotions table) they poke themselves now and then, so the scene shows what it does */
+    case PIP_JELLY: { /* like jelly: each poke sets him wobbling - squash and stretch ringing down, drops flying off - he giggles */
+        static float auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) auto_t = 0, sc.k = 0;
+        bool hit = pk.hit || t < dt * 1.5f || (!live && (auto_t += dt) > 1.2f);
+        o->stiff = 75, o->zeta = .09f;
+        if (hit) {
+            auto_t = 0, sc.k ^= 1;
+            sc.scale.v = (sc.k ? 1 : -1) * frand(1.3f, 1.8f), sc.spread.v = frand(.5f, .9f), s.squash.v = -4.5f;
+            static const uint32_t c[3] = {0xFFB3D9, 0xBFE6FF, 0xD8FFB0};
+            for (int i = 0; i < 4; i++) {
+                int e = i & 1;
+                float sd = e ? 1 : -1;
+                dot(eye_cx(e) + sd * 55, eye_cy(e) - 20, sd * frand(90, 200), -frand(80, 220), .55f, (int)frand(6, 10), c[i % 3]);
+            }
+        }
+        float wob = fminf(1, fabsf(sc.scale.v) * .6f + fabsf(sc.scale.x - 1) * 4);
+        f->s.smile = .38f + .3f * wob, f->s.h = 124 - 14 * wob, f->blush = .15f + .2f * wob, f->gy = -.15f - .2f * wob;
+        f->head_roll = .08f * sinf(t * 9) * wob;
+        break;
+    }
+    case PIP_PINBALL: { /* a pinball: the poke knocks his eyes off across the glass, away from the finger; they bounce off its rim
+                           (ding, a burst of stars), slow down and roll back to the middle - a little giddy, pleased */
+        static float x, y, vx, vy, auto_t, ding_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) x = y = vx = vy = 0, auto_t = 0, ding_t = 0;
+        bool self = !live && ((auto_t += dt) > 2.2f || t < dt * 1.5f);
+        if (pk.hit || self) {
+            float dx = live || pk.hit ? SCR / 2 - pk.x : frand(-1, 1), dy = live || pk.hit ? SCR / 2 - pk.y : frand(-1, 1), d = hypotf(dx, dy);
+            if (d < 1) dx = 1, dy = 0, d = 1;
+            vx += dx / d * 820 + frand(-180, 180), vy += dy / d * 820 + frand(-180, 180), auto_t = 0;
+            if (self) s.squash.v = -4;
+        }
+        const float rx = 78, ry = 118;
+        for (float left = dt; left > 0; left -= 1.0f / 120) {
+            float h = fminf(left, 1.0f / 120);
+            x += vx * h, y += vy * h;
+            float fr = expf(-1.3f * h);
+            vx = vx * fr - x * 7 * h, vy = vy * fr - y * 7 * h;
+            float q = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+            if (q > 1) { /* off the rim: reflected, a little slower */
+                float nx = x / (rx * rx), ny = y / (ry * ry), nl = hypotf(nx, ny);
+                nx /= nl, ny /= nl;
+                float vn = vx * nx + vy * ny, k = 1 / sqrtf(q);
+                x *= k, y *= k;
+                if (vn > 0) {
+                    vx -= 1.75f * vn * nx, vy -= 1.75f * vn * ny;
+                    if (vn > 140) {
+                        float bx = SCR / 2 + x + nx * 150, by = SCR / 2 + y + ny * 95;
+                        for (int i = 0; i < 5; i++) {
+                            float a = atan2f(-ny, -nx) + frand(-1.1f, 1.1f), sp = frand(90, 200);
+                            sprite_go(i & 1 ? SP_STAR : SP_SPARK, i == 0 ? 1 : 0, bx, by, cosf(a) * sp, sinf(a) * sp, .5f, i & 2 ? 0xFFD23F : 0xFFFFFF);
+                        }
+                        s.squash.v = fminf(s.squash.v, -2.5f), s.head_roll.v = frand(-1.5f, 1.5f);
+                        if (s.t - ding_t > 0.12f && FEAT(PIP_F_VOICE) && !voice_busy()) ding_t = s.t, tone_extra = frand(4, 11), say_as(VOICE_TIK, mood), tone_extra = 0;
+                    }
+                }
+            }
+        }
+        sc.shx = x, sc.shy = y;
+        float sp = hypotf(vx, vy);
+        if (sp > 160) { /* flying: wide eyes left behind by the motion */
+            f->s.h = 136, f->s.pw = .27f, f->s.ph = .3f, f->s.smile = .1f;
+            show.gaze = true, show.gx = fmaxf(-.45f, fminf(.45f, -vx / 1400)), show.gy = fmaxf(-.3f, fminf(.3f, -vy / 1800)); /* a strong look turns the discs edge-on */
+        } else { /* rolled back: a little giddy, pleased with it */
+            float g = fminf(1, sp / 160);
+            f->cross = .25f * sinf(t * 5) * (1 - g), f->s.smile = .45f, f->s.h = 118, f->gy = -.2f;
+        }
+        break;
+    }
+    case PIP_COUNTING: { /* counting your pokes: a brow up, a dot over him for each, brighter and redder as they mount; his look goes
+                            to the finger and back at you, the lids narrowing; between pokes he taps his foot */
+        static float hit_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10;
+        bool own = live || pk.mood == mood;
+        int n = own ? pk.count : 1 + (int)(fmodf(t, 5.6f) / .7f);
+        float fx = own ? pk.x : cx + 120 * sinf(n * 2.3f), fy = own ? pk.y : 233 + 100 * cosf(n * 1.7f);
+        if (pk.hit || (!live && pk.mood != mood && hits(fmodf(t, 5.6f), dt, (n - 1) * .7f + .01f))) hit_t = t;
+        if (n < 1) n = 1;
+        int shown = n > 7 ? 7 : n;
+        uint32_t col = n <= 3 ? 0xFFFFFF : n <= 5 ? 0xFFD23F : 0xFF6B4A;
+        for (int i = 0; i < shown; i++) {
+            bool newest = i == shown - 1 && t - hit_t < .25f;
+            sprite_pin(i, SP_DOT, newest ? 2 : 1, cx + (i - (shown - 1) * .5f) * 34, 92 + 6 * fabsf(i - (shown - 1) * .5f), col);
+        }
+        float since = t - hit_t;
+        if (since < .35f) show.gaze = true, show.gx = fmaxf(-.5f, fminf(.5f, (fx - cx) / 250)), show.gy = fmaxf(-.35f, fminf(.35f, (fy - 233) / 300));
+        else show.gaze = true, show.gx = 0, show.gy = 0;
+        f->s.lid = fminf(.42f, .24f + .03f * n), f->s.tilt = .12f + .03f * fminf(6, n);
+        if (since > .5f && every(0, .5f, dt)) s.squash.v -= 1.2f, f->head_roll += .03f; /* tap... tap... */
+        break;
+    }
+    case PIP_PUFFED: { /* puffed up: each poke blows him bigger and redder, trembling, cheeks out; then "pfff" - the air out of
+                          him, puffs off both sides, he shrinks with a wobble - and a glare, turned half away */
+        static float p, hold, dfl;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) p = .3f, hold = 0, dfl = -1;
+        if (pk.hit) p = fminf(1, p + .2f), dfl = -1, hold = 0;
+        if (!live && dfl < 0) p = fminf(1, p + dt * .45f);
+        if (dfl < 0 && p >= 1) hold += dt;
+        bool go = dfl < 0 && p > .3f && ((live && (s.t - pk.last > .9f || hold > .5f)) || (!live && hold > .45f));
+        if (go) {
+            dfl = 0;
+            if (FEAT(PIP_F_VOICE)) say_as(VOICE_AIROUT, mood), pk.said = s.t;
+        }
+        float k = p;
+        if (dfl >= 0) {
+            dfl += dt;
+            k = p * (1 - ease(0, .6f, dfl));
+            if (dfl < .6f && every(1, .05f, dt)) {
+                sc.k ^= 1;
+                float sd = sc.k ? 1 : -1;
+                dot(eye_cx(sc.k) + sd * 60, eye_cy(sc.k) + frand(-25, 10), sd * frand(160, 260), -frand(20, 110), .45f, (int)frand(5, 9), 0xE8E8F0);
+            }
+            if (hits(dfl, dt, .6f)) s.squash.v += 3, p = 0;
+            if (dfl > .7f) { /* a glare, turned half away */
+                f->head_roll = -.14f, f->s.lid = .34f;
+                show.gaze = true, show.gx = .55f, show.gy = -.1f;
+                if (dfl > .9f && dfl < 1.4f) show.gx = -.05f, show.gy = 0; /* one look at you */
+                if (!live && dfl > 2.2f) dfl = -1, p = .3f, hold = 0; /* shown on its own: again */
+            }
+        }
+        o->scale = 1 + .3f * k, o->stiff = dfl >= 0 ? 120 : 220, o->zeta = dfl >= 0 ? .3f : .6f;
+        f->s.w += 10 * k, f->s.lid = fmaxf(f->s.lid, .26f + .14f * k), f->blush = .2f + .5f * k, f->tremble = 1.4f * k;
+        f->tint = mix(0xFFFFFF, 0xFFB4A0, k);
+        break;
+    }
+    case PIP_COVERUP: { /* hides: eyes screwed shut, sunk and turned away from the finger, trembling; each poke a flinch deeper;
+                           left a moment, he peeks out with one eye at you - over? - a sweat drop by it */
+        static float hit_t, auto_t;
+        static bool told;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = 0, auto_t = 0, told = false;
+        if (pk.hit || (!live && (auto_t += dt) > 2.4f)) hit_t = t, auto_t = 0, told = false, s.squash.v = -4, sc.sink.v = 260;
+        float since = t - hit_t, side = (live || pk.mood == mood) && pk.x < cx ? 1 : -1;
+        o->sink = 46, o->scale = .86f, o->stiff = 140;
+        f->head_roll = .14f * side, f->tremble = .8f + 2.2f * expf(-since * 4);
+        show.gaze = true, show.gx = .7f * side, show.gy = .5f;
+        if (since > 1.1f) { /* a peek with one eye */
+            float pe = ease(1.1f, 1.4f, since);
+            f->s.lid = .3f + .15f * pe, f->lid_asym = .45f * pe * (side > 0 ? -1 : 1), f->s.h = 96 + 20 * pe, f->s.smile = .55f - .5f * pe;
+            show.gx = .7f * side * (1 - pe) - .1f * side * pe, show.gy = .5f - .45f * pe;
+            int e = side > 0 ? 0 : 1;
+            sprite_pin(0, SP_DROP, 1, eye_cx(e) - side * 70, eye_cy(e) - 46 + 6 * pe, 0x9ED8FF);
+            if (!told && since > 1.35f && FEAT(PIP_F_VOICE) && !voice_busy()) told = true, say_as(VOICE_PEEKOUT, mood), pk.said = s.t;
+        }
+        break;
+    }
+    /* ---- the bottom key's faces (Dec 2026): each answers every press of a series (pk.hit, key_series); the rhythm game's
+       instruments answer his beats and yours (bob). Shown on their own they press themselves now and then */
+    case PIP_DOORBELL: { /* a doorbell: a bell rings under him at each press, sound waves off it; his eyes drop to it, then dart
+                            left and right - who's there? - and back to you, a brow up */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = 0, auto_t = 0;
+        if (pk.hit || (!live && (auto_t += dt) > 2.6f)) hit_t = t, auto_t = 0, s.squash.v = fminf(s.squash.v, -2.5f);
+        float u = t - hit_t, ring = expf(-u * 5);
+        o->sink = -40, o->scale = .86f;
+        sprite_pin(0, SP_BELL, SP_OWN, cx + 9 * sinf(u * 38) * ring, 404 - 6 * ring, 0xFFD23F);
+        if (u < .6f) {
+            sprite_pin(1, SP_WAVE, u < .2f ? 1 : 2, cx + 66 + 50 * u, 396, 0xFFFFFF);
+            for (int i = 0; i < 3; i++) sprite_pin(2 + i, SP_DOT, 1, cx - 56 - 70 * u - 14 * i, 396 + (i - 1) * (16 + 30 * u), 0xFFFFFF); /* the wave's other side */
+        }
+        show.gaze = true;
+        if (u < .45f) show.gx = 0, show.gy = .32f, f->s.h = 136, f->s.pw = .28f, f->s.ph = .3f, f->s.smile = .1f; /* ding! */
+        else if (u < .8f) show.gx = -.45f, show.gy = -.05f;
+        else if (u < 1.15f) show.gx = .45f, show.gy = -.05f;
+        else show.gx = 0, show.gy = 0, f->s.tilt = .16f, f->lid_asym = -.12f, f->head_roll = .1f; /* and you? */
+        break;
+    }
+    case PIP_PIANO: { /* a piano: seven keys along the bottom; each press plays the next note of his tune (key_series), that key
+                         goes down and lights, a note flies off it; his eyes follow the key, he sways with his tune, eyes half shut */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (!live && (auto_t += dt) > .42f) {
+            static const int8_t walk[] = {1, 1, -1, 2, -1, 1, -2, 1};
+            auto_t = 0, tp.note = (tp.note + walk[(int)(t / .42f) & 7] + 7) % 7, pk.hit = true;
+        }
+        if (pk.hit) {
+            hit_t = t;
+            static const uint32_t nc[3] = {0xFFD23F, 0xFF8FB5, 0x9ED8FF};
+            sprite_go(tp.note & 1 ? SP_NOTE2 : SP_NOTE, 2, cx + (tp.note - 3) * 46, 360, frand(-30, 30), -frand(120, 170), .9f, nc[tp.note % 3]);
+        }
+        float u = t - hit_t;
+        for (int i = 0; i < 7; i++) {
+            bool down = i == tp.note && u < .22f;
+            sprite_bar(i, cx + (i - 3) * 46, 412 + (down ? 5 : 0) - 4 * abs(i - 3), 40, 74, down ? 0xFFD23F : 0xF2F2F2);
+        }
+        for (int i = 0; i < 6; i++) if (i != 2) sprite_bar(7 + (i > 2 ? i - 1 : i), cx + (i - 2.5f) * 46, 386 - 4 * fabsf(i - 2.5f), 24, 44, 0x2A2A33);
+        o->sink = -50, o->scale = .8f;
+        show.gaze = true, show.gx = (tp.note - 3) * .07f, show.gy = .28f;
+        f->s.lid = .3f, f->s.smile = .45f, f->head_roll = .07f * sinf(t * 3.1f) + .04f * (tp.note - 3) * expf(-u * 3);
+        if (u < .15f) f->s.smile = .55f;
+        break;
+    }
+    case PIP_NOTLISTENING: { /* not listening: ears covered (two pads at his sides), eyes shut tight, head wagging, "la-la-la" - notes
+                                fly off; each press he only screws up harder and sings louder */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (pk.hit || (!live && (auto_t += dt) > 1.6f)) hit_t = t, auto_t = 0, s.squash.v = fminf(s.squash.v, -2.0f);
+        float u = t - hit_t, hard = expf(-u * 3);
+        float wag = sinf(t * 5.5f);
+        o->scale = .86f;
+        sprite_pin(0, SP_CUPL, SP_OWN, ex0 - s.face.eye[0].w * .5f - 22 + 5 * wag, ey0 + 4, 0xFF8FB5);
+        sprite_pin(1, SP_CUPR, SP_OWN, ex1 + s.face.eye[1].w * .5f + 22 + 5 * wag, ey1 + 4, 0xFF8FB5);
+        f->s.lid = .48f + .1f * hard, f->s.smile = .25f, f->s.h = 100, f->s.pw = .2f, f->s.ph = .22f, f->head_roll = .13f * wag, f->tremble = 1.2f * hard;
+        if (every(0, hard > .3f ? .22f : .4f, dt)) {
+            int e = (int)frand(0, 1.99f);
+            float sd = e ? 1 : -1;
+            sprite_go(e ? SP_NOTE2 : SP_NOTE, 2, (e ? ex1 : ex0) + sd * 90, ey0 - 40, sd * frand(40, 90), -frand(80, 140), .8f, 0xFFFFFF);
+        }
+        break;
+    }
+    case PIP_HEADPHONES: { /* headphones on: a band over his head, the cups on his sides; he nods to the beat, eyes half shut, in
+                              bliss; notes come off the cups on each beat */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (pk.hit || (!live && (auto_t += dt) > .52f)) {
+            hit_t = t, auto_t = 0, s.squash.v = fminf(s.squash.v, -3.0f);
+            int e = beatn & 1;
+            float sd = e ? 1 : -1;
+            sprite_go(e ? SP_NOTE2 : SP_NOTE, 2, (e ? ex1 : ex0) + sd * 100, ey0 - 30, sd * frand(50, 100), -frand(90, 150), .8f, e ? 0xFFD23F : 0x9ED8FF);
+        }
+        float u = t - hit_t, dip = expf(-u * 7);
+        float my = (ey0 + ey1) * .5f;
+        o->scale = .86f, o->sink = 16;
+        sprite_pin(0, SP_BAND, SP_OWN, cx, my - 112 + 6 * dip, 0x9AA3C0);
+        sprite_pin(1, SP_CUPL, SP_OWN, ex0 - s.face.eye[0].w * .5f - 22, ey0 + 2 + 6 * dip, 0x5ED1C8);
+        sprite_pin(2, SP_CUPR, SP_OWN, ex1 + s.face.eye[1].w * .5f + 22, ey1 + 2 + 6 * dip, 0x5ED1C8);
+        f->s.lid = .36f, f->s.smile = .5f, f->blush = .15f, f->gy = .1f * dip, f->head_roll = .06f * ((beatn & 1) ? 1 : -1) * (1 - dip * .5f);
+        break;
+    }
+    case PIP_BEATBOX: { /* a beatbox: "boom" - both eyes squash and a wave rolls off him; "ka" - a wink and a spark at the side */
+        static float hit_t, auto_t;
+        static bool boom;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (pk.hit || (!live && (auto_t += dt) > .38f)) {
+            if (!pk.hit) beatn++;
+            hit_t = t, auto_t = 0, boom = beatn & 1;
+            if (boom) {
+                s.squash.v = -6, sc.scale.v = -1.2f;
+                for (int e = 0; e < 2; e++) {
+                    float sd = e ? 1 : -1;
+                    sprite_go(SP_RING, 3, (e ? ex1 : ex0) + sd * 60, (ey0 + ey1) * .5f, sd * 150, 0, .5f, 0x9ED8FF);
+                }
+            } else {
+                s.wink_t = 0;
+                for (int i = 0; i < 4; i++) sprite_go(i ? SP_SPARK : SP_STAR, i ? 1 : 2, ex1 + 90, ey1 - 40 + frand(-20, 20), frand(60, 160), frand(-90, 30), .4f, 0xFFD23F);
+            }
+        }
+        float u = t - hit_t;
+        if (boom && u < .35f) sprite_pin(0, SP_WAVE, u < .15f ? 1 : 2, ex1 + 100 + 80 * u, ey1, 0xFFFFFF);
+        f->s.smile = .4f, f->s.lid = .2f, f->s.tilt = -.08f, f->head_roll = .05f * sinf(t * 2.2f);
+        if (boom && u < .2f) f->s.h = 104, f->s.w = f->s.w + 10;
+        break;
+    }
+    case PIP_DRUMMER: { /* a drummer: a snare under him, two sticks; each beat one comes down (the hands take turns) with a spark
+                           off the skin; eyes on the drum, intent, a bob with each hit */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (pk.hit || (!live && (auto_t += dt) > .36f)) {
+            if (!pk.hit) beatn++;
+            hit_t = t, auto_t = 0, s.squash.v = fminf(s.squash.v, -2.5f);
+            float sx = cx + ((beatn & 1) ? 36 : -36);
+            for (int i = 0; i < 3; i++) sprite_go(SP_SPARK, 0, sx, 372, frand(-90, 90), -frand(60, 140), .3f, 0xFFFFFF);
+        }
+        float u = t - hit_t;
+        bool r = beatn & 1, down = u < .13f;
+        sprite_pin(0, SP_DRUM, SP_OWN, cx, 410, 0xE8483B);
+        sprite_pin(1, (!r && down) ? SP_STICKLD : SP_STICKLU, SP_OWN, cx - 78, (!r && down) ? 352 : 340, 0xE7C89A);
+        sprite_pin(2, (r && down) ? SP_STICKRD : SP_STICKRU, SP_OWN, cx + 78, (r && down) ? 352 : 340, 0xE7C89A);
+        o->sink = -50, o->scale = .8f;
+        show.gaze = true, show.gx = (r ? .12f : -.12f) * expf(-u * 6), show.gy = .28f;
+        f->s.lid = .28f, f->s.tilt = -.1f, f->s.smile = .2f, f->head_roll = (r ? .05f : -.05f) * expf(-u * 5);
+        break;
+    }
+    case PIP_XYLOPHONE: { /* a xylophone: four bars of four colours under him; his eyes hop to the bar each beat strikes, it lights
+                             and drops a little, a note of its colour flies up */
+        static float hit_t, auto_t;
+        bool live = scene_live(mood);
+        if (t < dt * 1.5f) hit_t = -10, auto_t = 0;
+        if (!live && (auto_t += dt) > .4f) auto_t = 0, tp.bar = (tp.bar + 1 + (int)frand(0, 2.99f)) & 3, pk.hit = true;
+        static const uint32_t bc[4] = {0xFF5A5A, 0xFFC53D, 0x5ED17A, 0x5AA8FF};
+        if (pk.hit) {
+            hit_t = t;
+            sprite_go(tp.bar & 1 ? SP_NOTE2 : SP_NOTE, 2, cx + (tp.bar - 1.5f) * 52, 350, frand(-30, 30), -frand(120, 170), .8f, bc[tp.bar & 3]);
+            s.squash.v = fminf(s.squash.v, -2.0f);
+        }
+        float u = t - hit_t;
+        for (int i = 0; i < 4; i++) {
+            int h = 96 - 14 * i;
+            bool lit = i == (tp.bar & 3) && u < .2f;
+            sprite_bar(i, cx + (i - 1.5f) * 52, 440 - h * .5f + (lit ? 4 : 0), 38, h, lit ? 0xFFFFFF : bc[i]);
+        }
+        sprite_bar(4, cx, 444, 230, 6, 0x7A4A2A);
+        o->sink = -50, o->scale = .8f;
+        show.gaze = true, show.gx = ((tp.bar & 3) - 1.5f) * .12f, show.gy = .28f;
+        f->s.smile = .45f, f->s.h = 122, f->head_roll = ((tp.bar & 3) - 1.5f) * .04f;
+        if (u < .12f) f->s.smile = .55f;
+        break;
+    }
+    /* ---- food (Dec 2026): the food that fell is held where it landed (food_y) and eaten its own way. Shown on its own (no
+       feeding: pinned, the emotions table) each loop begins with the food falling in. Sprites only, nothing per pixel */
+    case PIP_APPLE: { /* an apple: three crunching bites from the sides to the core, chewing between, the core tossed away, bliss */
+        float u = fmodf(t, 4.6f), ay = 372 + food_fall(t, 4.6f);
+        int bites = u < .15f ? 0 : u < 1.15f ? 1 : u < 2.15f ? 2 : 3;
+        o->sink = -40, o->scale = .84f;
+        show.gaze = true, show.gx = 0, show.gy = .35f;
+        if (u < 3.1f) sprite_pin(0, SP_APPLE0 + bites, SP_OWN, cx, ay, 0xE5383B), sprite_pin(1, SP_STALK, SP_OWN, cx + 8, ay - 50, 0x6AB04C);
+        else if (u < 3.45f) sprite_pin(0, SP_CORE, SP_OWN, cx, ay, 0xF3E3B0), sprite_pin(1, SP_STALK, SP_OWN, cx + 6, ay - 50, 0x6AB04C);
+        static const float at[3] = {.15f, 1.15f, 2.15f};
+        for (int i = 0; i < 3; i++)
+            if (hits(u, dt, at[i])) { /* a bite: a snap, bits of apple off its side */
+                s.squash.v = -4.2f;
+                float sd = i == 2 ? -1 : 1;
+                for (int j = 0; j < 4; j++) dot(cx + sd * 38, ay + (i == 1 ? 14 : -14), sd * frand(80, 190), -frand(60, 200), .5f, (int)frand(5, 9), 0xF6EBC0);
+                if (i && FEAT(PIP_F_VOICE)) tone_extra = frand(-1, 1.5f), say_as(VOICE_CRUNCH, mood), tone_extra = 0;
+            }
+        if (u > .2f && u < 3.0f) { /* chewing: happy squint, the head bobbing */
+            f->s.lid = .22f, f->s.smile = .5f, f->blush = .2f;
+            if (every(0, .22f, dt)) s.squash.v -= 1.3f;
+        }
+        if (hits(u, dt, 3.45f)) { /* done: the core over his shoulder */
+            sprite_t *c = sprite_go(SP_CORE, SP_OWN, cx, ay, 260, -380, 1.0f, 0xF3E3B0);
+            if (c) c->ay = 900;
+        }
+        if (u > 3.45f && u < 3.9f) show.gx = .55f, show.gy = -.1f; /* watching it fly */
+        if (u > 3.9f) f->s.smile = .8f, f->s.h = 112, f->blush = .35f, f->gy = -.2f, f->head_roll = .08f * sinf(t * 3);
+        break;
+    }
+    case PIP_WATERMELON: { /* a slice bitten in round bites from the cut down - his look on each next bite - then the rind too, bite by
+                              bite, till nothing is left; then the seeds spat out, and bliss */
+        static const float at[6] = {.2f, .7f, 1.2f, 1.7f, 2.2f, 2.7f};   /* the bites: 4 into the red, 2 into the rind */
+        static const float lx[6] = {-.3f, .2f, -.1f, .1f, -.35f, .3f};   /* where each lands, for his look */
+        float u = fmodf(t, 5.2f), my = 380 + food_fall(t, 5.2f);
+        int st = 0;
+        while (st < 6 && u >= at[st]) st++;
+        o->sink = -40, o->scale = .84f;
+        if (st < 5) sprite_pin(0, SP_MELON0 + st, SP_OWN, cx, my, 0xFF4F5E);
+        if (st < 6) sprite_pin(1, SP_RIND0 + st, SP_OWN, cx, my, 0x4CB050);
+        for (int i = 0; i < 6; i++)
+            if (hits(u, dt, at[i])) { /* a bite: juice, or bits of rind */
+                s.squash.v = -3.6f, s.head_roll.v += i & 1 ? .6f : -.6f;
+                float bx = cx + lx[i] * 160, by = my - 30 + (i < 4 ? i * 12 : 40);
+                for (int j = 0; j < 3; j++) dot(bx, by, frand(-110, 110), -frand(80, 200), .5f, (int)frand(5, 8), i < 4 ? 0xFF7A88 : 0x6BC46D);
+                if (i && FEAT(PIP_F_VOICE)) tone_extra = frand(-1, 2), say_as(i < 4 ? VOICE_NOM : VOICE_CRUNCH, mood), tone_extra = 0;
+            }
+        show.gaze = true, show.gx = st < 6 ? lx[st] * .7f : 0, show.gy = .35f;
+        if (u < 2.9f) {
+            f->s.lid = .2f, f->s.smile = .45f, f->blush = .15f;
+            if (every(0, .2f, dt)) s.squash.v -= 1.1f;
+        }
+        static const float spits[3] = {3.1f, 3.35f, 3.6f};
+        for (int i = 0; i < 3; i++)
+            if (hits(u, dt, spits[i])) { /* "ptyu!" */
+                s.squash.v = 3.5f, sc.scale.v = -1.2f;
+                sprite_t *sd = sprite_go(SP_DROP, 0, cx - 30, 330, -frand(300, 420), -frand(120, 220), .8f, 0x2A1A14);
+                if (sd) sd->ay = 700;
+                if (FEAT(PIP_F_VOICE)) tone_extra = 2.0f * i, say_as(VOICE_SPIT, mood), tone_extra = 0;
+            }
+        if (u > 3.0f && u < 3.8f) f->s.smile = .2f, f->s.h = 104, show.gx = -.35f, show.gy = 0, f->head_roll = -.1f, f->lid_asym = -.1f;
+        if (u > 3.9f) f->s.smile = .8f, f->s.h = 112, f->blush = .3f, f->gy = -.15f, f->head_roll = .07f * sinf(t * 3);
+        break;
+    }
+    case PIP_NOODLES: { /* a bowl, steam over it; a noodle slurped up wriggling, eyes shut - the end whips, sauce on his cheek -
+                           a second one, then "mm-mm-mmm" */
+        float u = fmodf(t, 5.2f), by = 425 + food_fall(t, 5.2f);
+        o->sink = -40, o->scale = .84f;
+        sprite_pin(0, SP_BOWL, SP_OWN, cx, by, 0xF2F2F2);
+        if (every(0, .6f, dt)) { /* steam: small, pale, off the bowl and gone */
+            sprite_t *p = sprite_go(SP_PUFF, 0, cx + frand(-50, 50), by - 40, frand(-8, 8), -50, .7f, 0xE6E6F0);
+            if (p) p->sway = 14, p->ph = t;
+        }
+        static const float st[2] = {.05f, 2.3f};
+        bool slurp = false;
+        for (int n = 0; n < 2; n++) {
+            float p = (u - st[n]) / 1.0f;
+            if (p < 0 || p > 1) continue;
+            slurp = true;
+            float top = 318, bot = by - 42 - (by - 42 - top) * p * p, wig = 3 + 11 * p;
+            for (int i = 0; i < 7; i++) { /* the noodle: seven short pieces between the bowl and him, wriggling */
+                float y = top + (bot - top) * (i + .5f) / 7;
+                if (bot - top < 8) break;
+                sprite_bar(1 + i, cx + wig * sinf(y * .07f + t * 22), y, 11, (int)fmaxf(5, (bot - top) / 7 + 3), 0xFFE08A);
+            }
+            if (n == 1 && hits(u, dt, st[1]) && FEAT(PIP_F_VOICE)) say_as(VOICE_SLURP, mood);
+            if (hits(p, dt, .98f)) { /* the end whips: a spot of sauce flies */
+                s.squash.v = -3;
+                dot(cx, top, -160, -60, .3f, 6, 0xE8742A);
+            }
+        }
+        bool sauce = u > 1.1f; /* stuck to his cheek from the first noodle on */
+        if (sauce) sprite_pin(8, SP_DOT, 0, eye_cx(0) + 26, eye_cy(0) + s.face.eye[0].h * .5f + 16, 0xE8742A);
+        if (slurp) f->s.lid = .5f, f->s.smile = .3f, f->s.h = 110, o->scale = .8f, f->head_roll = .03f * sinf(t * 20);
+        else if (u > 1.1f && u < 2.3f) f->s.smile = .55f, f->gy = .3f, show.gaze = true, show.gx = -.25f, show.gy = .3f; /* a look at the spot of sauce */
+        else if (u > 3.3f) f->s.smile = .75f, f->s.lid = .25f, f->blush = .3f, f->head_roll = .07f * sinf(t * 2.6f);
+        if (hits(u, dt, 3.5f) && FEAT(PIP_F_VOICE) && !voice_busy()) say_as(VOICE_NOODLEHUM, mood);
+        break;
+    }
+    case PIP_DONUT: { /* a glazed doughnut: sniffed (eyes shut, up on it), bitten round - sprinkles flying - then a sugar rush */
+        float u = fmodf(t, 4.8f), dy = 372 + food_fall(t, 4.8f);
+        int bites = u < .7f ? 0 : u < 1.5f ? 1 : u < 2.3f ? 2 : 3;
+        o->sink = -40, o->scale = .84f;
+        static const uint32_t spr[4] = {0xFFFFFF, 0xFFD23F, 0x5AA8FF, 0x5ED17A};
+        if (bites < 3) {
+            sprite_pin(0, SP_DONUT0 + bites, SP_OWN, cx, dy, 0xD9A35B), sprite_pin(1, SP_ICING0 + bites, SP_OWN, cx, dy, 0xFF8FC8);
+            for (int i = 0; i < 8; i++) { /* sprinkles on the icing, gone where it is bitten */
+                float a = i * .785f + .3f, x = cx + 34 * cosf(a), y = dy + 34 * sinf(a);
+                if ((bites >= 1 && x > cx + 14) || (bites >= 2 && x < cx - 14)) continue;
+                sprite_pin(2 + i, SP_DOT, 0, x, y, spr[i & 3]);
+            }
+        }
+        if (u < .65f) f->s.lid = .45f, f->s.smile = .4f, f->gy = .2f, sc.sink.v -= 40 * dt; /* a sniff */
+        static const float at[3] = {.7f, 1.5f, 2.3f};
+        for (int i = 0; i < 3; i++)
+            if (hits(u, dt, at[i])) {
+                s.squash.v = -4;
+                for (int j = 0; j < 5; j++) sprite_go(SP_DOT, 0, cx + (i == 1 ? -40 : 40), dy - 10, frand(-160, 160), -frand(100, 240), .6f, spr[j & 3]);
+                if (i && FEAT(PIP_F_VOICE)) tone_extra = frand(-1, 2), say_as(VOICE_CHOMP, mood), tone_extra = 0;
+            }
+        if (u > .7f && u < 2.9f) {
+            f->s.lid = .2f, f->s.smile = .5f, f->blush = .2f;
+            if (every(0, .22f, dt)) s.squash.v -= 1.2f;
+        }
+        if (u > 2.9f) { /* the sugar rush */
+            f->s.h = 132, f->s.pw = .3f, f->s.ph = .33f, f->s.smile = .5f, f->tremble = 1.4f, f->s.glint = .8f;
+            if (every(1, .28f, dt)) s.squash.v -= 3, sprite_go(SP_SPARK, (int)frand(0, 1.99f), cx + frand(-150, 150), frand(90, 170), 0, -40, .5f, spr[(int)frand(0, 3.99f)]);
+            if (hits(u, dt, 3.0f) && FEAT(PIP_F_VOICE) && !voice_busy()) say_as(VOICE_SUGAR, mood);
+        }
+        show.gaze = true, show.gx = 0, show.gy = u > 2.9f ? 0 : .35f;
+        break;
+    }
+    case PIP_STRAWBERRY: { /* tossed up and swallowed whole: cheeks full, chewing, a swallow - and hearts; its green top falls */
+        float u = fmodf(t, 4.0f), by = 372 + food_fall(t, 4.0f);
+        o->sink = -40, o->scale = .84f;
+        if (u < .5f) { /* up it goes */
+            float k = ease(.1f, .5f, u), y = by - 90 * k * (2 - k);
+            sprite_pin(0, SP_BERRY, SP_OWN, cx, y, 0xF03A4F), sprite_pin(1, SP_CALYX, SP_OWN, cx, y - 40, 0x5CC15C);
+            show.gaze = true, show.gx = 0, show.gy = .35f - .4f * k;
+            f->s.h = 130, f->s.smile = .3f;
+        }
+        if (hits(u, dt, .5f)) { /* gulp: the berry gone, its top left falling */
+            s.squash.v = 5;
+            sprite_t *c = sprite_go(SP_CALYX, SP_OWN, cx, by - 130, 60, -60, 1.2f, 0x5CC15C);
+            if (c) c->ay = 500, c->sway = 30, c->ph = t;
+        }
+        if (u > .5f && u < 2.4f) { /* cheeks full: puffed, blushing, chewing */
+            o->scale = .96f, f->s.lid = .2f, f->s.smile = .4f, f->blush = .6f, f->s.w = 124;
+            if (every(0, .2f, dt)) s.squash.v -= 1.6f, s.head_roll.v += (sc.k ^= 1) ? .5f : -.5f;
+        }
+        if (hits(u, dt, 2.4f)) s.squash.v += 3; /* swallowed */
+        if (hits(u, dt, 2.6f) && FEAT(PIP_F_VOICE) && !voice_busy()) say_as(VOICE_BERRYMM, mood);
+        if (u > 2.5f) {
+            f->s.smile = .8f, f->s.h = 112, f->blush = .4f, f->gy = -.2f;
+            if (u < 3.4f && every(1, .35f, dt)) {
+                sprite_t *h = sprite_go(SP_HEART, 1, cx + frand(-80, 80), 330, 0, -80, 1.2f, 0xFF6B8B);
+                if (h) h->sway = 20, h->ph = t;
+            }
+        }
+        break;
+    }
     /* ---- the holidays (Dec 2026, on approval: not in the mood tree yet, nor tied to dates). Springs, the scene's offsets,
        winks and hops, and small ready sprites (sprites.py); nothing new per pixel. Each loops on its own period (show_as) */
     case PIP_VALENTINE: { /* 14 February: a card comes up in its envelope, the flap opens (VOICE_LOVENOTE's "fwip"), a heart rises
@@ -6417,7 +7306,7 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
 /* the eyes of this frame are known: what is stuck to them, and the pictures move on */
 static void show_after(int mood, float dt)
 {
-    if (!show.live) sprite_unpin();
+    if (!show.live && !food_pins) sprite_unpin();
     if (s.dark || away || covered || unmet()) { sprite_clear(); return; }
     sprite_step(dt);
     if (show.live && mood == PIP_STARSTRUCK)
@@ -6456,11 +7345,12 @@ static void palm_puffs(void)
 static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
 {
     static mood_def_t f;
-    if (away) { sc.mood = -1, show.live = show.out = show.gaze = false; return m; } /* off his face: no scene runs unseen (it starts when he is back) */
+    if (away) { sc.mood = -1, show.live = show.out = show.gaze = false, pk.hit = false; return m; } /* off his face: no scene runs unseen (it starts when he is back) */
     if (mood != sc.mood) sc.mood = mood, sc.t = 0, sc.beat = 0, sc.puff = 0, sc.look = 0, sc.k = 0, sc.burst = false, sc.spin = 0;
     else sc.t += dt;
     sc.let_t += dt;
-    float t = sc.t, spread = 0, sink = 0, scale = 1, stiff = 160, zeta = 0.8f, pull[2][2] = {{0, 0}, {0, 0}}, pk = 260, pz = 0.8f;
+    sc.shx = sc.shy = 0;
+    float t = sc.t, spread = 0, sink = 0, scale = 1, stiff = 160, zeta = 0.8f, pull[2][2] = {{0, 0}, {0, 0}}, pkk = 260, pz = 0.8f;
     if (scene_mood(mood) && m == &moods[mood]) { /* a sneeze, a burp, a boop over it: theirs, not the scene's */
         f = *m;
         switch (mood) {
@@ -6470,16 +7360,27 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
                 if ((sc.beat -= dt) <= 0) sc.beat = 0.5f, s.squash.v -= 2;
                 break;
             }
-            if (sc.let_t < dt * 1.5f) s.squash.v += 10, palm_puffs(); /* boing: the air pressed out of him puffs away */
-            stiff = 400;
-            f.s.w = 122, f.s.h = 142, f.s.pw = .3f, f.s.ph = .32f, f.cross = 0, f.blink = 5, f.tremble = 0;
-            f.wag = sc.let_t < 0.9f ? 0.2f * (1 - sc.let_t / 0.9f) : 0; /* a shake like a wet dog's */
+            stiff = 400, f.cross = 0, f.tremble = 0;
+            if (mt.off_v == 1) { /* peekaboo: he springs up with his eyes popped wide, then a cheeky grin */
+                if (sc.let_t < dt * 1.5f) s.squash.v += 16;
+                if (sc.let_t < 0.45f) f.s.w = 140, f.s.h = 160, f.s.pw = .22f, f.s.ph = .24f, f.blink = 0, f.s.glint = .8f;
+                else f.s.w = 126, f.s.h = 118, f.s.smile = .55f, f.s.pw = .3f, f.s.ph = .32f, f.blush = .3f, f.blink = 5;
+            } else if (mt.off_v == 2) { /* a wet dog: shakes it off hard and long, his eyes slipping across, then blinks */
+                f.s.w = 122, f.s.h = 132, f.s.pw = .3f, f.s.ph = .32f, f.blink = 5;
+                f.wag = sc.let_t < 1.2f ? 0.38f * (1 - sc.let_t / 1.2f) : 0;
+                if (sc.let_t < 0.8f) f.lid_asym = 0.3f * sinf(sc.let_t * 30), f.s.lid = .25f;
+                else f.s.smile = .4f;
+            } else { /* a pop: boing, the air pressed out of him puffing away */
+                if (sc.let_t < dt * 1.5f) s.squash.v += 10, palm_puffs();
+                f.s.w = 122, f.s.h = 142, f.s.pw = .3f, f.s.ph = .32f, f.blink = 5;
+                f.wag = sc.let_t < 0.9f ? 0.2f * (1 - sc.let_t / 0.9f) : 0;
+            }
             break;
         case PIP_STRETCHED: /* each eye goes where its finger takes it, drawn out that way; let go, they twang back, then cross */
             if (mt.kind == MT_STRETCH) fingers_pull(pull, 0.85f);
             else if (sc.let_t > 1.6f) spread = 0.12f; /* pinned, no fingers: pulled a little apart */
             else {
-                pk = 300, pz = 0.12f; /* let go: twang */
+                pkk = 300, pz = 0.12f; /* let go: twang */
                 f.s.w = 126, f.s.h = 132, f.cross = sc.let_t > 0.5f ? 0.55f : 0, f.tremble = 0.3f;
             }
             break;
@@ -6494,7 +7395,7 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
             else if (sc.let_t > 1.6f) spread = -0.12f; /* pinned, no fingers: squeezed a little */
             else {
                 if (sc.let_t < dt * 1.5f) s.squash.v -= 5;
-                pk = 320, pz = 0.14f; /* pop */
+                pkk = 320, pz = 0.14f; /* pop */
                 f.s.w = 124, f.s.h = 136, f.cross = 0, f.tremble = 0, f.blink = 4;
             }
             break;
@@ -6603,8 +7504,10 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
         spring(&sc.spread, spread, stiff, zeta, h);
         spring(&sc.sink, sink, stiff, 0.8f, h);
         spring(&sc.scale, scale, stiff, 0.8f, h);
-        for (int e = 0; e < 2; e++) spring(&sc.ox[e], pull[e][0], pk, pz, h), spring(&sc.oy[e], pull[e][1], pk, pz, h);
+        for (int e = 0; e < 2; e++) spring(&sc.ox[e], pull[e][0], pkk, pz, h), spring(&sc.oy[e], pull[e][1], pkk, pz, h);
+        for (int e = 0; e < 2; e++) spring(&sc.kx[e], 0, 320, 0.42f, h), spring(&sc.ky[e], 0, 320, 0.42f, h);
     }
+    pk.hit = false; /* the scene showing has had it */
     return m;
 }
 /* where the scene's eyes look: overwhelmed from finger to finger, alert scanning the room */
@@ -7075,8 +7978,8 @@ static void update(float dt)
         if (px != 0 || py != 0) e->w *= 1 + fabsf(px) / 140 - fabsf(py) / 700, e->h *= 1 + fabsf(py) / 140 - fabsf(px) / 700;
         e->depth = sh->w * k * 0.5f; /* flatter discs foreshorten more when turned away */
         y0 += (sh->h * k - e->h) * 0.25f; /* closing settles toward the lower half */
-        e->x = cx + x0 * cosf(hr) - y0 * sinf(hr) + jx + frand(-0.3f, 0.3f) * trem;
-        e->y = cy + x0 * sinf(hr) + y0 * cosf(hr) + jy + frand(-0.3f, 0.3f) * trem;
+        e->x = cx + x0 * cosf(hr) - y0 * sinf(hr) + jx + frand(-0.3f, 0.3f) * trem + sc.shx + sc.kx[i].x;
+        e->y = cy + x0 * sinf(hr) + y0 * cosf(hr) + jy + frand(-0.3f, 0.3f) * trem + sc.shy + sc.ky[i].x;
         if (fabsf(px) + fabsf(py) > 0.5f) { /* drawn off by a finger: never past the round glass */
             e->x += px, e->y += py;
             float ex = e->x - SCR / 2, ey = e->y - SCR / 2, er = hypotf(ex, ey), lim = fmaxf(40, SCR / 2 - 6 - 0.5f * fmaxf(e->w, e->h));

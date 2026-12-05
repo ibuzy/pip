@@ -12,6 +12,8 @@ bool settings_clock_known(void); /* the real clock is set since power-on (a phon
 
 void ble_start(void); /* the iPhone link: ANCS notifications and calls, AMS music, CTS time */
 void ble_quiet(bool quiet); /* every link down and no advertising (saving energy while asleep); false: back on air */
+void board_deep(bool on); /* debug: the deep sleep of face down, forced */
+void ble_pace(int level); /* 0 lit, 1 dark, 2 asleep face down: how often the radio wakes (advertising, the phone's link) */
 void batlog_dump(void (*out)(const char *)); /* the battery log as "@B seq uptime_s mV % flags lit% unix_s" rows (unix_s 0: clock not set), then "@B end" */
 void batlog_clear(void);
 void batlog_fake(int minutes); /* debug "bat fake <min>": made-up rows ending now, to try the panel's chart */
@@ -22,6 +24,8 @@ void settings_save(void);       /* power, features, brightness, privacy into NVS
 void settings_bright(int pct);  /* the panel's full brightness, 10..100 */
 int settings_brightness(void);
 bool settings_auto_bright(void);
+int settings_logs(void);          /* the developer's logs that write to flash: 1 the battery's, 2 the moods' (both off after a flash) */
+void settings_set_logs(int bits);
 void settings_set_auto_bright(bool on); /* dimmer as the battery runs down, never darker than 20% */
 void debug_line(char *line);              /* a command line from the BLE debug link (queued for the debug task) */
 bool ble_debug_on(void);
