@@ -68,6 +68,7 @@ code{font:500 13px var(--mono);background:var(--card2);padding:2px 6px;border-ra
 /* ---- header ---- */
 .top{display:flex;align-items:center;gap:16px;padding:20px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+a.brand{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .logo{width:40px;height:40px;border-radius:12px;background:#000;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px}
 .logo i{width:8px;height:13px;border-radius:4px;background:var(--white);box-shadow:inset 0 0 0 0 var(--pupil)}
 .brand b{font:800 20px/1 var(--sans);letter-spacing:-.3px;display:block}
@@ -660,10 +661,10 @@ dialog[open]::backdrop{opacity:1}
   <b>Подключаюсь к Пипу…</b><small id="linkingText">Получаю его настройки</small></div></div>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="" title="Обновить страницу" onclick="event.preventDefault();location.reload()">
       <div class="logo" aria-hidden="true"><i></i><i></i></div>
       <div><b>Пип</b><small>панель брелока</small></div>
-    </div>
+    </a>
     <div class="pill" role="status"><span class="dot"></span><span id="state">Не подключён</span></div>
     <div class="connect">
       <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>По кабелю</button>
