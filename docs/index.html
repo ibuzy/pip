@@ -164,8 +164,8 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
   .hero-t{grid-column:2;align-items:flex-start;align-self:end}
   .hero h1{font-size:24px}
   #needlink{grid-column:2;align-self:start;font-size:13.5px}
-  .stats{grid-column:3;grid-row:1/3;flex-direction:row}
-  .stat{flex:1;flex-direction:column;align-items:flex-start;gap:3px;padding:13px 16px}
+  .stats{grid-column:3;grid-row:1/3;flex-direction:row;align-self:center;min-height:96px}
+  .stat{flex:1;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;padding:13px 10px}
   .stat+.stat{border-top:0;border-left:1px solid var(--sep)}
   .stat b{font-size:16px}
   .connect{grid-column:4;grid-row:1/3}
@@ -331,8 +331,8 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .chips button:active{transform:scale(.95)}
 
 /* the eye colours: round balls, the chosen one ringed */
-.eyepick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 8px}
-.eyepick button{flex-direction:column;gap:9px;height:auto;padding:10px 4px;font-size:12.5px;font-weight:500;line-height:1.2;text-align:center;background:transparent;border:0;box-shadow:none;color:var(--dim);border-radius:var(--r2)}
+.eyepick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 8px}
+.eyepick button{flex-direction:column;gap:8px;height:auto;padding:7px 4px;font-size:12.5px;font-weight:500;line-height:1.2;text-align:center;background:transparent;border:0;box-shadow:none;color:var(--dim);border-radius:var(--r2)}
 .eyepick button:hover{background:rgba(255,255,255,.05);color:var(--text)}
 .eyepick button.on{color:var(--text)}
 .ball{width:50px;height:50px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 20px -10px #000,inset 0 2px 3px rgba(255,255,255,.2);transition:transform .4s var(--spring),box-shadow .3s}
@@ -365,7 +365,8 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .talk svg.on{color:var(--acc)}
 /* the themes: each a tiny keychain screen - its black, a row lit in its colour, a line of its text */
 #theme{grid-template-columns:repeat(3,minmax(0,1fr))}
-#theme .opt{align-items:center;text-align:center;padding:18px 10px 14px}
+#theme .opt{align-items:center;justify-content:center;text-align:center;padding:16px 10px 14px}
+#theme .opt small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swatch{position:relative;width:64px;height:64px;margin:0 0 10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 0 0 4px rgba(255,255,255,.14),0 12px 20px -12px #000;overflow:hidden}
 .swatch i{position:absolute;display:block}
 .swatch i:nth-child(1){inset:0}
@@ -394,8 +395,7 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .vol output.off{color:var(--faint)}
 
 /* the owner's birthday: the date unfolds under the list */
-.bdayWrap{flex:none;display:grid;grid-template-rows:0fr;margin-top:-16px;transition:grid-template-rows .4s var(--ease),margin-top .4s var(--ease)}
-.bdayWrap.open{grid-template-rows:1fr;margin-top:0}
+.bdayWrap{flex:none;display:grid}
 .bdayWrap>div{overflow:hidden;min-height:0}
 .bdayPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;padding:12px 14px;border-radius:var(--r2);background:var(--cell);border:1px solid var(--line)}
 .bdayPick label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}
@@ -806,6 +806,14 @@ dialog[open]::backdrop{opacity:1}
 .card,.hero,.dsec{background-color:#0d0d12}
 .toc{background:var(--glass),#0d0d12}
 @media (min-width:1001px){.tabs{background:var(--glass),#0d0d12}}
+/* with no keychain the whole control is dimmed once: a row that is locked or not made yet is not dimmed again */
+body:not(.linked) .toggle.off>*,body:not(.linked) .field.off>*,body:not(.linked) .toggle.soon>div,body:not(.linked) .toggle.soon .switch,
+body.outdated .toggle.off>*,body.outdated .field.off>*,body.outdated .toggle.soon>div,body.outdated .toggle.soon .switch{opacity:1}
+body:not(.linked) .toggle .ri,body.outdated .toggle .ri{filter:none;opacity:1}
+/* the birthday's date is always there (greyed while the switch is off): opening it moves nothing on the page */
+.bdayPick{transition:opacity .25s}
+.bdayWrap:not(.open) .bdayPick{opacity:.4}
+body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.open) .bdayPick{opacity:1}
 </style>
 </head>
 <body>
@@ -2069,16 +2077,11 @@ const MONTH_GEN = ['января', 'февраля', 'марта', 'апреля
 const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 for (let d = 1; d <= 31; d++) $('bdayD').add(new Option(d, d));
 MONTH_NOM.forEach((m, i) => $('bdayM').add(new Option(m, i + 1)));
-addEventListener('resize', () => { $('bdayWrap').closest('.card').style.minHeight = ''; }); /* another width: the height it kept is no longer right */
 function bdayShow(d, m) {
   const on = d > 0 && m > 0;
   $('bdayOn').checked = on;
-  /* the date unfolds inside the card's own height: the tiles squeeze up, the card (and the one beside it) stays as tall as it was */
-  const card = $('bdayWrap').closest('.card');
-  if (on && !$('bdayWrap').classList.contains('open')) card.style.minHeight = card.offsetHeight + 'px';
-  else if (!on && card.style.minHeight) setTimeout(() => { if (!$('bdayWrap').classList.contains('open')) card.style.minHeight = ''; }, 400); /* after it folds (.35 s) */
   $('bdayWrap').classList.toggle('open', on);
-  $('bdayWrap').inert = !on; /* folded away: its selects take no focus */
+  $('bdayWrap').inert = !on; /* off: its selects are greyed and take no focus */
   if (!on) { $('bdayNote').textContent = 'праздник в твой день'; return; }
   $('bdayM').value = m;
   for (const o of $('bdayD').options) o.hidden = o.disabled = +o.value > MONTH_DAYS[m - 1]; /* no 31 June */
