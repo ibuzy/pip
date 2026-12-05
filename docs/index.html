@@ -146,7 +146,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 .ni svg{width:17px;height:17px}
 .tabs .ind{position:absolute;left:0;top:0;z-index:0;border-radius:var(--r3);pointer-events:none;opacity:0;
   background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.04);
-  transition:transform .5s var(--spring),width .5s var(--spring),height .5s var(--spring),opacity .2s}
+  transition:transform .42s cubic-bezier(.25,.9,.3,1),width .42s cubic-bezier(.25,.9,.3,1),height .42s cubic-bezier(.25,.9,.3,1),opacity .2s}
 .tabs.has-ind .ind{opacity:1}
 .tabs.has-ind button.on{background:transparent}
 body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-tab=lic]){opacity:.4;pointer-events:none}
@@ -659,15 +659,16 @@ body.pending .toast{bottom:88px}
 .dsec .game p,.dsec .shot,.dsec .shot figcaption{text-align:center;text-align-last:center;hyphens:manual;-webkit-hyphens:manual}
 
 /* ---------- motion ---------- */
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}}
 /* a section as it opens: its title, then its cards one after another (a short stagger, the first few only) */
-section[data-tab]:not([hidden])>.page-h{animation:rise .45s var(--ease) backwards}
-section[data-tab]:not([hidden]) .cards>.card,section[data-tab]:not([hidden]) .dbody>.dsec,section[data-tab]:not([hidden]) .toc{animation:rise .55s var(--ease) backwards;animation-delay:.05s}
-section[data-tab]:not([hidden]) .cards>.card:nth-child(2),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(2){animation-delay:.09s}
-section[data-tab]:not([hidden]) .cards>.card:nth-child(3),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(3){animation-delay:.13s}
-section[data-tab]:not([hidden]) .cards>.card:nth-child(4){animation-delay:.17s}
-section[data-tab]:not([hidden]) .cards>.card:nth-child(n+5){animation-delay:.2s}
+section[data-tab]:not([hidden])>.page-h{animation:rise .6s var(--ease) backwards}
+section[data-tab]:not([hidden]) .cards>.card,section[data-tab]:not([hidden]) .dbody>.dsec,section[data-tab]:not([hidden]) .toc{animation:rise .7s var(--ease) backwards;animation-delay:.06s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(2),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(2){animation-delay:.12s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(3),section[data-tab]:not([hidden]) .dbody>.dsec:nth-child(3){animation-delay:.18s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(4){animation-delay:.24s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(5),section[data-tab]:not([hidden]) .cards>.card:nth-child(6){animation-delay:.3s}
+section[data-tab]:not([hidden]) .cards>.card:nth-child(n+7){animation-delay:.36s}
 .notice:not([hidden]),#flashProg:not([hidden]){animation:rise .4s var(--ease)}
 .side>*{animation:rise .55s var(--ease) backwards}
 .side>.hero{animation-delay:.05s}.side>.tabs{animation-delay:.1s}
@@ -814,13 +815,37 @@ body:not(.linked) .toggle .ri,body.outdated .toggle .ri{filter:none;opacity:1}
 .bdayPick{transition:opacity .25s}
 .bdayWrap:not(.open) .bdayPick{opacity:.4}
 body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.open) .bdayPick{opacity:1}
+/* "Что Пип замечает": two lists under small captions, side by side on a computer, of one height */
+.fgroups{display:grid;gap:18px}
+.fgroup{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fh{margin:0 0 0 16px;font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.fcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (min-width:1100px){.fgroups{grid-template-columns:repeat(2,minmax(0,1fr))}.fcol{justify-content:space-between}} /* the columns end level */
+.fgroup>.bdayWrap{margin-top:0}
+/* the keychain's numbers: three pills, the word on the left, the number on the right */
+.hero .stats{flex-direction:column;justify-content:center;gap:6px;background:none;border:0}
+.hero .stat,.hero .stat+.stat{flex:none;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;height:30px;padding:0 14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;text-align:left}
+.hero .stat span{font-size:12.5px}.hero .stat b{font-size:13.5px}
+@media (min-width:1001px) and (max-width:1239px){body:not(.linked) .hero .stats{flex-direction:row}body:not(.linked) .hero .stat{flex:1}}
+/* Apple's capsules: buttons, the segmented control and the date's pickers are pills */
+button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select{border-radius:999px}
+.chips{border-radius:999px}.chips button{border-radius:999px}
+.mi,.mb>.mh{border-radius:999px;padding-left:6px}
+.mi input,.mh input{border-radius:999px}
+.mb{border-radius:24px}
+.mb>.mlist,.mb>.mlist:empty:after{border-radius:18px}
+/* the date in one row: each picker a pill with its word inside on the left */
+.bdayPick{align-items:center;gap:8px;padding:9px}
+.bdayPick label{position:relative;display:block;font-size:12px}
+.bdayPick label>span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px;pointer-events:none}
+.bdayPick select{min-height:40px;padding-left:58px}
+.bdayPick label:last-child select{padding-left:72px}
 /* nothing square: a lit or hovered row is a rounded plate inside its list, the keychain's numbers three rounded tiles */
 .opts.three,#privacy{padding:4px}
 .opts.three .opt,.opts.three .opt:first-child,.opts.three .opt:last-child,#privacy .opt,#privacy .opt:first-child,#privacy .opt:last-child{border-radius:12px}
 .opts.three .opt+.opt:before,#privacy .opt+.opt:before{right:12px}
 .opts.three .opt:hover+.opt:before,#privacy .opt:hover+.opt:before,#privacy .opt:hover:before,.opts.three .opt:hover:before{opacity:0}
-.hero .stats{background:none;border:0;gap:8px}
-.hero .stat,.hero .stat+.stat{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:var(--r3)}
 </style>
 </head>
 <body>
@@ -995,20 +1020,27 @@ body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.op
           <div class="toggles needs-link" id="noises"></div>
         </div>
 
-        <div class="card">
-          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3 3-4.5 6-4.5 9a4.5 4.5 0 0 0 9 0c0-3-1.5-6-4.5-9z" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Что Пип чувствует</h2><p>Движения брелока. Отключи то, что мешает</p></div></div>
-          <div class="toggles ico needs-link" id="feats"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
-            <div><h2>Что Пип слышит</h2><p>Звуки вокруг и особые дни</p></div></div>
-          <div class="toggles ico needs-link" id="feats2"></div>
-          <div class="bdayWrap needs-link" id="bdayWrap"><div><div class="bdayPick" id="bdayPick">
-            <label>День<select id="bdayD" aria-label="День"></select></label>
-            <label>Месяц<select id="bdayM" aria-label="Месяц"></select></label>
-          </div></div></div>
+        <div class="card wide">
+          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+            <div><h2>Что Пип замечает</h2><p>Отключи то, что мешает</p></div></div>
+          <div class="fgroups">
+            <div class="fcol">
+              <div class="fgroup"><h3 class="fh">Движения</h3>
+                <div class="toggles ico needs-link" id="feats"></div></div>
+              <div class="fgroup"><h3 class="fh">Ещё</h3>
+                <div class="toggles ico needs-link" id="featsMore"></div></div>
+            </div>
+            <div class="fcol">
+              <div class="fgroup"><h3 class="fh">Звуки</h3>
+                <div class="toggles ico needs-link" id="featsSound"></div></div>
+              <div class="fgroup"><h3 class="fh">Особые дни</h3>
+                <div class="toggles ico needs-link" id="feats2"></div>
+                <div class="bdayWrap needs-link" id="bdayWrap"><div><div class="bdayPick" id="bdayPick">
+                  <label><span>День</span><select id="bdayD" aria-label="День"></select></label>
+                  <label><span>Месяц</span><select id="bdayM" aria-label="Месяц"></select></label>
+                </div></div></div></div>
+            </div>
+          </div>
         </div>
 
         <div class="card wide">
@@ -1616,16 +1648,16 @@ const $ = id => document.getElementById(id);
 /* pip_feature() switches: [index, name, note, needs the mic]. 3 (his voice) is not something he notices: how loud his
    voice and the menu's clicks are is the "sound p u" command (0..5 each, the Звуки app) in "Оформление и звук". Energy saving closes the mic,
    so the ones that listen go dark with it. */
-const FEATS = [ /* in the order shown; 'hear' ones go to the second list */
-  [0, 'Тряска', 'встряхнёшь — закружится голова'],
-  [10, 'Перевороты', 'кувыркается от восторга'],
-  [1, 'Дуновение', 'подуешь — зажмурится', true, 'hear'],
-  [8, 'Падения', 'пугается и обижается'],
-  [6, 'Громкие звуки', 'пугается хлопков', true, 'hear'],
-  [7, 'Музыка', 'танцует под музыку', true, 'hear'],
-  [2, 'Сон экраном вниз', 'уснёт, экран погаснет'],
-  [4, 'Еда от зарядки', 'наедается на зарядке'],
-  [14, 'Праздники', 'Новый год и другие', false, 'hear'],
+const FEATS = [ /* in the order shown, each in its list: movements, sounds, special days, the rest */
+  [0, 'Тряска', 'встряхнёшь — закружится голова', false, 'feats'],
+  [10, 'Перевороты', 'кувыркается от восторга', false, 'feats'],
+  [1, 'Дуновение', 'подуешь — зажмурится', true, 'featsSound'],
+  [8, 'Падения', 'пугается и обижается', false, 'feats'],
+  [6, 'Громкие звуки', 'пугается хлопков', true, 'featsSound'],
+  [7, 'Музыка', 'танцует под музыку', true, 'featsSound'],
+  [2, 'Сон экраном вниз', 'уснёт, экран погаснет', false, 'feats'],
+  [4, 'Еда от зарядки', 'наедается на зарядке', false, 'featsMore'],
+  [14, 'Праздники', 'Новый год и другие', false, 'feats2'],
 ];
 /* each row's icon: its colour and its glyph (24 x 24, stroked) */
 const FICON = {
@@ -2020,12 +2052,12 @@ const powerNow = () => $('power').querySelector('button.on')?.dataset.v ?? 30;
 /* pip_feature 9 (PIP_F_WAKE), on by default: kept with the screen's settings, not in "Что Пип замечает" */
 $('f9').onchange = e => { powerNote(powerNow()); featsShow(); set('feat 9 ' + (e.target.checked ? 1 : 0)); };
 
-/* the first row: other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
-$('feats').insertAdjacentHTML('beforeend',
+for (const [f, name, note, , where] of FEATS) $(where).insertAdjacentHTML('beforeend',
+  `<div class="toggle">${ricon(f)}<div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
+/* the last of "Ещё": other Pips nearby - not made yet, a grey switch that does nothing and a "soon" sash in its corner */
+$('featsMore').insertAdjacentHTML('beforeend',
   `<div class="toggle soon" data-tip="Данная функция находится в разработке">${ricon('soon')}<div><b>Других Пипов</b><small>узнаёт брелоки друзей рядом</small></div>
     <label class="switch"><input type="checkbox" disabled aria-label="Других Пипов (в разработке)"><span></span></label><span class="sashBox" aria-hidden="true"><i class="sash">soon</i></span></div>`);
-for (const [f, name, note, , where] of FEATS) $(where === 'hear' ? 'feats2' : 'feats').insertAdjacentHTML('beforeend',
-  `<div class="toggle">${ricon(f)}<div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 for (const [f, name, note] of BODY) $('noises').insertAdjacentHTML('beforeend',
   `<div class="toggle"><div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 $('noises').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
@@ -2067,7 +2099,7 @@ $('calls').onchange = e => set('calls ' + (e.target.checked ? 1 : 0));
 $('btlock').onchange = e => set('btlock ' + (e.target.checked ? 1 : 0));
 $('abright').onchange = e => { abrightShow(e.target.checked); set('abright ' + (e.target.checked ? 1 : 0)); };
 const featSet = e => { const f = +e.target.id.slice(1); featOn[f] = e.target.checked; set(`feat ${f} ${e.target.checked ? 1 : 0}`); };
-$('feats').onchange = $('feats2').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
+$('feats').onchange = $('featsSound').onchange = $('featsMore').onchange = $('feats2').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
 /* how loud his voice and the menu's sounds are, 0 (off) .. 5: one command for both, as the Звуки app keeps them */
 const volShow = (id, v) => {
   const o = $(id + 'Out');
@@ -2452,14 +2484,17 @@ baseFrom(DEFAULT_CFG); /* what a board fresh from a flash has, until one answers
 /* open or fold a block by its height, smoothly (hidden once folded, so it takes no room or focus) */
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function slide(el, open) {
-  el.getAnimations().forEach(a => a.cancel());
+  el.getAnimations({subtree: true}).forEach(a => a.cancel());
   if (reducedMotion.matches) { el.hidden = !open; return; }
   if (open) el.hidden = false;
   const h = el.scrollHeight;
-  const a = el.animate(open ? [{height: '0px', opacity: 0}, {height: h + 'px', opacity: 1}] : [{height: h + 'px', opacity: 1}, {height: '0px', opacity: 0}],
-                       {duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  const dur = Math.min(650, 320 + h / 6); /* a long block opens a little slower */
+  el.animate(open ? [{height: '0px', opacity: 0}, {height: h + 'px', opacity: 1}] : [{height: h + 'px', opacity: 1}, {height: '0px', opacity: 0}],
+             {duration: open ? dur : 300, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  if (open) [...el.children].forEach((c, i) => c.animate([{opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}],
+             {duration: 500, delay: 60 + i * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}));
   /* folded: hidden at the end, by the clock too (a background tab may never finish the animation) */
-  if (!open) { const t = el.slideT = setTimeout(() => { if (el.slideT === t) el.hidden = true; }, 330); }
+  if (!open) { const t = el.slideT = setTimeout(() => { if (el.slideT === t) el.hidden = true; }, 310); }
   else el.slideT = 0;
 }
 /* every folded card: its title opens and folds what it controls (the menu editor, the fonts, the libraries) */
