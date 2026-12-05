@@ -50,11 +50,16 @@ body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);letter-spa
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} /* an app, not a document: no selection by mouse (fields still select) */
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* the light behind the glass: still glows (anything moving under glass would have every pane redrawn each frame) */
-body::before{content:"";position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;background:
-  radial-gradient(38vmax 30vmax at 8% 4%,rgba(255,122,51,.24),transparent 70%),
-  radial-gradient(36vmax 32vmax at 96% 14%,rgba(124,92,255,.2),transparent 70%),
-  radial-gradient(44vmax 34vmax at 72% 100%,rgba(48,140,255,.15),transparent 70%),
-  radial-gradient(30vmax 26vmax at 2% 82%,rgba(255,70,140,.1),transparent 70%)}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-3;pointer-events:none;background:
+  radial-gradient(46vmax 38vmax at 12% 10%,rgba(255,122,51,.4),transparent 70%),
+  radial-gradient(44vmax 40vmax at 92% 14%,rgba(124,92,255,.36),transparent 70%),
+  radial-gradient(58vmax 42vmax at 70% 100%,rgba(48,140,255,.26),transparent 70%),
+  radial-gradient(40vmax 36vmax at 2% 86%,rgba(255,70,140,.2),transparent 70%),
+  radial-gradient(34vmax 28vmax at 50% 46%,rgba(255,160,90,.06),transparent 70%);
+  filter:blur(56px) saturate(120%)}
+/* a fine grain over the light (fixed, drawn once): the gradient looks like print, not bands */
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/180px 180px}
 /* over it the simulator's faint dot grid (the Ретро theme's), fixed to the screen, clear in the middle and showing towards the edges */
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px);background-size:22px 22px;
