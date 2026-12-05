@@ -35,6 +35,7 @@ python firmware\serlog.py 20 --reset     # just the log (inside the IDF env: too
 tools\pipdebug.ps1               # debug page http://localhost:8765 (USB, or the page's Bluetooth button in Chrome)
 python tools\bench.py [--secs 3] [--tasks] [--only a,b] [--out x.csv]  # frame rate on the board, mood by mood (IDF env)
 python tools\face_diff.py [--ref]  # renderer refactors: every mood's frames vs a reference (build\face_ref), must stay identical
+python tools\app_sweep.py [--secs 3]  # every app in every theme on the board: resets, panics, the internal RAM left (IDF env)
 py tools\sprites.py              # ui/sprite_art.c: the little pictures round his eyes (A8 masks), after a shape or a size is added
 py tools\emotions_table.py       # docs/list: every mood (ui/moods.h) - number, a pipsim picture, how to get it (Russian), search + filters
 ```
@@ -102,8 +103,8 @@ light-sleeps between wakeups; Bluetooth uses modem sleep on the main XTAL. Dark,
 ~170): LVGL's task runs every `DARK_POLL_MS` (500) with the touch read timer paused (`touch_gate`): the CST9217's INT
 (GPIO 11, `touch_isr`, a level wake-up that disables itself) wakes it and resumes polling for a second, so a touch lights
 the screen as before; the bottom key (GPIO 0, `boot_isr`, armed for its next level each round) wakes the sensors' task;
-that task reads the accelerometer, the top key (the AXP2101 latches it) and the battery every `DARK_SENS_MS` (40: 25 a
-second, against 50 lit), with the gyro off (`qmi_dark`: CTRL7 0x01, CTRL2 0x17, 62.5 Hz) - steps, a lift and a shake all
+that task reads the accelerometer, the top key (the AXP2101 latches it) and the battery every `DARK_SENS_MS` (60: ~17 a
+second, against 50 lit; asleep face down `DOWN_SENS_MS` 80), with the gyro off (`qmi_dark`: CTRL7 0x01, CTRL2 0x17, 62.5 Hz) - steps, a lift and a shake all
 seen. Do not use the QMI8658's FIFO: tried (read twice a second, ~9 wakes), on this part it handed samples over a word out
 of step now and then (face up, gravity read on x: Pip "turned on his side" on the table and lit by himself, every few
 seconds), its count is in 16-bit words where the datasheet says bytes, and a burst's last byte came back wrong (rounds
@@ -145,6 +146,23 @@ internal RAM and the Bluetooth controller's `esp_timer_create` on waking from mo
 `pm` dumps who holds the chip awake. Energy saving (`pip_eco`): ≤20 fps, no tilt in the gaze, no breath/bang listening (main.c closes the mic when `pip_mic_wanted()`
 is false), BLE off the air while the screen sleeps (`ble_quiet`). `bat [clear]` dumps the battery log (`@B`, a row a minute
 in the `storage` partition at 64 KB) — the panel's dev tab saves it as CSV, for measuring what a charge lasts.
+The logs that write to flash are off unless switched on (1.6.0): `logs <bits>` (1 the battery's, 2 the moods' history `@H`;
+main.c `settings_logs`, NVS "logs", none after a flash = both off, `@C` `logs`), the advanced tab's two tiles "Запись лога
+батареи" / "История эмоций" over the chart. With neither on and nobody listening over Bluetooth the debug task on battery
+wakes every 10 s, not every second.
+Saving the battery (1.6.0): dark, the panel's controller sleeps too (main.c `panel_sleep`: SLPIN, its frame memory kept,
+SLPOUT and `PANEL_WAKE_MS` to wake; not the driver's disp_sleep, which is deep standby and needs the whole init). The radio's
+pace follows the screen (ble.c `ble_pace`: 0 lit, 1 dark, 2 asleep face down): advertising every 152.5 ms / ~1 s / 2 s
+(NimBLE's 30..60 ms default kept the radio up ~20 times a second all night), the phone's link 30..60 ms latency 4 / 60..90
+latency 6 / 120..150 latency 12 (6 s timeout). Asleep face down `DEEP_AFTER_S` (60 s) it sleeps deeper (main.c `deep`, not
+while the panel is linked): Bluetooth off the air (an iPhone links again by itself when he is turned over and hands what came
+as old notifications, into the list with no banner), the touch controller in its own deep sleep (`touch_sleep`: 0xD1 0x05,
+INT not a wake-up; only a reset brings it back, then its reads are skipped `TOUCH_BOOT_MS` and failures for
+`TOUCH_SETTLE_MS` more do not count toward a bus reset; the log says "touch answering N ms after its reset"), LVGL every
+`DEEP_POLL_MS` (2 s), the accelerometer every `DEEP_SENS_MS` (200 ms) while he lies still and `DOWN_SENS_MS` for
+`DEEP_MOVE_S` after a movement (steps in a pocket). Debug `deep 1|0` forces it on the cable; `perf` `tint` adds the touch's
+good and failed reads. Tried on the owner's board (Dec 2026): face down 5 minutes, turned over, the touch answered. A night's
+measure of what all this saves is still to be done.
 
 ## Architecture worth knowing before editing
 
@@ -207,8 +225,9 @@ sets bit 7 of a point's last byte (`touch_rep[4]`, `[11]`; `touch_palm`), never 
 after lifting (status 0), so it counts only with a finger down. Two fingers on his two eyes drawn apart `MT_SPREAD_PX`:
 "stretched" (the eyes follow: `sc.spread`), let go "let go" (they twang back); drawn together: "pinched" (squeezed to his
 nose, crossed), let go "popped"; two fingers elsewhere held `MT_PAIR_MS`: "two fingers" (overwhelmed, the eyes darting
-from one to the other), lifted "fingers gone" (relieved); a palm "palm" (squished), lifted "palm off" (pops back, pays as
-peekaboo). While more than one finger or a palm is down (`mt.seen`) touch_cb takes no poke, stroke, spiral or swipe.
+from one to the other), lifted "fingers gone" (relieved); a palm "palm" (squished), lifted one of three answers, each
+its own sound (`off_v`, never the same twice running): "palm off" (pops back, `VOICE_PLOPWEE`), "palm off: boo" (peekaboo,
+`VOICE_PEEKABOO`), "palm off: shake" (a wet-dog shake, `VOICE_BLBLB`); all pay as peekaboo. While more than one finger or a palm is down (`mt.seen`) touch_cb takes no poke, stroke, spiral or swipe.
 `touchtrace` ends each `@F` with `| fingers most gesture spread on-eyes rawNN`. (A knock on the case was tried and
 dropped, Nov 2026: the IMU at 50 readings a second with the mic's click told it apart in the log, but not well enough
 in the hand.)
@@ -243,8 +262,8 @@ resting past `REST_S` + 2 s (`s.rest_mood`: zen), asleep well looked after (`s.s
 38 more (moods.h after PIP_SIPPING, Nov 2026: 25 kind, xd .. sprout, then 13 sad or cross, raincloud .. sniffles), the same way, folded into
 `show_face`/`show_after` (a new one's `sc.spin` is reset every frame: it spins only when it says so). No symbols for eyes (the owner
 asked for his own eyes in all of them): knockout is heavy uneven lids, pupils drifting round, cross-eyed, stars. xd is his own eyes squeezed to thick crescents (no "> <": the owner disliked
-them), hearteyes keeps his eyes and beats a heart over them (not hearts for eyes, nor on them). spooked and sulking hide
-the eyes (dark tint, `show.out`). As reactions each has its name and one loop's length in `show_as` (`show_react`). Occasions
+them), hearteyes keeps his eyes and beats a heart over them (not hearts for eyes, nor on them). spooked hides
+the eyes (dark tint, `show.out`); sulking (1.6.0) no longer turns away: nose in the air, eyes shut, "hmf!", one eye cracking open to you. As reactions each has its name and one loop's length in `show_as` (`show_react`). Occasions
 (never at vary 0): tickled (`s.tickle_mood`: laughing or xd, past 4 s rofl), a stroke begun (bouncy), long (hearteyes, blooming), a
 head pat while shy and a cheek tap (paws), fed (icecream, bouncy), washed (angel, umbrella, sprout), a burp or a toot (angel), dodged
 (imp, ninja), a flick (ninja: rare, once in `NINJA_GAP_S` 3 min at most), a light jiggle (juggler), peekaboo and a bang a bold one is not afraid of (popeyed), a bang at night
@@ -427,7 +446,7 @@ at `walk_asleep`, fun not at all; 23-7 by his clock all three x`night_drain` (1.
 down, a nap): a real night costs a little more than a day's nap (pet_test checks it). A fresh pet's food starts at `full_line`, so the first biscuit is welcome; the cable feeds him
 (pip.c `CHARGE_FOOD_H`) only up to `full_line` too (a Pip just flashed sits on it: he was "too full" at his first biscuit).
 The grudge (`pet_t.grudge`, 0..1; pet.c `grudge_add`, `soothe`): anger outlasts its face. Every cross face from `pet_event`
-(annoyed .04 .. berserk .55; thrown +0.2 and pestered +0.12 more, cross washes) adds to it; it fades `grudge_fade` an hour
+(annoyed .04 .. berserk .55, four fifths of it since Dec 2026; thrown +0.2 and pestered +0.12 more, cross washes) adds to it; it fades `grudge_fade` an hour
 (x(1+0.6 valence), x2 asleep, Неприхотливый x1.3 / Требовательный x0.7, slower while `annoy`); kindness (strokes, food,
 a bath, games, chase, tickles) takes only a little off, less the crosser he is; but a long stroke wins him round (`pet_coax`, knob `coax`: each half second takes more the longer the stroke goes on, x1..x3 by 30 s, at least half however cross): "still cross", after `COAX_NOTICE_S` "softening" (pouty, then shy), then "made up" (touched; the hurt aftertastes go, love and trust) - ~20 s for a sulky Pip, ~45 s seething. Lines (each ±0.1 by valence): over `grudge_show`
 it is the base mood (why 3.19: hurt/suspicious, past 0.65 annoyed/indignant), over `grudge_forgive` (`pet_cold`) a stroke does
@@ -503,9 +522,15 @@ time are the days off caught up, and he may die of them (the owner's rule: a syn
 Anger's ladder by `annoy` (pet.c `cross`): angry, furious, rage, swearing, then berserk, weighed by his life: a good day
 takes more (`cross_good`), swearing only under `swear_v` valence, berserk only under `berserk_v` (`berserk` knob; `PIP_BERSERK`, "безумие":
 red, pinpoint spiral pupils darting, jolted about, a hail of grawlix `FX_RAGE`, `VOICE_RANT`).
-He is kind: pestering makes him cross slowly, by his character's patience (`levels[]` `patience`, `pet_patience()`: 2
-Неприхотливый, 1.5 Уравновешенный, 1 Требовательный). Quick pokes add 1 to `s.annoy` (fading 0.4 a second) and he is fed up
-at `POKE_FED_UP` = 3 + 4.5 patience (~15 / ~17 / ~20 quick pokes with the sneezes they bring; it was 5 for all); a poke or a
+He is kind: pestering makes him cross slowly, by his character's patience (`levels[]` `patience`, `pet_patience()`: 2.4
+Неприхотливый, 1.8 Уравновешенный, 1.25 Требовательный; Dec 2026 the owner found him too cross and every anger line was eased a
+little, character still deciding: patience up a fifth, the ladder's `furious`/`rage`/`swear`/`berserk` 6/10/14/26 (were
+5/8/11/22), `cross_good` 0.7, `swear_v` 0, `berserk_v` -0.5, `meet_rude` 2.5, a grudge four fifths, `grudge_fade` 0.5 and its
+lines 0.35/0.14/0.42/0.52, `coax` 0.0075, shorter hurt aftertastes, `jealous_chance` 0.3; a poke series and the key's series
+skip their playful steps only from crossness 0.35 / 0.6. A bad day's Требовательный poked on and on: annoyed, angry x3,
+furious x3, rage x3, swearing, berserk at the 20th fed-up; thrown twice still angry, a third time furious). Quick pokes add 1
+to `s.annoy` (fading 0.4 a second) and he is fed up at `POKE_FED_UP` = 3 + 4.5 patience (8.6 / 11.1 / 13.8 by the formula,
+more with the sneezes and the fading; it was 5 for all); a poke or a
 shake adds 0.35 / 0.5 over patience to `pet_t.annoy`; the "hey!" answers to a poke, a flick, a boop, a spiral come only past
 half of it (`irk()`); and fed-ups climb the ladder one rung at a time (`PET_FED_UP`: the first always just put out, then
 angry, furious, rage, swearing, berserk as far as `cross` of annoy / patience allows; 10 quiet minutes start it over).
@@ -545,11 +570,31 @@ bottom twice within 0.45 s from an app or a group's list goes straight to Pip, `
 takes for itself, such as a notification's text back to its list, arms it too).
 Bottom taps on Pip (`pip_tap`, `tp` in pip.c, knobs `tap_*`): each answered at once, no waiting for the series to end: 1 meet,
 2–3 "tickled" (`PET_TICKLE`), then "stop it" and "pestered" (`PET_PESTER`: angry/furious, aftertaste `PET_AFTER_PESTERED` hurt, a stroke
-makes up) from `tap_annoy` / `tap_angry` + 1 + 4 (patience - 1): Требовательный 5 / 8, Уравновешенный 7 / 10, Неприхотливый 9 / 12 -
-past `tap_spin` (10) "pestered" never comes, 10 is "head spin" then "phew"; a series of 2–5 is blinked back; asleep `tap_wake` taps wake him grumpy ("tapped awake"), drowsy each
+makes up) from `tap_annoy` / `tap_angry` + round(1 + 4 (patience - 1)): Требовательный 6 / 9, Уравновешенный 8 / 11, Неприхотливый 11 / 14;
+with `vary` 0 past `tap_spin` (10) "pestered" never comes, 10 is "head spin" then "phew"; a series of 2–5 is blinked back.
+The series with `vary` > 0 (1.6.0, pip.c `key_series`; check.py runs at vary 0): one step at a time, each face lived a while
+however fast the presses come (`hold[]`: the laugh 1.5 s, his game 4 s, "not listening" 3 s, cross 2.5 s): 2..: a laugh
+("tickled", "tickled: xd", "tickled: snickers"); from a 3rd..5th press his little game, `glad` ones only in a good mood -
+PIP_DOORBELL ("key: who's there", a bell under him), PIP_PIANO ("key: piano", the next note of his tune on seven keys,
+`VOICE_PLINK` a press), counting, jelly; from `annoy_at` PIP_NOTLISTENING ("key: not listening": ears covered, "la-la-la"),
+puffed up, counting, "stop it"; at `angry_at` "pestered"; at max(`tap_spin`, angry_at + 3) he turns his back (PIP_SULKING).
+Cross already (`crossness()`: pokes and the key alike in `s.annoy`, a cross face lately, the grudge, a sour day) the series
+skips the laugh (0.35) or the game too (0.6): made angry by pokes, the key does not make him laugh, and the other way round;
+pressing on counts as pestering (`s.annoy`). Pokes do the same (`pk_*`, `PK_GAP` 1.3 s a series): each poke knocked in the
+body (`poke_knock`) and a short cry (`pk_cry`), the feeling in steps - a startle, then jelly / pinball / counting / hiding /
+faces / mocking / eyeroll, then puffed / hiding / counting / fuming / sulking / pouting / stern, then the fed-up ladder.
+The rhythm game's faces (1.6.0, `rh_faces`: one of several a game, kept for games in a row within 90 s): while you beat
+PIP_HEADPHONES / PIP_BEATBOX / PIP_DRUMMER / PIP_XYLOPHONE (or happy), his own pattern on the same instrument
+(`rh_sound`: the xylophone's bar notes `VOICE_NOTE0..3`, "boom"/"ka", `VOICE_TOCK`) or determined; reactions "groove",
+"beatbox", "drums", "xylophone". asleep `tap_wake` taps wake him grumpy ("tapped awake"), drowsy each
 tap of a series may rouse him (`pet_rouse`). Four slow even taps (`tap_quick`..`tap_slow` apart) are a beat: "groove" (he bobs), you stop,
 he drums a pattern (`VOICE_TOCK`, "drums"), "your turn", then "right beat" (longer, up to 6, "rhythm master") or "wrong beat"/"no answer";
-counts as a game with him once (`PET_PLAY`). Feeding and playing are not in the care app any more (it shows needs, days and steps; the Звуки app in Настройки sets how loud his voice and the interface's sounds are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments: `voice_levels`, NVS "sounds" (pip | ui << 4; after a clean flash him 5, the interface `VOICE_UI_DEFAULT` 3 = 60%), the panel's `sound p u` with two sliders, `@C` `sound:[p,u]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
+counts as a game with him once (`PET_PLAY`). Food (1.6.0, pip.c `food_pick`, `food_draw`, `feed_bite`): each biscuit press drops one of seven foods, never the last one
+again - biscuit, ice cream, apple (autumn, mornings), watermelon (July..September), noodles (evenings, winter), doughnut (when
+he is down), strawberry (June, July) and blini on Maslenitsa; welcomed (content/happy/grateful) each is eaten as its own
+scene (PIP_ICECREAM, PIP_APPLE, PIP_WATERMELON: round bites from the cut down with the rind, then the seeds spat;
+PIP_NOODLES, PIP_DONUT, PIP_STRAWBERRY, PIP_PANCAKES; reactions "eats: apple"..), eaten to the end before anything else;
+a biscuit as before (yummy/bouncy); vary 0 always the biscuit. Feeding and playing are not in the care app any more (it shows needs, days and steps; the Звуки app in Настройки sets how loud his voice and the interface's sounds are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments: `voice_levels`, NVS "sounds" (pip | ui << 4; after a clean flash him 5, the interface `VOICE_UI_DEFAULT` 3 = 60%), the panel's `sound p u` with two sliders, `@C` `sound:[p,u]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
 opens with the top button only (no swipe on the face; a flick there does nothing). The way back from an app or the menu: either button (the top one too, unless the app gives it a job: stopwatch, maze, camera, music, the ball once over; no app swallows it doing nothing), or the back gesture: a finger put down within `EDGE_W` of the right edge and drawn `EDGE_DX` left (shell.c `edge_input`, watched on the touch input itself, PRESSED/RELEASED reach it before any widget; it acts as the bottom key, but leaves the stopwatch rather than resetting it, nothing on his face or under a call/banner/pairing; pipsim: `d455,233` then `m` left and `u`); its sign is `edge_hint`, a 4 x 44 px bar at the right edge in the theme's ink at 30% on the top layer, shown off his face only (`edge_hint_show` in `go`/`open_app`). The timer is worked by taps only; when it
 ends (open or not) it goes home and lays a "Время вышло" card over everything (in Ретро the utilities show no
 "пип-01 // …" header) (`apps_alert_*`, shell_where `timer_done`). `apps[]` in
@@ -697,12 +742,18 @@ changed in pip.c/pet.c changes its line there too.
 
 ## Board constraints that bite
 
-- Internal RAM is the scarce one (~25 KB free after BLE; 24.8 KB at boot in 1.3.10: face.c's hot code in IRAM takes from the same SRAM); allocations ≥ 2 KB go to PSRAM automatically, smaller ones stay
-  internal: many small buffers (shell.c's menu row masks, one block per row now) ran it out before the speaker started
+- Internal RAM is the scarce one (face.c's hot code in IRAM takes from the same SRAM); allocations ≥ 2 KB go to PSRAM automatically, smaller ones stay
+  internal - except LVGL's: `firmware/main/lv_mem_psram.c` (CONFIG_LV_USE_CUSTOM_MALLOC, pulled in by `-u` in main's
+  CMakeLists: lvgl links after main) gives every LVGL object, style and label PSRAM first, internal only when PSRAM is out.
+  With the C library's malloc they all went internal: the clock's dial (~70 objects) took the last of it and the Bluetooth
+  controller, waking from modem sleep, aborted in `phy_track_pll_init` (`esp_timer_create`) - entering Часы crashed the
+  board (1.6.0). Since: ~50 KB free running (was ~13), least ~14 KB at boot (was 7.7); bench the same within noise.
+  `tools/app_sweep.py` opens every app in every theme on the board and watches for resets and the internal RAM left (all
+  ok, Dec 2026); run it after adding an app or a screen of many objects. Before that, many small buffers (shell.c's menu row masks, one block per row now) ran it out before the speaker started
   (`CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=2048`). Never `esp_partition_read`/`esp_flash_read` straight into a PSRAM buffer:
   IDF bounces it through the largest free internal block (up to 16 KB), all there is - debug.c `hist_load` did, at boot
   while Bluetooth started (the status line's "least" 64 B); read in small chunks through the stack. Least free internal
-  is ~7.7 KB now (after `ble_start`, BLE takes ~47 KB), ~15 KB free running. Never use `__thread` for buffers (it broke boot).
+  is ~14 KB now (after `ble_start`, BLE takes ~47 KB), ~50 KB free running. Never use `__thread` for buffers (it broke boot).
 - Every I2C transfer has a finite timeout. The BSP's touch IO had 0 (= for ever): a NACKed CST9217 read with the bus
   left busy spun in the I2C driver for good, LVGL's task with it (face frozen, no answer, task_wdt naming lvgl in
   touch_read). main.c `touch_new` makes the touch itself with `TOUCH_I2C_MS` (30), and 3 failed reads in a row reset

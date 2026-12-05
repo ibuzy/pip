@@ -8,6 +8,7 @@
 #include "sprite.h"
 #include "theme.h"
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include "pet.h"
 
@@ -2093,7 +2094,7 @@ static void pk_start(void)
     float r = life_rand(0, 1), cr = crossness();
     pk.th2 = r < 0.2f ? 2 : r < 0.8f ? 3 : 4; /* after one or two pokes, now and then three */
     pk.th3 = life_rand(0.45f, 0.7f); /* step 3 by how pestered he is, so it always comes before he is fed up */
-    if (cr >= 0.3f) pk.th2 = 1, pk.th3 = cr >= 0.55f ? 0 : 0.3f; /* cross already (pokes, the key, his day): no startle, the cross faces at once */
+    if (cr >= 0.35f) pk.th2 = 1, pk.th3 = cr >= 0.6f ? 0 : 0.3f; /* cross already (pokes, the key, his day): no startle, the cross faces at once */
 }
 /* a cry for one poke: by the step and the face, never the same twice running, a little higher or lower each time */
 static void pk_cry(void)
@@ -2203,7 +2204,7 @@ static void key_series(int annoy_at, int angry_at)
     float cr = crossness();
     if (tp.n == 2) {
         tp.stage = 0, tp.mood = -1, tp.k2 = (int)fminf(3 + (int)life_rand(0, 2.99f), annoy_at - 1), tp.note = (int)life_rand(0, 4.99f);
-        lift = cr >= 0.55f ? 2 : cr >= 0.3f ? 1 : 0; /* cross: straight to "not listening" / puffed; put out: no laugh first */
+        lift = cr >= 0.6f ? 2 : cr >= 0.35f ? 1 : 0; /* cross: straight to "not listening" / puffed; put out: no laugh first */
         tp.stage = lift; /* as if those steps had been lived: the next one comes at once */
     }
     s.annoy = fminf(s.annoy + 0.5f, POKE_FED_UP - 0.3f); /* pressing on counts as pestering, as pokes do (not past their fed up) */

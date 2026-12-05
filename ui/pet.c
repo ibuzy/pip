@@ -28,9 +28,9 @@ typedef struct {
     float play_cost;       /* how much a game with him tires him: x the energy of a move and of a game's end */
 } pet_level_t;
 static const pet_level_t levels[PET_LEVELS] = {
-    {0.02f, 0.015f, 0.03f, 0.01f, 0.02f, 0.01f, 0.0005f, 0.08f, 0.85f, 1500, 200, 5, 3, 0.04f, 0.03f, 0.00003f, 2.0f, 0.3f},
-    {0.04f, 0.05f, 0.05f, 0.015f, 0.04f, 0.015f, 0.00038f, 0, 1, 4000, 500, 3, 6, 0.1f, 0.035f, 0.00004f, 1.5f, 0.42f},
-    {0.06f, 0.09f, 0.07f, 0.02f, 0.06f, 0.02f, 0.000224f, -0.07f, 1.2f, 6000, 1500, 2, 10, 0.18f, 0.065f, 0.00006f, 1.0f, 0.55f},
+    {0.02f, 0.015f, 0.03f, 0.01f, 0.02f, 0.01f, 0.0005f, 0.08f, 0.85f, 1500, 200, 5, 3, 0.04f, 0.03f, 0.00003f, 2.4f, 0.3f},
+    {0.04f, 0.05f, 0.05f, 0.015f, 0.04f, 0.015f, 0.00038f, 0, 1, 4000, 500, 3, 6, 0.1f, 0.035f, 0.00004f, 1.8f, 0.42f},
+    {0.06f, 0.09f, 0.07f, 0.02f, 0.06f, 0.02f, 0.000224f, -0.07f, 1.2f, 6000, 1500, 2, 10, 0.18f, 0.065f, 0.00006f, 1.25f, 0.55f},
 };
 #define LOSS_SPAN_S (30 * 60) /* a game this long after the last loss starts the count over */
 int pet_level = 1;
@@ -100,31 +100,31 @@ pet_tune_t pet_tune = {
     .waking_min = 15, .walk_now = 20,
     .away_h = 4, .sulk_love = 0.35f,
     .after_win = 180, .after_lose = 120, .after_record = 120, .after_fright = 10, .after_flood = 60, .after_sulk = 180,
-    .after_missed = 60, .after_fed_up = 60, .after_proud = 300, .hungry_line = 0.35f, .after_dropped = 90, .after_thrown = 240,
+    .after_missed = 60, .after_fed_up = 50, .after_proud = 300, .hungry_line = 0.35f, .after_dropped = 75, .after_thrown = 200,
     .loud_db = 74, .loud_jump = 25, .shock_db = 88, /* the board: a quiet knock 62..66, a clap 76..84, a loud one 86 (peaks) */
     .flood_n = 3, .flood_s = 10,
-    .furious = 5, .rage = 8, .swear = 11, .berserk = 22, .cross_good = 0.5f, .swear_v = 0.1f, .berserk_v = -0.4f,
-    .meet_like = 50, .meet_shy = 0.3f, .meet_wary = 0.5f, .meet_rude = 2,
+    .furious = 6, .rage = 10, .swear = 14, .berserk = 26, .cross_good = 0.7f, .swear_v = 0, .berserk_v = -0.5f,
+    .meet_like = 50, .meet_shy = 0.3f, .meet_wary = 0.5f, .meet_rude = 2.5f,
     .full_line = 0.85f, .disgust_s = 120, .play_tired = 0.15f, .play_bored = 0.3f,
     .rewake_min = 5,
     .perk_shake = 0.3f, .perk_poke = 0.12f, .perk_stroke = 0.06f, .perk_touch = 0.08f, .perk_min = 30,
     .nap_rest = 0.3f, .night_drain = 1.3f,
     .tap_quick = 0.5f, .tap_slow = 1.3f, .tap_even = 0.2f, .tap_tickle = 2, .tap_annoy = 4, .tap_angry = 7, .tap_spin = 10, .tap_wake = 3,
-    .after_pester = 90, .pester_love = 0.05f,
+    .after_pester = 75, .pester_love = 0.05f,
     .dust_line = 0.55f, .play_dirty = 0.15f, .wash_rate = 0.4f, .wash_clean = 0.9f, .after_washed = 120,
     .wash_refuse_s = 600, .wash_push = 4.5f,
     .sneeze_poke = 0.025f, .sneeze_min = 15, .burp_dirty = 0.8f, .burp_min = 5,
     .dance_s = 20, .dance_rest = 30, .dance_break = 20, .dance_will = 0.6f,
     .bday_gap = 4, .bday_encore = 0.1f,
     .trust_day = 0.03f, .trust_flinch = 0.3f, .trust_bold = 0.7f,
-    .jealous_s = 600, .jealous_chance = 0.4f, .jealous_gap = 30, .after_jealous = 120,
+    .jealous_s = 600, .jealous_chance = 0.3f, .jealous_gap = 30, .after_jealous = 120,
     .chase_s = 4.5f, .die_h = 27, .night_notes = 5, .after_night = 1800,
     .drain_food = 0.4f, .drain_energy = 0.4f, .after_drained = 1200,
     .overcharge_h = 4.5f, .after_overcharge = 1800, .unplug_lo = 80, .unplug_hi = 95, .after_unplug = 300,
     .unplug_min = 15, .unplug_gap = 4,
     .fiddle_n = 3, .fiddle_s = 60, .after_fiddle = 180,
-    .grudge_fade = 0.4f, .grudge_show = 0.3f, .grudge_forgive = 0.12f, .grudge_refuse = 0.35f, .grudge_play = 0.45f,
-    .coax = 0.006f,
+    .grudge_fade = 0.5f, .grudge_show = 0.35f, .grudge_forgive = 0.14f, .grudge_refuse = 0.42f, .grudge_play = 0.52f,
+    .coax = 0.0075f,
     .vary = 1, .calm = 1, .everyday = 1, .zones = 1, .talk = 1, .hold = 0.6f, .snd_refill = 2.2f, .life_gap = 45, .rock_s = 10, .cold_s = 10, .dry_s = 150, .ill_h = 4,
 };
 
@@ -339,7 +339,7 @@ static void grudge_add(pet_t *p, int mood)
     case PIP_BERSERK: x = 0.55f; break;
     default: return;
     }
-    p->grudge = fminf(1, p->grudge + x);
+    p->grudge = fminf(1, p->grudge + 0.8f * x); /* kind at heart: four fifths of it (Dec 2026, he was too cross) */
 }
 /* kindness wears it down, a little at a time: less the crosser he is (seething, a fifth as much), more on a good day */
 static void soothe(pet_t *p, float x)

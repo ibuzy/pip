@@ -425,7 +425,7 @@ input[type=range]:disabled::-moz-range-thumb{background:#8a8a92;cursor:not-allow
 .lk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--dim);font-size:13px;font-weight:600}
 .rows p{margin:0!important;font-size:14px;color:#d6d3cc}
 .rows.compact>div{grid-template-columns:170px minmax(0,1fr);padding:8px 14px}
-.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.ladder{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:6px 0 12px}
 .ladder div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:12px;text-align:center}
 .ladder b{display:block;font:800 22px var(--mono);color:var(--acc2)}
 .ladder span{font-size:13px;color:var(--dim);font-weight:600}
@@ -506,7 +506,7 @@ input[type=range]:disabled::-moz-range-thumb{background:#8a8a92;cursor:not-allow
   .howto{grid-template-columns:1fr;justify-items:center}
   .howto>div:not(.pair){justify-self:stretch}
   .rows>div,.rows.compact>div{grid-template-columns:1fr}
-  .ladder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ladder{grid-template-columns:repeat(3,minmax(0,1fr))}
   .gallery,.gallery.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
   .gallery.apps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gallery .shot img,.gallery .shot .torch{width:100%}
@@ -997,12 +997,14 @@ dialog[open]::backdrop{opacity:1}
             <h3>Несколько нажатий подряд</h3>
             <div class="ladder">
               <div><b>1</b><span>привет</span></div>
-              <div><b>2–6</b><span>щекотно</span></div>
-              <div class="warn"><b>7–9</b><span>«хватит!»</span></div>
-              <div class="warn"><b>10</b><span>голова кругом</span></div>
+              <div><b>2–3</b><span>щекотно</span></div>
+              <div><b>4–7</b><span>звонок, пианино или желе</span></div>
+              <div class="warn"><b>8–10</b><span>«не слушаю!»</span></div>
+              <div class="warn"><b>11–13</b><span>злится</span></div>
+              <div class="warn"><b>14</b><span>обиделся</span></div>
             </div>
-            <p class="muted">Так терпит Уравновешенный Пип. Неприхотливый смеётся дольше, а Требовательный быстрее устаёт
-              от щекотки и может всерьёз разозлиться. Четыре медленных ровных нажатия — уже не щекотка, а ритм: об этом
+            <p class="muted">Так терпит Уравновешенный Пип. Неприхотливый играет дольше, а Требовательный быстрее устаёт
+              и злится. Если Пип уже сердит, шутки он пропустит и сразу перестанет слушать. Четыре медленных ровных нажатия — уже не щекотка, а ритм: об этом
               в разделе «Игры с Пипом».</p>
 
             <h3>Касания</h3>
@@ -1081,7 +1083,7 @@ dialog[open]::backdrop{opacity:1}
               видно, сколько ему дней и сколько шагов он прошёл сегодня.</p>
             <div class="needs">
               <div><i style="--c:#ffffff"></i><b>Настрой</b><span>Общее самочувствие. Сытый, отдохнувший и обласканный Пип доволен.</span></div>
-              <div><i style="--c:#ff9a3d"></i><b>Еда</b><span>Подержи нижнюю кнопку — упадёт печенье.</span></div>
+              <div><i style="--c:#ff9a3d"></i><b>Еда</b><span>Подержи нижнюю кнопку — упадёт угощение.</span></div>
               <div><i style="--c:#ffd60a"></i><b>Энергия</b><span>Сон, лучше всего экраном вниз.</span></div>
               <div><i style="--c:#30d158"></i><b>Веселье</b><span>Игры, особенно с самим Пипом.</span></div>
               <div><i style="--c:#ff6482"></i><b>Внимание</b><span>Ласка и время, проведённое вместе.</span></div>
@@ -1097,7 +1099,9 @@ dialog[open]::backdrop{opacity:1}
             </div>
             <div class="tiles two">
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9h.01M15 8h.01M10 14h.01M15 15h.01M12 11h.01"/></svg></span>
-                <div><b>Не перекорми</b><span>Сытому Пипу от печенья станет нехорошо, а потом он и вовсе откажется есть.</span></div></div>
+                <div><b>Не перекорми</b><span>Сытому Пипу от еды станет нехорошо, а потом он и вовсе откажется есть.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-8 5s4 9 8 9 8-4 8-9-4-8-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></svg></span>
+                <div><b>Разная еда</b><span>Кроме печенья бывают мороженое, яблоко, арбуз, лапша, пончик и клубника — и каждое Пип ест по-своему. Что упадёт, зависит от времени года и дня: летом арбуз и клубника, осенью яблоки, вечером лапша, а грустному — пончик.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/></svg></span>
                 <div><b>После мытья</b><span>Пип мокрый и капает. Подуй на него — он высохнет и довольно фыркнет.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="9"/></svg></span>
@@ -1322,10 +1326,14 @@ dialog[open]::backdrop{opacity:1}
                 <div><b>Не держи на проводе</b><span>Полному Пипу долго на зарядке плохо: он злится, а потом грустит. И не дёргай кабель туда-сюда. А если батарея сядет до нуля и он выключится, то проснётся голодным, уставшим и злым.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
                 <div><b>Энергосбережение</b><span>Брелок работает дольше, но Пип не слышит дуновения и музыки, а при тёмном экране не приходят уведомления.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="8"/><path d="M9 12h6"/></svg></span>
+                <div><b>Экраном вниз</b><span>Лучший способ сберечь заряд. Пролежав так минуту, брелок засыпает глубже. Перевернёшь — проснётся, а уведомления, пришедшие за это время, окажутся в списке.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span>
                 <div><b>Автояркость</b><span>Когда батарея садится, экран сам становится темнее.</span></div></div>
             </div>
             <p class="muted">Когда батарея почти пуста, Пип устаёт. Совсем разряженный брелок выключится сам, сохранив Пипа.</p>
+            <p class="muted">Лог батареи и история эмоций в «Продвинутых настройках» по умолчанию выключены: запись будит
+              брелок и тратит заряд. Включай их, только когда хочешь что-то измерить, и потом выключи.</p>
           </article>
 
           <article class="dsec" id="d-panel">

@@ -194,15 +194,18 @@ int main(void)
     }
 
     /* a dreadful day, poked again and again: angry, furious, red, swearing, at last berserk; then annoyed a minute -
-       Требовательный (patience 1: a poke's annoy as it always was) */
+       Требовательный (patience 1.25: a poke's annoy as it always was) */
     pet_level = 2;
     q = fresh();
     q.food = q.energy = q.fun = q.love = q.walk = 0.1f, q.day_mood = -0.5f;
-    int ladder[] = {PIP_ANNOYED, PIP_ANGRY, PIP_FURIOUS, PIP_RAGE, PIP_RAGE, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING,
-                    PIP_SWEARING, PIP_SWEARING, PIP_BERSERK}; /* six pokes a fed-up; the first only annoyed, berserk takes a lot */
-    for (int i = 0; i < 11; i++) {
+    int ladder[] = {PIP_ANNOYED, PIP_ANGRY, PIP_ANGRY, PIP_ANGRY, PIP_FURIOUS, PIP_FURIOUS, PIP_FURIOUS, PIP_RAGE, PIP_RAGE,
+                    PIP_RAGE, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING, PIP_SWEARING,
+                    PIP_SWEARING, PIP_SWEARING, PIP_BERSERK}; /* six pokes a fed-up; the first only annoyed, each rung lived a while, berserk takes a great deal */
+    for (int i = 0; i < 20; i++) {
         for (int j = 0; j < 6; j++) pet_event(&q, PET_POKE);
-        CHECK(pet_event(&q, PET_FED_UP) == ladder[i], "the poke ladder");
+        int got = pet_event(&q, PET_FED_UP);
+        if (getenv("LADDER")) printf("ladder %d: %d\n", i, got);
+        else CHECK(got == ladder[i], "the poke ladder");
     }
     CHECK(pet_mood(&q, 0) == PIP_ANNOYED, "fed up -> annoyed for a while");
     /* Неприхотливый (patience 2) on the same dreadful day: a poke counts half - six fed-ups and no worse than angry */
@@ -376,7 +379,8 @@ int main(void)
     CHECK(pet_mood(&q, 0) != PIP_HURT, "dropped, then stroked: made up");
     q = fresh();
     CHECK(pet_event(&q, PET_THROWN) == PIP_ANGRY && pet_mood(&q, 0) == PIP_HURT, "thrown: angry, then hurt");
-    CHECK(pet_event(&q, PET_THROWN) == PIP_FURIOUS, "thrown again: furious");
+    CHECK(pet_event(&q, PET_THROWN) == PIP_ANGRY, "thrown again: still angry");
+    CHECK(pet_event(&q, PET_THROWN) == PIP_FURIOUS, "thrown a third time: furious");
 
     /* a month away is caught up without hanging and leaves a starving pet */
     pet_update(&p, NOON + 400 * 24 * H, 0);

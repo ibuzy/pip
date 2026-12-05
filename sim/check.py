@@ -202,16 +202,21 @@ ok &= check("bottom taps: three quick ones tickle him (he laughs)", st["reaction
 _, st = run("0.01:Y2 " + taps(4), 1.2)
 ok &= check("bottom taps, Требовательный: four still tickle (it was annoyed at four)", st["reaction"] == "tickled", st)
 _, st = run("0.01:Y2 " + taps(5), 1.4)
-ok &= check("bottom taps, Требовательный: five -> that's enough (annoyed)", st["reaction"] == "stop" and st["mood"] == "annoyed", st)
-_, st = run("0.01:Y2 " + taps(8), 2.0)
-ok &= check("bottom taps, Требовательный: eight -> angry, and he stays hurt (why 3.9)", st["reaction"] == "pestered" and st["mood"] == "angry"
+ok &= check("bottom taps, Требовательный: five still tickle (kinder since Dec 2026)", st["reaction"] == "tickled", st)
+_, st = run("0.01:Y2 " + taps(6), 1.6)
+ok &= check("bottom taps, Требовательный: six -> that's enough (annoyed)", st["reaction"] == "stop" and st["mood"] == "annoyed", st)
+_, st = run("0.01:Y2 " + taps(9), 2.2)
+ok &= check("bottom taps, Требовательный: nine -> angry, and he stays hurt (why 3.9)", st["reaction"] == "pestered" and st["mood"] == "angry"
             and st["base"] == "hurt" and st["why"] == "3.9", st)
 _, st = run(taps(9), 2.2)
 ok &= check("bottom taps, Уравновешенный: nine -> only 'that's enough', never pestered", st["reaction"] == "stop", st)
 _, st = run("0.01:Y0 " + taps(8), 2.0)
 ok &= check("bottom taps, Неприхотливый: eight -> still a game to him (tickled)", st["reaction"] == "tickled", st)
-_, st = run("0.01:Y2 " + taps(8) + " 2.5:d150,233 " + stroke, 4.5)
-ok &= check("bottom taps: pestered, a short stroke does not make it up yet (still cross)", st["why"] == "3.9"
+_, st = run("0.01:Y2 " + taps(9) + " 2.5:d150,233 " + stroke, 4.5)
+ok &= check("bottom taps: pestered once on a good day, a short stroke makes it up (kinder since Dec 2026)", st["why"] != "3.9"
+            and st["reaction"] != "still", st)
+_, st = run("0.01:Y2 0.02:e0.3 " + taps(9) + " 2.5:d150,233 " + stroke, 4.5)
+ok &= check("bottom taps: pestered while sore already, a short stroke does not make it up yet (still cross)", st["why"] == "3.9"
             and st["reaction"] == "still" and float(st["grudge"]) > 0.2, st)
 long_stroke = " ".join(f"{2.55 + i * 0.05:.2f}:m{150 if i % 8 < 4 else 320},233" for i in range(500))
 _, st = run(taps(7) + " 2.5:d150,233 " + long_stroke, 28)
@@ -451,8 +456,8 @@ ok &= check("A returns to the automatic mood", st["auto"] == "1" and st["mood"] 
 def pokes(n, t=0.2):  # counted pokes: no sneezes from the tickle to swallow any (the sneeze has its own checks)
     return "0.01:Ksneeze_poke=0 " + " ".join(f"{t + i * 0.25:.2f}:d233,400 {t + i * 0.25 + 0.05:.2f}:u" for i in range(n))
 BAD_DAY = "0.02:Kcross_good=0 0.02:Kswear_v=1 0.02:Kberserk_v=1 "  # as on a dreadful day: his mood holds nothing back
-# Требовательный (patience 1: each poke adds 0.35 to his annoyance, the ladder in pet.c cross); a fed-up every ~9 quick pokes
-f = fedups("0.01:Y2 " + BAD_DAY + pokes(100), 26)
+# Требовательный (patience 1.25: each poke adds 0.28 to his annoyance, the ladder in pet.c cross); a fed-up every ~9 quick pokes
+f = fedups("0.01:Y2 " + BAD_DAY + pokes(200), 52)
 ok &= check("bad day, Требовательный poked on and on: annoyed, angry, furious ... swearing, at last berserk",
             f[:3] == ["annoyed", "angry", "furious"] and "swearing" in f and f[-1] == "berserk" and f.index("swearing") > 3, f)
 f = fedups("0.01:Y2 " + pokes(100), 26)
@@ -472,7 +477,7 @@ _, st = run("0.05:Kmeet_like=-100 0.06:Kmeet_wary=1 0.2:p1", 2.0)
 ok &= check("meet: disliked, wary -> suspicious", st["reaction"] == "wary" and st["mood"] == "suspicious", st)
 _, st = run("0.05:Kmeet_like=-100 0.06:Kmeet_wary=0 0.2:p1", 2.0)
 ok &= check("meet: disliked -> angry", st["reaction"] == "dislikes" and st["mood"] == "angry", st)
-_, st = run("0.01:Y2 0.05:Kmeet_like=-100 " + pokes(6) + " 1.6:p1", 3.4)
+_, st = run("0.01:Y2 0.05:Kmeet_like=-100 " + pokes(10) + " 2.9:p1", 4.6)
 ok &= check("meet while annoyed: disliked -> belligerent", st["mood"] == "belligerent", st)
 _, st = run("0.1:V35 2.5:V95 2.65:V35", 3.2)
 ok &= check("a bang (95 dB over a quiet room) -> shocked", st["reaction"] == "bang" and st["mood"] == "shocked", st)
@@ -497,7 +502,9 @@ ok &= check("dropped (free fall) -> shocked, then hurt", st["reaction"] == "drop
 _, st = run("0.3:a3,1,0 0.42:a0,0,0 0.8:a0,1,0", 1.4)
 ok &= check("thrown (a shove, then free fall) -> angry, then hurt", st["reaction"] == "thrown" and st["mood"] == "angry" and st["base"] == "hurt", st)
 _, st = run("0.3:a3,1,0 0.42:a0,0,0 0.8:a0,1,0 2.0:a3,1,0 2.12:a0,0,0 2.5:a0,1,0", 3.0)
-ok &= check("thrown again -> furious", st["reaction"] == "thrown" and st["mood"] == "furious", st)
+ok &= check("thrown again -> still angry (kinder since Dec 2026)", st["reaction"] == "thrown" and st["mood"] == "angry", st)
+_, st = run("0.3:a3,1,0 0.42:a0,0,0 0.8:a0,1,0 2.0:a3,1,0 2.12:a0,0,0 2.5:a0,1,0 3.7:a3,1,0 3.82:a0,0,0 4.2:a0,1,0", 4.7)
+ok &= check("thrown a third time -> furious", st["reaction"] == "thrown" and st["mood"] == "furious", st)
 _, st = run("0.3:a0,0,0 0.6:a0,1,0 " + " ".join(f"{1.0 + 0.05 * i:.2f}:{'d200,200' if i == 0 else ('m260,200' if i % 2 else 'm200,200')}" for i in range(30)) + " 2.55:u", 3.0)
 ok &= check("dropped: a stroke makes it up", st["base"] != "hurt", st)
 _, st = run("0.1:V35 2.5:V95 2.65:V35 " + " ".join(f"{5.0 + 0.05 * i:.2f}:{'d200,200' if i == 0 else ('m260,200' if i % 2 else 'm200,200')}" for i in range(30)) + " 6.55:u", 9.0)
@@ -1430,7 +1437,7 @@ _, st = run("0.05:H0 0.06:Y2 0.1:J50 0.2:J50+ 0.4:J50 0.6:J50+ 0.8:J50 1.0:J50+"
 ok &= check("charger: Требовательный fiddled with -> angry", st["mood"] == "angry" and st["why"] == "3.18", st)
 FIDDLE = " ".join(f"{0.2 + i * 0.4:.1f}:J50{'+' if i % 2 == 0 else ''}" for i in range(16))
 _, st = run("0.05:H0 0.1:J50 " + FIDDLE, 7)
-ok &= check("charger: in and out again and again -> rage and worse", st["mood"] in ("rage", "swearing", "berserk") and st["reaction"] == "cable", st)
+ok &= check("charger: in and out again and again -> furious and worse", st["mood"] in ("furious", "rage", "swearing", "berserk") and st["reaction"] == "cable", st)
 # tumbling: turned upside down and back twice within 4 s; kept up, the fourth leaves him dizzy; the switch turns it off
 TUMBLE = "0.2:a0,-1,0 0.5:a0,1,0 0.8:a0,-1,0 1.1:a0,1,0"
 _, st = run("0.05:H0 " + TUMBLE, 1.5)
