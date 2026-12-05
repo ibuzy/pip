@@ -472,7 +472,9 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .steps li>b{display:block;margin-bottom:3px;font-size:14.5px;font-weight:600}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mode{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.mode h3{margin:4px 0 0;font:650 16px var(--sans);letter-spacing:-.01em}
+.mode-h{display:flex;align-items:center;gap:14px}
+.mode-t{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mode h3{margin:0;font:650 16px var(--sans);letter-spacing:-.01em}
 .mode p{margin:0;flex:1}
 .mode button{align-self:stretch;margin-top:4px}
 .mode.clean{border-color:rgba(255,69,58,.22)}
@@ -1101,16 +1103,16 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
           </ol>
           <div class="modes">
             <div class="mode">
-              <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></div>
-              <h3>Обновить прошивку</h3>
-              <span class="keep"><i>✓</i>Данные сохранятся</span>
+              <div class="mode-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></div>
+              <div class="mode-t"><h3>Обновить прошивку</h3>
+              <span class="keep"><i>✓</i>Данные сохранятся</span></div></div>
               <p class="muted">Новая версия поверх старой. Питомец, настройки, цвет глаз и сопряжение с телефоном остаются</p>
               <button class="main" id="flash">Обновить</button>
             </div>
             <div class="mode clean">
-              <div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg></div>
-              <h3>Прошить начисто</h3>
-              <span class="keep no"><i>✕</i>Всё сотрётся</span>
+              <div class="mode-h"><div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg></div>
+              <div class="mode-t"><h3>Прошить начисто</h3>
+              <span class="keep no"><i>✕</i>Всё сотрётся</span></div></div>
               <p class="muted">Как с завода: новый питомец, настройки по умолчанию, сопряжения, история и лог батареи удаляются. Помогает, если что-то сломалось</p>
               <button class="danger" id="flashClean">Прошить начисто</button>
             </div>
