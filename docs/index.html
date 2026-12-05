@@ -95,7 +95,6 @@ b,strong{font-weight:650}
 .side{display:flex;flex-direction:column;gap:14px}
 .page{min-width:0;padding:30px 48px 120px}
 .page-in{max-width:1180px;margin:0 auto}
-footer{margin-top:48px;color:var(--faint);font-size:12.5px;text-align:center}
 
 .brand{display:flex;align-items:center;gap:12px;padding:0 6px}
 .logo{width:38px;height:38px;border-radius:11px;background:#000;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px;flex:none;
@@ -154,8 +153,8 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
 @media (min-width:1001px){
   /* the header: the brand, the keychain's card and the sections, as wide as the page under them */
   .side{display:contents}
-  .brand,.side>.hero,.side>.tabs{width:min(1180px,calc(100% - 96px));margin-inline:auto}
-  .brand{margin-top:26px;padding:0}
+  .side>.hero,.side>.tabs{width:min(1180px,calc(100% - 96px));margin-inline:auto}
+  .brand{padding:0}
   .side>.hero{margin-top:18px}
   .hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(280px,360px) 200px;align-items:center;text-align:left;gap:6px 28px;padding:22px 26px;
     background:radial-gradient(320px 220px at 80px 50%,rgba(255,122,51,.15),transparent 70%),var(--glass)}
@@ -763,7 +762,6 @@ dialog[open]::backdrop{opacity:1}
   .tag{padding:2px 6px;font-size:10.5px}
   .lic li{flex-direction:column;align-items:flex-start;gap:8px}
   dialog{padding:24px}
-  footer{margin-top:28px;font-size:12px;padding:0 8px}
   .dsec{padding:20px 18px}
   .dhero{grid-template-columns:1fr;justify-items:center;text-align:center}
   .shot.big img{width:170px}
@@ -850,9 +848,26 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
 .opts.three .opt,.opts.three .opt:first-child,.opts.three .opt:last-child,#privacy .opt,#privacy .opt:first-child,#privacy .opt:last-child{border-radius:12px}
 .opts.three .opt+.opt:before,#privacy .opt+.opt:before{right:12px}
 .opts.three .opt:hover+.opt:before,#privacy .opt:hover+.opt:before,#privacy .opt:hover:before,.opts.three .opt:hover:before{opacity:0}
+/* the top bar: the brand in the page's top left corner, the way to the old design in the right one */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lookSw{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px 0 12px;border-radius:999px;background:var(--glass),#0d0d12;border:1px solid var(--line);
+  box-shadow:var(--rim);color:var(--dim);font:600 13px var(--sans);text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s,transform .2s}
+.lookSw:hover{color:var(--text);border-color:var(--line2);text-decoration:none}
+.lookSw:active{transform:scale(.96)}
+.lookSw svg{width:16px;height:16px}
+@media (min-width:1001px){
+  .topbar{padding:20px 24px 0}
+  .topbar .brand{width:auto;margin:0}
+  .side>.hero{margin-top:22px}
+}
 </style>
 </head>
 <body>
+<script>
+/* the design last picked: the old one opens again by itself (its own button brings you back and remembers it) */
+try { if (localStorage.getItem('pipLook') === 'classic' && !location.hash.includes('stay')) location.replace('classic.html' + location.search); } catch (e) {}
+addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (a) try { localStorage.setItem('pipLook', a.dataset.look); } catch (e) {} });
+</script>
 <div id="loader" aria-hidden="true"><div class="ld-eyes"><i></i><i></i></div><div class="ld-bar"></div></div>
 <script>
 /* the loading screen goes once the page is built (the module script has run: DOMContentLoaded) and its fonts are in,
@@ -881,9 +896,12 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
   <b>Подключаюсь к Пипу…</b><small id="linkingText">Получаю его настройки</small></div></div>
 <div class="app">
   <aside class="side">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><i></i><i></i></div>
-      <div><b>Пип</b><small>панель брелока</small></div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><i></i><i></i></div>
+        <div><b>Пип</b><small>панель брелока</small></div>
+      </div>
+      <a class="lookSw" href="classic.html" data-look="classic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H16a4.5 4.5 0 0 1 0 9h-1M17 20l3.5-3.5L17 13M20.5 16.5H8a4.5 4.5 0 0 1 0-9h1"/></svg>Старый дизайн</a>
     </div>
     <section class="hero" aria-label="Брелок">
       <div class="screen" aria-hidden="true"><div class="eyes"><i></i><i></i></div></div>
@@ -1072,7 +1090,7 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
           <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></div>
             <div><h2>Обновить или прошить Пипа</h2><p id="fwinfo"></p></div></div>
           <ol class="steps">
-            <li><b>Подключи кабель</b><span class="muted">USB-C с передачей данных, а не «только для зарядки»</span></li>
+            <li><b>Подключи кабель</b><span class="muted">USB-C с передачей данных</span></li>
             <li><b>Выбери действие</b><span class="muted">Нажми кнопку и выбери <b>USB JTAG/serial</b></span></li>
             <li><b>Подожди минуту</b><span class="muted">Не отключай кабель, пока полоска не заполнится</span></li>
           </ol>
@@ -1634,7 +1652,6 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
     </section>
   </main>
 
-  <footer>На странице используется Web Serial (USB-C) и Web Bluetooth (BLE). Работает только в Chrome и Edge</footer>
   </div></div>
 </div>
 <div class="applybar" id="applyBar" role="region" aria-label="Изменения настроек" aria-hidden="true">
