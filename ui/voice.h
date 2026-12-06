@@ -352,6 +352,8 @@ enum {
     VOICE_PLOPWEE,   /* a palm lifted: "plop!" like a cork, and a glad "wee-ee" */
     VOICE_PEEKABOO,  /* a palm lifted: "pee-ka-BOO!" */
     VOICE_BLBLB,     /* a palm lifted: shaking it off, lips flapping "blblblb", then "ha!" */
+    VOICE_LALALA,    /* the la-la dance's sound (he dances silent: shown pinned, the emotions table): "la-la-la-laa" */
+    VOICE_HEY,       /* the party dance's sound (as above): "hey!" bright and rising */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

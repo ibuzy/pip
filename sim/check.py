@@ -1237,6 +1237,14 @@ _, st = run("0.05:H0 0.1:Kdance_s=3 0.15:Kdance_rest=60 0.2:U120", 9.0)
 ok &= check("...with \"danced out\"", st["reaction"] == "danced" and st["mood"] == "relieved", st)
 _, st = run("0.05:H0 0.1:Kdance_s=3 0.15:Kdance_rest=2 0.2:U120", 12.0)
 ok &= check("rested: he dances again", st["reaction"] == "dancing", st)
+# one of five dances a bout (vary > 0), never the same twice running, each on the beat and without a sound
+ev = "0.05:H0 0:Kvary=1 0.1:Kdance_will=2 0.15:Kdance_s=3 0.16:Kdance_rest=0 0.2:U120"
+dances = {"dancing", "disco", "lala", "robodance", "party"}
+seen = [run(ev, t)[1]["mood"] for t in (6, 11, 16, 21, 26)]  # (the sleep timer, 30 s, ends it after)
+ok &= check("dances: a different one each bout, all of them dances", len(set(seen)) >= 3 and set(seen) <= dances | {"relieved", "singing"}, seen)
+ev = "0.05:H0 0:Kvary=1 0.1:Kdance_will=2 0.15:Kdance_s=60 0.2:U120"
+v0, v1 = run(ev, 5.0)[1], run(ev, 15.0)[1]
+ok &= check("dances: he dances without a sound", v1["mood"] in dances and v1["voices"] == v0["voices"], (v0["voices"], v1["voices"], v1["mood"]))
 # disturbed (a touch, a button) he stops at once and leaves it for dance_break s
 _, st = run("0.05:H0 0.2:U120 7:d233,300 7.1:u", 10.0)
 ok &= check("touched mid-dance: he stops", st["reaction"] != "dancing" and st["music"] != "0.00", st)

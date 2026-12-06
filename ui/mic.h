@@ -24,3 +24,6 @@ bool mic_blowing(void);  /* loud, low and steady: breath on the mic */
 float mic_music(void);
 float mic_beat_phase(void);
 float mic_bpm(void);
+/* debug: music now, the beat's score (halved if not kept yet; raw), the tones' share, the level (dBFS), the best tempo,
+   evaluations it held, band x10 + tones on, the kick's, the middle's and the top's meter at that tempo */
+void mic_music_stats(float out[11]);

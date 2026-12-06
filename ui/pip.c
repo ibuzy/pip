@@ -479,6 +479,13 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
     [PIP_NOODLES]     = {"noodles", S(.w = 116, .h = 118, .taper = -.06f, .smile = .35f, .pw = .32f, .ph = .35f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
     [PIP_DONUT]       = {"donut", S(.w = 116, .h = 122, .taper = -.06f, .smile = .35f, .pw = .34f, .ph = .37f, .glint = .3f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
     [PIP_STRAWBERRY]  = {"strawberry", S(.w = 116, .h = 120, .taper = -.06f, .smile = .4f, .pw = .33f, .ph = .36f), .gy = .4f, .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    /* the dances: the beat itself is in show_face (dance_beat) */
+    [PIP_LALA]        = {"lala", S(.w = 122, .h = 112, .taper = -.1f, .lid = .12f, .smile = .62f, .pw = .36f, .ph = .38f), .gy = -.2f, .blush = .3f,
+                         .look_rate = .05f, .look_amp = .03f, .blink = .2f},
+    [PIP_ROBODANCE]   = {"robodance", S(.w = 116, .h = 120, .taper = -.06f, .lid = .08f, .smile = .3f, .pw = .34f, .ph = .37f, .glint = .5f),
+                         .look_rate = .05f, .look_amp = .02f, .blink = .15f},
+    [PIP_PARTY]       = {"party", S(.w = 122, .h = 128, .taper = -.1f, .smile = .5f, .pw = .38f, .ph = .4f, .glint = .7f), .gy = -.25f,
+                         .blush = .25f, .look_rate = .05f, .look_amp = .03f, .blink = .3f},
     [PIP_COVERUP]     = {"coverup", S(.w = 118, .h = 96, .roll = -.06f, .taper = .08f, .lid = .3f, .tilt = -.26f, .smile = .55f, .pw = .32f, .ph = .35f),
                          .tremble = .8f, .look_rate = .05f, .look_amp = .03f, .blink = .02f},
 };
@@ -749,6 +756,7 @@ static int mood_voice(int mood)
     case PIP_HEADPHONES: return VOICE_BOPPING; case PIP_BEATBOX: return VOICE_BOOMTS; case PIP_DRUMMER: return VOICE_DRUMFILL; case PIP_XYLOPHONE: return VOICE_XYLORUN;
     case PIP_APPLE: return VOICE_CHOMP; case PIP_WATERMELON: return VOICE_JUICY; case PIP_NOODLES: return VOICE_SLURP; case PIP_DONUT: return VOICE_DONUTNOM;
     case PIP_STRAWBERRY: return VOICE_GULPAP;
+    case PIP_LALA: return VOICE_LALALA; case PIP_ROBODANCE: return VOICE_BEEPBOOP; case PIP_PARTY: return VOICE_HEY;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -867,6 +875,7 @@ static float mood_aro(int m)
     case PIP_JELLY: return 0.8f; case PIP_PINBALL: return 0.85f; case PIP_COUNTING: return 0.45f; case PIP_PUFFED: return 0.7f; case PIP_COVERUP: return 0.6f;
     case PIP_DOORBELL: case PIP_PIANO: return 0.5f; case PIP_NOTLISTENING: case PIP_HEADPHONES: case PIP_XYLOPHONE: return 0.6f;
     case PIP_APPLE: case PIP_WATERMELON: case PIP_NOODLES: case PIP_STRAWBERRY: return 0.5f; case PIP_DONUT: return 0.7f;
+    case PIP_LALA: return 0.7f; case PIP_ROBODANCE: return 0.75f; case PIP_PARTY: return 0.95f;
     case PIP_BEATBOX: return 0.8f; case PIP_DRUMMER: return 0.85f;
     case PIP_COSMONAUT: return 0.3f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
@@ -1009,6 +1018,7 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_XYLOPHONE: o[1] = VOICE_XYLOHUM; break;
     case PIP_APPLE: o[1] = VOICE_CRUNCH; break; case PIP_WATERMELON: o[1] = VOICE_SPIT; break; case PIP_NOODLES: o[1] = VOICE_NOODLEHUM; break;
     case PIP_DONUT: o[1] = VOICE_SUGAR; break; case PIP_STRAWBERRY: o[1] = VOICE_BERRYMM; break;
+    case PIP_LALA: o[1] = VOICE_TRALALA; break; case PIP_ROBODANCE: o[1] = VOICE_SERVO; break; case PIP_PARTY: o[1] = VOICE_WHEE; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
     case PIP_FLIRTY: o[1] = VOICE_WINK; break; case PIP_RAINBOW: o[1] = VOICE_PRISM; break; case PIP_PEEKING: o[1] = VOICE_POPUP; break;
@@ -1173,7 +1183,7 @@ static void react(int mood, float secs, const char *name)
     static const struct { const char *name; int sound; } said[] = {
         {"yum", VOICE_NOM}, {"charging", VOICE_NOM}, {"blown", VOICE_OH}, {"too full", VOICE_OH}, {"burp", -1}, {"dislikes you", VOICE_HMPH}, {"time's up", VOICE_ALARM},
         {"fed up", VOICE_GROWL}, {"pet", VOICE_GIGGLE}, {"meet", VOICE_HM}, {"face down", VOICE_YAWN}, {"hello", VOICE_LOVE}, {"won", VOICE_HAPPY}, {"lost", VOICE_SAD},
-        {"boop", -1}, {"rocked", -1}, {"drying", -1}, {"dry", VOICE_HAPPY}, {"cold", VOICE_BRR}, {"shiver", VOICE_BRR}, {"yawns", VOICE_YAWN},
+        {"boop", -1}, {"rocked", -1}, {"dancing", -1} /* he dances without a word */, {"drying", -1}, {"dry", VOICE_HAPPY}, {"cold", VOICE_BRR}, {"shiver", VOICE_BRR}, {"yawns", VOICE_YAWN},
         {"sighs", VOICE_PHEW}, {"giggles", VOICE_GIGGLE}, {"ponders", VOICE_THINK}, {"shy look", VOICE_AWW}, {"fake sleep", -1}, {"boo", VOICE_PEEK},
         {"peeks", VOICE_LAUGH}, {"dodged", VOICE_LAUGH}, {"eyes pried open", VOICE_GROWL}, {"eyes closed", VOICE_YAWN}, {"lulled", VOICE_YAWN},
         {"shakes off", VOICE_SNORT}, {"misses you", VOICE_SAD}, {"head pat", VOICE_AWW}, {"poke: ignore", VOICE_HMPH}, {"poke: again", VOICE_TEASE}, {"blown: chilly", VOICE_BRR}, {"blown: enough", VOICE_HMPH}, {"chats", -1}, {"tells", -1}, {"coughs", -1},
@@ -1214,6 +1224,7 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"key: who's there", 3.2f}, {"key: piano", 3.0f}, {"key: not listening", 3.0f},
     {"groove", 2.0f}, {"beatbox", 2.0f}, {"drums", 2.0f}, {"xylophone", 2.0f},
     {"eats: apple", 4.6f}, {"eats: watermelon", 5.2f}, {"eats: noodles", 5.2f}, {"eats: donut", 4.8f}, {"eats: strawberry", 4.0f},
+    {"dances: la-la", 4.3f}, {"dances: robot", 4.3f}, {"dances: party", 4.3f}, /* 8 beats of the tempo he keeps by himself */
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -1917,7 +1928,12 @@ void pip_tap(void)
    Asleep, dark or not listening: no. */
 #define PHONE_BPM 112.0f
 static float xs_rand(uint32_t *r, uint32_t seed, float a, float b);
-static struct { float phase, left, rest, idle, own; int side; bool on, song, disco; uint32_t rng; } dn = {.side = 1};
+/* style: this bout's dance (PIP_DANCING, PIP_DISCO, PIP_LALA, PIP_ROBODANCE, PIP_PARTY); clock: the beats counted while
+   dancing, smooth (the mic's phase jumps when it is worked out anew, twice a second): it runs at the song's tempo and is
+   only nudged toward the phase heard, so the dance scenes move on it evenly (dance_beat) */
+static struct { float phase, left, rest, idle, own, bpm, clock; int side, style; bool on, song; uint32_t rng; } dn = {.side = 1, .style = PIP_DANCING};
+static const int dance_styles[] = {PIP_DANCING, PIP_DISCO, PIP_LALA, PIP_ROBODANCE, PIP_PARTY};
+#define DANCE_STYLES (int)(sizeof dance_styles / sizeof dance_styles[0])
 /* in the mood? a cheerful one always, a sore, sad, frightened or poorly one never, the rest by how his day feels */
 static float dance_chance(void)
 {
@@ -1960,12 +1976,20 @@ static void dance_step(float dt)
         dn.rest = frand(pet_tune.dance_rest, 2 * pet_tune.dance_rest);
     else if (!dn.on && dn.rest <= 0 && s.react_mood < 0) {
         dn.on = true, dn.left = frand(pet_tune.dance_s, 1.6f * pet_tune.dance_s);
-        dn.disco = vary_to(0, 1, 0.3f); /* this bout under a mirror ball */
+        if (pet_tune.vary > 0) { /* this bout's dance: any but the last one (vary 0: always the classic) */
+            int k = (int)xs_rand(&dn.rng, 0x57E1Eu, 0, DANCE_STYLES - 1.001f);
+            dn.style = dance_styles[k] == dn.style ? dance_styles[DANCE_STYLES - 1] : dance_styles[k];
+        } else dn.style = PIP_DANCING;
         if (!dn.song) dn.song = true, pet_event(&s.pet, PET_TICKLE); /* a little fun when a song gets him going, once a song */
     }
     if (!dn.on) { dn.phase = ph; return; }
-    react(dn.disco ? PIP_DISCO : PIP_DANCING, 1.0f, "dancing");
-    if (ph < dn.phase - 0.5f) { /* the beat: the phase came round */
+    react(dn.style, 1.0f, "dancing");
+    dn.bpm = bpm > 0 ? bpm : PHONE_BPM;
+    dn.clock += dt * dn.bpm / 60;
+    float err = ph - (dn.clock - floorf(dn.clock));
+    err -= floorf(err + 0.5f); /* the shorter way round, -0.5..0.5 */
+    dn.clock += err * fminf(1, dt * 1.5f); /* ~0.7 s to come into step: no jumps */
+    if (ph < dn.phase - 0.5f && (dn.style == PIP_DANCING || dn.style == PIP_DISCO)) { /* the beat: the phase came round (the new dances move by themselves) */
         dn.side = -dn.side;
         s.squash.v -= 3.2f, s.head_pitch.v += 2.6f;
         s.tgx = 0.35f * dn.side, s.tgy = -0.05f, s.idle_roll = 0.12f * dn.side;
@@ -3862,6 +3886,7 @@ static void mood_vals(void)
         {"jelly", 45}, {"pinball", 40}, {"counting", -25}, {"puffed", -35}, {"coverup", -45},
         {"doorbell", 20}, {"piano", 70}, {"notlistening", -20}, {"headphones", 80}, {"beatbox", 75}, {"drummer", 70}, {"xylophone", 75},
         {"apple", 70}, {"watermelon", 75}, {"noodles", 70}, {"donut", 80}, {"strawberry", 80},
+        {"lala", 85}, {"robodance", 70}, {"party", 92},
     }; /* the rest (neutral, asleep, puzzled, hypnotized) sit at 0 */
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
         int m = pip_find_mood(t[i].name);
@@ -4978,6 +5003,15 @@ static float food_fall(float t, float loop)
     if (t < loop && s.t - t - fed_at < 0.3f && s.t - t - fed_at > -0.3f) return 0;
     float k = fminf(1, u / .4f);
     return -(1 - k * k) * 450;
+}
+/* the dances' beat: the song's (dance_step: the mic's phase, or his own tempo with the phone's music) while he dances to it,
+   else his own at 112 a minute (shown pinned: the emotions table, debug). The beat's count, and how far into it (0..1) */
+static int dance_beat(float t, float *ph, float *bpm)
+{
+    if (dn.on && s.react_mood == dn.style) { *ph = dn.clock - floorf(dn.clock), *bpm = dn.bpm; return (int)floorf(dn.clock); }
+    float b = t * 112 / 60;
+    *ph = b - floorf(b), *bpm = 112;
+    return (int)b;
 }
 static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o)
 {
@@ -6922,6 +6956,81 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
                 sprite_t *h = sprite_go(SP_HEART, 1, cx + frand(-80, 80), 330, 0, -80, 1.2f, 0xFF6B8B);
                 if (h) h->sway = 20, h->ph = t;
             }
+        }
+        break;
+    }
+    case PIP_LALA: { /* sings along "la-la-la": sways a beat to each side, dips on every beat, a note off the side he leans to */
+        static const uint32_t c[5] = {0xFFD66B, 0x8FE3FF, 0xFF9AD5, 0xB7F59A, 0xC9A7FF};
+        float ph, bpm;
+        int n = dance_beat(t, &ph, &bpm);
+        float sw = sinf((n + ph) * 3.1416f), dip = expf(-ph * 6), sd = n & 1 ? 1 : -1;
+        f->head_roll = .2f * sw, f->gx = .28f * sw;
+        o->sink = 30 + 16 * dip, o->scale = .9f;
+        o->pull[0][1] = n & 1 ? -12 * dip : 0, o->pull[1][1] = n & 1 ? 0 : -12 * dip; /* the eye on the beat's side lifts */
+        if ((n & 15) % 4 == 3) f->s.lid = .05f, f->s.smile = .45f, f->s.h = 122; /* the bar's last beat: eyes open, a breath */
+        for (int i = 0; i < 6; i++) { /* lights round the rim, one more each beat */
+            float a = -2.6f + i * .44f;
+            sprite_pin(i, SP_DOT, (n % 6) == i ? 1 : 0, cx + cosf(a) * 205, cx + sinf(a) * 205 + 24, (n % 6) >= i ? c[(i + n / 6) % 5] : 0x3A3F4A);
+        }
+        if (n != sc.k) {
+            sc.k = n, s.squash.v -= 2.4f;
+            p = sprite_go(n & 1 ? SP_NOTE : SP_NOTE2, 2, cx + sd * 120, 340, sd * 60, -110, 1.6f, c[n % 5]);
+            if (p) p->sway = 30, p->ph = n;
+        }
+        break;
+    }
+    case PIP_ROBODANCE: { /* the robot: his eyes snap to a new pose on each beat and hold it; an equaliser jumps under him */
+        static const float px[8] = {-.7f, -.7f, 0, .7f, .7f, 0, 0, 0}, py[8] = {0, -.5f, -.5f, 0, .4f, .4f, 0, -.3f},
+                           rl[8] = {.16f, .16f, 0, -.16f, -.16f, 0, .16f, -.16f};
+        float ph, bpm;
+        int n = dance_beat(t, &ph, &bpm), st = n & 7;
+        show.gaze = true, show.gx = px[st], show.gy = py[st], f->head_roll = rl[st];
+        o->sink = 22 - 10 * (ph < .12f), o->stiff = 900, o->zeta = 1;
+        o->pull[0][1] = st == 6 ? -16 : 0, o->pull[1][1] = st == 7 ? -16 : 0; /* one eye up, the other: a robot's shrug */
+        if (st == 5 && ph > .5f) f->s.lid = .55f; /* a glitchy blink */
+        float hr = s.head_roll.x, ax = cx + s.head_yaw.x * 60 + sinf(hr) * 120, top = fminf(ey0, ey1) - 112;
+        sprite_bar(0, ax, top + 2, 7, 34, 0x8FA3A8); /* his antenna, its light on the beat */
+        sprite_pin(1, SP_DOT, 1, ax, top - 20, ph < .25f ? 0xFF4D4D : 0x6A1F1F);
+        for (int i = 0; i < 9; i++) { /* the equaliser: each bar up on the beat to its own height, falling till the next */
+            uint32_t r = (uint32_t)(n * 9 + i) * 2654435761u;
+            float h = 10 + (30 + (r >> 26)) * (1 - .75f * ph * ph) * (1 - fabsf(i - 4.0f) * .1f);
+            uint32_t col = h > 50 ? 0xFF6B5B : h > 30 ? 0xFFD23F : 0x5EE08A;
+            sprite_bar(2 + i, cx - 112 + i * 28, 420 - h * .5f, 16, (int)h, col);
+        }
+        if (n != sc.k) {
+            sc.k = n, s.squash.v -= 1.4f;
+            if (st == 3 || st == 7) for (int i = 0; i < 3; i++) sprite_go(SP_SPARK, i & 1, cx + (st == 3 ? 150 : -150), 330 - i * 26, (st == 3 ? 1 : -1) * frand(60, 120), -frand(40, 120), .45f, 0x8FE3FF);
+        }
+        break;
+    }
+    case PIP_PARTY: { /* a party: a hop on every beat, the colours changing with it, at a bar's end a spin - "hey!" - and stars */
+        static const uint32_t c[6] = {0xFF5DA2, 0xFFD23F, 0x5EE0C8, 0x8FB8FF, 0xFF9A5B, 0xB98CFF};
+        float ph, bpm;
+        int n = dance_beat(t, &ph, &bpm), st = n & 3;
+        float hop = 4 * ph * (1 - ph), sd = n & 1 ? 1 : -1;
+        o->sink = 54 - 70 * hop, o->stiff = 1300, o->scale = .86f;
+        f->head_roll = .14f * sd, f->gx = .3f * sd;
+        f->tint = pastel((n % 6) / 6.0f, .32f);
+        static float spin_at = -10, spin_len = .4f; /* the spin on its own clock: the beat's phase may still be settling */
+        if (t < dt * 1.5f) spin_at = -10;
+        sc.spin = t - spin_at < spin_len ? 6.2832f * ease(0, spin_len, t - spin_at) : 0;
+        if (st == 3) f->s.smile = .72f, f->s.h = 116, f->s.lid = .1f;
+        for (int i = 0; i < 2; i++) { /* two spotlights swinging over him from the corners */
+            float a = .55f * sinf((n + ph) * 1.5708f + i * 3.1416f);
+            sprite_pin(i, SP_DOT, 2, cx + (i ? 1 : -1) * 150 + 90 * sinf(a), 80 + 40 * cosf(a), c[(n + i * 3) % 6]);
+        }
+        if (n != sc.k) {
+            sc.k = n, s.squash.v += 3.5f;
+            if (st == 3) spin_at = t, spin_len = fmaxf(.35f, 51 / bpm); /* most of a beat */
+            for (int i = 0; i < 4; i++) { /* the floor shakes */
+                float k = i & 1 ? 1 : -1;
+                sprite_go(SP_DOT, i > 1 ? 0 : 1, cx + k * 80, 416, k * frand(60, 140), -frand(30, 90), .4f, c[(n + i) % 6]);
+            }
+            if (st == 0 && n > 0) /* the spin ended: stars all round */
+                for (int i = 0; i < 7; i++) {
+                    float a = -.3f - i * .42f;
+                    sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1, cx + cosf(a) * 90, 300 + sinf(a) * 60, cosf(a) * 230, sinf(a) * 230, .8f, c[i % 6]);
+                }
         }
         break;
     }

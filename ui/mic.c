@@ -56,11 +56,14 @@
 #define BT_LAG_HI (BT_FPS * 60 / 65)     /* 65 per minute */
 #define BT_LAGS (2 * (BT_LAG_HI - BT_LAG_LO) + 1) /* beat lengths looked at, in half frames */
 #define ACF_HI (4 * BT_LAG_HI + 1)       /* the longest lag a meter reads: a bar at the slowest */
-#define BT_ON 0.30f                      /* the meter's score that is music on its own */
-#define BT_OFF 0.16f                     /* under this (and no tones either) it is over */
+#define BT_ON 0.24f                      /* the meter's score that is music on its own (songs from a speaker in a room on the
+                                            board: 0.2..0.45 while playing; 0.30 took 10..20 s on some) */
+#define BT_OFF 0.13f                     /* under this (and no tones either) it is over */
 #define BT_HOLD 3                        /* evaluations in a row (half a second each) to switch on */
 #define BT_HOLD_OFF 5                    /* ...and off */
-#define BT_QUIET_DBFS -55.0f             /* quieter than this is no music worth dancing to */
+#define BT_QUIET_DBFS -60.0f             /* quieter than this is no music worth dancing to. On the board (a room at -80): songs
+                                            from a speaker across the room -45..-58, talk nearby -60..-70 (a voice can line up
+                                            with a beat for a second or two: it did at -66); -55 lost the quieter songs */
 #define BT_SCALE 2048.0f                 /* the curves are kept in int16 */
 #define FT_N 512                         /* the spectrum: 512 points... */
 #define FT_FPS ((float)FT_HZ / FT_N)     /* spectra a second */
@@ -103,6 +106,9 @@ static struct {
     int ft_frames;                       /* spectra since the mic came on (counted to ~1.5 s) */
     int cand_lag, cand_at, same;         /* the last evaluation's best lag and a beat of it; evaluations in a row it held */
     bool tones;                          /* tones say music (with their own hysteresis) */
+    float d_conf, d_raw, d_bpm, d_band[3]; /* debug: the last evaluation's beat score (after and before the halving), its tempo,
+                                            each band's meter at that tempo */
+    int d_by;                            /* ...and which band won (0 kick, 2 top, 3 all) */
 } bt;
 
 /* the beat --------------------------------------------------------------------------------------------------------- */
@@ -166,6 +172,8 @@ static void beat_eval(void)
         if (c == 3) best_s *= 1.15f; /* all three agreeing is worth a little more than one band alone */
         if (best_s > conf || !lag) conf = best_s, lag = bl, by = c;
     }
+    bt.d_raw = conf;
+    for (int b = 0; b < 3; b++) bt.d_band[b] = hv->meter[b][lag - 2 * BT_LAG_LO];
     if (bt.level < BT_QUIET_DBFS) conf = 0, bt.tones = false;
     /* the phase: the offset (frames before now) where onsets every beat add up most, in the band(s) that keep it */
     float gather = -1;
@@ -180,9 +188,13 @@ static void beat_eval(void)
        half), and its beats where the last one's said they would fall. A chance likeness in talk or a door's bangs lands
        somewhere else every time. */
     int pl = bt.cand_lag, tol = lag / 20 + 1, per = lag < pl ? lag : pl, d = per ? ((2 * (beat_at - bt.cand_at)) % per + per) % per : 0;
-    bool same = pl && (abs(lag - pl) <= tol || abs(lag - 2 * pl) <= tol || abs(2 * lag - pl) <= tol) && (d <= per / 8 + 1 || per - d <= per / 8 + 1);
+    int near = per / 8 + 1;
+    /* ...or half a beat off: a fast song (~170) heard now on its beats, now between them, keeps its tempo all the same */
+    bool same = pl && (abs(lag - pl) <= tol || abs(lag - 2 * pl) <= tol || abs(2 * lag - pl) <= tol) &&
+                (d <= near || per - d <= near || abs(d - per / 2) <= near);
     bt.cand_lag = lag, bt.cand_at = beat_at, bt.same = same ? bt.same + 1 : 0;
     if (bt.same < 2) conf *= 0.5f; /* a beat that has not kept its tempo and place for a second yet is only half one */
+    bt.d_conf = conf, bt.d_bpm = 120.0f * BT_FPS / lag, bt.d_by = by;
     /* each alone, or the two halfway each: a loose beat (hip-hop's gaps) with chords or a voice held over it */
     float both = conf / BT_ON + bt.tone / TONE_ON;
     bool on = bt.music > 0;
@@ -376,6 +388,12 @@ void mic_feed(const int16_t *s, int n, int rate)
 }
 
 bool mic_on(void) { return m.on; }
+void mic_music_stats(float out[11])
+{
+    out[0] = bt.music, out[1] = bt.d_conf, out[2] = bt.d_raw, out[3] = bt.tone, out[4] = bt.level, out[5] = bt.d_bpm,
+    out[6] = (float)bt.same, out[7] = (float)(bt.d_by * 10 + (bt.tones ? 1 : 0));
+    out[8] = bt.d_band[0], out[9] = bt.d_band[1], out[10] = bt.d_band[2];
+}
 float mic_music(void) { return bt.music; }
 float mic_bpm(void) { int lag = __atomic_load_n(&bt.lag, __ATOMIC_RELAXED); return lag ? 120.0f * BT_FPS / lag : 0; }
 float mic_beat_phase(void)

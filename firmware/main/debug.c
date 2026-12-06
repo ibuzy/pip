@@ -140,6 +140,12 @@ static const char *status(void) /* the line, made under the UI lock; sent after 
                  bl_stage, bl_go, wet, bl[3], bl[4], bl[5], bl[6]);
     k = (int)strlen(b); /* the last touch's spiral reading: samples, start-overs, most half turns, sharpest turn, on, loops */
     if (k > 2 && k < (int)sizeof b - 110) snprintf(b + k - 2, sizeof b - k + 2, ",\"sp\":\"%s\"}\n", pip_spiral_note());
+    k = (int)strlen(b); /* music on the mic: now, beat score, raw, tones, level, bpm, held, band*10+tones,
+                           each band's meter (kick, middle, top) at that tempo */
+    float mu[11];
+    mic_music_stats(mu);
+    if (k > 2 && k < (int)sizeof b - 110)
+        snprintf(b + k - 2, sizeof b - k + 2, ",\"mu\":[%.2f,%.2f,%.2f,%.2f,%.1f,%.0f,%.0f,%.0f,%.2f,%.2f,%.2f]}\n", mu[0], mu[1], mu[2], mu[3], mu[4], mu[5], mu[6], mu[7], mu[8], mu[9], mu[10]);
     k = (int)strlen(b); /* his age for the panel's top line: the day of his life, 0 not woken yet (dormant), -1 dead */
     if (k > 2 && k < (int)sizeof b - 20)
         snprintf(b + k - 2, sizeof b - k + 2, ",\"age\":%d}\n", pip_dead_days() ? -1 : !p->met ? 0 : pet_age_days(p, tz_min));

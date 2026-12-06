@@ -83,6 +83,7 @@ static const float level[VOICE_COUNT] = {
     [VOICE_OOF] = 0.96f, [VOICE_AIAI] = 0.89f, [VOICE_HMF] = 1.06f, [VOICE_TIK] = 0.96f, [VOICE_JIGGLY] = 0.89f, [VOICE_WOBBLY] = 1.04f, [VOICE_RICOCHET] = 1.19f, [VOICE_DINGDING] = 0.89f, [VOICE_COUNTUP] = 0.90f, [VOICE_TSKTSK] = 1.13f, [VOICE_PUFFUP] = 0.99f, [VOICE_AIROUT] = 0.93f, [VOICE_NONONO] = 0.89f, [VOICE_PEEKOUT] = 0.95f,
     [VOICE_DINGDONG] = 0.91f, [VOICE_WHOSTHERE] = 0.89f, [VOICE_TRALALA] = 0.87f, [VOICE_PLINK] = 0.87f, [VOICE_LALALOUD] = 0.90f, [VOICE_NANANA] = 0.89f, [VOICE_BOPPING] = 0.93f, [VOICE_YEAHBEAT] = 0.87f, [VOICE_BOOMTS] = 1.11f, [VOICE_BOOM] = 3.10f, [VOICE_KA] = 0.92f, [VOICE_DRUMFILL] = 3.10f, [VOICE_ROCKON] = 0.90f, [VOICE_XYLORUN] = 0.93f, [VOICE_XYLOHUM] = 0.90f,
     [VOICE_CHOMP] = 1.00f, [VOICE_CRUNCH] = 1.33f, [VOICE_JUICY] = 0.94f, [VOICE_SPIT] = 0.94f, [VOICE_SLURP] = 0.96f, [VOICE_NOODLEHUM] = 0.98f, [VOICE_DONUTNOM] = 0.92f, [VOICE_SUGAR] = 0.89f, [VOICE_GULPAP] = 1.07f, [VOICE_BERRYMM] = 0.92f, [VOICE_PLOPWEE] = 0.93f, [VOICE_PEEKABOO] = 0.92f, [VOICE_BLBLB] = 1.07f,
+    [VOICE_LALALA] = 0.90f, [VOICE_HEY] = 0.92f,
 };
 /* the babble's kinds to the same loudness (voice_test measures them over the whole range of valence and arousal); a
    rough grumble loses some to its flutter, made up by its own factor in compose */
@@ -2111,6 +2112,15 @@ static void compose(phrase_t *p, int sound)
         SY(.f0 = base * 1.2f, .f1 = base * 1.15f, .dur = .08f, .gap = .07f, .bright = 2.4f, .open = 1.8f);
         SY(.f0 = base * 1.6f, .f1 = base * 2.1f, .dur = .3f, .vib_rate = 7, .vib_depth = .03f, .bright = 2.6f, .open = 2.2f);
         break;
+    case VOICE_LALALA: /* "la-la-la-laa": up, up, down and a held one, the mouth wide on each */
+        SY(.f0 = base * 1.12f, .f1 = base * 1.12f, .dur = .13f, .gap = .04f, .vib_rate = 6, .vib_depth = .01f, .bright = 2.2f, .open = 1.9f);
+        SY(.f0 = base * 1.26f, .f1 = base * 1.26f, .dur = .13f, .gap = .04f, .vib_rate = 6, .vib_depth = .01f, .bright = 2.2f, .open = 1.9f);
+        SY(.f0 = base * 1.5f, .f1 = base * 1.5f, .dur = .13f, .gap = .04f, .vib_rate = 6, .vib_depth = .01f, .bright = 2.2f, .open = 1.9f);
+        SY(.f0 = base * 1.34f, .f1 = base * 1.26f, .dur = .34f, .vib_rate = 6, .vib_depth = .03f, .bright = 2.2f, .open = 1.9f);
+        break;
+    case VOICE_HEY: /* "hey!": a quick bright rise */
+        SY(.f0 = base * 1.3f, .f1 = base * 1.75f, .dur = .2f, .vib_rate = 8, .vib_depth = .02f, .bright = 2.6f, .open = 2.2f);
+        break;
     case VOICE_BLBLB: /* shaking it off: lips flapping "blblblb" round one pitch, then a bright "ha!" */
         SY(.f0 = base * .9f, .f1 = base * .8f, .dur = .42f, .gap = .06f, .rough = .45f, .vib_rate = 24, .vib_depth = .12f, .bright = 1.4f, .open = 1.2f);
         SY(.f0 = base * 1.5f, .f1 = base * 1.7f, .dur = .1f, .bright = 2.6f, .open = 2);
@@ -2248,7 +2258,7 @@ const char *voice_name(int sound)
                                                    "blah", "hohum", "whatever", "shrug", "awsoft", "warmhum", "umm", "peep", "uhoh", "fret",
                                                    "heh", "hmhm", "mimimi", "bleh", "tink", "goofy", "nyanya", "notlisten", "knowit", "obviously",
                                                    "tiptoe", "popface", "gotcha", "boopy", "comeon", "dudu", "whome", "innohum", "hihihi", "hushgiggle",
-                                                   "lovenote", "shyhi", "twang", "swoony", "dabdab", "artist", "peeppeep", "hatch", "glitch", "kidding", "orbit", "countdown", "spooky", "boohaha", "munch", "bliny", "foryou", "blossoms", "drumroll", "bugle", "schoolbell", "reading", "party", "blowout", "oof", "aiai", "hmf", "tik", "jiggly", "wobbly", "ricochet", "dingding", "countup", "tsktsk", "puffup", "airout", "nonono", "peekout", "dingdong", "whosthere", "tralala", "plink", "lalaloud", "nanana", "bopping", "yeahbeat", "boomts", "boom", "ka", "drumfill", "rockon", "xylorun", "xylohum", "chomp", "crunch", "juicy", "spit", "slurp", "noodlehum", "donutnom", "sugar", "gulpap", "berrymm", "plopwee", "peekaboo", "blblb", "babble"};
+                                                   "lovenote", "shyhi", "twang", "swoony", "dabdab", "artist", "peeppeep", "hatch", "glitch", "kidding", "orbit", "countdown", "spooky", "boohaha", "munch", "bliny", "foryou", "blossoms", "drumroll", "bugle", "schoolbell", "reading", "party", "blowout", "oof", "aiai", "hmf", "tik", "jiggly", "wobbly", "ricochet", "dingding", "countup", "tsktsk", "puffup", "airout", "nonono", "peekout", "dingdong", "whosthere", "tralala", "plink", "lalaloud", "nanana", "bopping", "yeahbeat", "boomts", "boom", "ka", "drumfill", "rockon", "xylorun", "xylohum", "chomp", "crunch", "juicy", "spit", "slurp", "noodlehum", "donutnom", "sugar", "gulpap", "berrymm", "plopwee", "peekaboo", "blblb", "lalala", "hey", "babble"};
     return sound >= 0 && sound < VOICE_COUNT ? names[sound] : "";
 }
 

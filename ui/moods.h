@@ -193,5 +193,9 @@ enum {
     PIP_NOODLES,    /* a bowl of noodles: two noodles slurped up wriggling, a spot of sauce left on his cheek, steam */
     PIP_DONUT,      /* a glazed doughnut: sniffed, bitten round with sprinkles flying, then a sugar rush */
     PIP_STRAWBERRY, /* a strawberry tossed up and swallowed whole: cheeks full, chewing, then hearts; the green top falls */
+    /* dances (Dec 2026): one of them a bout (dance_step), each on the song's own beat (dance_beat), danced without a sound */
+    PIP_LALA,       /* "la-la-la": swaying side to side a beat each way, eyes shut happy, a note off every beat, lights round */
+    PIP_ROBODANCE,  /* the robot: his eyes snapping to a new pose on every beat, an equaliser jumping under him, an antenna */
+    PIP_PARTY,      /* a party: a hop on every beat, the colours changing, a spin at the end of each bar, and stars */
     PIP_MOOD_COUNT
 };
