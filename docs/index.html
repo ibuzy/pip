@@ -1346,13 +1346,13 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         </div>
         <div class="card logTile">
           <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
-          <div><b>Запись лога батареи</b><small>Раз в минуту записывает заряд для графика ниже</small></div>
+          <div><b>Запись лога батареи</b><small>Записывает заряд для графика ниже</small></div>
           <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Запись лога батареи"><span></span></label>
         </div>
         <div class="card wide">
           <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
             <div><h2>Лог батареи</h2><p>Сколько держит заряд</p></div></div>
-          <p class="muted">Раз в минуту Пип записывает заряд, памяти хватает примерно на 17 часов. Включи запись выше, заряди до 100%, отключи кабель и дождись, пока сядет, а потом подключи его сюда</p>
+          <p class="muted">Здесь можно посмотреть лог батареи: как менялся заряд Пипа за последние сутки и дольше, сколько он держит без кабеля и когда горел экран</p>
           <div class="batchart" id="batChart">
             <svg id="batSvg" role="img" aria-label="Уровень заряда по времени"></svg>
             <div class="bat-tip" id="batTip" hidden></div>

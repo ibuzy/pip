@@ -606,10 +606,14 @@ static void pmu_battery(void)
 
 /* ---------- the battery log: a row a minute in flash, to measure what a charge lasts ----------
    Charge him full, unplug, let him run down, plug in and read it with "bat" (the panel saves it as CSV). A ring of
-   16-byte rows behind the mood history in the "storage" partition: ~17 h, kept across restarts; the uptime starts
-   again at 0 on every boot, so each run is easy to tell apart. */
+   16-byte rows behind the mood history in the "storage" partition, kept across restarts; the uptime starts again at 0
+   on every boot, so each run is easy to tell apart. A row a minute while something changes (the charge's percent, the
+   cable, eco, the screen lit at all), else one every `BATLOG_QUIET_MIN`: lying dark (face down) he outlasts a row a
+   minute's ring - it held ~13..17 h and the start of a run was gone by its end. 2048 rows: ~34 h at a row a minute,
+   ~14 days quiet; a real run down mixes the two (a percent a row while it falls). */
 #define BATLOG_AT (64 * 1024) /* the mood history (debug.c) has the first 24 KB */
-#define BATLOG_SECTORS 4
+#define BATLOG_SECTORS 8
+#define BATLOG_QUIET_MIN 10
 #define BATLOG_SLOTS (BATLOG_SECTORS * 4096 / 16)
 /* t: the real clock (unix s) when the row was written, 0 while it was not set since power-on (the panel works it out
    from the run's other rows); seq: 24 bits, the ring's order (31 years of minutes) */
@@ -631,16 +635,22 @@ static void batlog_load(void)
             batlog_seq = BATROW_SEQ(r) + 1, batlog_next = (i + 1) % BATLOG_SLOTS;
 }
 
-static void batlog_put(int lit_pct)
+/* false: nothing changed and the last row is under BATLOG_QUIET_MIN old - the caller keeps adding up the lit time */
+static bool batlog_put(int lit_pct, bool lit)
 {
-    if (!batlog || bat.pct < 0 || !(logs_on & 1)) return;
+    if (!batlog || bat.pct < 0 || !(logs_on & 1)) return true;
+    static int last_pct = -1, last_flags = -1, quiet_min;
+    int flags = bat.charging | bat.usb << 1 | pip_eco_on() << 2;
+    if (!lit && bat.pct == last_pct && flags == last_flags && ++quiet_min < BATLOG_QUIET_MIN) return false;
+    last_pct = bat.pct, last_flags = flags, quiet_min = 0;
     time_t now = time(NULL);
     uint32_t seq = batlog_seq++;
     batrow_t r = {now > 1735689600 ? (uint32_t)now : 0, (uint32_t)(esp_timer_get_time() / 1000000), (uint16_t)bat.mv, (uint8_t)bat.pct,
-                  (uint8_t)(bat.charging | bat.usb << 1 | pip_eco_on() << 2), (uint8_t)lit_pct, {(uint8_t)seq, (uint8_t)(seq >> 8), (uint8_t)(seq >> 16)}};
+                  (uint8_t)flags, (uint8_t)lit_pct, {(uint8_t)seq, (uint8_t)(seq >> 8), (uint8_t)(seq >> 16)}};
     if (batlog_next % 256 == 0) esp_partition_erase_range(batlog, BATLOG_AT + batlog_next * 16, 4096);
     esp_partition_write(batlog, BATLOG_AT + batlog_next * 16, &r, 16);
     batlog_next = (batlog_next + 1) % BATLOG_SLOTS;
+    return true;
 }
 
 void batlog_dump(void (*out)(const char *))
@@ -873,7 +883,10 @@ static void sensors_task(void *arg)
         static bool usb_held;
         if (usb_held != bat.usb) usb_held = bat.usb, usb_held ? esp_pm_lock_acquire(usb_hold) : esp_pm_lock_release(usb_hold);
         lit_s += panel_want > 0 ? dt : 0, all_s += dt;
-        if (now - last_batlog > 60000000) last_batlog = now, batlog_put(all_s > 0 ? (int)(lit_s * 100 / all_s) : 0), lit_s = all_s = 0;
+        if (now - last_batlog > 60000000) { /* a row a minute while it changes, else every BATLOG_QUIET_MIN: lit% over its span */
+            last_batlog = now;
+            if (batlog_put(all_s > 0 ? (int)(lit_s * 100 / all_s) : 0, lit_s > 0)) lit_s = all_s = 0;
+        }
 
         if (now - last_log > 5000000) {
             last_log = now;
