@@ -753,7 +753,7 @@ dialog[open]::backdrop{opacity:1}
             <div class="chips" id="power" role="radiogroup" aria-label="Засыпать через"></div>
             <p class="muted" id="powerNote" style="margin-top:10px"></p></div>
           <div class="toggles needs-link">
-            <div class="toggle"><div><b>Автояркость</b><small>тусклее при низком заряде</small></div>
+            <div class="toggle"><div><b>Автояркость</b><small>автоматически снижает яркость при низком заряде</small></div>
               <label class="switch"><input type="checkbox" id="abright" autocomplete="off" aria-label="Автояркость"><span></span></label></div>
             <div class="toggle"><div><b>Энергосбережение</b><small>меньше кадров, микрофон и музыка выключены</small></div>
               <label class="switch"><input type="checkbox" id="eco" autocomplete="off" aria-label="Энергосбережение"><span></span></label></div>
@@ -1416,7 +1416,7 @@ const FEATS = [ /* in the order shown: two to a row */
 /* his body's noises (PIP_F_SNEEZE, BURP, TOOT): pip_feature switches too, shown under Болтливость */
 const BODY = [
   [11, 'Чихает', 'от пыли, щекотки и аллергии'],
-  [12, 'Рыгает', 'после печенья, если переел или грязный'],
+  [12, 'Рыгает', 'после еды, если переел или грязный'],
   [13, 'Пукает', 'когда сыт и просто так'],
 ];
 const FEAT_IDS = [...FEATS, ...BODY].map(f => f[0]);

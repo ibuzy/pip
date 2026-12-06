@@ -244,6 +244,8 @@ section[data-tab=settings] .cards{grid-template-columns:minmax(0,1fr)}
   section[data-tab=settings] .cards>.card>.toggles.ico>.toggle{flex:1}
   section[data-tab=settings] .cards>.card>.toggles:last-child>.toggle,
   section[data-tab=settings] .cards>.card>.opts.three:last-child>.opt{flex:1}
+  /* rows of one height: Характер's two-line notes and Болтливость's one-line ones side by side */
+  section[data-tab=settings] .cards>.card>.opts.three:last-child{display:grid;grid-auto-rows:1fr}
   section[data-tab=settings] .cards>.card>.vols:last-child{justify-content:space-around}
   #theme{align-content:stretch}
   section[data-tab=settings] .opts.three .opt{align-content:center}
@@ -415,6 +417,7 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .menuLock:not(.locked) .lockIc path{transform:translate(4px,-1px) rotate(12deg);transform-origin:16px 10px} /* the shackle open: unlocked */
 #menuEd,#menuBody>p.muted,.menuFoot{transition:opacity .3s}
 #menuBody.locked #menuEd,#menuBody.locked>p.muted,#menuBody.locked .menuFoot{opacity:.4}
+#menuBody.locked #menuEd,#menuBody.locked .menuFoot{pointer-events:none;user-select:none}
 .mlockTag{color:#ff8a80}
 .menuFoot{display:flex;justify-content:flex-end;margin-top:14px}
 .menuFoot button{height:38px;padding:0 14px}
@@ -829,7 +832,7 @@ body.outdated .toggle.off>*,body.outdated .field.off>*,body.outdated .toggle.soo
 body:not(.linked) .toggle .ri,body.outdated .toggle .ri{filter:none;opacity:1}
 /* the birthday's date is always there (greyed while the switch is off): opening it moves nothing on the page */
 .bdayPick{transition:opacity .25s}
-.bdayWrap:not(.open) .bdayPick{opacity:.4}
+.bdayWrap:not(.open) .bdayPick{opacity:.4;pointer-events:none}
 body:not(.linked) .bdayWrap:not(.open) .bdayPick,body.outdated .bdayWrap:not(.open) .bdayPick{opacity:1}
 /* "Что Пип замечает": two lists under small captions, side by side on a computer, of one height */
 .fgroups{display:grid;gap:18px}
@@ -878,13 +881,12 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
 .opts.three .opt,.opts.three .opt:first-child,.opts.three .opt:last-child,#privacy .opt,#privacy .opt:first-child,#privacy .opt:last-child{border-radius:12px}
 .opts.three .opt+.opt:before,#privacy .opt+.opt:before{right:12px}
 .opts.three .opt:hover+.opt:before,#privacy .opt:hover+.opt:before,#privacy .opt:hover:before,.opts.three .opt:hover:before{opacity:0}
-/* the top bar: the brand in the page's top left corner, the way to the old design in the right one */
+/* the top bar: the brand in the page's top left corner, the maker's mark in the right one (to its Telegram) */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lookSw{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px 0 12px;border-radius:999px;background:var(--glass),#0d0d12;border:1px solid var(--line);
-  box-shadow:var(--rim);color:var(--dim);font:600 13px var(--sans);text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s,transform .2s}
-.lookSw:hover{color:var(--text);border-color:var(--line2);text-decoration:none}
-.lookSw:active{transform:scale(.96)}
-.lookSw svg{width:16px;height:16px}
+.maker{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:4px 2px;text-decoration:none;transition:opacity .25s}
+.maker b{font:800 14px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--text)}
+.maker span{font:700 10px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.maker:hover{text-decoration:none;opacity:.6} /* the whole mark dims a little, no colour */
 @media (min-width:1001px){
   .topbar{padding:20px 24px 0}
   .topbar .brand{width:auto;margin:0}
@@ -895,8 +897,8 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
 <body>
 <script>
 /* the design last picked: the old one opens again by itself (its own button brings you back and remembers it) */
-try { if (location.hash.includes('stay')) { localStorage.setItem('pipLook', 'new'); history.replaceState(null, '', location.pathname + location.search); } else if (localStorage.getItem('pipLook') === 'classic') location.replace('classic.html' + location.search); } catch (e) {}
-addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (a) try { localStorage.setItem('pipLook', a.dataset.look); } catch (e) {} });
+/* the old design (classic.html) is kept in the files only: forget a choice of it made before */
+try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 </script>
 <div id="loader" aria-hidden="true"><div class="ld-eyes"><i></i><i></i></div><div class="ld-bar"></div></div>
 <script>
@@ -931,7 +933,7 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
         <div class="logo" aria-hidden="true"><i></i><i></i></div>
         <div><b>Пип</b><small>панель брелока</small></div>
       </a>
-      <a class="lookSw" href="classic.html" data-look="classic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H16a4.5 4.5 0 0 1 0 9h-1M17 20l3.5-3.5L17 13M20.5 16.5H8a4.5 4.5 0 0 1 0-9h1"/></svg>Старый дизайн</a>
+      <a class="maker" href="https://t.me/ibuzy" target="_blank" rel="noopener" title="ibuzy projects в Telegram"><b>ibuzy</b><span>projects</span></a>
     </div>
     <section class="hero" aria-label="Брелок">
       <div class="screen" aria-hidden="true"><div class="eyes"><i></i><i></i></div></div>
@@ -1002,7 +1004,7 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
 
         <div class="card">
           <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Характер Пипа</h2><p>Как часто Пипа нужно кормить, выгуливать и развлекать. Меняется только здесь</p></div></div>
+            <div><h2>Характер Пипа</h2><p>Сколько заботы нужно Пипу: еда, прогулки и игры</p></div></div>
           <div class="opts three needs-link" id="care" role="radiogroup" aria-label="Характер Пипа"></div>
         </div>
 
@@ -1021,14 +1023,14 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
             <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <label class="check needs-link"><input type="checkbox" id="f9" autocomplete="off">
-            <span><b>Просыпается от движения</b><small>погасший экран загорается, если Пипа взять в руку или потрясти</small></span></label>
+            <span><b>Пробуждение от движения</b><small>экран загорается, если взять Пипа в руку</small></span></label>
           <div class="field needs-link"><div class="lbl">Засыпает, если его не трогать</div>
             <div class="chips" id="power" role="radiogroup" aria-label="Засыпать через"></div>
             <p class="muted" id="powerNote" style="margin-top:10px"></p></div>
           <div class="toggles needs-link">
-            <div class="toggle"><div><b>Автояркость</b><small>тусклее при низком заряде</small></div>
+            <div class="toggle"><div><b>Автояркость</b><small>автоматически снижает яркость при низком заряде</small></div>
               <label class="switch"><input type="checkbox" id="abright" autocomplete="off" aria-label="Автояркость"><span></span></label></div>
-            <div class="toggle"><div><b>Энергосбережение</b><small>меньше кадров, микрофон и музыка выключены</small></div>
+            <div class="toggle"><div><b>Энергосбережение</b><small>ограниченный FPS, микрофон отключен</small></div>
               <label class="switch"><input type="checkbox" id="eco" autocomplete="off" aria-label="Энергосбережение"><span></span></label></div>
           </div>
         </div>
@@ -1036,17 +1038,19 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
         <div class="card">
           <div class="card-h"><div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6z" fill="currentColor" stroke="none"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg></div>
             <div><h2>Уведомления с телефона</h2><p>Что показывать на экране брелока</p></div></div>
-          <div class="opts list needs-link" id="privacy" role="radiogroup" aria-label="Уведомления"></div>
-          <div class="toggles needs-link">
-            <div class="toggle"><div><b>Звонки</b><small>входящий звонок появится на брелоке: ответить или отклонить</small></div>
+          <div class="field needs-link"><div class="lbl">Уведомления</div>
+            <div class="opts list" id="privacy" role="radiogroup" aria-label="Уведомления"></div></div>
+          <div class="field needs-link"><div class="lbl">Звонки и Bluetooth</div>
+          <div class="toggles">
+            <div class="toggle"><div><b>Звонки</b><small>входящие звонки появятся на брелоке</small></div>
               <label class="switch"><input type="checkbox" id="calls" autocomplete="off" aria-label="Звонки"><span></span></label></div>
-            <div class="toggle"><div><b>Скрытие от новых устройств</b><small>Брелок не будет отображаться в списке доступных Bluetooth-подключений на новых устройствах</small></div>
+            <div class="toggle"><div><b>Скрытие от новых устройств</b><small>новые устройства не увидят брелок в Bluetooth</small></div>
               <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
-          </div>
+          </div></div>
           <div class="notice info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
             <div>На <b>Android</b> музыка и уведомления работать не будут</div>
           </div>
-          <p class="muted">Чтобы подключить брелок, открой на телефоне «Настройки» → Bluetooth → Pip и подтверди код верхней кнопкой</p>
+          <p class="muted">Чтобы подключить брелок, открой на телефоне <b>Настройки</b> → <b>Bluetooth</b> → <b>Pip</b></p>
         </div>
 
         <div class="card">
@@ -1074,7 +1078,7 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
 
         <div class="card wide">
           <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
-            <div><h2>Что Пип замечает</h2><p>Отключи то, что мешает</p></div></div>
+            <div><h2>Что Пип замечает</h2><p>На что Пип реагирует: движения, звуки, праздники</p></div></div>
           <div class="fgroups">
             <div class="fcol">
               <div class="fgroup"><h3 class="fh">Движения</h3>
@@ -1168,18 +1172,18 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
         <div class="card">
           <div class="card-h"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></div>
             <div><h2>Отладка</h2><p>Дерево эмоций, история за сутки, любая эмоция и настройки правил</p></div></div>
-          <p class="muted">Откроется в новой вкладке. Брелок на кабеле она подключит сама, по Bluetooth — нажми там «По Bluetooth»</p>
+          <p class="muted">Откроется в новой вкладке и сама подключит брелок по кабелю</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
         <div class="card">
           <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
             <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
           <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
-          <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff" class="ghost">Выключить</button></div>
+          <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff">Выключить</button></div>
         </div>
         <div class="card logTile">
           <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
-          <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для графика на странице отладки</small></div>
+          <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для отладки</small></div>
           <label class="switch needs-link"><input type="checkbox" id="histLogOn" autocomplete="off" aria-label="История эмоций"><span></span></label>
         </div>
         <div class="card logTile">
@@ -1196,7 +1200,7 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
             <div class="bat-tip" id="batTip" hidden></div>
             <div class="bat-note" id="batNote" hidden><b id="batNoteH"></b><span id="batNoteP"></span></div>
           </div>
-          <div class="row needs-link"><button id="batGet">Скачать CSV</button><button id="batClear" class="ghost">Удалить лог</button><span class="saved" id="batState"></span></div>
+          <div class="row needs-link"><button id="batGet">Скачать CSV</button><button id="batClear" class="danger">Удалить лог</button><span class="saved" id="batState"></span></div>
         </div>
       </div>
     </section>
@@ -1626,7 +1630,7 @@ addEventListener('click', e => { const a = e.target.closest('[data-look]'); if (
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
                 <div><b>Сон экрана</b><span>Если брелок не трогать, экран погаснет, а Пип задремлет. Через сколько — выбирается на панели.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></span>
-                <div><b>Пробуждение</b><span>Коснись экрана или нажми кнопку. С «Просыпается от движения» хватит просто взять брелок в руку.</span></div></div>
+                <div><b>Пробуждение</b><span>Коснись экрана или нажми кнопку. С «Пробуждением от движения» хватит просто взять брелок в руку.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M7 10l-2 2h4l-2 2"/></svg></span>
                 <div><b>Зарядка</b><span>Пип ей радуется: бодрого будто бьёт молния, а уставший пьёт ток глотками. И понемногу наедается. Снимай его на 80–95% — ему это нравится.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4M14 10v4"/></svg></span>
@@ -1728,7 +1732,7 @@ const ricon = k => `<span class="ri ${FICON[k][0]}" aria-hidden="true"><svg view
 /* his body's noises (PIP_F_SNEEZE, BURP, TOOT): pip_feature switches too, shown under Болтливость */
 const BODY = [
   [11, 'Чихает', 'от пыли, щекотки и аллергии'],
-  [12, 'Рыгает', 'после печенья, если переел или грязный'],
+  [12, 'Рыгает', 'после еды, если переел или грязный'],
   [13, 'Пукает', 'когда сыт и просто так'],
 ];
 const FEAT_IDS = [...FEATS, ...BODY].map(f => f[0]);
@@ -1892,7 +1896,10 @@ async function closePort() {
 /* locked controls (no Pip, or an outdated one) are out of reach of the keyboard too, not only of the pointer */
 function lockInert() {
   const b = document.body.classList, off = !b.contains('linked') || b.contains('outdated');
-  for (const el of document.querySelectorAll('.needs-link')) el.inert = off;
+  /* switched off, a setting's own controls stay locked with a Pip linked too: the menu's editor and reset, the birthday's date */
+  const menuOff = $('menuBody').classList.contains('locked'), bdayOff = !$('bdayWrap').classList.contains('open');
+  for (const el of document.querySelectorAll('.needs-link'))
+    el.inert = off || (menuOff && (el.id === 'menuEd' || el.classList.contains('menuFoot'))) || (bdayOff && el.id === 'bdayWrap');
 }
 lockInert(); /* nothing linked yet */
 function state(text, on) {
@@ -2074,26 +2081,28 @@ radios($('theme'), THEMES.map(([v, name, note, c]) =>
   [v, `<span class="swatch">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span>${name}<small>${note}</small>`]), 'opt', v => set('theme ' + v));
 
 /* how much looking after he needs: the same levels as pet.c levels[] */
-const CARE = [[0, 'Неприхотливый', 'Ест и моется раз в день, хватает короткой прогулки. Обыграть его легко', 'c-green',
+const CARE = [[0, 'Неприхотливый', 'Ест и моется раз в день, гуляет недолго, редко играет', 'c-green',
     '<path d="M5 19c0-8.5 5.5-13.5 14-14-.5 8.5-5.5 14-14 14z" fill="currentColor" stroke="none"/><path d="M5 19l7.5-7.5" stroke="rgba(0,0,0,.35)"/>'],
   [1, 'Уравновешенный', 'Ест дважды в день, гуляет каждый день, иногда хочет поиграть', 'c-blue',
     '<path d="M12 4v15.5M7 19.5h10M4.5 7.5h15"/><path d="M4.5 8l-2.5 5.5h5zM19.5 8L17 13.5h5z" fill="currentColor"/>'],
-  [2, 'Требовательный', 'Ест трижды в день, моется дважды, нужны прогулки и игры. Спит только экраном вниз', 'c-red',
+  [2, 'Требовательный', 'Ест трижды в день, много игр, спит только экраном вниз', 'c-red',
     '<path d="M12 2.5c1 3.2 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4.3 2.7-5.3.3 1.7 1 2.7 2.1 3.2-.2-3.2-.8-5.8.7-8.4z" fill="currentColor" stroke="none"/>']];
 /* each choice's icon: a tile of colour with its glyph, as the rows of the lists below */
 const lvl = (c, g) => `<span class="lvl ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g}</svg></span>`;
 radios($('care'), CARE.map(([v, name, note, c, g]) => [v, `${lvl(c, g)}${name}<small>${note}</small>`]), 'opt', v => { featsShow(); set('care ' + v); });
 
-const PRIVACY = [[1, 'Скрыто', 'приложение и время'], [0, 'Открыто', 'весь текст'],
-  [2, 'Выключены', 'не показывать']];
+const PRIVACY = [[1, 'Скрыто', 'видно только приложение и время'], [0, 'Открыто', 'видно весь текст сообщения'],
+  [2, 'Выключены', 'уведомления не приходят']];
 radios($('privacy'), PRIVACY.map(([v, name, note]) => [v, `${name}<small>${note}</small>`]), 'opt', v => set('privacy ' + v));
 
-const POWER = [[15, '15 с', 'Дольше всего держит заряд'], [30, '30 с', 'Оптимально'], [60, '1 мин', ''], [120, '2 мин', ''],
-  [300, '5 мин', 'Заряд уходит заметно быстрее'], [0, 'Никогда', 'Заряд уйдёт быстро']];
+/* each sleep timer: its word in bold, then what it means */
+const POWER = [[15, '15 с', 'Экономно', 'заряда хватает дольше всего'], [30, '30 с', 'Оптимально', 'заряд и удобство в балансе'],
+  [60, '1 мин', 'Удобно', 'заряд уходит чуть быстрее'], [120, '2 мин', 'Подольше', 'заряд уходит быстрее'],
+  [300, '5 мин', 'Затратно', 'заряд уходит заметно быстрее'], [0, 'Никогда', 'Всегда горит', 'гаснет только экраном вниз, заряд уйдёт быстро']];
 const powerNote = v => {
   const p = POWER.find(x => String(x[0]) === String(v));
-  $('powerNote').textContent = (p && p[2] ? p[2] + '. ' : '') + 'Просыпается от касания, кнопки, уведомления'
-    + ($('f9').checked ? ' и когда его берут в руку' : '') + '. Музыка сон не держит. Пока открыты фонарик, шумомер, таймер, секундомер, пинг-понг или камера, не засыпает';
+  /* one line whatever is picked: the wake tick above says the rest, so the rows below never shift */
+  $('powerNote').innerHTML = p ? `<b>${p[2]}</b>: ${p[3]}` : '';
 };
 radios($('power'), POWER.map(([v, name]) => [v, name]), '', v => { powerNote(v); set('power ' + v); });
 /* how much he talks (pip_chat): the board's "chat i" */
@@ -2177,7 +2186,7 @@ function bdayShow(d, m) {
   const on = d > 0 && m > 0;
   $('bdayOn').checked = on;
   $('bdayWrap').classList.toggle('open', on);
-  $('bdayWrap').inert = !on; /* off: its selects are greyed and take no focus */
+  lockInert(); /* off: its selects are greyed and take no focus, linked or not */
   if (!on) { $('bdayNote').textContent = 'праздник в твой день'; return; }
   $('bdayM').value = m;
   for (const o of $('bdayD').options) o.hidden = o.disabled = +o.value > MONTH_DAYS[m - 1]; /* no 31 June */
@@ -2297,9 +2306,12 @@ $('openDebug').onclick = async () => { await panelOff(); await closePort(); if (
 /* the menu on the keychain: on, the top key opens it; off (mlock 1), it opens nothing and he shakes his head. Staged as any setting */
 function mlockShow(locked) {
   $('mlockOn').checked = !locked;
-  $('mlockNote').textContent = locked ? 'выключено: верхняя кнопка не открывает меню, Пип только мотает головой' : 'верхняя кнопка открывает меню';
+  $('mlockNote').textContent = locked ? 'верхняя кнопка не открывает меню, только лицо Пипа' : 'верхняя кнопка открывает меню';
   $('mlockOn').closest('.menuLock').classList.toggle('locked', locked);
   $('menuBody').classList.toggle('locked', locked);
+  /* the menu off: its editor and reset take no drag, rename or click until it is on again */
+  if (locked && $('menuEd').contains(document.activeElement)) document.activeElement.blur();
+  lockInert();
   $('mlockTag').hidden = !locked;
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
