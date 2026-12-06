@@ -76,6 +76,8 @@ canvas{width:100%;height:160px;flex:1 1 0;min-height:160px;max-height:320px;disp
 #pickMode{display:flex;flex-wrap:nowrap;width:100%}#pickMode button{flex:1;padding:0 8px;white-space:nowrap}
 .moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));align-content:start;gap:6px;flex:1 1 0;min-height:300px;overflow:auto;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 .moods>.muted{grid-column:1/-1}
+.mnone{margin:-8px 0 0;flex:1 1 0;min-height:300px;display:grid;place-items:center;align-content:center;color:var(--dim);font-size:14px}
+.moods:not(:has(button:not([hidden]))){display:none}
 .moods button{height:auto;min-height:36px;padding:6px 12px;justify-content:flex-start;text-align:left;font-weight:550;font-size:13px;border-radius:var(--r3)}
 .moods button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--acc);border-color:rgba(255,200,160,.35);color:#1d0a00}
 .moods button.sel{border-color:var(--accline);color:var(--acc2);background:var(--accbg)}
@@ -228,6 +230,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
     <p class="hint" id="pickHint"></p>
     <input type="search" id="mq" placeholder="Найти эмоцию" autocomplete="off">
     <div class="moods" id="moods"></div>
+    <p class="mnone" id="mnone" hidden>Ничего не найдено</p>
     <div class="row">
       <span class="muted">Показ по очереди, по</span><input type="number" id="dsec" value="3" min="1" style="width:70px"><span class="muted">с каждая:</span>
       <button class="small" id="dall">Все подряд</button><button class="small" id="dsel">Только отмеченные</button><button class="small ghost" id="dstop">Остановить</button>
@@ -506,7 +509,9 @@ $('loadh').onclick = () => { histBuf = []; $('hinfo').textContent = 'Загру�
 $('dall').onclick = () => send('demo ' + $('dsec').value);
 $('dsel').onclick = () => picked.size ? send('demo ' + $('dsec').value + ' ' + [...picked].join(' ')) : alert('Сначала отметь эмоции: режим «Отметить для показа»');
 $('dstop').onclick = () => send('demo 0');
-$('mq').oninput = () => { const w = $('mq').value.toLowerCase(); document.querySelectorAll('#moods button').forEach(b => b.hidden = !!w && !b.textContent.toLowerCase().includes(w) && !b.dataset.id.includes(w)); };
+$('mq').oninput = () => { const w = $('mq').value.toLowerCase().trim(); let n = 0;
+  document.querySelectorAll('#moods button').forEach(b => { b.hidden = !!w && !b.textContent.toLowerCase().includes(w) && !b.dataset.id.includes(w); n += !b.hidden; });
+  $('mnone').hidden = n > 0; };
 
 function slider(parent, label, min, max, step, val, cmd, fmt = v => (+v).toFixed(2)) {
   const d = document.createElement('div'); d.className = 'sl';
@@ -534,6 +539,7 @@ function buildMoods() {
     b.onclick = () => { if (pickMode === 'mark') { picked.has(i) ? picked.delete(i) : picked.add(i); b.classList.toggle('sel'); }
       else send(pickMode === 'flash' ? `react ${i} 3` : `mood ${i}`); };
     $('moods').appendChild(b); });
+  if ($('mq').value) $('mq').oninput(); /* rebuilt by the board: the search still holds */
 }
 /* until the board tells its own: every mood by its number from ../list/names.js (the same order as ui/moods.h) */
 names = Object.entries(MOODS).sort((a, b) => a[1][0] - b[1][0]).map(e => e[0]);
