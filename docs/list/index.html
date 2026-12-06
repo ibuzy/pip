@@ -22,8 +22,12 @@
   --r:22px; --r2:16px; --r3:12px;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,monospace;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.035));
-  --rim:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.03);
+  /* liquid glass everywhere (the owner's rule): every pane a clear body with a sheen pooled under its top, light caught
+     along the top edge, a faint line where it comes out along the bottom, a soft glow inside */
+  --glass:radial-gradient(130% 60% at 50% -14%,rgba(255,255,255,.085),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.028) 55%,rgba(255,255,255,.045));
+  --rim:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 0 24px rgba(255,255,255,.025);
+  --lg-sheen:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%);
+  --lg-edge:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.045);
   --shadow:0 24px 50px -30px rgba(0,0,0,.9);
   --float:rgba(28,28,36,.66); --blur:blur(26px) saturate(180%);
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
@@ -277,6 +281,9 @@ html.lgok .totop{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
 html.liquid :is(.bar,.totop){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.62);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
+/* liquid glass on the small pieces too: the filters, the counts, the labels, the sound buttons, the search */
+.bar button,.stats>*,.labels>*,.snd button:not(.on),.bar input{box-shadow:var(--lg-edge)}
+.bar button,.snd button:not(.on){background-image:var(--lg-sheen)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

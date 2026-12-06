@@ -70,3 +70,23 @@ select{cursor:pointer}
 
 .nav{scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
 @media (max-width:720px){.wrap{padding:0 14px 56px}.nav{order:3;width:100%;overflow-x:auto}.nav a{padding:0 11px;flex:1;justify-content:center}}
+
+/* ---- liquid glass, as the panel's (the owner's rule: everything): a clear body with a sheen pooled under its top, light
+   caught along the top edge, a faint line along the bottom, a soft glow inside ---- */
+:root{
+  --lg-sheen:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%);
+  --lg-edge:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.045);
+  --lg-pane:radial-gradient(130% 60% at 50% -14%,rgba(255,255,255,.085),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.028) 55%,rgba(255,255,255,.045));
+  --lg-rim:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 0 24px rgba(255,255,255,.025);
+}
+.card,.nav{background:var(--lg-pane),rgba(19,19,23,.72);border-color:rgba(255,255,255,.09);box-shadow:var(--lg-rim),0 20px 44px -24px #000;
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+.nav{border-radius:999px}.nav a{border-radius:999px}
+.nav a.on,button,.btn,.pill,.chip,input[type=search],input[type=number],select{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 55%,rgba(255,255,255,.065));
+  border-color:rgba(255,255,255,.13);box-shadow:var(--lg-edge),0 8px 18px -12px rgba(0,0,0,.75)}
+button,.btn,input[type=search],input[type=number],select{border-radius:999px}
+button:hover,.btn:hover{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.22)}
+button.main{background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.38),rgba(255,255,255,0) 62%),linear-gradient(180deg,var(--acc2),var(--acc));border-color:rgba(255,214,180,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 5px rgba(120,40,0,.22),0 10px 22px -12px rgba(255,122,51,.6)}
+button.ghost{background:transparent;box-shadow:none;border-color:transparent}
+button.on{background:var(--lg-sheen),var(--accbg);border-color:var(--acc)}

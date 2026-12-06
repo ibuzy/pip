@@ -33,8 +33,10 @@
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,monospace;
   --pupil:#1c1c1c; --white:#ffffff;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.035));
-  --rim:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.03);
+  /* liquid glass everywhere (the owner's rule): every pane a clear body with a sheen pooled under its top, light caught
+     along the top edge, a faint line where it comes out along the bottom, a soft glow inside */
+  --glass:radial-gradient(130% 60% at 50% -14%,rgba(255,255,255,.085),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.028) 55%,rgba(255,255,255,.045));
+  --rim:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.03),inset 0 0 24px rgba(255,255,255,.025);
   --shadow:0 24px 50px -30px rgba(0,0,0,.9);
   --float:rgba(28,28,36,.66);
   --blur:blur(26px) saturate(180%);
@@ -912,6 +914,9 @@ html.liquid :is(.tabs,.applybar,.toast,.totop){background:linear-gradient(180deg
   #needlink.plain{display:none}
   .hero:has(#needlink.plain) .screen{grid-row:auto}
   .hero:has(#needlink.plain) .hero-t{align-self:center}}
+/* liquid glass on the small pieces too: pills and fields */
+.pill{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));box-shadow:var(--lg-edge)}
+input[type=text],input[type=password],input[type=search],input:not([type]),select,textarea{box-shadow:var(--lg-edge)}
 /* no backdrop filter: the floating panes go nearly opaque, still readable */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tabs,.toc,.applybar,.toast,dialog,#linking .box,.bat-note,.bat-tip{background-color:var(--solid)}}
