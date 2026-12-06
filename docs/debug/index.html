@@ -227,7 +227,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
     </div>
     <p class="hint" id="pickHint"></p>
     <input type="search" id="mq" placeholder="Найти эмоцию" autocomplete="off">
-    <div class="moods" id="moods"><span class="muted">Список появится после подключения</span></div>
+    <div class="moods" id="moods"></div>
     <div class="row">
       <span class="muted">Показ по очереди, по</span><input type="number" id="dsec" value="3" min="1" style="width:70px"><span class="muted">с каждая:</span>
       <button class="small" id="dall">Все подряд</button><button class="small" id="dsel">Только отмеченные</button><button class="small ghost" id="dstop">Остановить</button>
@@ -394,7 +394,7 @@ const KNOB = {
   rock_s: ['Живость', 'укачать уставшего, с'], cold_s: ['Живость', 'дуть до замерзания, с'], dry_s: ['Живость', 'мокрый высыхает сам, с'], chase_s: ['Живость', 'погоня за пальцем после, с']
 };
 const $ = id => document.getElementById(id);
-let names = [], tune = null, st = null, knobs = {}, hist = [], histBuf = [], picked = new Set(), dragging = false, pickMode = 'hold';
+let names = [], namesIn = false, tune = null, st = null, knobs = {}, hist = [], histBuf = [], picked = new Set(), dragging = false, pickMode = 'hold';
 
 /* ---------- the link: the cable (Web Serial), Bluetooth, or tools/pipdebug.py's bridge ---------- */
 const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
@@ -408,7 +408,7 @@ function linkStart() {
   linkT = setTimeout(() => { if (document.body.classList.contains('connecting')) { linkEnd(); $('moodSub').textContent = 'Брелок не отвечает: проверь, что он включён'; } }, 12000);
 }
 function linkEnd() { clearTimeout(linkT); document.body.classList.remove('connecting'); }
-const linkCheck = () => { if (document.body.classList.contains('connecting') && st && names.length) linkEnd(); };
+const linkCheck = () => { if (document.body.classList.contains('connecting') && st && namesIn) linkEnd(); };
 const send = c => {
   const data = new TextEncoder().encode(c + '\n');
   if (usb && usb.writable) { /* one writer at a time: a second getWriter() while a write holds the lock throws */
@@ -535,6 +535,9 @@ function buildMoods() {
       else send(pickMode === 'flash' ? `react ${i} 3` : `mood ${i}`); };
     $('moods').appendChild(b); });
 }
+/* until the board tells its own: every mood by its number from ../list/names.js (the same order as ui/moods.h) */
+names = Object.entries(MOODS).sort((a, b) => a[1][0] - b[1][0]).map(e => e[0]);
+buildMoods();
 function buildTune() {
   $('tune').innerHTML = '';
   const add = (title, fill) => { const d = document.createElement('details'); d.className = 'grp'; d.innerHTML = '<summary></summary>';
@@ -676,7 +679,7 @@ let alive = 0;
 function onLine(l) { try { lineIn(l); } catch (e) { /* a log line landed inside a status line: drop it, keep reading */ } }
 function lineIn(l) {
   if (l.startsWith('@S ')) { st = JSON.parse(l.slice(3)); alive = Date.now(); linkCheck(); render(); }
-  else if (l.startsWith('@N ')) { names = l.slice(3).split(','); buildMoods(); if (tune) buildTune(); linkCheck(); }
+  else if (l.startsWith('@N ')) { names = l.slice(3).split(','); namesIn = true; buildMoods(); if (tune) buildTune(); linkCheck(); }
   else if (l.startsWith('@K ')) { const [n, v, min, max] = l.slice(3).split(' '); knobs[n] = {v: +v, min: +min, max: +max}; }
   else if (l.startsWith('@T ')) { const first = !tune; tune = JSON.parse(l.slice(3)); if (first || !dragging) buildTune(); rules(true); }
   else if (l.startsWith('@H ')) {
