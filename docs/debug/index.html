@@ -31,7 +31,7 @@ body:not(.offline) .linkbar button{display:none}
 .hero .sub{color:var(--dim);margin:0 0 14px;font-size:14px}
 .hero .sub b{color:var(--acc2);font-weight:650}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stat{border-radius:var(--r3);padding:9px 13px;min-width:0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.stat{border-radius:var(--r2);padding:9px 13px;min-width:0;background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.12);box-shadow:var(--lg-edge)}
 .stat span{display:block;font-size:11.5px;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch;animation:rise .6s var(--ease) .15s backwards}
@@ -42,7 +42,7 @@ body:not(.offline) .linkbar button{display:none}
 .offline .need-link{opacity:.45;pointer-events:none;filter:saturate(.3)}
 /* the decision tree: each step a row; the one taken lit, the ones passed dimmed, the ones after faint */
 .steps{display:flex;flex-direction:column;gap:8px}
-.step{border:1px solid var(--line);background:var(--cell);border-radius:var(--r2);padding:11px 14px;opacity:.5;transition:opacity .2s,border-color .2s,background .2s}
+.step{border:1px solid var(--line);background:var(--glass);box-shadow:var(--rim);border-radius:var(--r2);padding:11px 14px;opacity:.5;transition:opacity .2s,border-color .2s,background .2s}
 .step.pass{opacity:.8}
 .step.hit{opacity:1;border-color:var(--accline);background:linear-gradient(180deg,rgba(255,122,51,.16),rgba(255,122,51,.07));box-shadow:var(--rim)}
 .step .q{display:flex;justify-content:space-between;gap:12px;font-weight:600}
