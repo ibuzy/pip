@@ -2885,7 +2885,8 @@ function slide(el, open) {
   const dur = Math.min(650, 320 + h / 6); /* a long block opens a little slower */
   el.animate(open ? [{height: '0px', opacity: 0}, {height: h + 'px', opacity: 1}] : [{height: h + 'px', opacity: 1}, {height: '0px', opacity: 0}],
              {duration: open ? dur : 300, easing: 'cubic-bezier(.2,.8,.2,1)'});
-  if (open) [...el.children].forEach((c, i) => c.animate([{opacity: 0, transform: 'translateY(18px)'}, {opacity: 1, transform: 'none'}],
+  /* each child rises to its own opacity: a locked one (no Pip linked: .4) stays dim all the way, not lit until the end */
+  if (open) [...el.children].forEach((c, i) => c.animate([{opacity: 0, transform: 'translateY(18px)'}, {opacity: getComputedStyle(c).opacity, transform: 'none'}],
              {duration: 500, delay: 60 + i * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}));
   /* folded: hidden at the end, by the clock too (a background tab may never finish the animation) */
   if (!open) { const t = el.slideT = setTimeout(() => { if (el.slideT === t) el.hidden = true; }, 310); }
