@@ -73,6 +73,7 @@ canvas{width:100%;height:160px;flex:1 1 0;min-height:160px;max-height:320px;disp
 .seg button{height:34px;border:0;background:transparent;box-shadow:none;color:var(--dim);padding:0 14px;font-size:13px}
 .seg button:hover{background:rgba(255,255,255,.05);color:var(--text)}
 .seg button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+#auto{width:100%}
 #pickMode{display:flex;flex-wrap:nowrap;width:100%}#pickMode button{flex:1;padding:0 8px;white-space:nowrap}
 .moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));align-content:start;gap:6px;flex:1 1 0;min-height:300px;overflow:auto;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
 .moods>.muted{grid-column:1/-1}
@@ -225,7 +226,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
       <div class="seg" id="pickMode">
         <button data-m="hold" class="on">Держать</button><button data-m="flash">На 3 секунды</button><button data-m="mark">Отметить для показа</button>
       </div>
-      <button id="auto" class="small">Вернуть как обычно</button>
+      <button id="auto" class="small">Вернуть автоматическую смену эмоций</button>
     </div>
     <p class="hint" id="pickHint"></p>
     <input type="search" id="mq" placeholder="Найти эмоцию" autocomplete="off">
@@ -494,7 +495,7 @@ function connectBridge() { /* tools/pipdebug.py: the board's lines as server-sen
 }
 
 /* ---------- controls ---------- */
-const HINTS = { hold: 'Нажатие — Пип покажет эмоцию и будет держать её, пока не нажмёшь «Вернуть как обычно».',
+const HINTS = { hold: 'Нажатие — Пип покажет эмоцию и будет держать её, пока не нажмёшь «Вернуть автоматическую смену эмоций».',
   flash: 'Нажатие — эмоция на 3 секунды, как реакция, потом он вернётся к своему настроению.',
   mark: 'Нажатие — отметить эмоцию для показа по очереди (кнопка «Только отмеченные» внизу).' };
 document.querySelectorAll('#pickMode button').forEach(b => b.onclick = () => {
