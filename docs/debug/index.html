@@ -40,10 +40,9 @@ body:not(.offline) .linkbar button{display:none}
 .col>.grow{flex:1}
 @media (max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px 18px;gap:18px}
   .hero>div:last-child{width:100%}.hero-top{justify-content:center}.hero .lbl{width:100%;text-align:center}.linkbar{justify-content:center}.stat{text-align:left}.face{width:120px;height:120px}.hero h1{font-size:24px}}
-/* not linked: the cards stay as every other (the same glass, the header bright), only what is in them dims and sleeps */
+/* not linked: the cards stay as every other (the same glass, the header - icon and words - always bright), only what is in them dims and sleeps */
 .offline .need-link{pointer-events:none}
 .offline .need-link>:not(.card-h),.offline button.need-link{opacity:.45;filter:saturate(.3);transition:opacity .3s,filter .3s}
-.offline .card.need-link>.card-h .ic{filter:saturate(.3);opacity:.7}
 /* the decision tree: each step a row; the one taken lit, the ones passed dimmed, the ones after faint */
 .steps{display:flex;flex-direction:column;gap:8px}
 .step{border:1px solid var(--line);background:var(--glass);box-shadow:var(--rim);border-radius:var(--r2);padding:11px 14px;opacity:.5;transition:opacity .2s,border-color .2s,background .2s}
