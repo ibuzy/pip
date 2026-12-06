@@ -1,5 +1,5 @@
 """All of Pip's moods as a page: number, a picture, how to get it (in Russian, for the owner) - docs/list on the site
-(GitHub Pages: /pip/list), in the panel's look (docs/pip.css), with a search and filters.
+(GitHub Pages: /pip/list), in the panel's look (docs/index.html's tokens), with a search and filters.
 
     py tools/emotions_table.py    # renders with build/pipsim.exe into build/moods (cached: delete a mood's files to retake it):
                                   # a picture, and a short film that loops; and every feeling's sounds
@@ -35,11 +35,11 @@ HOW = {
     "dizzy": ("Головокружение", "Сильно потрясти (или средне, но дольше 1.6 с). 10 нажатий нижней кнопки подряд («голова кругом»). Перевернуть 4+ раз подряд — накувыркался. Отпустить после спирали. Резкий щелчок пальцем."),
     "ouch": ("Ай!", "Ткнуть пальцем. Резко подуть. Ткнуть пальцем прямо в глаз — щурит его."),
     "stoned": ("Обдолбанный", "Редкая карта дня (9–21 ч, примерно раз в 10 дней): вечером на зарядке, когда весело, но мало энергии."),
-    "pinkeye": ("Конъюнктивит", "Редкая карта дня: когда он грязный."),
+    "pinkeye": ("Конъюнктивит", "Редкая карта дня, чаще когда он грязный: глаза покраснели. Бывает не чаще раза в день."),
     "nauseous": ("Тошнит", "Перекормить печеньем («объелся»). Болен (долго грязный) — по очереди с «болен»."),
     "sick": ("Болен", "Батарея почти пуста (ниже 4%). Две потребности на нуле. Долго грязный или простыл мокрым (подули после мытья). Сам кашляет."),
     "tired": ("Усталый", "Батарея ниже 10%. Энергия ниже 25%. Вечерняя палитра плохого дня."),
-    "exhausted": ("Измотан", "Энергия ниже 12%."),
+    "exhausted": ("Измотан", "Энергия ниже 12%: он вымотался — долго не спал или много играл. Проходит после сна."),
     "annoyed": ("Раздражён", "Голоден (еда ниже 22%). Много быстрых нажатий нижней кнопки («хватит»). Разбудить нажатиями. Тыкать, когда он уже раздражён. Подуть — «хватит». Качать, когда не хочет спать. Остаток обиды."),
     "furious": ("В ярости", "Очень голоден (второе лицо голода). Выше по лестнице злости: снова бросить, тыкать, дёргать кабель. Мыть чистого слишком долго — отшвырнёт губку."),
     "rage": ("Бешенство", "Ещё выше по лестнице злости (бросить/тыкать/дёргать кабель снова и снова). Отшвырнул губку."),
@@ -47,7 +47,7 @@ HOW = {
     "indignant": ("Возмущён", "Обыграть его в игре. Разбудить второй раз за несколько минут. Держать палец на глазу 3+ с. Сильный остаток обиды."),
     "belligerent": ("Воинственный", "Голоден (второе лицо). Встреча, когда он тебя не любит (любовь низкая)."),
     "hurt": ("Обижен", "Мало любви (ниже ~22%). После падения или броска. Держали полным на зарядке, потом сняли. Задёргали нижней кнопкой. Долго не заходили («дуется»). Остаток обиды."),
-    "disgusted": ("Брезгливость", "Грязный (чистота ниже ~30%). Перекормить."),
+    "disgusted": ("Брезгливость", "Грязный (чистота ниже ~30%): ему противно. Или его перекормили."),
     "suspicious": ("Подозрительный", "Палитра «так себе». Остаток обиды. Встреча при низком доверии («настороже»)."),
     "cynical": ("Циничный", "Скучно (веселье низкое, второе лицо). Палитры «так себе» и «плохо»."),
     "afraid": ("Испуг", "Громкий хлопок рядом. При низком доверии вздрагивает от пальца или толчка. Тряска — «страшно». Подуть, когда не доверяет. «Бу!» — разбудить притворщика."),
@@ -59,7 +59,7 @@ HOW = {
     "shy": ("Застенчивый", "Тычок, когда сильно любит. Тап по щеке. Погладить по голове или щеке. Сам смущённо смотрит. Мирится после обиды («оттаивает»)."),
     "smug": ("Самодовольный", "Он выиграл у тебя в игре. Ты ошибся в ритм-игре. Тычок — «не замечаю». Палитра отличного дня. Сам."),
     "bored": ("Скучает", "Веселье ниже 12%. Не ответить в ритм-игре. Качать отдохнувшего. Сам вздыхает."),
-    "shocked": ("Шок", "Очень громкий хлопок. Уронить. «Бу!»."),
+    "shocked": ("Шок", "Очень громкий хлопок рядом, уронить брелок или «Бу!», когда он притворялся спящим. После падения — обида."),
     "dismayed": ("Растерян", "Пачка уведомлений сразу. Палитра плохого дня."),
     "puzzled": ("Озадачен", "Перевернуть вверх ногами больше чем на 1 с. Пропущенный звонок. Икота. Спираль — «что?». Сам «размышляет»."),
     "amazed": ("Изумление", "Палитры хорошего дня. На прогулке. Ку-ку. Рекорд в игре с ним. Сам «видит что-то». Пальцем раскрыть ему глаза."),
@@ -73,19 +73,19 @@ HOW = {
     "overheated": ("Перегрелся", "Редкая карта дня: летом в полдень, после прогулки или на зарядке."),
     "smitten": ("Влюблён по уши", "Редкая карта дня: после того как его много гладили."),
     "hypnotized": ("Загипнотизирован", "Редкая карта дня: после частых встряхиваний. Нарисовать спираль внутрь — «заворожён»."),
-    "hyper": ("Гиперактивен", "Редкая карта дня: печенье за печеньем."),
+    "hyper": ("Гиперактивен", "Редкая карта дня, чаще после печенья за печеньем: не может усидеть на месте."),
     "zombie": ("Зомби", "Редкая карта дня: после ночи, когда его будили."),
     "excited": ("Восторг", "Покачать брелок из стороны в сторону, ~раз в секунду («уии!»). Слегка потрясти. День рождения владельца (песня)."),
     "dreamy": ("Мечтательный", "Положить палец на экран и не двигать. Мягко подуть («ветерок»). Сам напевает."),
     "pouty": ("Надулся", "Начать гладить и бросить три раза подряд («дразнят»). Ревнует к телефону (много уведомлений, музыка без него). Ещё обижен, когда гладят."),
-    "proud": ("Гордый", "Пройти с ним дневную норму шагов."),
+    "proud": ("Гордый", "Пройти с ним дневную норму шагов: он гордится прогулкой ещё несколько минут."),
     "focused": ("Сосредоточен", "Медленно вести пальцем по экрану — следит за ним. Сам задумывается."),
     "touched": ("Растроган", "Долго гладить, когда он тебя любит. Помириться после обиды долгим поглаживанием."),
     "playful": ("Игривый", "Ку-ку (на миг лицом вниз и обратно). Водить пальцем по экрану, не отпуская (погоня). Тычок — «ещё!». Быстрый щелчок пальцем."),
     "relieved": ("Облегчение", "Перевернуть обратно после «вверх ногами». Натанцевался. Икота прошла. После «головы кругом» (10 нажатий). Убрать два пальца после «глаза разбегаются»."),
     "laughing": ("Смех", "Щекотать: быстро тереть пальцем в одной точке (где угодно, хоть на щеке). 2–3 быстрых нажатия нижней кнопки. Тычок в бок. Два пальца на экран не на глаза, когда ему очень весело."),
     "grateful": ("Благодарен", "Покормить (подержать нижнюю кнопку), когда голоден."),
-    "dancing": ("Танцует", "Музыка с ритмом рядом с брелоком или на привязанном телефоне, если он в настроении."),
+    "dancing": ("Танцует", "Музыка с ритмом рядом с брелоком или на привязанном телефоне, если он в настроении: один из пяти танцев (каждый раз другой)."),
     "tumbling": ("Кувыркается", "Переворачивать брелок вверх ногами и обратно 4 раза за 4 секунды."),
     "berserk": ("Безумие", "Вершина лестницы злости в очень плохой день: бросать, тыкать, дёргать кабель снова и снова."),
     "whirled": ("Закружён", "Рисовать пальцем на экране спираль или круги."),
@@ -94,12 +94,12 @@ HOW = {
     "wistful": ("Задумчивый", "Повседневное лицо в средние и плохие дни, вечером. Сам «мечтает»."),
     "blissful": ("Блаженство", "Погладить под подбородком или по щеке. Повседневное лицо в хорошие дни. Сам."),
     "adoring": ("Обожает", "Повседневное лицо в отличный день. Сам «обожает тебя»."),
-    "sly": ("Хитрый", "Сам «замышляет». Иногда после пука."),
+    "sly": ("Хитрый", "Сам «замышляет» что-то, хитро прищурившись. Иногда после пука."),
     "sheepish": ("Виноватый", "После отрыжки или пука. Отшвырнул губку — «прости»."),
     "determined": ("Решительный", "Барабанит в ритм-игре. Приседает перед прыжком в погоне за пальцем."),
-    "eureka": ("Ага!", "Сам: задумался — и придумал."),
+    "eureka": ("Ага!", "Сам: иногда так заканчивается «задумался» — его осенило, и он придумал."),
     "eyeroll": ("Закатывает глаза", "Ткнуть, когда он раздражён. Сам, когда раздражён."),
-    "flustered": ("Смущён", "Тап по щеке. Тычок в бок. Потереть щёку."),
+    "flustered": ("Смущён", "Тап по щеке, тычок в бок или потереть щёку: он смущается и краснеет."),
     "squished": ("Сплющило", "Накрыть экран ладонью (всей, не пальцами) и подержать секунду. Убрать ладонь — продолжение сценки."),
     "stretched": ("Растянули", "Поставить по пальцу на каждый глаз и потянуть пальцы в любую сторону (в стороны, вверх, по диагонали) больше чем на ~1 см. Отпустить — продолжение сценки."),
     "overwhelmed": ("Глаза разбегаются", "Положить два пальца на экран не на глаза (например, внизу) и держать полсекунды и дольше. Держать дольше 1.5 с — вторая часть сценки. Иногда вместо него выпадает «нервничает» или «смех»."),
@@ -114,24 +114,24 @@ HOW = {
     "groggy": ("Спросонья", "Разбудить спящего: несколько тапов нижней кнопкой или перевернуть экраном вверх после сна экраном вниз (вариант, примерно раз из трёх)."),
     "serene": ("Безмятежный", "Повседневное лицо: палитра хорошего дня и вечер хорошего дня."),
     "attentive": ("Внимательный", "Повседневное лицо в хороший день: слушает тебя."),
-    "cheerful": ("Весёлый", "Повседневное лицо в отличный день."),
-    "chipper": ("Бодрый", "Повседневное лицо в отличный день."),
+    "cheerful": ("Весёлый", "Повседневное лицо в отличный день: весёлый без особого повода."),
+    "chipper": ("Бодрый", "Повседневное лицо в отличный день: полон сил и задора."),
     "smiley": ("Улыбчивый", "Повседневное лицо в хороший день и вечером отличного дня."),
     "glum": ("Приуныл", "Повседневное лицо в средние и плохие дни, и вечером плохого дня."),
     "teary": ("Вот-вот заплачет", "Повседневное лицо в плохой день и вечером плохого дня."),
     "grumpy": ("Ворчун", "Повседневное лицо в плохой день и вечером плохого дня."),
-    "stern": ("Строгий", "Ткнуть, когда он уже раздражён."),
+    "stern": ("Строгий", "Ткнуть, когда он уже раздражён: смотрит строго и ждёт, когда ты перестанешь."),
     "drowsy": ("Клюёт носом", "Повседневное лицо вечером хорошего, среднего и плохого дня."),
     "lazy": ("Ленивый", "Повседневное лицо вечером хорошего и среднего дня."),
     "startled": ("Встрепенулся", "Ткнуть пальцем (один из вариантов ответа на тычок)."),
     "delighted": ("Приятно удивлён", "Повседневное лицо в отличный день. Ку-ку (на миг лицом вниз и обратно) — иногда."),
     "intrigued": ("Заинтригован", "Повседневное лицо в отличный и хороший день."),
-    "peering": ("Присматривается", "Повседневное лицо в средний день."),
+    "peering": ("Присматривается", "Повседневное лицо в средний день: всматривается во что-то, прищурившись."),
     "listless": ("Вялый", "Повседневное лицо в средний день и вечером среднего дня."),
     "indifferent": ("Безразличный", "Повседневное лицо в средний день и вечером среднего дня."),
     "fond": ("Нежность", "Повседневное лицо вечером отличного и хорошего дня."),
-    "timid": ("Робкий", "Ткнуть пальцем, когда доверие низкое."),
-    "anxious": ("Тревожится", "Повседневное лицо в плохой день."),
+    "timid": ("Робкий", "Ткнуть пальцем, когда доверие низкое: он робеет и отводит глаза."),
+    "anxious": ("Тревожится", "Повседневное лицо в плохой день: ему тревожно, хотя ничего не случилось."),
     "nyanya": ("Бе-бе-бе!", "Проиграть ему в игре с ним (иногда вместо торжества). Начать гладить и бросить три раза подряд — дразнит в ответ. Сам, когда весёлый и ты рядом."),
     "catchme": ("Не поймаешь!", "Водить пальцем по экрану, пока он гонится, и отпустить — иногда убегает. Сам, когда весёлый и бодрый."),
     "innocent": ("Это не я!", "После отрыжки или пука — иногда. Сам, когда весёлый."),
@@ -140,7 +140,7 @@ HOW = {
     "gotcha": ("Попался!", "Ку-ку (на миг лицом вниз и обратно) — иногда. Сам, когда весёлый."),
     "snooty": ("Задавака", "Проиграть ему в игре с ним — иногда. Сам, когда весёлый."),
     "taunting": ("Ну давай!", "Сам, когда весёлый, бодрый и доверяет тебе."),
-    "sneaky": ("Хихикает в кулачок", "Сам, когда весёлый и доверяет тебе."),
+    "sneaky": ("Хихикает в кулачок", "Сам, когда весёлый и доверяет тебе: что-то затевает и хихикает в кулачок."),
     "makefaces": ("Кривляка", "Сам, когда весёлый, любит тебя, но ему скучновато."),
     "starstruck": ("Звёзды в глазах", "Побить рекорд в «Шарике» и вернуться к нему. Пройти дневную норму шагов (примерно раз из трёх вместо гордости). Сам, в отличный день."),
     "singing": ("Поёт", "Сам, в хорошем настроении днём. Натанцевался под музыку — иногда после неё ещё поёт."),
@@ -154,7 +154,7 @@ HOW = {
     "applause": ("Аплодирует", "Обыграть его в игре с ним и вернуться к нему в течение 10 секунд — примерно в трети случаев, если доверяет и не обижен. Побить рекорд в «Шарике»."),
     "cool": ("Крутой", "Сам, в хорошем настроении. Проиграть ему в игре с ним и вернуться — иногда."),
     "puppy": ("Щенячьи глазки", "Сам, когда проголодался или мало любви. Начать гладить и бросить три раза подряд — иногда вместо «надулся»."),
-    "butterfly": ("Бабочка", "Сам, днём (8–20 ч)."),
+    "butterfly": ("Бабочка", "Сам, днём (8–20 ч): бабочка садится ему на нос, и он за ней следит."),
     "bubbles": ("Пузыри", "Помыть грязного до чистоты — иногда после мытья. Сам, пока мокрый или совсем чистый."),
     "robot": ("Робот", "Сам, когда весело. Чаще, когда давно стоит на зарядке."),
     "kitty": ("Мурлыка", "Гладить по голове (верх экрана) или под подбородком — иногда, чаще когда любит. Сам."),
@@ -171,7 +171,7 @@ HOW = {
     "hearteyes": ("Любовь 2", "Гладить долго (7+ с), когда любовь выше 80%, — иногда вместо «растроган»."),
     "fireworks": ("Восторг 2", "Пройти дневную норму шагов — иногда вместо гордости. Побить рекорд в игре и вернуться к нему."),
     "medal": ("Гордость 2", "Пройти дневную норму шагов — примерно в трети случаев вместо гордости. Проиграть ему в игре с ним и вернуться в течение 10 с — иногда."),
-    "disco": ("Танец 2", "Включить музыку рядом — примерно каждый третий танец под зеркальным шаром."),
+    "disco": ("Танец 2", "Включить музыку рядом: один из пяти танцев, под зеркальным шаром."),
     "popeyed": ("Изумление 2", "Ку-ку (на миг лицом вниз и обратно) — иногда. Громко хлопнуть, когда доверие выше 60%, — иногда он не пугается, а изумляется. Сам."),
     "lightbulb": ("Ага! 2", "Сам: задумался и придумал — по очереди с «Ага!»."),
     "paws": ("Смущение 2", "Тап по щеке — иногда. Погладить по голове (верх экрана), когда он смущается."),
@@ -198,7 +198,7 @@ HOW = {
     "spooked": ("Страх 2", "Громкий хлопок вечером или ночью (19–6 ч) — иногда. Сам, ночью (22–5 ч), если доверие ниже 40%."),
     "tumbleweed": ("Скука 2", "Сам, когда скучно (мало веселья) — по очереди со вздохом скуки."),
     "lowbatt": ("Усталость 2", "Сам, когда батарея ниже 10% без кабеля или энергия почти на нуле."),
-    "hungry": ("Голодные мечты", "Сам, когда голоден (еды меньше 30%)."),
+    "hungry": ("Голодные мечты", "Сам, когда голоден (еды меньше 30%): мечтает о еде. Покормить — подержать нижнюю кнопку."),
     "knockout": ("Нокаут", "Сильно трясти долго — часто. Сильно встряхнуть или уронить — иногда."),
     "wilted": ("Тоска", "Сам, когда давно без внимания (любви меньше 30%). Сам, вечером в грустный день."),
     "queasy": ("Тошнит", "Перекормить: кормить, когда он уже сыт, — примерно в половине случаев вместо «объелся»."),
@@ -237,6 +237,9 @@ HOW = {
     "noodles": ("Лапша", "Покормить (подержать нижнюю кнопку), когда он рад еде: падает одно из семи угощений, не то же, что в прошлый раз. Лапша чаще вечером (17–23) и зимой. Втягивает две лапшинки, на щеке остаётся соус, над миской пар."),
     "donut": ("Пончик", "Покормить (подержать нижнюю кнопку), когда он рад еде: падает одно из семи угощений, не то же, что в прошлый раз. Пончик чаще, когда ему скучно или плохое настроение. Нюхает, откусывает по кругу, летит посыпка — и сахарный восторг."),
     "strawberry": ("Клубника", "Покормить (подержать нижнюю кнопку), когда он рад еде: падает одно из семи угощений, не то же, что в прошлый раз. Клубника — в июне–июле, в мае и августе реже. Подбрасывает и глотает целиком, щёки полные, потом сердечки."),
+    "lala": ("Танец «Ля-ля-ля»", "Включить музыку рядом: один из пяти танцев. Качается в такт, с каждой доли летит нота, по краю загораются огоньки."),
+    "robodance": ("Танец «Робот»", "Включить музыку рядом: один из пяти танцев. На каждый бит глаза резко встают в новую позу, внизу прыгает эквалайзер, на голове антенна."),
+    "party": ("Танец «Вечеринка»", "Включить музыку рядом: один из пяти танцев. Прыгает на каждый бит, глаза меняют цвет, в конце такта кружится и сыплет звёздами."),
 }
 
 
@@ -277,7 +280,8 @@ WHEN = {"starstruck": 1.0, "singing": 2.2, "kiss": 1.2, "flirty": 1.15, "peeking
         "bouquet": 2.9, "salute": 1.0, "school": 4.7, "pipday": 1.0,
         "jelly": 0.35, "pinball": 0.45, "counting": 3.9, "puffed": 1.2, "coverup": 1.7,
         "doorbell": 0.35, "piano": 1.0, "notlistening": 1.0, "headphones": 0.6, "beatbox": 0.45, "drummer": 0.45, "xylophone": 0.5,
-        "apple": 0.7, "watermelon": 1.0, "noodles": 2.7, "donut": 1.0, "strawberry": 0.4}
+        "apple": 0.7, "watermelon": 1.0, "noodles": 2.7, "donut": 1.0, "strawberry": 0.4,
+        "lala": 1.2, "robodance": 1.5, "party": 2.3}
 
 
 def shot(i, name):
@@ -306,7 +310,8 @@ LOOP = {"starstruck": 3.36, "singing": 4.48, "kiss": 2.8, "flirty": 2.0, "rainbo
         "bouquet": 5.6, "salute": 5.0, "school": 6.0, "pipday": 7.0,
         "jelly": 2.4, "pinball": 4.4, "counting": 5.6, "puffed": 3.15, "coverup": 4.8,
         "doorbell": 2.6, "piano": 3.36, "notlistening": 3.2, "headphones": 2.08, "beatbox": 3.04, "drummer": 2.88,
-        "apple": 4.6, "watermelon": 5.2, "noodles": 5.2, "donut": 4.8, "strawberry": 4.0}
+        "apple": 4.6, "watermelon": 5.2, "noodles": 5.2, "donut": 4.8, "strawberry": 4.0,
+        "party": 6.43}
 FPS, SIDE = 25, 240
 
 
@@ -335,12 +340,17 @@ def film(i, name):
     return f"film/{name}.mp4"
 
 
+SILENT = ("dancing", "disco", "lala", "robodance", "party")
+
+
 def sounds():
     """every feeling's sounds (pipsim --sounds) as small MP3s in docs/list/snd: {mood: [key...]}"""
     raw, out = os.path.join(SHOTS, "snd"), os.path.join(LIST, "snd")
     os.makedirs(raw, exist_ok=True), os.makedirs(out, exist_ok=True)
     lines = subprocess.run([SIM, "--sounds", raw], check=True, capture_output=True, text=True, encoding="utf-8").stdout.split("\n")
     per = {l.split()[0]: l.split()[1:] for l in lines if l.strip()}
+    for n in SILENT:  # he dances without a sound (pip.c said[] "dancing" -1): the list shows none for the dances
+        per[n] = []
     keys = sorted({k for v in per.values() for k in v})
     def one(k):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "16000", "-ac", "1", "-i", os.path.join(raw, k + ".raw"), "-af", "adelay=20,apad=pad_dur=0.08",
@@ -353,6 +363,47 @@ def sounds():
     return per
 
 
+VOWELS, NOSPLIT = set("аеёиоуыэюяАЕЁИОУЫЭЮЯ"), set("йьъЙЬЪ")
+
+
+def hyph(text):
+    """Soft hyphens (U+00AD) between Russian syllables, so a justified line breaks a long word instead of stretching its gaps
+    (the browsers' own Russian hyphenation is not there everywhere). Plain rules: one consonant between vowels goes to the
+    next syllable, of several the first stays; й ь ъ never start one; at least 2 letters before a break and 3 after"""
+    def word(m):
+        w = m.group(0)
+        v = [i for i, c in enumerate(w) if c in VOWELS]
+        cuts = []
+        for a, b in zip(v, v[1:]):
+            k = a + 1 if b - a <= 2 else a + 2
+            while k < b and w[k] in NOSPLIT:
+                k += 1
+            if 2 <= k <= len(w) - 3 and not (cuts and k - cuts[-1] < 2):
+                cuts.append(k)
+        for k in reversed(cuts):
+            w = w[:k] + "­" + w[k:]
+        return w
+    text = re.sub(r"(?<![\w-])([А-Яа-яЁё]{1,2}) (?=\S)", r"\1 ", text)  # a short preposition or conjunction stays with the next word (no "к" left at a line's end)
+    return re.sub(r"[А-Яа-яЁё]{6,}", word, text)
+
+
+def brief(how):
+    """A card's short line, about two lines: the how-to's first sentences up to ~32..62 characters, cut at a comma, a colon or a
+    dash past that (a word as the last resort, with "…"), no full stop; the card opened shows the whole text"""
+    parts = re.split(r"(?<=[.!?])\s+(?=[А-ЯЁA-Z«])", how.strip())
+    t = parts[0]
+    for p in parts[1:]:
+        if len(t) >= 32 or len(t) + 1 + len(p) > 62:
+            break
+        t += " " + p
+    if len(t) > 62:
+        cut = max(t.rfind(c, 24, 62) for c in (",", ":", " —", ";", ". "))
+        t = t[:cut] if cut > 0 else t[:t.rfind(" ", 0, 60)] + "…"
+        if t.count("(") > t.count(")"):
+            t = t[:t.rfind("(")].rstrip(" ,") or t
+    return t.rstrip(" .,:;")
+
+
 def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
@@ -361,122 +412,519 @@ PAGE = """<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Пип — эмоции</title>
 <link rel="icon" href="../favicon.svg?v=curious" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=curious">
-<meta name="theme-color" content="#060607">
+<meta name="theme-color" content="#060609">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../pip.css">
 <style>
-.hero{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:28px;padding:26px 30px;margin-bottom:18px}
-.hero h1{font:800 30px/1.15 var(--sans);letter-spacing:-.6px;margin:0 0 8px}
-.hero p{margin:0;color:var(--dim);max-width:78ch}
-.hero p+p{margin-top:8px}
-.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;background:linear-gradient(var(--bg) 80%,transparent)}
-.bar input{flex:1 1 280px}
-.seg{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;flex-wrap:wrap}
-.seg button{height:34px;border:0;background:transparent;color:var(--dim);border-radius:10px;padding:0 13px}
-.seg button:hover{color:var(--text)}
-.seg button.on{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 4px 12px -6px #000}
-.seg button span{color:var(--faint);font-weight:600;margin-left:6px}
-.list{display:grid;gap:10px}
-.mood{display:grid;grid-template-columns:44px 132px minmax(150px,220px) minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 20px 12px 14px}
-.mood:target{border-color:var(--acc)}
-.num{font:600 15px var(--mono);color:var(--faint);text-align:center}
-.face{width:132px;height:132px;border-radius:50%;overflow:hidden;background:#000;position:relative;box-shadow:0 0 0 5px #1b1b20,0 0 0 6px var(--line2);transition:box-shadow .25s}
+/* The emotions list in the panel's look (docs/index.html: its tokens, glass, grain and glows): a grid of cards, a glass bar
+   with the search and the filters, and one emotion opened large in a dialog. Light on the page: the cards skip layout
+   and paint off screen (content-visibility), the pictures load lazily, and only a few films play at once - those in view */
+:root{
+  --bg:#060609; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.15); --sep:rgba(255,255,255,.08);
+  --text:#f5f5f7; --dim:rgba(235,235,245,.62); --faint:rgba(235,235,245,.4); --body:rgba(235,235,245,.84);
+  --acc:#ff7a33; --acc2:#ffa45e; --accbg:rgba(255,122,51,.14); --accline:rgba(255,122,51,.55);
+  --r:22px; --r2:16px; --r3:12px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Consolas,monospace;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.035));
+  --rim:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.03);
+  --shadow:0 24px 50px -30px rgba(0,0,0,.9);
+  --float:rgba(28,28,36,.66); --blur:blur(26px) saturate(180%);
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.4,.64,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+html::before{content:"";position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-4;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E") 0 0/180px 180px}
+body{color:var(--text);font:15px/1.5 var(--sans);letter-spacing:-.006em;-webkit-font-smoothing:antialiased;min-height:100vh;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none} /* as the panel: no selection by mouse (the search field still selects) */
+input{-webkit-user-select:text;user-select:text}
+body::before{content:"";position:fixed;left:-20vmax;top:-20vmax;width:calc(100% + 40vmax);height:calc(100lvh + 40vmax);z-index:-3;pointer-events:none;background:
+  radial-gradient(46vmax 38vmax at 12% 10%,rgba(255,122,51,.4),transparent 70%),
+  radial-gradient(44vmax 40vmax at 92% 14%,rgba(124,92,255,.36),transparent 70%),
+  radial-gradient(58vmax 42vmax at 70% 100%,rgba(48,140,255,.26),transparent 70%),
+  radial-gradient(40vmax 36vmax at 2% 86%,rgba(255,70,140,.2),transparent 70%);
+  filter:blur(56px) saturate(120%)}
+body::after{content:"";position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(80% 75% at 50% 45%,rgba(0,0,0,.25) 20%,#000 100%);mask-image:radial-gradient(80% 75% at 50% 45%,rgba(0,0,0,.25) 20%,#000 100%)}
+a{color:var(--acc2);text-decoration:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 48px 40px}
+
+/* the header: the brand and the maker, the pages as the panel's sections */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;color:inherit}
+.logo{width:38px;height:38px;border-radius:11px;background:#000;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;gap:5px;flex:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px -8px #000}
+.logo i{width:7.5px;height:12px;border-radius:4px;background:#fff;animation:blink 7s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.brand b{font:700 18px/1.1 var(--sans);letter-spacing:-.02em;display:block}
+.brand small{font-size:12px;color:var(--dim)}
+.maker{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:4px 2px;transition:opacity .25s}
+.maker b{font:800 14px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--text)}
+.maker span{font:700 10px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.maker:hover{opacity:.6}
+.nav{display:flex;gap:2px;margin-top:18px;padding:5px;border-radius:999px;background:var(--glass),rgba(18,18,26,.4);border:1px solid var(--line);box-shadow:var(--rim)}
+.nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 12px;border-radius:999px;color:var(--dim);font:550 14.5px var(--sans);letter-spacing:-.01em;white-space:nowrap;transition:background .2s,color .2s}
+.nav a:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.nav a.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.04)}
+.ni{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px -4px rgba(0,0,0,.6)}
+.ni svg{width:15px;height:15px}
+.c-gray{background:linear-gradient(180deg,#a1a1a8,#636369)}.c-blue{background:linear-gradient(180deg,#5ac8fa,#0a7aff)}.c-teal{background:linear-gradient(180deg,#6be4dc,#22a7c4)}
+.c-orange{background:linear-gradient(180deg,#ffb04a,#ff7314)}.c-pink{background:linear-gradient(180deg,#ff7aa2,#ff2d55)}
+
+/* the loading screen, as the panel's: his eyes blink over a running bar until the page and its fonts are in */
+#loader{position:fixed;inset:0;z-index:1000;background:radial-gradient(60vmax 50vmax at 50% 40%,#16100c,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  animation:ldgone .45s 6s forwards}
+@keyframes ldgone{to{opacity:0;visibility:hidden}}
+.ld-eyes{display:flex;gap:14px}
+.ld-eyes i{width:22px;height:30px;border-radius:44% 44% 46% 46%;background:#fff;box-shadow:0 0 24px rgba(255,255,255,.25);animation:ldblink 2.4s infinite}
+.ld-bar{width:72px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.ld-bar:after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:var(--acc);animation:ldrun 1.1s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes ldblink{0%,42%,50%,100%{transform:scaleY(1)}46%{transform:scaleY(.1)}}
+@keyframes ldrun{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* the title card */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 28px;margin-top:18px;padding:22px 26px;border-radius:26px;
+  background:radial-gradient(320px 220px at 80px 50%,rgba(255,122,51,.15),transparent 70%),var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow)}
+.screen{width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0d0d12,#000 70%);display:grid;place-items:center;position:relative;
+  box-shadow:0 0 0 6px rgba(255,255,255,.055),0 0 0 7px rgba(255,255,255,.14),0 26px 50px -22px #000,0 0 60px -10px rgba(255,122,51,.25)}
+.screen:before{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,0) 40%)}
+.screen .eyes{display:flex;gap:12px}
+.screen .eyes i{position:relative;width:24px;height:32px;border-radius:44% 44% 46% 46%;background:#fff;overflow:hidden;animation:blink 6s infinite}
+.screen .eyes i:after{content:"";position:absolute;width:44%;height:46%;left:42%;top:30%;border-radius:50%;background:#1c1c1c;animation:look 9s var(--ease) infinite}
+@keyframes look{0%,30%,100%{transform:none}38%,60%{transform:translateX(-80%)}68%,90%{transform:translate(-30%,-30%)}}
+.hero h1{font:700 26px/1.2 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
+.hero p .short,.nav .short{display:none}
+.hero p{margin:0;text-align:left;hyphens:manual;-webkit-hyphens:manual;text-align-last:left;color:var(--dim);font-size:13.5px;line-height:1.5;max-width:64ch;text-wrap:pretty}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{display:flex;flex-wrap:wrap;min-width:0;align-content:center;align-items:baseline;justify-content:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.stat i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}.stat i:not([class]){background:var(--acc)}
+.stat b{font:700 15px/1 var(--sans);font-variant-numeric:tabular-nums}
+.stat span{font:500 13px/1 var(--sans);color:var(--dim)}
+
+/* the bar: the search and the filters, glass over the cards passing under it */
+.bar{position:sticky;top:10px;z-index:20;display:flex;gap:10px;align-items:center;margin:18px 0 16px;padding:8px;border-radius:999px;
+  background:var(--glass),var(--float);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--rim),0 20px 40px -24px #000}
+.search{flex:1 1 220px;min-width:200px;display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--accline);box-shadow:0 0 0 4px var(--accbg)}
+.search svg{width:17px;height:17px;color:var(--faint);flex:none}
+.search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:500 14.5px var(--sans);outline:0}
+.search input::placeholder{color:var(--faint)}
+.chips{position:relative;display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;gap:7px;height:42px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:var(--dim);font:550 14px var(--sans);white-space:nowrap;transition:background .2s,color .2s}
+.chips button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.chips button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.chips i{width:8px;height:8px;border-radius:50%;flex:none;align-self:center}
+.chips span{color:var(--faint);font:600 12.5px/1 var(--sans);font-variant-numeric:tabular-nums}
+
+/* the cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:14px}
+.mood{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 16px 14px;border-radius:var(--r);
+  background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);cursor:pointer;
+  content-visibility:auto;contain-intrinsic-size:auto 330px;transition:transform .35s var(--spring),border-color .25s,background .25s}
+/* hovered, a card's edge takes its kind's colour (the strongest of its marks) */
+.mood[data-tags~=self]{--t:90,169,255}.mood[data-tags~=good]{--t:48,209,88}.mood[data-tags~=bad]{--t:255,69,58}
+.mood[data-tags~=rare]{--t:255,214,10}.mood[data-tags~=hol]{--t:255,100,180}
+.mood:hover{transform:translateY(-3px);border-color:rgba(var(--t,255,255,255),.55);background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.045))}
+.mood:active{transform:scale(.98)}
+.num{position:absolute;left:14px;top:13px;font:600 12px var(--mono);color:var(--faint)}
+.tags{position:absolute;right:13px;top:14px;display:flex;gap:4px}
+.tags i{width:8px;height:8px;border-radius:50%}
+.face{width:min(100%,148px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;position:relative;flex:none;margin-top:6px;
+  box-shadow:0 0 0 5px rgba(255,255,255,.05),0 0 0 6px rgba(255,255,255,.12),0 18px 34px -18px #000;transition:box-shadow .3s}
 .face img,.face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.face video{opacity:0;transition:opacity .2s}
+.face video{opacity:0;transition:opacity .25s}
 .face video.on{opacity:1}
-.mood.talks .face{box-shadow:0 0 0 5px #1b1b20,0 0 0 7px var(--acc),0 0 26px -4px rgba(255,106,43,.55)}
-.snd{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.snd button{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card2);color:var(--acc2);position:relative}
-.snd button:hover{border-color:var(--acc);background:var(--accbg)}
-.snd svg{width:18px;height:18px;fill:currentColor;display:block}
-.snd .bars{display:none;align-items:center;gap:2.5px;height:18px}
-.snd .bars i{width:3px;height:6px;border-radius:2px;background:currentColor;animation:bar .7s ease-in-out infinite}
+.talks .face{box-shadow:0 0 0 5px rgba(255,255,255,.05),0 0 0 7px var(--acc),0 0 30px -4px rgba(255,122,51,.6)}
+.name b{display:block;font:650 16px/1.25 var(--sans);letter-spacing:-.01em;text-wrap:balance}
+.name code{display:inline-block;margin-top:3px;font:500 11.5px var(--mono);color:var(--faint)}
+.how{margin:0;align-self:stretch;min-height:2.9em;text-align:center;text-wrap:balance;hyphens:manual;-webkit-hyphens:manual;text-align-last:center;color:var(--dim);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.snd{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:auto;padding-top:2px}
+.snd button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--acc2);transition:background .2s,border-color .2s,transform .3s var(--spring)}
+.snd button:hover{border-color:var(--accline);background:var(--accbg)}
+.snd button:active{transform:scale(.9)}
+.snd svg{width:14px;height:14px;fill:currentColor;display:block}
+.snd .mute{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px dashed var(--line2);color:var(--faint);font:500 12.5px var(--sans)}
+.snd .bars{display:none;align-items:center;gap:2px;height:14px}
+.snd .bars i{width:2.5px;height:5px;border-radius:2px;background:currentColor;animation:bar .7s ease-in-out infinite}
 .snd .bars i:nth-child(2){animation-delay:-.45s}.snd .bars i:nth-child(3){animation-delay:-.2s}
-@keyframes bar{50%{height:17px}}
+@keyframes bar{50%{height:14px}}
 .snd button.on{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:transparent;color:#140800}
 .snd button.on svg{display:none}.snd button.on .bars{display:flex}
-.name b{display:block;font:700 17px/1.25 var(--sans)}
-.name code{display:inline-block;margin-top:4px;font-size:12px;color:var(--dim)}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.tag{font:700 11px/1 var(--sans);padding:5px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
-.tag.good{color:#7ee2a0;border-color:rgba(48,209,88,.35);background:rgba(48,209,88,.08)}
-.tag.bad{color:#ff9a92;border-color:rgba(255,69,58,.35);background:rgba(255,69,58,.08)}
-.tag.self{color:#9cc9ff;border-color:rgba(90,169,255,.35);background:rgba(90,169,255,.08)}
-.tag.rare{color:#ffd88a;border-color:rgba(255,214,10,.35);background:rgba(255,214,10,.08)}
-.tag.hol{color:#ff9fd0;border-color:rgba(255,100,180,.35);background:rgba(255,100,180,.08)}
-.how{margin:0;color:#d9d6cf;font-size:14.5px}
-.none{text-align:center;color:var(--dim);padding:40px 0}
-@media (max-width:760px){.mood{grid-template-columns:92px minmax(0,1fr);gap:12px 18px;padding:16px}.num{display:none}.face{width:92px;height:92px}.txt{grid-column:1/-1}.snd button{width:44px;height:44px}}
+.none{text-align:center;color:var(--dim);padding:48px 0}
+.g{background:#30d158}.b{background:#ff453a}.s{background:#5aa9ff}.r{background:#ffd60a}.h{background:#ff64b4}
+
+/* one emotion, large */
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line2);border-radius:30px;color:var(--text);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(20,20,28,.8);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:var(--rim),0 0 0 1px rgba(0,0,0,.4),0 40px 90px -30px #000,0 0 120px -40px rgba(var(--t,255,122,51),.45);overflow:auto}
+dialog::backdrop{background:rgba(6,6,9,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+dialog[open]{animation:pop .45s var(--spring)}
+dialog[open]::backdrop{animation:fade .3s}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes fade{from{opacity:0}}
+/* the opened emotion lies on a light of its kind's colour from above (pink holiday, yellow rare, red bad, green good, blue auto),
+   two quiet glows of the site's violet and orange in the lower corners, a dot grid fading out under the face, a lit top seam */
+.dlg{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:28px 28px 26px;
+  background:radial-gradient(460px 330px at 50% -8%,rgba(var(--t,255,122,51),.3),rgba(var(--t,255,122,51),.08) 52%,transparent 74%),
+    radial-gradient(340px 240px at -6% 104%,rgba(124,92,255,.16),transparent 70%),
+    radial-gradient(340px 240px at 106% 104%,rgba(255,122,51,.13),transparent 70%)}
+.dlg::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.3px);background-size:18px 18px;
+  -webkit-mask-image:radial-gradient(70% 46% at 50% 26%,#000,transparent 100%);mask-image:radial-gradient(70% 46% at 50% 26%,#000,transparent 100%)}
+.dlg::after{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(var(--t,255,122,51),.9),transparent)}
+.dlg .face{box-shadow:0 0 0 6px rgba(255,255,255,.05),0 0 0 7px rgba(var(--t,255,122,51),.2),0 0 70px -10px rgba(var(--t,255,122,51),.45),0 26px 50px -24px #000}
+.dlg.talks .face{box-shadow:0 0 0 6px rgba(255,255,255,.05),0 0 0 8px var(--acc),0 0 50px -4px rgba(255,122,51,.6)}
+.dlg .face{width:min(240px,62vw);margin-top:4px}
+.dlg .name b{font-size:23px;letter-spacing:-.02em}
+.dlg .name code{font-size:12.5px}
+.dlg .how{-webkit-line-clamp:unset;display:block;min-height:0;text-align:justify;text-align-last:left;text-wrap:pretty;align-self:center;margin:0 auto;width:100%;font-size:15px;color:var(--body);max-width:52ch}
+.dlg .snd button{width:44px;height:44px}.dlg .snd svg{width:18px;height:18px}
+.labels{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.labels span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font:600 12px var(--sans);color:var(--dim)}
+.labels i{width:7px;height:7px;border-radius:50%}
+.dnum{font:600 13px var(--mono);color:var(--faint)}
+.dbtn{position:absolute;top:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);transition:background .2s}
+.dbtn:hover{background:rgba(255,255,255,.13)}
+.dbtn svg{width:18px;height:18px}
+.dclose{right:14px}
+.dnav{display:flex;gap:10px;width:100%;justify-content:space-between;margin-top:6px}
+.dnav button{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:600 14px var(--sans);transition:background .2s}
+.dnav button:hover{background:rgba(255,255,255,.12)}
+.dnav svg{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px}
+#dprev svg{left:18px}#dnext svg{right:18px}
+
+@media (max-width:1000px){
+  .wrap{padding:18px 16px 90px}
+  .nav{border-radius:24px}
+  .nav a{flex-direction:column;gap:4px;height:58px;font-size:11.5px;padding:0 4px;border-radius:20px}
+  .hero{grid-template-columns:auto minmax(0,1fr);padding:18px;gap:14px 18px}
+  .stats{grid-column:1/-1}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{height:36px;padding:0 10px;gap:7px;min-width:0}
+  .stat span{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+  .screen{width:76px}.screen .eyes{gap:9px}.screen .eyes i{width:19px;height:26px}
+  .hero h1{font-size:21px;margin:0}
+  .hero p{margin-top:2px;text-align:left;font-size:13px}
+  .hero p .long,.nav .long{display:none}
+  .hero p .short,.nav .short{display:inline}
+  .bar{top:8px;border-radius:29px}
+  .bar{flex-wrap:wrap}
+  .search{flex-basis:100%}
+}
+@media (max-width:560px){
+  /* the search and the filters float at the bottom of a phone, as the panel's tab bar does */
+  .bar{position:fixed;z-index:30;left:50%;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 20px));
+    margin:0;padding:6px;gap:6px;border-radius:26px;background:var(--glass),rgba(24,24,32,.6);border:1px solid var(--line2);box-shadow:var(--rim),0 20px 44px -14px #000}
+  /* one row: the search is a round button left of the filters; tapped it opens over the whole row (the filters step aside)
+     and folds back when left empty */
+  .bar{flex-wrap:nowrap}
+  .search{flex:0 0 38px;min-width:0;width:38px;height:38px;padding:0;gap:0;justify-content:center;transition:flex-basis .3s var(--ease),padding .3s var(--ease)}
+  .search input{width:0;flex:0 0 0;opacity:0;font-size:16px}  /* 16 px: iOS zooms the page into a smaller field */
+  .bar.open .search{flex:1 1 auto;justify-content:flex-start;gap:10px;padding:0 14px}
+  .bar.open .search input{flex:1;opacity:1}
+  .bar.open .chips{display:none}
+  .chips button{height:38px;padding:0 13px}
+  .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .hero{margin-bottom:16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mood{padding:14px 10px 12px;gap:8px;contain-intrinsic-size:auto 280px}
+  .face{width:min(100%,120px)}
+  .name b{font-size:14.5px}
+  .how{font-size:12.5px}
+  .snd{flex-wrap:nowrap;gap:4px}
+  .snd button{width:30px;height:30px}
+  .snd svg{width:12px;height:12px}
+  .snd .mute{height:30px}
+  .num{left:11px;top:10px}.tags{right:10px;top:11px}
+  .dlg{padding:24px 18px 20px}
+  .dlg .how{font-size:14px}
+}
+/* coming in, as the panel's pages: the header rises at once, each card as it comes into view (a row's cards one after
+   another), and the cards shown anew after a filter or a search; opacity and transform only */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.topbar,.nav,.hero{animation:rise .55s var(--ease) backwards}
+.nav{animation-delay:.05s}.hero{animation-delay:.1s}
+@media (min-width:561px){.bar{animation:rise .55s var(--ease) .15s backwards}}
+.rv .mood:not(.in){opacity:0}
+.rv .mood.in{animation:rise .6s var(--ease) backwards;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="loader" aria-hidden="true"><div class="ld-eyes"><i></i><i></i></div><div class="ld-bar"></div></div>
+<script>
+/* the loading screen goes once the page is built (the module script has run: DOMContentLoaded) and its fonts are in,
+   two frames later so the layout has settled under it */
+(() => {
+  const built = new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r, {once: true}) : r());
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  const late = new Promise(r => setTimeout(r, 4000)); /* a font that never comes holds nothing up for long */
+  /* Faded out by one Web Animation and then only hidden, never removed: a CSS transition with the element taken out
+     of the page under it made Chrome put the whole black screen back for a frame or two after the fade (seen on F5) */
+  const hide = () => {
+    const l = document.getElementById('loader');
+    if (!l || l.dataset.gone) return;
+    l.dataset.gone = '1';
+    l.style.pointerEvents = 'none';
+    const done = () => { l.style.visibility = 'hidden'; l.style.opacity = '0'; }; /* twice is harmless */
+    if (!l.animate || getComputedStyle(l).visibility === 'hidden') return done();
+    l.animate([{opacity: 1}, {opacity: 0}], {duration: 450, easing: 'ease', fill: 'forwards'}).finished.then(done, done);
+    setTimeout(done, 700); /* a background tab draws no frames: its animation may not finish on time */
+  };
+  /* two frames, or 150 ms where frames do not come (a tab in the background) */
+  Promise.race([Promise.all([built, fonts]), late]).then(() => { requestAnimationFrame(() => requestAnimationFrame(hide)); setTimeout(hide, 150); });
+})();
+</script>
 <div class="wrap">
-<header class="top">
-  <a class="brand" href="../"><span class="logo"><i></i><i></i></span><span><b>Пип</b><small>все эмоции</small></span></a>
-  <nav class="nav"><a href="../">Панель</a><a href="../sim/">Симулятор</a><a href="./" class="on">Эмоции</a><a href="../debug/">Отладка</a></nav>
-</header>
+<div class="topbar">
+  <a class="brand" href="../"><span class="logo" aria-hidden="true"><i></i><i></i></span><span><b>Пип</b><small>все эмоции</small></span></a>
+  <a class="maker" href="https://t.me/ibuzy" target="_blank" rel="noopener" title="ibuzy projects в Telegram"><b>ibuzy</b><span>projects</span></a>
+</div>
+<nav class="nav" aria-label="Страницы">
+  <a href="../"><span class="ni c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="long">Панель управления</span><span class="short">Панель</span></a>
+  <a href="../sim/"><span class="ni c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>Симулятор</a>
+  <a href="./" class="on" aria-current="page"><span class="ni c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2M9 9.5v.5M15 9.5v.5"/></svg></span><span class="long">Список эмоций</span><span class="short">Эмоции</span></a>
+  <a href="../debug/"><span class="ni c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l4 4-4 4M12 17h7"/></svg></span>Отладка</a>
+</nav>
 <section class="hero">
-  <h1>Эмоции Пипа</h1>
-  <p>Здесь собраны все эмоции Пипа: как выглядят, как звучат и что сделать, чтобы их увидеть.
-    Номер слева — постоянный номер эмоции в системе.</p>
-  <p>«Палитра дня» — фоновое настроение по тому, как у Пипа дела (отлично, хорошо, так себе, плохо).</p>
+  <div class="screen" aria-hidden="true"><div class="eyes"><i></i><i></i></div></div>
+  <div>
+    <h1>Эмоции Пипа</h1>
+    <p><span class="long">Как выглядит и звучит каждая эмоция и что сделать, чтобы её увидеть. Нажми на карточку, чтобы открыть её крупно. Номер — постоянный номер эмоции в прошивке</span><span class="short">Как выглядят и звучат эмоции</span></p>
+  </div>
+  <div class="stats">
+    <div class="stat"><i></i><b>@TOTAL@</b><span>всего</span></div><div class="stat"><i class="g"></i><b>@good@</b><span>хороших</span></div>
+    <div class="stat"><i class="b"></i><b>@bad@</b><span>плохих</span></div><div class="stat"><i class="s"></i><b>@self@</b><span>авто</span></div>
+    <div class="stat"><i class="r"></i><b>@rare@</b><span>редких</span></div><div class="stat"><i class="h"></i><b>@hol@</b><span>праздничных</span></div>
+  </div>
 </section>
 <div class="bar">
-  <input id="q" type="search" placeholder="Поиск: название, номер или действие — например, «погладить»" autocomplete="off">
-  <div class="seg" role="group" aria-label="Фильтр">
-    <button data-f="" class="on">Все<span>@TOTAL@</span></button><button data-f="good">Хорошие<span>@good@</span></button>
-    <button data-f="bad">Плохие<span>@bad@</span></button><button data-f="self">Автоматические<span>@self@</span></button>
-    <button data-f="rare">Редкие<span>@rare@</span></button><button data-f="hol">Праздничные<span>@hol@</span></button>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+    <input id="q" type="search" placeholder="Имя, номер или действие" autocomplete="off" aria-label="Поиск"></label>
+  <div class="chips" role="group" aria-label="Фильтр">
+    <button data-f="good"><i class="g"></i>Хорошие <span>@good@</span></button>
+    <button data-f="bad"><i class="b"></i>Плохие <span>@bad@</span></button>
+    <button data-f="self"><i class="s"></i>Авто <span>@self@</span></button>
+    <button data-f="rare"><i class="r"></i>Редкие <span>@rare@</span></button>
+    <button data-f="hol"><i class="h"></i>Праздничные <span>@hol@</span></button>
   </div>
 </div>
-<main class="list" id="list">
+<main class="grid" id="list">
 @ROWS@
 </main>
-<p class="none" id="none" hidden>Ничего не нашлось — попробуй другое слово или фильтр «Все»</p>
+<p class="none" id="none" hidden>Ничего не найдено</p>
 </div>
+<dialog id="dlg" aria-labelledby="dname">
+  <div class="dlg">
+    <button class="dbtn dclose" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="dnum" id="dnum"></span>
+    <div class="face" id="dface"></div>
+    <div class="name" id="dname"></div>
+    <div class="labels" id="dtags"></div>
+    <p class="how" id="dhow"></p>
+    <div class="snd" id="dsnd"></div>
+    <div class="dnav">
+      <button type="button" id="dprev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Назад</button>
+      <button type="button" id="dnext">Дальше<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</dialog>
 <script>
-const rows = [...document.querySelectorAll(".mood")], q = document.getElementById("q"), btns = [...document.querySelectorAll(".seg button")];
-let f = "";
+const $ = id => document.getElementById(id);
+const rows = [...document.querySelectorAll(".mood")], q = $("q"), btns = [...document.querySelectorAll(".chips button")];
+const TINT = { hol: "255,100,180", rare: "255,214,10", bad: "255,69,58", good: "48,209,88", self: "90,169,255" };
+const LABEL = { good: "хорошая", bad: "плохая", self: "авто", rare: "редкая", hol: "праздничная" }, DOT = { good: "g", bad: "b", self: "s", rare: "r", hol: "h" };
+let f = "", shown = rows;
+/* the search and the filter */
 function apply() {
-  const words = q.value.toLowerCase().split(/\\s+/).filter(Boolean);
-  let n = 0;
+  const words = q.value.toLowerCase().split(" ").filter(Boolean);
+  shown = [];
   for (const r of rows) {
-    const text = r.textContent.toLowerCase(), ok = (!f || r.dataset.tags.split(" ").includes(f)) && words.every(w => text.includes(w));
-    r.hidden = !ok, n += ok;
+    const ok = (!f || r.dataset.tags.split(" ").includes(f)) && words.every(w => r.dataset.text.includes(w));
+    r.hidden = !ok;
+    if (ok) shown.push(r);
   }
-  document.getElementById("none").hidden = n > 0;
+  $("none").hidden = shown.length > 0;
+  reveal();
 }
+/* the cards rise into view (see .rv in the style): each the first time it nears the screen, all those shown anew after a
+   filter or a search; a batch's cards one after another, 60 ms apart */
+const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const riser = still0 ? null : new IntersectionObserver(es => {
+  let i = 0;
+  for (const e of es) if (e.isIntersecting) { const r = e.target; r.style.setProperty("--d", Math.min(i++, 8) * 0.06 + "s"); r.classList.add("in"); riser.unobserve(r); }
+}, { rootMargin: "0px 0px -30px" });
+function reveal() {
+  if (!riser) return;
+  for (const r of rows) { riser.unobserve(r); r.classList.remove("in"); if (!r.hidden) riser.observe(r); }
+}
+if (riser) { document.documentElement.classList.add("rv"); reveal(); }
+for (const r of rows) r.dataset.text = (r.textContent + " " + r.querySelector("template").content.textContent).replace(/­/g, "").toLowerCase() + " " + r.id;
 q.addEventListener("input", apply);
-for (const b of btns) b.onclick = () => { f = b.dataset.f; btns.forEach(x => x.classList.toggle("on", x === b)); apply(); };
-apply();
-/* the films: loaded and played only while seen; the picture stays under until the first frame is there */
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const go = v => { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("on")).catch(() => {}); };
-if (still) document.querySelectorAll(".face").forEach(f => { const v = f.querySelector("video"); f.onmouseenter = () => go(v); f.onmouseleave = () => v.pause(); });
+/* a phone's search folds into a round button: open while focused or holding words */
+const bar = document.querySelector(".bar");
+q.addEventListener("focus", () => bar.classList.add("open"));
+q.addEventListener("blur", () => { if (!q.value.trim()) bar.classList.remove("open"); });
+/* the chosen filter is brought to the middle of its strip (on a phone it scrolls sideways), the strip alone, never the page */
+const chips = document.querySelector(".chips");
+const inView = b => { if (chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); };
+/* no "all" button: nothing chosen shows every emotion; a filter tapped shows its own, tapped again it lets go */
+/* a phone: the filter is at the bottom, so the list glides back to its first card. Our own easing, the target read anew every
+   frame: the browser's smooth scroll stopped halfway as the cards changed height under it. A finger or a wheel stops it */
+let gliding = 0;
+function glide() {
+  const to = () => $("list").getBoundingClientRect().top + scrollY - 12;
+  if (still0) return scrollTo(0, to());
+  const y0 = scrollY, t0 = performance.now(), dur = Math.min(700, 320 + Math.abs(to() - y0) / 12), id = ++gliding;
+  const step = now => {
+    if (id !== gliding) return;
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    scrollTo(0, y0 + (to() - y0) * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+for (const ev of ["wheel", "touchstart"]) addEventListener(ev, () => gliding++, { passive: true });
+for (const b of btns) b.onclick = () => { f = f === b.dataset.f ? "" : b.dataset.f; btns.forEach(x => x.classList.toggle("on", x.dataset.f === f)); if (f) inView(b); apply();
+  if (matchMedia("(max-width:560px)").matches) glide(); };
+/* the films: loaded and played only while in view, a few at a time (the newest in view); the picture stays under until a frame is there */
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, MAX = matchMedia("(max-width: 560px)").matches ? 4 : 8, playing = [];
+const stop = v => { v.pause(); const i = playing.indexOf(v); if (i >= 0) playing.splice(i, 1); };
+const go = v => {
+  if (playing.includes(v)) return;
+  if (!v.src) v.src = v.dataset.src;
+  playing.push(v);
+  while (playing.length > MAX) stop(playing[0]);
+  v.play().then(() => v.classList.add("on")).catch(() => {});
+};
+if (still) rows.forEach(r => { const v = r.querySelector("video"); r.onmouseenter = () => go(v); r.onmouseleave = () => stop(v); });
 else {
-  const eye = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? go(e.target) : e.target.pause()), { rootMargin: "120px 0px" });
-  document.querySelectorAll(".face video").forEach(v => eye.observe(v));
+  const eye = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? go(e.target) : stop(e.target)), { threshold: .6 });
+  rows.forEach(r => eye.observe(r.querySelector("video")));
 }
 /* the sounds: one at a time */
 let snd = null, was = null;
-const hush = () => { if (snd) snd.pause(), snd = null; if (was) was.classList.remove("on"), was.closest(".mood").classList.remove("talks"), was = null; };
-document.getElementById("list").addEventListener("click", e => {
+const hush = () => { if (snd) snd.pause(), snd = null; if (was) was.classList.remove("on"), was.closest(".mood,.dlg").classList.remove("talks"), was = null; };
+document.addEventListener("click", e => {
   const b = e.target.closest("button[data-s]");
   if (!b) return;
+  e.stopPropagation();
   const again = b === was;
   hush();
   if (again) return;
   snd = new Audio("snd/" + b.dataset.s + ".mp3"), was = b;
-  b.classList.add("on"), b.closest(".mood").classList.add("talks");
+  b.classList.add("on"), b.closest(".mood,.dlg").classList.add("talks");
   snd.onended = snd.onerror = hush;
   snd.play().catch(hush);
-});
+}, true);
+/* a card's short line is exactly two lines at the card's width: the longest piece of its how-to, cut at a sentence, a comma,
+   a colon, a dash or a semicolon (brackets kept whole), that fits in two; if even the shortest takes one, the next longer one
+   is clamped to two with "…". Worked out for cards near the view only, once per width (a resize redoes them) */
+const BREAK = /[.,:;!?](?=\\s)|\\s—(?=\\s)/g;
+function pieces(full) {
+  const out = [];
+  for (const m of full.matchAll(BREAK)) {
+    const t = full.slice(0, m.index).trim();
+    if ((t.match(/\\(/g) || []).length === (t.match(/\\)/g) || []).length) out.push(t);
+  }
+  out.push(full.replace(/[.\\s]+$/, ""));
+  return [...new Set(out)];
+}
+function fit(r) {
+  const p = r.querySelector(".how"), w = p.clientWidth;
+  if (!w) return void requestAnimationFrame(() => r._seen && fit(r));  /* not rendered yet (content-visibility): next frame */
+  if (r._w === w) return;
+  r._w = w;
+  r._p = r._p || pieces(r.querySelector("template").content.textContent);
+  const rg = document.createRange();
+  const lines = t => { p.textContent = t; rg.selectNodeContents(p); return new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; };
+  let best = null;
+  for (const t of r._p) { const n = lines(t); if (n > 2) { if (!best || lines(best) < 2) best = t; break; } best = t; }
+  p.textContent = best;
+}
+const fitter = new IntersectionObserver(es => es.forEach(e => (e.target._seen = e.isIntersecting) && fit(e.target)), { rootMargin: "200px 0px" });
+document.fonts.ready.then(() => rows.forEach(r => fitter.observe(r)));  /* measured in the real font, not the fallback */
+let rw = innerWidth;
+addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; rows.forEach(r => { fitter.unobserve(r); fitter.observe(r); }); });
+/* one emotion, large: a card's click, its link (#name), the arrows */
+const dlg = $("dlg");
+let cur = null;
+function open(r, push) {
+  hush(), cur = r;
+  $("dnum").textContent = "№ " + r.dataset.n;
+  const kind = ["hol", "rare", "bad", "good", "self"].find(t => r.dataset.tags.split(" ").includes(t));
+  dlg.style.setProperty("--t", TINT[kind] || "150,150,168");
+  $("dface").innerHTML = "";
+  const img = r.querySelector("img").cloneNode(), v = document.createElement("video");
+  img.loading = "eager";
+  v.muted = v.loop = v.playsInline = v.autoplay = true, v.src = r.querySelector("video").dataset.src;
+  v.oncanplay = () => v.classList.add("on");
+  $("dface").append(img, v);
+  $("dname").innerHTML = r.querySelector(".name").innerHTML;
+  $("dtags").innerHTML = r.dataset.tags.split(" ").filter(Boolean).map(t => `<span><i class="${DOT[t]}"></i>${LABEL[t]}</span>`).join("");
+  $("dhow").textContent = r.querySelector("template").content.textContent;
+  $("dsnd").innerHTML = r.querySelector(".snd") ? r.querySelector(".snd").innerHTML : "";
+  if (!dlg.open) dlg.showModal();
+  loose();
+  history.replaceState(null, "", "#" + r.id);
+}
+/* the opened text is always justified and centred; where a line would open wide gaps between its words, the box is
+   narrowed 6 px at a time (up to 96) to the width whose lines wrap best: the widest gap at most ~1.8 plain spaces.
+   Ratios only, so the dialog's pop-in scale does not matter; done once on opening */
+function gapsAt(h, t) {
+  const rg = document.createRange(), re = /\\S+/g, lines = [];
+  let m, prev = null, cur = [];
+  while ((m = re.exec(t.data))) {
+    rg.setStart(t, m.index), rg.setEnd(t, m.index + m[0].length);
+    const rs = rg.getClientRects(), a = rs[0];
+    if (!a) continue;
+    if (prev && Math.abs(prev.top - a.top) < 3) cur.push(a.left - prev.right); else if (prev) lines.push(cur), cur = [];
+    prev = rs[rs.length - 1];
+  }
+  const last = cur, body = lines.flat();
+  const space = last.length ? Math.min(...last) : body.length ? Math.min(...body) : 1;
+  return body.length ? Math.max(...body) / Math.max(space, .1) : 1;
+}
+function loose() {
+  const h = $("dhow"), t = h.firstChild;
+  h.style.width = h.style.textAlign = h.style.textWrap = "";
+  if (!t) return;
+  const rg = document.createRange();
+  rg.selectNodeContents(h);
+  if (new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size < 2) return void (h.style.textAlign = "center");  /* one line: centred */
+  const base = h.offsetWidth;
+  let best = [base, ""], score = gapsAt(h, t);
+  for (const wrap of ["", "wrap"]) {  /* pretty's choice of breaks first, then the plain one */
+    h.style.textWrap = wrap;
+    for (let w = base; score > 1.8 && w >= base - 96; w -= 6) {
+      h.style.width = w + "px";
+      const g = gapsAt(h, t);
+      if (g < score - .01) score = g, best = [w, wrap];
+    }
+  }
+  h.style.width = best[0] === base ? "" : best[0] + "px";
+  h.style.textWrap = best[1];
+}
+function step(d) { const list = shown.length ? shown : rows, i = list.indexOf(cur); open(list[(i + d + list.length) % list.length]); }
+$("list").addEventListener("click", e => { const r = e.target.closest(".mood"); if (r) open(r); });
+$("list").addEventListener("keydown", e => { const r = e.target.closest(".mood"); if (r && (e.key === "Enter" || e.key === " ")) e.preventDefault(), open(r); });
+$("dprev").onclick = () => step(-1), $("dnext").onclick = () => step(1);
+dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+dlg.addEventListener("close", () => { hush(); $("dface").innerHTML = ""; history.replaceState(null, "", location.pathname + location.search); if (cur) cur.focus({ preventScroll: true }); });
+const at = decodeURIComponent(location.hash.slice(1));
+if (at && document.getElementById(at)?.classList.contains("mood")) open(document.getElementById(at));
 </script>
 </body>
 </html>
@@ -495,7 +943,7 @@ def main():
     def play(keys):
         btn = "".join(f'<button type="button" data-s="{k}" aria-label="Звук {j}"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg>'
                       f'<span class="bars"><i></i><i></i><i></i></span></button>' for j, k in enumerate(keys, 1))
-        return f'<div class="snd">{btn}</div>' if keys else ""
+        return f'<div class="snd">{btn}</div>' if keys else '<div class="snd"><span class="mute">Без звука</span></div>'
     rows, js = [], []
     count = {"good": 0, "bad": 0, "self": 0, "rare": 0, "hol": 0}
     for i, n in enumerate(names):
@@ -504,11 +952,11 @@ def main():
         tags = [t for t, on in (("good", v >= 0.2), ("bad", v <= -0.2), ("self", bool(SELF.search(how))), ("rare", n in RARE), ("hol", n in HOLIDAY)) if on]
         for t in tags:
             count[t] += 1
-        badges = "".join(f'<span class="tag {t}">{lbl}</span>' for t, lbl in (("good", "хорошая"), ("bad", "плохая"), ("self", "авто"), ("rare", "редкая"), ("hol", "праздник")) if t in tags)
-        rows.append(f'<article class="mood" data-tags="{" ".join(tags)}" id="{n}"><div class="num">{i}</div>'
-                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" loading="lazy" width="132" height="132"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
-                    f'<div class="name"><b>{esc(ru)}</b><code>{n}</code><div class="tags">{badges}</div></div>'
-                    f'<div class="txt"><p class="how">{esc(how)}</p>{play(snd.get(n, []))}</div></article>')
+        dots = "".join(f'<i class="{d}"></i>' for t, d in (("good", "g"), ("bad", "b"), ("self", "s"), ("rare", "r"), ("hol", "h")) if t in tags)
+        rows.append(f'<article class="mood" tabindex="0" data-tags="{" ".join(tags)}" data-n="{i}" id="{n}"><span class="num">{i}</span><span class="tags">{dots}</span>'
+                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" loading="lazy" decoding="async" width="148" height="148"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
+                    f'<div class="name"><b>{esc(ru)}</b><code>{n}</code></div>'
+                    f'<p class="how">{hyph(esc(brief(how)))}</p><template>{hyph(esc(how))}</template>{play(snd.get(n, []))}</article>')
         js.append(f'  {n}: [{i}, {json.dumps(ru, ensure_ascii=False)}, {json.dumps(how, ensure_ascii=False)}]')
     with open(os.path.join(LIST, "names.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write("/* made by tools/emotions_table.py: every mood (ui/moods.h) - its number, its Russian name, how to get it.\n"

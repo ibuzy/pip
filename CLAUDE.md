@@ -70,8 +70,11 @@ served as it is): `/` the panel, `/sim/` the web sim (copied by `tools\sim.ps1 w
 by the likest two moments; played only while seen), `snd/*.mp3` (every feeling's sounds, pipsim `--sounds <dir>`), `names.js` = every mood's number, Russian name and
 how-to for the debug page), `/debug/` the developer page (cable/Bluetooth buttons, or `tools/pipdebug.py`'s bridge,
 which serves the whole `docs/` and sends `/` to `/debug/`). Every link between them is relative (the site lives under
-/pip/ on github.io); the list and the debug page share `docs/pip.css` (the panel's look; the panel keeps its own inline
-copy, it works as a plain file) and a header with the four pages. The debug page is all Russian: moods and reactions by
+/pip/ on github.io); the debug page uses `docs/pip.css`; the list (Dec 2026) has the panel's glass look inline (its tokens,
+grain, glows; a grid of cards, a sticky glass bar with the search and filters, a `<dialog>` for one emotion opened large, `#name`
+opens it; films play only in view, 8 at most, 4 on a phone; a card's line is exactly two lines: the page picks the longest piece
+of the how-to cut at a sentence/comma/colon/dash that fits, else clamps the next with "…"; soft hyphens from `hyph`; no "all" filter, a
+filter tapped again lets go; on a phone the search and filters float at the bottom like the panel's tab bar, the search a round button that opens over the row, and a filter glides the page to the first card (its own rAF easing: the browser's smooth scroll stopped halfway as cards changed height); cards rise into view as the panel's pages do, no text selection), the panel keeps its own inline copy; all four share the pages' header. The debug page is all Russian: moods and reactions by
 their Russian names (`names.js`, its `REACT`, `SCREENS`, `KNOB` tables: a new reaction or knob needs its words there). Board commands for settings: `power s`,
 `bright %`, `theme i`, `care i` (how much looking after he needs: `pet_level`, the `levels[]` table in pet.c: need rates, steps, and his days: the morning's mood bias, yesterday's walk goal, how early needs show, and how he loses: `sore_after` games lost in a row (a win of his or 30 min clears it) make him sad / hurt or angry / furious for `sore_min` and cost fun and love, aftertaste `PET_AFTER_SORE`, reaction "sore loser"; pipsim `Y<n>`, a game's end `w1` / `w0`), `calls 0|1` (calls on the keychain at all: Приватность's "Звонки" row, phone.c `phone_set_calls`, NVS "calls"; the panel's switch in "Уведомления с телефона"), `btlock 0|1` (hidden from new devices: Приватность's "Bluetooth" row
 "Виден / Скрыт", phone.c `phone_set_bt_closed`, NVS "btlock", `@C` `btlock`, the panel's "Скрытие от новых устройств"; below
@@ -91,7 +94,7 @@ drawn icon tiles (`.tiles`, inline SVG) and CSS theme cards rather than screensh
 "Обновить" refuses (a toast) when the linked board already runs firmware.js's version.
 Link and flashing errors are explained in plain Russian (`fail`: a short line in the pill, what to do in `needlink`; `usbFail`, `bleFail`, `flashFail` map the browser's and esptool's English), never the raw message alone. The board's log lines from other tasks can land inside a status line (a touch or a key logs at once): `onLine` wraps the handler (`lineIn`) in try/catch, a garbled line is dropped and the reading loop goes on (an exception there once ended it: "Пип перестал отвечать" after any press). The loading screen (`#loader`, also in the web sim) fades by one Web Animation and is then only hidden, never removed: a CSS transition plus `remove()` flashed it back after F5. Under "РЕЖИМ НАСТРОЙКИ" Pip is not drawn and says nothing (`pip_covered`: `say` is silent, the birthday song waits until the panel lets go). Brightness after a clean flash: 60%; the torch (Фонарик) lights the panel at 100% whatever it is (main.c `torch_on`) (main.c `bright`, the panel's `DEFAULT_CFG`).
 The panel's "Продвинутые настройки" tab: the simulator (`docs/sim`, copied by `tools\sim.ps1 web-build`; from a plain file
-it opens localhost:8466), "Таблица эмоций" (`openList`: `list/`), debug, dev mode, the battery log. Every control
+it opens localhost:8466), "Список эмоций" (`openList`: `list/`), debug, dev mode, the battery log. Every control
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
 own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
 board's `@C` and a `@S` are in (or 2.5 s after `@C`) the panel stays locked; no answer in 12 s: "Брелок не отвечает". The flash's own links (before it, and after it for the clock: `openPort(p, word)`) are quiet: no loader, the pill says "Прошивка…"/"Перезапуск…", and a flash's success is told at once (a toast and "Готово!") while the link back goes on behind it.
@@ -414,19 +417,30 @@ tickles, chase, a bath...) ends the fright at once (pet.c `calm_fright`).
 Music: mic.c hears it two ways, either is enough (or both halfway, `BOTH_ON`): a beat (onset curves in three bands every
 10 ms - the kick under 150 Hz, the middle, the top - each autocorrelated over 6 s twice a second, beat lengths 65..180 a
 minute in half frames, scored by beat + two + a bar; the kick, the top or all three together count, the middle alone
-(talk) not; a beat that has not kept its tempo and phase over two evaluations counts half) and tones (a 512-point FFT
+(talk) not; a beat that has not kept its tempo and phase over two evaluations counts half - half a beat off still keeps
+it: a fast song is heard now on its beats, now between them) and tones (a 512-point FFT
 every 64 ms of the sound at ~8 kHz: peaks held `TONE_MIN` spectra, not in bins a tone always sits in (a hum), as a share
 of the sound over ~2.5 s: an intro with a voice and chords, singing, a piano). `BT_HOLD` evaluations to switch on,
 `BT_HOLD_OFF` off; ~25 KB on the heap (PSRAM). Its phase and tempo: `mic_music`, `mic_bpm`, `mic_beat_phase`. Tuned on a
 bench of synthetic scenes (songs, rap over a beat, a tempo change, a cappella, piano; talk, two talking in noise, a fan,
-claps). pip.c `dance_step` dances to it (`PIP_DANCING`: a hop, a nod and the eyes across on each beat) if he is in the mood
+claps), then on the board with songs from a speaker across the room (Dec 2026): they come in at -45..-58 dBFS (the room
+-80), talk nearby at -60..-70 and a voice can line up with a beat for a second or two, so the level gate `BT_QUIET_DBFS`
+is -60 (-55 lost half the songs) and `BT_ON` 0.24 (songs score 0.2..0.45; 0.30 took 10..20 s on some). Debug `@S` `mu`:
+music, beat score (halved / raw), tones, level, bpm, evaluations held, band*10+tones, each band's meter (`mic_music_stats`).
+Measuring it, keep the screen lit with `power 0`, not `perf lit`: lighting it counts as a touch and stops the dance. pip.c `dance_step` dances to it (`PIP_DANCING`: a hop, a nod and the eyes across on each beat) if he is in the mood
 (`dance_chance`: cheerful moods always, sore/sad/poorly ones never, the rest `dance_will` + valence; not now: asked
 again after a rest) when no other reaction is on, listening (`PIP_F_MUSIC`, the panel's "Музыка"; not in eco) and awake; in bouts of
 `dance_s`..1.6x s, then "danced out" (relieved) and a rest of `dance_rest`..2x s; disturbed (touch, a button, lifting
 him: `pw.idle` reset, or any other reaction) he stops and leaves it for `dance_break` s (pet_tune knobs). He also dances while
 the linked phone plays music (`phone_playing()`, AMS; his own `PHONE_BPM` unless the mic hears it; `PIP_F_MUSIC`, and not in eco: the panel locks
 "Музыка" off with the mic ones); music getting him going is `PET_TICKLE` (fun, love) once until it stops; music never holds the sleep timer
-(left untouched he dozes off mid-song). pipsim:
+(left untouched he dozes off mid-song). A bout is one of five dances (`dn.style`, never the last one again; vary 0: always
+`PIP_DANCING`): the classic, `PIP_DISCO`, and the scenes (moods.h after PIP_STRAWBERRY, Dec 2026, show_face) `PIP_LALA` (sways a
+beat each way, a note a beat, lights round the rim), `PIP_ROBODANCE` (his own eyes snapping to a pose a beat, an antenna, an
+equaliser of `sprite_bar`s), `PIP_PARTY` (a hop a beat, the eyes' tint a beat, a spin at a bar's end on its own timer, stars).
+They move on `dn.clock` (`dance_beat`): beats at the song's tempo, only nudged toward the mic's phase (which jumps when it is
+worked out anew: the spin stuttered on it); pinned, his own 112 a minute. He dances without a sound (said[] "dancing" -1; the
+owner wanted it so). Measured on the board: ~20-22 fps, as his plain face. pipsim:
 `U<bpm>` music, `U<bpm>r` hip-hop, `D` talk, the status' `music=` `bpm=`. A reaction that
 crowds out another still showing and spoke within `REACT_QUIET_S` comes back silently (`spoke[]`); stroking ends the rhythm
 game.
