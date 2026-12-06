@@ -417,6 +417,11 @@ PAGE = """<!doctype html>
 <link rel="icon" href="../favicon.svg?v=curious" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=curious">
 <meta name="theme-color" content="#060609">
+<script>/* Яндекс Браузер на Android (и браузер приложения Яндекс) рисует свою кнопку «наверх»: наша прячется, чтобы не было двух.
+   Его кнопку со страницы не увидеть, поэтому узнаём браузер по User-Agent; ?top=1 показывает нашу всё равно, ?top=0 прячет везде */
+(() => { const u = navigator.userAgent, q = new URLSearchParams(location.search).get('top');
+  const ya = /Android/.test(u) && /YaBrowser|YaApp_Android|YaSearchBrowser/.test(u);
+  if (q === '0' || (ya && q !== '1')) document.documentElement.classList.add('nativetop'); })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -687,6 +692,7 @@ dialog[open]::backdrop{animation:fade .3s}
 @media (max-width:560px){.totop{right:16px;width:46px;height:46px;bottom:calc(84px + env(safe-area-inset-bottom))}}
 /* liquid glass (the script at the end, Chromium on a phone): what bends under its rim shows, but the bar stays dark
    enough for its words over the bright pictures (at .3 the filters' names drowned) */
+html.nativetop .totop{display:none}
 html.lgok .totop{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.3);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
 html.liquid :is(.bar,.totop){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.62);
