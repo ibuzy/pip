@@ -742,6 +742,28 @@ def calyx(x, y):  # the strawberry's green top: five leaves and a stalk
 
 
 # name (the enum in sprite.h, in its order): the shape, the sizes used
+
+# ---- touch (Dec 2026): a tuft of hair on end (ruffled), a wave's crest (sailing)
+def tuft(x, y):  # a cowlick: three curved strands from one root, tapering, the middle one tallest and curling over
+    for ex, ey, cx, cy in ((0.15, -0.95, -0.45, -0.15), (-0.85, -0.4, -0.15, -0.25), (0.85, -0.3, 0.2, -0.35)):
+        for i in range(16):
+            t0, t1 = i / 16, (i + 1) / 16
+            def at(t):  # a quadratic Bezier from the root (0, 0.85)
+                return ((1 - t) ** 2 * 0 + 2 * (1 - t) * t * cx + t * t * ex, (1 - t) ** 2 * 0.85 + 2 * (1 - t) * t * cy + t * t * ey)
+            a, b = at(t0), at(t1)
+            if seg(x, y, a[0], a[1], b[0], b[1]) < 0.17 - 0.12 * t0: return 1
+    return 0
+
+
+def swell(x, y):  # the sea's edge: two crests rising to round points, troughs between, a flat bottom
+    if y > 0.75: return 0
+    u = ((x + 2.5) / 2.5) % 1  # x runs -2.5..2.5 (110 x 44): two crests
+    u = (u + 0.1 * math.sin(2 * math.pi * u)) % 1  # leaning forward, to the right
+    top = -0.8 + 1.3 * (abs(u - 0.5) * 2) ** 0.75
+    return 1 if y > top else 0
+
+
+
 ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4)), ("SPARK", spark, (0, 1, 2, 3)), ("NOTE", note, (2,)), ("NOTE2", note2, (2,)),
        ("ZED", zed, (0, 1, 2)), ("RING", ring, (0, 1, 2, 3)), ("BFLY0", bfly(1), (3,)), ("BFLY1", bfly(0.42), (3,)), ("EARL", ear(1), (2, 4)),
        ("EARR", ear(-1), (2, 4)), ("FLAME0", flame(-0.25), (1, 2, 3)), ("FLAME1", flame(0.05), (1, 2, 3)), ("FLAME2", flame(0.3), (1, 2, 3)),
@@ -777,7 +799,8 @@ ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4
        ("BOWL", bowl, (), (150, 80)),
        ("DONUT0", donut(0, 0), (), (110, 110)), ("DONUT1", donut(1, 0), (), (110, 110)), ("DONUT2", donut(2, 0), (), (110, 110)),
        ("ICING0", donut(0, 1), (), (110, 110)), ("ICING1", donut(1, 1), (), (110, 110)), ("ICING2", donut(2, 1), (), (110, 110)),
-       ("BERRY", berry, (), (64, 76)), ("CALYX", calyx, (), (60, 40))]
+       ("BERRY", berry, (), (64, 76)), ("CALYX", calyx, (), (60, 40)),
+       ("TUFT", tuft, (), (70, 70)), ("SWELL", swell, (), (110, 44))]
 
 
 def mask(f, w, h=0):

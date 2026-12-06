@@ -354,6 +354,42 @@ enum {
     VOICE_BLBLB,     /* a palm lifted: shaking it off, lips flapping "blblblb", then "ha!" */
     VOICE_LALALA,    /* the la-la dance's sound (he dances silent: shown pinned, the emotions table): "la-la-la-laa" */
     VOICE_HEY,       /* the party dance's sound (as above): "hey!" bright and rising */
+    /* touch by place and the zigzag (Dec 2026) */
+    VOICE_EEHEE,     /* scrunch: a tiny squeaky "ee-hee-hee" high up */
+    VOICE_TURTLE,    /* scrunch: a muffled "mm-hm-hm" from inside his shell, then a squeak */
+    VOICE_HAHAOW,    /* wincelaugh: "ha-ha-ai!" a laugh with a wince at its end */
+    VOICE_SQUEAKLAUGH, /* wincelaugh: a laugh caught in his throat, "hn-hn-hee" */
+    VOICE_WRIGGLE,   /* squirmy: "hi-ho-hi-ho" zigzagging up and down */
+    VOICE_NOTTHERE,  /* squirmy: "nu-nu-hee!" not there! and a squeal */
+    VOICE_HOPAWAY,   /* squirmy: "hup!" a hop away */
+    VOICE_THERE,     /* itchy: "there! there?" two asking calls */
+    VOICE_AAAH,      /* itchy: a long falling "aaah" of relief */
+    VOICE_FRRT,      /* ruffled: "frrr" lips rough, grumpy, rising */
+    VOICE_HMPHLAUGH, /* ruffled: a grumble that breaks into a giggle */
+    VOICE_SHAKEOFF,  /* ruffled: "brr-brr-ap!" shaking it all back down */
+    VOICE_THUMP,     /* scratchy: a leg thumping, quick low round tones, faster and faster */
+    VOICE_OOHYES,    /* scratchy: a low pleased "oo-oo-yes" */
+    VOICE_SLEEPYHM,  /* oneeye: "mm..." drowsy and a little rising "hm?" */
+    VOICE_PEEKHUM,   /* oneeye: a soft hum with one high note in it, "I see you" */
+    VOICE_SHIVERY,   /* goosebumps: "oo-oo-ooh" with a quick pleasant tremble */
+    VOICE_TINGLE,    /* goosebumps: tiny high tinkles, scattered, a sigh */
+    VOICE_SWISH,     /* wipers: a soft tonal "swish-swish" up and down */
+    VOICE_SQUEAKY,   /* wipers: a rubber's squeak on glass, two short bright glides */
+    VOICE_WIPEWIPE,  /* wipers: "vzhoo-vzhoo" low and glad, then "hee" */
+    VOICE_FADEOUT,   /* erased: "oooo" thinning and sinking away */
+    VOICE_POOF,      /* erased: "pf!" a pop back, then an indignant "hey!" */
+    VOICE_LAHH,      /* conductor: a sung "laa" (pitched by the finger: voice_tone) */
+    VOICE_OHHH,      /* conductor: a sung "ooh", rounder */
+    VOICE_BRAVOLA,   /* conductor: a little cadence, "la-la-LAA" */
+    VOICE_ZHIKZHIK,  /* sawn: "zhik-zhik-zhik" rough, back and forth */
+    VOICE_SNAPBACK,  /* sawn: "boi-oing - tok!" springing back together */
+    VOICE_KRAK,      /* thunder: a low rough rumble falling away ("brrum"), no hiss */
+    VOICE_YIKES,     /* thunder: "ai!" a high jump */
+    VOICE_SIZZLE,    /* thunder: a buzz of fast trembling tones, crackling down */
+    VOICE_HEAVEHO,   /* sailing: "o-hey, o-hey" swaying up and down */
+    VOICE_SEAHUM,    /* sailing: a slow hum rising and falling like the swell */
+    VOICE_NUHNUH,    /* mimic: "nuh-nuh-nuh" sung to his head's no-no */
+    VOICE_COPYCAT,   /* mimic: "hi-hi!" pleased with himself */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

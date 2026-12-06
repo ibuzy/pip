@@ -142,6 +142,8 @@ static const char *status(void) /* the line, made under the UI lock; sent after 
                  bl_stage, bl_go, wet, bl[3], bl[4], bl[5], bl[6]);
     k = (int)strlen(b); /* the last touch's spiral reading: samples, start-overs, most half turns, sharpest turn, on, loops */
     if (k > 2 && k < (int)sizeof b - 110) snprintf(b + k - 2, sizeof b - k + 2, ",\"sp\":\"%s\"}\n", pip_spiral_note());
+    k = (int)strlen(b); /* the zigzag reader: legs in a row, most, start-overs, pace px/s, on, his answer */
+    if (k > 2 && k < (int)sizeof b - 80) snprintf(b + k - 2, sizeof b - k + 2, ",\"zz\":\"%s\"}\n", pip_zigzag_note());
     k = (int)strlen(b); /* music on the mic: now, beat score, raw, tones, level, bpm, held, band*10+tones,
                            each band's meter (kick, middle, top) at that tempo */
     float mu[11];

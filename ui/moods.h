@@ -197,5 +197,22 @@ enum {
     PIP_LALA,       /* "la-la-la": swaying side to side a beat each way, eyes shut happy, a note off every beat, lights round */
     PIP_ROBODANCE,  /* the robot: his eyes snapping to a new pose on every beat, an equaliser jumping under him, an antenna */
     PIP_PARTY,      /* a party: a hop on every beat, the colours changing, a spin at the end of each bar, and stars */
+    /* touch by place (Dec 2026, pip.c tickle_place, stroke_place): where he is tickled or stroked, and how */
+    PIP_SCRUNCH,    /* tickled on top: a little turtle - head pulled in, eyes sunk and squeezed, squeaky giggles, shivers */
+    PIP_WINCELAUGH, /* tickled over one eye: that eye screwed shut and twitching, the other laughing */
+    PIP_SQUIRMY,    /* tickled in his side: wriggling, both eyes hopping away from the finger on every "ha" */
+    PIP_ITCHY,      /* an itch: his look points at a spot - "there!" - scratched right there, "aaah", eyes shut, bliss */
+    PIP_RUFFLED,    /* stroked against the fur (up over his head): a tuft on end, eyes askew, grumbling and giggling, then shakes it off */
+    PIP_SCRATCHY,   /* scratched in his side: leans into it, the near eye shut, a leg thumping below like a dog's */
+    PIP_ONEEYE,     /* one eye stroked: it closes sleepily, the other open wide, watching you */
+    PIP_GOOSEBUMPS, /* a light slow finger: a pleasant shiver, goose bumps running after it, eyes half shut */
+    /* the zigzag (Dec 2026, pip.c zz_feed): a finger drawn to and fro */
+    PIP_WIPERS,     /* fast across his eyes: they swing after the finger like wipers, drops flying off */
+    PIP_ERASED,     /* rubbed out: fast and short over his eyes, they fade a little with every pass - then "poof!" back */
+    PIP_CONDUCTOR,  /* slow up and down: conducted, he sings a note at every turn, higher the higher the finger */
+    PIP_SAWN,       /* fast up and down between his eyes: sawn in two, the eyes drawn apart - and snapping back together */
+    PIP_THUNDER,    /* a zigzag going down is lightning: a cloud, the bolt flashes, he jumps, eyes wide, smoking */
+    PIP_SAILING,    /* slow across low down: waves under him, he rocks on them like a little boat */
+    PIP_MIMIC,      /* slow across his eyes: a copycat, his head going "no-no-no" after the finger, then a giggle */
     PIP_MOOD_COUNT
 };

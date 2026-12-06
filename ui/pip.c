@@ -486,6 +486,37 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .look_rate = .05f, .look_amp = .02f, .blink = .15f},
     [PIP_PARTY]       = {"party", S(.w = 122, .h = 128, .taper = -.1f, .smile = .5f, .pw = .38f, .ph = .4f, .glint = .7f), .gy = -.25f,
                          .blush = .25f, .look_rate = .05f, .look_amp = .03f, .blink = .3f},
+    /* touch by place and the zigzag (Dec 2026): the faces they start from; show_face does the rest */
+    [PIP_SCRUNCH]     = {"scrunch", S(.w = 128, .h = 98, .taper = -.12f, .smile = .8f, .pw = .34f, .ph = .36f), .gy = -.3f,
+                         .blush = .5f, .look_rate = .1f, .look_amp = .05f, .tremble = 1.4f, .blink = .05f},
+    [PIP_WINCELAUGH]  = {"wincelaugh", S(.w = 126, .h = 108, .taper = -.12f, .smile = .78f, .pw = .34f, .ph = .36f), .gy = -.3f,
+                         .blush = .4f, .look_rate = .1f, .look_amp = .05f, .tremble = .8f, .blink = .05f},
+    [PIP_SQUIRMY]     = {"squirmy", S(.w = 124, .h = 110, .taper = -.12f, .smile = .8f, .pw = .34f, .ph = .36f), .gy = -.3f,
+                         .blush = .4f, .look_rate = .1f, .look_amp = .05f, .tremble = 1.2f, .blink = .05f},
+    [PIP_ITCHY]       = {"itchy", S(.w = 118, .h = 122, .roll = .04f, .taper = .04f, .lid = .1f, .tilt = .1f, .smile = .15f, .pw = .32f, .ph = .35f),
+                         .look_rate = .05f, .look_amp = .03f, .tremble = .5f, .blink = .2f},
+    [PIP_RUFFLED]     = {"ruffled", S(.w = 118, .h = 118, .roll = .1f, .taper = .06f, .lid = .14f, .tilt = .16f, .smile = .3f, .pw = .33f, .ph = .36f),
+                         .size_asym = .08f, .lid_asym = .14f, .look_rate = .1f, .look_amp = .05f, .tremble = .6f, .blink = .2f},
+    [PIP_SCRATCHY]    = {"scratchy", S(.w = 124, .h = 116, .roll = -.06f, .taper = -.1f, .smile = .4f, .pw = .36f, .ph = .38f), .gy = -.2f,
+                         .blush = .3f, .look_rate = .1f, .look_amp = .05f, .slow = .4f, .blink = .1f},
+    [PIP_ONEEYE]      = {"oneeye", S(.w = 120, .h = 124, .taper = -.06f, .smile = .15f, .pw = .36f, .ph = .38f),
+                         .blush = .22f, .look_rate = .1f, .look_amp = .05f, .slow = .5f, .blink = .15f},
+    [PIP_GOOSEBUMPS]  = {"goosebumps", S(.w = 122, .h = 116, .taper = -.08f, .lid = .25f, .smile = .5f, .pw = .36f, .ph = .38f), .gy = -.2f,
+                         .blush = .3f, .look_rate = .1f, .look_amp = .05f, .slow = .3f, .tremble = 1.0f, .blink = .1f},
+    [PIP_WIPERS]      = {"wipers", S(.w = 120, .h = 120, .taper = -.06f, .lid = .12f, .smile = .45f, .pw = .34f, .ph = .37f),
+                         .look_rate = .05f, .look_amp = .02f, .blink = .1f},
+    [PIP_ERASED]      = {"erased", S(.w = 118, .h = 118, .taper = -.04f, .lid = .2f, .smile = .1f, .pw = .32f, .ph = .35f),
+                         .look_rate = .05f, .look_amp = .02f, .tremble = .4f, .blink = .1f},
+    [PIP_CONDUCTOR]   = {"conductor", S(.w = 122, .h = 112, .taper = -.1f, .lid = .2f, .smile = .58f, .pw = .34f, .ph = .37f), .gy = -.3f,
+                         .blush = .2f, .look_rate = .05f, .look_amp = .02f, .blink = .2f},
+    [PIP_SAWN]        = {"sawn", S(.w = 116, .h = 118, .roll = .08f, .taper = .06f, .lid = .22f, .tilt = .2f, .pw = .3f, .ph = .33f),
+                         .look_rate = .05f, .look_amp = .02f, .tremble = 1.2f, .blink = .05f},
+    [PIP_THUNDER]     = {"thunder", S(.w = 124, .h = 150, .taper = -.05f, .pw = .2f, .ph = .22f), .gy = -.4f,
+                         .look_rate = .05f, .look_amp = .02f, .tremble = 2.0f, .blink = .02f},
+    [PIP_SAILING]     = {"sailing", S(.w = 122, .h = 116, .taper = -.08f, .lid = .15f, .smile = .5f, .pw = .36f, .ph = .38f), .gy = -.1f,
+                         .blush = .15f, .look_rate = .1f, .look_amp = .05f, .slow = .3f, .blink = .3f},
+    [PIP_MIMIC]       = {"mimic", S(.w = 120, .h = 122, .taper = -.06f, .lid = .1f, .smile = .35f, .pw = .34f, .ph = .37f),
+                         .look_rate = .05f, .look_amp = .02f, .blink = .15f},
     [PIP_COVERUP]     = {"coverup", S(.w = 118, .h = 96, .roll = -.06f, .taper = .08f, .lid = .3f, .tilt = -.26f, .smile = .55f, .pw = .32f, .ph = .35f),
                          .tremble = .8f, .look_rate = .05f, .look_amp = .03f, .blink = .02f},
 };
@@ -615,6 +646,10 @@ static struct {
     int long_mood, chin_mood, rest_mood;               /* ...gone on long, under the chin; a finger resting (PIP_ZEN) */
     int sweet;                                         /* asleep: 0 not settled, 1 sweetly (PIP_SWEETDREAM), 2 plainly */
     int tickle_mood;                                   /* this tickle's laugh: the real one, "> <" (PIP_XD), rolling (PIP_ROFL) */
+    int tk_where, tk_eye;                              /* where it is (tickle_place: TW_*), the eye it is over */
+    int stroke_eye;                                    /* the eye a stroke goes over and over (PIP_ONEEYE), -1 none */
+    float eye_stroke_t;                                /* s of it, falling off while the finger is elsewhere */
+    int goose;                                         /* this touch's slow light finger: -1 not decided, 1 goose bumps, 0 he follows it */
     bool was_asleep;                                   /* last frame: a good morning when he wakes */
     float sniffle_in;                                  /* s to a cold after a chill caught wet (PIP_SNIFFLES) */
     /* feelings with weight (the affect section): how good he feels inside, -1..1, following what his face shows - fast
@@ -628,7 +663,7 @@ static struct {
     bool affect_set, mood_reason, blow_wet;
     int bridge;
     float bridge_at;
-} s ={.bat_pct = -1, .shook_at = -10, .intro = -1, .hatch = -1, .last_bang = -10, .squint_t = {-1, -1}, .boop_anim = -1, .boop_at = -100, .press_eye = -1, .eye_hold_mood = -1, .cheek_mood = -1, .zone_paid = -100, .tease_at = -100, .pat_mood = -1, .stroke_mood = -1, .stroke_at = -1, .long_mood = -1, .chin_mood = -1, .rest_mood = -1, .tickle_mood = -1, .bridge = -1}; /* the battery is unknown until the power chip says */
+} s ={.bat_pct = -1, .shook_at = -10, .intro = -1, .hatch = -1, .last_bang = -10, .squint_t = {-1, -1}, .boop_anim = -1, .boop_at = -100, .press_eye = -1, .eye_hold_mood = -1, .cheek_mood = -1, .zone_paid = -100, .tease_at = -100, .pat_mood = -1, .stroke_mood = -1, .stroke_at = -1, .long_mood = -1, .chin_mood = -1, .rest_mood = -1, .tickle_mood = -1, .tk_eye = -1, .stroke_eye = -1, .goose = -1, .bridge = -1}; /* the battery is unknown until the power chip says */
 
 static float frand(float a, float b) { return a + (b - a) * (float)lv_rand(0, 10000) / 10000.0f; }
 static bool eyes_open = true; /* the mood leaves the eyes wide open: a poked eye can screw up (see update) */
@@ -642,6 +677,7 @@ static void blink(void) { s.blink_t = 0; }
                                33 at most; a cheek stroked to and fro ~95 px came out a tickle at 40) */
 #define TICKLE_S 0.45f      /* s of it before he laughs (measured on the board: a tickle rubs 14..22 px round its patch at
                                425..960 px/s, anywhere - between the eyes, on the cheeks, the chin, the top) */
+enum { TW_NONE, TW_CHEEK, TW_CHIN }; /* where a tickle is, as the plain laugh shows it (tickle_place) */
 #define LAUGH_FULL_S 3.0f   /* tickled this long, he is helpless with it: shaking, squeezed shut, tears of laughter */
 #define TOUCHED_S 7.0f      /* s of stroking (loved enough already) until he is moved */
 #define COAX_NOTICE_S 2.5f  /* s of stroking a cross Pip before he shows it is getting through ("softening") */
@@ -757,6 +793,11 @@ static int mood_voice(int mood)
     case PIP_APPLE: return VOICE_CHOMP; case PIP_WATERMELON: return VOICE_JUICY; case PIP_NOODLES: return VOICE_SLURP; case PIP_DONUT: return VOICE_DONUTNOM;
     case PIP_STRAWBERRY: return VOICE_GULPAP;
     case PIP_LALA: return VOICE_LALALA; case PIP_ROBODANCE: return VOICE_BEEPBOOP; case PIP_PARTY: return VOICE_HEY;
+    case PIP_SCRUNCH: return VOICE_EEHEE; case PIP_WINCELAUGH: return VOICE_HAHAOW; case PIP_SQUIRMY: return VOICE_WRIGGLE;
+    case PIP_ITCHY: return VOICE_THERE; case PIP_RUFFLED: return VOICE_FRRT; case PIP_SCRATCHY: return VOICE_THUMP;
+    case PIP_ONEEYE: return VOICE_SLEEPYHM; case PIP_GOOSEBUMPS: return VOICE_SHIVERY; case PIP_WIPERS: return VOICE_SWISH;
+    case PIP_ERASED: return VOICE_FADEOUT; case PIP_CONDUCTOR: return VOICE_LAHH; case PIP_SAWN: return VOICE_ZHIKZHIK;
+    case PIP_THUNDER: return VOICE_KRAK; case PIP_SAILING: return VOICE_HEAVEHO; case PIP_MIMIC: return VOICE_NUHNUH;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -878,6 +919,11 @@ static float mood_aro(int m)
     case PIP_LALA: return 0.7f; case PIP_ROBODANCE: return 0.75f; case PIP_PARTY: return 0.95f;
     case PIP_BEATBOX: return 0.8f; case PIP_DRUMMER: return 0.85f;
     case PIP_COSMONAUT: return 0.3f;
+    case PIP_SCRUNCH: case PIP_WINCELAUGH: case PIP_SQUIRMY: case PIP_THUNDER: return 0.85f;
+    case PIP_WIPERS: case PIP_SAWN: case PIP_RUFFLED: return 0.7f;
+    case PIP_ITCHY: case PIP_ERASED: case PIP_MIMIC: case PIP_CONDUCTOR: return 0.55f;
+    case PIP_SCRATCHY: case PIP_SAILING: case PIP_GOOSEBUMPS: return 0.35f;
+    case PIP_ONEEYE: return 0.15f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
     case PIP_ZEN: case PIP_SWEETDREAM: case PIP_CAMPFIRE: case PIP_STARGAZING: return 0.12f;
     case PIP_MELTING: case PIP_KITTY: case PIP_BUTTERFLY: case PIP_SIPPING: return 0.3f;
@@ -1019,6 +1065,15 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_APPLE: o[1] = VOICE_CRUNCH; break; case PIP_WATERMELON: o[1] = VOICE_SPIT; break; case PIP_NOODLES: o[1] = VOICE_NOODLEHUM; break;
     case PIP_DONUT: o[1] = VOICE_SUGAR; break; case PIP_STRAWBERRY: o[1] = VOICE_BERRYMM; break;
     case PIP_LALA: o[1] = VOICE_TRALALA; break; case PIP_ROBODANCE: o[1] = VOICE_SERVO; break; case PIP_PARTY: o[1] = VOICE_WHEE; break;
+    /* touch by place and the zigzag: two of their own each, three for some */
+    case PIP_SCRUNCH: o[1] = VOICE_TURTLE; break; case PIP_WINCELAUGH: o[1] = VOICE_SQUEAKLAUGH; break;
+    case PIP_SQUIRMY: o[1] = VOICE_NOTTHERE, o[2] = VOICE_HOPAWAY; break; case PIP_ITCHY: o[1] = VOICE_AAAH; break;
+    case PIP_RUFFLED: o[1] = VOICE_HMPHLAUGH, o[2] = VOICE_SHAKEOFF; break; case PIP_SCRATCHY: o[1] = VOICE_OOHYES; break;
+    case PIP_ONEEYE: o[1] = VOICE_PEEKHUM; break; case PIP_GOOSEBUMPS: o[1] = VOICE_TINGLE; break;
+    case PIP_WIPERS: o[1] = VOICE_SQUEAKY, o[2] = VOICE_WIPEWIPE; break; case PIP_ERASED: o[1] = VOICE_POOF; break;
+    case PIP_CONDUCTOR: o[1] = VOICE_OHHH, o[2] = VOICE_BRAVOLA; break; case PIP_SAWN: o[1] = VOICE_SNAPBACK; break;
+    case PIP_THUNDER: o[1] = VOICE_YIKES, o[2] = VOICE_SIZZLE; break; case PIP_SAILING: o[1] = VOICE_SEAHUM; break;
+    case PIP_MIMIC: o[1] = VOICE_COPYCAT; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
     case PIP_FLIRTY: o[1] = VOICE_WINK; break; case PIP_RAINBOW: o[1] = VOICE_PRISM; break; case PIP_PEEKING: o[1] = VOICE_POPUP; break;
@@ -1190,6 +1245,8 @@ static void react(int mood, float secs, const char *name)
         {"drums", -1}, {"your turn", VOICE_HM}, {"head spin", VOICE_DIZZY}, {"tumbling", VOICE_LOOP}, {"tumbled out", VOICE_DIZZY}, {"birthday", VOICE_BIRTHDAY}, {"festive", VOICE_TADA},
         {"hic", -1}, {"toot", -1}, {"chin rub", VOICE_MMM}, {"hiccups gone", VOICE_PHEW}, {"aha", VOICE_AHA}, {"rolls eyes", VOICE_UGH},
         {"let go", VOICE_BOING}, {"palm off", VOICE_PLOPWEE}, {"palm off: boo", VOICE_PEEKABOO}, {"palm off: shake", VOICE_BLBLB}, {"fingers gone", VOICE_PHEW}, {"popped", VOICE_PEEK},
+        {"itch", VOICE_THERE}, {"itch: there", VOICE_AAAH}, {"itch: never mind", VOICE_HMPH}, {"zigzag: lightning", VOICE_KRAK}, {"zigzag: enough", VOICE_HMPH},
+        {"ruffled: hey", VOICE_HMPH}, {"tickle: cheeks", VOICE_LAUGH}, {"tickle: chin", VOICE_LAUGH},
     };
     for (unsigned i = 0; i < sizeof said / sizeof said[0]; i++)
         if (!strcmp(name, said[i].name)) { /* the timer's song is the interface's: it rings even with his voice off */
@@ -1225,6 +1282,10 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"groove", 2.0f}, {"beatbox", 2.0f}, {"drums", 2.0f}, {"xylophone", 2.0f},
     {"eats: apple", 4.6f}, {"eats: watermelon", 5.2f}, {"eats: noodles", 5.2f}, {"eats: donut", 4.8f}, {"eats: strawberry", 4.0f},
     {"dances: la-la", 4.3f}, {"dances: robot", 4.3f}, {"dances: party", 4.3f}, /* 8 beats of the tempo he keeps by himself */
+    {"tickle: top", 3.0f}, {"tickle: eye", 2.5f}, {"tickle: side", 3.0f}, {"itch", 5.0f}, {"ruffled", 3.4f},
+    {"side scratch", 3.0f}, {"eye stroke", 6.0f}, {"goosebumps", 3.0f},
+    {"zigzag: wipers", 2.4f}, {"zigzag: eraser", 3.6f}, {"zigzag: conducts", 3.6f}, {"zigzag: saw", 3.6f}, {"zigzag: lightning", 4.0f},
+    {"zigzag: waves", 4.0f}, {"zigzag: copies", 3.2f},
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -3738,6 +3799,8 @@ static const mood_def_t *laugh_face(void)
     f = moods[PIP_LAUGHING];
     f.s.w = 126 + 6 * k, f.s.h = 112 - 8 * k, f.s.smile = fminf(1, 0.95f + 0.05f * k); /* squeezed tighter (the tears: laugh_step) */
     f.blush = 0.4f + 0.5f * k, f.tremble = 0.8f + 2.2f * k, f.look_rate = 0.05f, f.blink = 0.01f;
+    if (s.tk_where == TW_CHEEK) f.blush = 0.95f, f.s.w -= 6, f.gy = -0.15f; /* his cheeks: blushing red with it */
+    else if (s.tk_where == TW_CHIN) f.gy = -0.85f, f.s.smile = 1, f.head_roll = 0.04f; /* under his chin: head thrown back */
     return &f;
 }
 
@@ -3887,6 +3950,8 @@ static void mood_vals(void)
         {"doorbell", 20}, {"piano", 70}, {"notlistening", -20}, {"headphones", 80}, {"beatbox", 75}, {"drummer", 70}, {"xylophone", 75},
         {"apple", 70}, {"watermelon", 75}, {"noodles", 70}, {"donut", 80}, {"strawberry", 80},
         {"lala", 85}, {"robodance", 70}, {"party", 92},
+        {"scrunch", 75}, {"wincelaugh", 65}, {"squirmy", 75}, {"itchy", 50}, {"ruffled", 15}, {"scratchy", 85}, {"oneeye", 55},
+        {"goosebumps", 70}, {"wipers", 55}, {"erased", 5}, {"conductor", 75}, {"sawn", -10}, {"thunder", -5}, {"sailing", 65}, {"mimic", 60},
     }; /* the rest (neutral, asleep, puzzled, hypnotized) sit at 0 */
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
         int m = pip_find_mood(t[i].name);
@@ -4274,13 +4339,18 @@ static int zone_at(float x, float y)
 /* Where a stroke is: the first place it reaches where he leans into the hand (the top of his head, his chin, a cheek),
    kept until the finger lifts; until then across him. Worked out afresh every frame, a stroke up and down across HEAD_Y
    flipped between a head pat (the kitty with its ears) and a plain stroke at every turn. */
-enum { ST_BODY, ST_CHIN, ST_CHEEK, ST_HEAD };
+enum { ST_BODY, ST_CHIN, ST_CHEEK, ST_HEAD, ST_SIDE };
+static float side_dir; /* his side being scratched: -1 left, 1 right (kept for the touch: the near eye shut) */
 static int stroke_place(void)
 {
+    if (s.stroke_at == ST_SIDE && (s.fx - SCR / 2) * side_dir < -40) s.stroke_at = ST_BODY; /* drawn over to his other half:
+                                                     a stroke now, not his side (the shut eye flipped back and forth) */
     if (s.stroke_at >= 0) return s.stroke_at;
     int z = zone_at(s.fx, s.fy);
-    int at = z == Z_CHIN ? ST_CHIN : z == Z_CHEEK_L || z == Z_CHEEK_R ? ST_CHEEK : s.fy < HEAD_Y ? ST_HEAD : ST_BODY;
+    int at = z == Z_CHIN ? ST_CHIN : z == Z_CHEEK_L || z == Z_CHEEK_R ? ST_CHEEK : (z == Z_SIDE_L || z == Z_SIDE_R) && pet_tune.vary > 0 ? ST_SIDE
+           : s.fy < HEAD_Y ? ST_HEAD : ST_BODY; /* his side: scratched (vary 0: a plain stroke, as it was) */
     if (at != ST_BODY) s.stroke_at = at;
+    if (at == ST_SIDE) side_dir = s.fx < SCR / 2 ? -1 : 1;
     return at;
 }
 static bool zone_lean(void) /* stroked where he leans into the hand: the top of his head, his chin or a cheek */
@@ -4563,6 +4633,204 @@ static void spiral_release(void)
     sp.wz_phase = atan2f(y, x);
     sp.wz_w = (sp.turn < 0 ? -1 : 1) * fmaxf(3, fminf(10, sp.ang_v));
 }
+
+/* ---------- the zigzag: a finger drawn to and fro. Read like the spiral (zz_feed on every sample of the touch): the path
+   in SPIRAL_STEP segments; a leg ends where the finger turns back (more than ~115 degrees from the leg's way). Legs of
+   ZZ_MIN..ZZ_MAX px, each under ZZ_LEG_S and each against the last, in a row: ZZ_LEGS of them is a zigzag. Shorter
+   legs are a tickle (a patch rubbed), and a zigzag at a stroke's pace (ZZ_SLOW..ZZ_FAST px/s) stays a stroke: slow he
+   watches it, fast it is past stroking. Which way the legs go, where and how fast pick his answer (zz_start).
+   pet_tune.vary 0: none of it (the classic answers) ---------- */
+#define ZZ_MIN 70.0f    /* px: a leg shorter than this is rubbing a patch (a tickle's legs: ~40..60) */
+#define ZZ_MAX 440.0f   /* edge to edge (the owner's wipers: ~340) */
+#define ZZ_LEG_S 1.4f   /* s at most a leg (the owner conducting: ~1 s a leg of ~300 px) */
+#define ZZ_MIN_EYE 45.0f /* over an eye a shorter leg counts: the owner rubs an eye out in legs of 50..100 px (a tickle's: ~20..35) */
+#define ZZ_EYE_V 450.0f  /* px/s: such a rub at least this fast (500..900 measured) */
+#define ZZ_EYE_LEGS 12   /* and his eye shown stroked a moment (oneeye), or this many legs: then it is rubbed out */
+#define ZZ_LEGS 4
+#define ZZ_SLOW 500.0f  /* px/s: legs slower than this on average are a slow zigzag (conducting, waves, copying) */
+#define ZZ_FAST 1000.0f /* faster than this a fast one (wipers, the eraser, the saw); between: a stroke */
+#define ZZ_JERK 3500.0f /* px/s: a leg faster than a finger goes (~2000 drawing hard) is a jump between readings, not a leg */
+#define ZZ_KEEP 6
+#define ZZ_GAP_S 30.0f  /* a zigzag pays a little fun once in this long */
+static struct {
+    float x, y, dx, dy;      /* the last sample; the leg's way (unit) */
+    float lx, ly, lt;        /* where and when this leg began */
+    bool seg;
+    float leg[ZZ_KEEP][5];   /* the last legs: dx, dy, middle x, middle y, s */
+    int n;                   /* legs in a row */
+    bool on, ended;          /* this touch is a zigzag (no stroke, chase or tickle); the finger lifted after it */
+    int mood, legs;          /* his answer; legs since it began (the scenes count them) */
+    const char *name;
+    bool hit;                /* turned this frame: the scene answers it (show_face clears it) */
+    float hx, hy, cx, cy;    /* where the finger last turned; the middle of the legs that made it */
+    float end_t, paid;       /* when the finger lifted; when it last gave him fun */
+    int resets, best;        /* the debug link's: this touch's start-overs, most legs in a row */
+    float speed;             /* the last legs' pace, px/s */
+} zz = {.mood = -1, .paid = -1000};
+static void zz_reset(float x, float y)
+{
+    zz.x = x, zz.y = y, zz.seg = false, zz.n = 0, zz.on = false, zz.resets = zz.best = 0, zz.hit = false;
+}
+const char *pip_zigzag_note(void) /* the debug link's @S "zz": legs in a row (most), start-overs, pace, on, its answer */
+{
+    static char b[64];
+    snprintf(b, sizeof b, "%d %d %d %.0f %d %s", zz.n, zz.best, zz.resets, zz.speed, zz.on, zz.on && zz.name ? zz.name : "-");
+    return b;
+}
+static bool zz_live(int m) { return zz.on && zz.mood == m && s.touching && s.react_mood == m; }
+static float zz_since(int m) /* s since the finger lifted off this zigzag's scene, -1: not that */
+{
+    return zz.ended && zz.mood == m && s.react_mood == m && s.react_name == zz.name ? s.t - zz.end_t : -1;
+}
+static void zz_start(void)
+{
+    if (pet_tune.vary <= 0 || s.pet.asleep || s.dark || sp.on) return; /* (more fingers: touch_cb feeds none of it) */
+    float ax = 0, ay = 0, mx = 0, my = 0, v = 0, amp = 0;
+    for (int i = 0; i < ZZ_LEGS; i++) {
+        const float *q = zz.leg[(zz.n - 1 - i) % ZZ_KEEP];
+        float l = hypotf(q[0], q[1]);
+        ax += fabsf(q[0]), ay += fabsf(q[1]), mx += q[2], my += q[3], v += l / q[4], amp += l;
+    }
+    ax /= ZZ_LEGS, ay /= ZZ_LEGS, mx /= ZZ_LEGS, my /= ZZ_LEGS, v /= ZZ_LEGS, amp /= ZZ_LEGS;
+    zz.speed = v;
+    float down = zz.leg[(zz.n - 1) % ZZ_KEEP][3] - zz.leg[(zz.n - ZZ_LEGS) % ZZ_KEEP][3]; /* the legs' middles going down */
+    bool upright = ay > 1.3f * ax, fast = v > ZZ_FAST, slow = v < ZZ_SLOW;
+    bool bolt = !upright && down > 90; /* drawn going down, side to side: lightning */
+    bool rub = !bolt && amp < 150 && eye_at(mx, my) >= 0; /* short legs over one eye: rubbing it out */
+    if (rub && (v < ZZ_EYE_V || (zz.n < ZZ_EYE_LEGS && s.eye_stroke_t < 0.8f))) return; /* not yet: his eye stroked first (oneeye), then rubbed out; or too slow */
+    if (!rub && !bolt && !fast && !slow) return; /* a stroke's pace: a stroke */
+    const eye_t *a = &s.face.eye[0], *b = &s.face.eye[1];
+    float ey = (a->y + b->y) / 2;
+    int m;
+    const char *name = NULL;
+    if (irk() > 0.5f || pet_valence(&s.pet) < -0.3f || pet_cold(&s.pet)) m = vary_to(PIP_ANNOYED, PIP_EYEROLL, 0.4f), name = "zigzag: enough";
+    else if (bolt) m = PIP_THUNDER;
+    else if (rub) m = PIP_ERASED;
+    else if (my < HEAD_Y + 10) m = PIP_RUFFLED;
+    else if (upright) m = fast ? PIP_SAWN : PIP_CONDUCTOR;
+    else if (fast) m = fabsf(my - ey) < 70 && amp < 150 ? PIP_ERASED : PIP_WIPERS;
+    else m = my > CHEEK_Y - 30 ? PIP_SAILING : PIP_MIMIC;
+    if (m >= PIP_XD) name = show_name(m);
+    zz.on = true, zz.ended = false, zz.mood = m, zz.name = name, zz.legs = 0, zz.cx = mx, zz.cy = my;
+    s.petting = false, s.chase_t = 0, s.chasing = false, s.tickle_t = 0;
+    s.annoy += m == PIP_ANNOYED || m == PIP_EYEROLL ? 0.8f : 0.2f;
+    if (m == PIP_THUNDER) show_react(m); /* a one-off: it plays out whatever the finger does */
+    else react(m, 1.2f, name);
+    if (m != PIP_ANNOYED && m != PIP_EYEROLL && s.t - zz.paid > ZZ_GAP_S) zz.paid = s.t, pet_event(&s.pet, PET_TICKLE);
+}
+/* a finger sample while pressed (touch_cb) */
+static void zz_feed(float x, float y)
+{
+    float dx = x - zz.x, dy = y - zz.y, d2 = dx * dx + dy * dy;
+    if (d2 < SPIRAL_STEP * SPIRAL_STEP) return;
+    float len = sqrtf(d2), px = zz.x, py = zz.y;
+    zz.x = x, zz.y = y, dx /= len, dy /= len;
+    if (!zz.seg) { zz.seg = true, zz.dx = dx, zz.dy = dy, zz.lx = px, zz.ly = py, zz.lt = s.t; return; }
+    if (dx * zz.dx + dy * zz.dy > -0.42f) { /* on along the leg: its way follows a curve a little */
+        float wx = zz.dx * 0.8f + dx * 0.2f, wy = zz.dy * 0.8f + dy * 0.2f, wl = hypotf(wx, wy) + 1e-6f;
+        zz.dx = wx / wl, zz.dy = wy / wl;
+        return;
+    }
+    /* turned back: the leg ends where the finger turned */
+    float ldx = px - zz.lx, ldy = py - zz.ly, l = hypotf(ldx, ldy), ls = s.t - zz.lt;
+    bool good = l >= (eye_at((px + zz.lx) / 2, (py + zz.ly) / 2) >= 0 ? ZZ_MIN_EYE : ZZ_MIN) && l <= ZZ_MAX && ls < ZZ_LEG_S && l < ZZ_JERK * ls;
+    if (good && zz.n > 0) { /* and back against the last one, not off at an angle */
+        const float *q = zz.leg[(zz.n - 1) % ZZ_KEEP];
+        if ((q[0] * ldx + q[1] * ldy) / (hypotf(q[0], q[1]) * l + 1e-6f) > -0.5f) good = false;
+    }
+    if (!good) zz.n = 0, zz.resets++;
+    else {
+        float *q = zz.leg[zz.n % ZZ_KEEP];
+        q[0] = ldx, q[1] = ldy, q[2] = (px + zz.lx) / 2, q[3] = (py + zz.ly) / 2, q[4] = fmaxf(ls, 0.02f);
+        zz.n++;
+        if (zz.n > zz.best) zz.best = zz.n;
+        if (zz.on) zz.legs++, zz.hit = true, zz.hx = px, zz.hy = py;
+        else if (zz.n >= ZZ_LEGS) zz_start();
+    }
+    zz.lx = px, zz.ly = py, zz.lt = s.t, zz.dx = dx, zz.dy = dy;
+}
+/* the finger lifted off a zigzag: each scene has its end (a "poof", a snap back, a bow, a shake...) */
+static void zz_release(void)
+{
+    if (!zz.on) return;
+    zz.on = false;
+    if (zz.mood < PIP_XD || zz.mood == PIP_THUNDER || s.react_mood != zz.mood) return;
+    static const float ends[] = {[PIP_WIPERS - PIP_WIPERS] = 1.4f, [PIP_ERASED - PIP_WIPERS] = 2.0f, [PIP_CONDUCTOR - PIP_WIPERS] = 2.0f,
+                                 [PIP_SAWN - PIP_WIPERS] = 1.8f, [PIP_THUNDER - PIP_WIPERS] = 0, [PIP_SAILING - PIP_WIPERS] = 1.6f, [PIP_MIMIC - PIP_WIPERS] = 1.6f};
+    float e = zz.mood == PIP_RUFFLED ? 2.0f : zz.mood >= PIP_WIPERS && zz.mood <= PIP_MIMIC ? ends[zz.mood - PIP_WIPERS] : 1.4f;
+    zz.ended = true, zz.end_t = s.t;
+    react(zz.mood, e, zz.name);
+    static const int said_end[] = {[PIP_WIPERS - PIP_WIPERS] = VOICE_WIPEWIPE, [PIP_ERASED - PIP_WIPERS] = VOICE_POOF, [PIP_CONDUCTOR - PIP_WIPERS] = VOICE_BRAVOLA,
+                                   [PIP_SAWN - PIP_WIPERS] = VOICE_SNAPBACK, [PIP_THUNDER - PIP_WIPERS] = -1, [PIP_SAILING - PIP_WIPERS] = VOICE_SEAHUM, [PIP_MIMIC - PIP_WIPERS] = VOICE_COPYCAT};
+    int v = zz.mood == PIP_RUFFLED ? VOICE_SHAKEOFF : zz.mood >= PIP_WIPERS && zz.mood <= PIP_MIMIC ? said_end[zz.mood - PIP_WIPERS] : -1;
+    if (v >= 0) speak(v, 2, zz.mood);
+}
+
+/* ---------- an itch: now and then, stroked a while, he has an itch somewhere else - his look and a blinking dot point
+   at it, "there!"; rubbed right there (ITCH_R) for ITCH_RUB s, "aaah": bliss. Not found in ITCH_S, never mind ---------- */
+#define ITCH_R 70.0f
+#define ITCH_RUB 0.7f
+#define ITCH_S 9.0f
+#define ITCH_GAP_S 120.0f
+static struct { bool on, got, rolled; float x, y, t, rub, at; } itch = {.at = -1000};
+static void itch_start(void)
+{
+    static const float spots[6][2] = {{233, 100}, {82, 240}, {384, 240}, {233, 385}, {150, 350}, {316, 350}};
+    int k = (int)life_rand(0, 5.99f);
+    for (int i = 0; i < 6 && hypotf(spots[k][0] - s.fx, spots[k][1] - s.fy) < 140; i++) k = (k + 1) % 6; /* not where the hand already is */
+    itch.on = true, itch.got = false, itch.x = spots[k][0], itch.y = spots[k][1], itch.t = itch.rub = 0, itch.at = s.t;
+    react(PIP_ITCHY, 1.0f, "itch");
+}
+static void itch_step(float dt)
+{
+    if (!itch.on) return;
+    if (s.pet.asleep || s.dark || away) { itch.on = false; return; }
+    itch.t += dt;
+    if (itch.got) { if (s.react_mood != PIP_ITCHY) itch.on = false; return; }
+    bool there = s.touching && hypotf(s.fx - itch.x, s.fy - itch.y) < ITCH_R && s.finger_path * 4 > 80;
+    itch.rub = there ? itch.rub + dt : fmaxf(0, itch.rub - dt * 0.5f);
+    if (itch.rub > ITCH_RUB) {
+        itch.got = true, react(PIP_ITCHY, 3.0f, "itch: there"), s.squash.v -= 3;
+        pet_event(&s.pet, PET_TICKLE);
+    } else if (itch.t > ITCH_S) itch.on = false, react(PIP_POUTY, 1.5f, "itch: never mind");
+    else react(PIP_ITCHY, 1.0f, "itch"); /* held: no stroke's face over it */
+}
+
+/* stroked against the fur: up over the top of his head, three times within RUFF_S (a stroke each, finger lifted) */
+#define RUFF_S 5.0f
+static struct { int n; float at; } ruff;
+static bool ruffle_check(uint32_t ms)
+{
+    float dx = s.fx - s.press_x, dy = s.fy - s.press_y;
+    if (pet_tune.vary <= 0 || s.pet.asleep || zz.ended || ms > 1500 || dy > -50 || fabsf(dx) > fabsf(dy) || s.press_y > 200 || s.fy > HEAD_Y + 30) return false;
+    ruff.n = s.t - ruff.at < RUFF_S ? ruff.n + 1 : 1, ruff.at = s.t;
+    if (ruff.n < 3) return false;
+    ruff.n = 0;
+    if (irk() > 0.5f || pet_cold(&s.pet)) react(PIP_ANNOYED, 1.4f, "ruffled: hey");
+    else show_react(PIP_RUFFLED), zz.mood = -1;
+    return true;
+}
+
+/* where a tickle is: on top (a little turtle), over an eye (it screws up), in his side (he wriggles away), his cheeks
+   (a blushing laugh) or under his chin (head back, laughing) - elsewhere the laugh as it was. vary or zones 0: as it was */
+static int tickle_place(void)
+{
+    s.tk_where = TW_NONE, s.tk_eye = -1;
+    if (pet_tune.vary <= 0 || pet_tune.zones <= 0) return vary_to(PIP_LAUGHING, PIP_XD, 0.45f);
+    float x = s.tk_x, y = s.tk_y;
+    int e = eye_at(x, y), z = zone_at(x, y);
+    const eye_t *a = &s.face.eye[0], *b = &s.face.eye[1];
+    float mx = (a->x + b->x) / 2, my = (a->y + b->y) / 2;
+    float dx = x - SCR / 2, dy = y - SCR / 2;
+    /* his side first: the rim beside the eyes (his eyes look at the finger, and lean out to it) */
+    if (dx * dx + dy * dy > SIDE_R * SIDE_R && fabsf(dy) < 115) return PIP_SQUIRMY;
+    if (e >= 0 && !(fabsf(x - mx) < 30 && fabsf(y - my) < 60)) { s.tk_eye = e; return PIP_WINCELAUGH; }
+    if (y < HEAD_Y + 10) return PIP_SCRUNCH;
+    if (z == Z_CHEEK_L || z == Z_CHEEK_R) { s.tk_where = TW_CHEEK; return PIP_LAUGHING; }
+    if (z == Z_CHIN) { s.tk_where = TW_CHIN; return PIP_LAUGHING; }
+    return vary_to(PIP_LAUGHING, PIP_XD, 0.45f);
+}
+static bool tk_live(int m) { return s.tickle_mood == m && s.touching && s.tickle_t > TICKLE_S; }
 
 /* something of his own, now and then, when nobody is doing anything to him: by how he is - he looks round, yawns,
    hums, sighs, giggles to himself, ponders, gives you a shy look or a wink, hops for joy, pretends to sleep (to catch
@@ -5012,6 +5280,14 @@ static int dance_beat(float t, float *ph, float *bpm)
     float b = t * 112 / 60;
     *ph = b - floorf(b), *bpm = 112;
     return (int)b;
+}
+/* a live scene's own sound again now and then (the finger still at it): not over one playing, not oftener than gap s */
+static void scene_say(int mood, int sound, float gap)
+{
+    static float at = -100;
+    if (s.t - at < gap || s.t - s.react_at < 0.6f || voice_busy()) return;
+    at = s.t;
+    say_as(sound < 0 ? mood_sound(mood) : sound, mood);
 }
 static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o)
 {
@@ -7411,6 +7687,258 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         if (hits(u, dt, done) && u < 6.4f) confetti_go(true), s.squash.v -= 4;
         break;
     }
+    /* ---- touch by place and the zigzag (Dec 2026): springs, the scene's offsets, the poke's squint and small ready sprites;
+       nothing new per pixel. Live (the finger on him) each follows the finger; shown pinned, each plays itself on a loop */
+    case PIP_SCRUNCH: { /* tickled on top: a little turtle - head pulled in, eyes sunk and squeezed together, squeaky giggles */
+        bool live = tk_live(mood);
+        float u = fmodf(t, 3.0f);
+        bool peek = !live && u > 2.2f; /* shown by himself: now and then he peeks out of his shell */
+        o->sink = peek ? 4 : 34, o->scale = peek ? 1 : .88f, o->spread = peek ? 0 : -.12f, o->stiff = 240;
+        if (peek) f->s.smile = .35f, f->s.h = 122, f->tremble = .2f, f->blush = .35f;
+        else if (every(0, .2f, dt)) s.squash.v -= 2.2f, s.head_roll.v += frand(-.5f, .5f);
+        if (!peek && every(1, .35f, dt)) dot(cx + frand(-70, 70), 150 + o->sink, frand(-50, 50), -frand(40, 90), .4f, 6, 0xFFFFFF);
+        if (live) scene_say(mood, -1, 1.3f);
+        break;
+    }
+    case PIP_WINCELAUGH: { /* tickled over one eye: that eye screwed shut and twitching, the other laughing, a tear of it */
+        int e = tk_live(mood) && s.tk_eye >= 0 ? s.tk_eye : (int)(t / 2.5f) & 1;
+        if (s.squint_t[e] < 0 || s.squint_t[e] > SQUINT_IN) s.squint_t[e] = SQUINT_IN; /* held screwed up (opens by itself once it stops) */
+        o->pull[e][0] = 3 * sinf(t * 47), o->pull[e][1] = 2 * sinf(t * 31) + 6; /* twitching */
+        o->pull[!e][1] = -4;
+        f->head_roll = (e ? -1 : 1) * .1f;
+        if (every(0, .22f, dt)) s.squash.v -= 2;
+        if (every(1, .9f, dt)) tear_arc(!e, 80);
+        if (tk_live(mood)) scene_say(mood, -1, 1.2f);
+        break;
+    }
+    case PIP_SQUIRMY: { /* tickled in his side: wriggling away from the finger, a hop on every "ha", glancing back at it */
+        float sd = tk_live(mood) ? (s.tk_x < cx ? -1 : 1) : fmodf(t, 3.0f) < 1.5f ? 1 : -1;
+        if (every(0, .26f, dt)) sc.k ^= 1, s.squash.v -= 2.4f, s.head_roll.v -= sd * .8f;
+        float hop = sc.k ? 1 : 0;
+        o->pull[0][0] = o->pull[1][0] = -sd * (18 + 10 * hop), o->pull[0][1] = o->pull[1][1] = -10 * hop, o->stiff = 300;
+        f->head_roll = -sd * .16f;
+        show.gaze = true, show.gx = sd * .22f, show.gy = -.15f;
+        if (tk_live(mood)) scene_say(mood, -1, 1.1f);
+        break;
+    }
+    case PIP_ITCHY: { /* an itch: his look and a blinking dot point at it, he leans and wriggles toward it - scratched: bliss */
+        bool mine = itch.on || (itch.got && s.react_mood == mood);
+        float u = fmodf(t, 5.0f), x = mine ? itch.x : 360, y = mine ? itch.y : 330;
+        bool got = mine ? itch.got : u > 2.6f;
+        if (!got) {
+            float gx = fmaxf(-1, fminf(1, (x - cx) / 150)), gy = fmaxf(-1, fminf(1, (y - cx) / 150));
+            show.gaze = true, show.gx = gx * .32f, show.gy = gy * .35f;
+            o->pull[0][0] = o->pull[1][0] = gx * 18, o->pull[0][1] = o->pull[1][1] = gy * 14;
+            f->head_roll = gx * .12f;
+            if (every(0, .5f, dt)) s.head_roll.v += (sc.k ^= 1) ? .7f : -.7f; /* wriggling at it */
+            sprite_pin(0, SP_DOT, fmodf(t, .5f) < .25f ? 1 : 0, x, y, 0xFFD23F); /* there! */
+            if (itch.on && !itch.got) scene_say(mood, VOICE_THERE, 2.4f);
+        } else { /* "aaah": eyes shut, swaying, a heart or two */
+            f->s.smile = .85f, f->s.lid = 0, f->s.h = 112, f->s.roll = -.06f, f->tremble = 0, f->blush = .5f, f->gy = -.3f, f->slow = .6f;
+            f->head_roll = .14f * sinf(t * 1.6f), o->sink = -6, o->scale = 1.03f;
+            if (every(2, .55f, dt) && (p = sprite_go(SP_HEART, 0, cx + frand(-90, 90), 310, 0, -60, 1.2f, 0xFF8FB5))) p->sway = 18, p->ph = t;
+        }
+        break;
+    }
+    case PIP_RUFFLED: { /* against the fur: a tuft on end, eyes askew, grumbling and giggling - then he shakes it all back down */
+        float e = zz_since(mood), u = zz_live(mood) ? fminf(fmodf(t, 1.6f), 1.6f) : e >= 0 ? 1.8f + e : fmodf(t, 3.4f);
+        if (u < 1.8f) { /* messed up */
+            int z = zz_live(mood) ? 2 + (zz.legs > 4) : 2 + (u > .6f);
+            sprite_pin(0, SP_TUFT, SP_OWN, cx + 3 * sinf(t * 9), 98 - 4 * z, 0xF2F2F2);
+            o->pull[0][1] = -8, o->pull[1][1] = 6;
+            f->head_roll = .08f * sinf(t * 7);
+            if (zz.hit || every(0, .5f, dt)) s.squash.v -= 1.5f;
+            if (zz_live(mood)) scene_say(mood, VOICE_HMPHLAUGH, 1.6f);
+        } else if (u < 2.6f) { /* shaking it off */
+            if (hits(u, dt, 1.8f) || (e >= 0 && e < dt * 1.5f)) {
+                if ((p = sprite_go(SP_TUFT, SP_OWN, cx, 90, frand(-80, 80), -220, .8f, 0xF2F2F2))) p->ay = 600;
+                for (int i = 0; i < 6; i++) dot(cx + frand(-110, 110), 160 + frand(-30, 30), frand(-200, 200), -frand(60, 180), .5f, 6, 0xFFFFFF);
+            }
+            if (every(1, .07f, dt)) s.head_roll.v += (sc.k ^= 1) ? 2.4f : -2.4f;
+            f->s.smile = .6f, f->s.h = 104, f->s.lid = 0, f->s.tilt = 0, f->s.roll = 0, f->size_asym = 0, f->lid_asym = 0, f->tremble = 1.5f;
+        } else { /* neat again, pleased with himself */
+            f->s.smile = .45f, f->s.h = 118, f->s.lid = 0, f->s.tilt = 0, f->s.roll = -.04f, f->size_asym = 0, f->lid_asym = 0, f->tremble = 0, f->gy = -.3f;
+            if (hits(u, dt, 2.7f)) s.squash.v -= 2.5f;
+        }
+        break;
+    }
+    case PIP_SCRATCHY: { /* scratched in his side: he leans into the hand, the near eye shut, a leg thumping below like a dog's */
+        bool live = s.touching && s.petting && s.react_mood == mood;
+        float sd = live ? side_dir : 1;
+        int e = sd > 0 ? 1 : 0;
+        f->s.lid = e ? 0 : .5f, f->lid_asym = e ? .5f : -.5f; /* the near eye shut (with the smile: under 1, no dots) */
+        o->pull[0][0] = o->pull[1][0] = sd * 16, o->pull[e][1] = 6;
+        f->head_roll = sd * .2f;
+        if (every(0, live ? .15f : .18f, dt)) { /* the leg */
+            s.squash.v -= 1.1f;
+            dot(cx + sd * 125 + frand(-10, 10), 405, sd * frand(10, 40), -frand(20, 60), .28f, 9, 0xFFFFFF);
+        }
+        if (live) scene_say(mood, -1, 1.9f);
+        break;
+    }
+    case PIP_ONEEYE: { /* one eye stroked: it closes sleepily, the other wide open, watching you (him: the finger) */
+        bool live = s.touching && s.react_mood == mood && s.stroke_eye >= 0;
+        int e = live ? s.stroke_eye : (int)(t / 3) & 1;
+        f->s.lid = e ? 0 : .72f, f->lid_asym = e ? .72f : -.72f, f->size_asym = e ? -.05f : .08f; /* the other bigger */
+        show.gaze = true, show.gx = live ? fmaxf(-.3f, fminf(.3f, (s.fx - cx) / 300)) : .15f * sinf(t * .9f), show.gy = live ? fmaxf(-.3f, fminf(.3f, (s.fy - cx) / 300)) : -.1f;
+        o->pull[e][1] = 4, f->head_roll = (e ? 1 : -1) * .08f;
+        if (live) scene_say(mood, -1, 3.0f);
+        break;
+    }
+    case PIP_GOOSEBUMPS: { /* a light slow finger: a pleasant shiver, goose bumps running after it */
+        bool live = s.touching && s.react_mood == mood;
+        float x = live ? s.fx : cx + 130 * cosf(t * 1.3f), y = live ? s.fy : cx + 110 * sinf(t * 1.3f);
+        if (every(0, .06f, dt)) dot(x + frand(-45, 45), y + frand(-45, 45), 0, -frand(10, 30), .35f, (int)frand(4, 7), 0xFFFFFF);
+        if (every(1, .12f, dt)) { /* round his eyes too */
+            int e = frand(0, 1) < .5f;
+            float a = frand(0, 6.283f);
+            dot(eye_cx(e) + cosf(a) * 78, eye_cy(e) + sinf(a) * 80, 0, 0, .3f, 4, 0xEDEDED);
+        }
+        if (every(2, .45f, dt)) s.head_roll.v += frand(-.7f, .7f), s.squash.v -= .8f;
+        f->tremble = 1.0f + .6f * fabsf(sinf(t * 2.1f));
+        if (live) scene_say(mood, -1, 2.6f);
+        break;
+    }
+    case PIP_WIPERS: { /* fast across his eyes: they swing after the finger like wipers, drops flying off at each turn */
+        float e = zz_since(mood);
+        bool live = zz_live(mood);
+        float x = live ? s.fx : e >= 0 ? cx : cx + 140 * sinf(t * 5.5f);
+        float k = fmaxf(-1, fminf(1, (x - cx) / 150));
+        o->pull[0][0] = o->pull[1][0] = k * 22, o->pull[0][1] = o->pull[1][1] = -10 * (1 - k * k), o->stiff = 500;
+        show.gaze = true, show.gx = k * .3f, show.gy = -.1f; /* more turns the far eye behind the near one */
+        f->head_roll = k * .08f;
+        static float lastk;
+        bool turn = live ? zz.hit : (e < 0 && fabsf(k) > .92f && fabsf(lastk) <= .92f);
+        lastk = k;
+        if (turn) {
+            float sd = k > 0 ? 1 : -1;
+            int ee = sd > 0;
+            for (int i = 0; i < 2; i++)
+                if ((p = sprite_go(SP_DROP, i, eye_cx(ee) + sd * 60, eye_cy(ee) - 10 + i * 20, sd * frand(120, 220), -frand(60, 150), .6f, 0x9ED8FF))) p->ay = 420;
+        }
+        if (e >= 0) { /* stopped: clean and shining */
+            f->s.smile = .6f, f->s.lid = 0, f->s.glint = .8f;
+            if (e < dt * 1.5f) for (int i = 0; i < 2; i++) sprite_go(SP_SPARK, 2, eye_cx(i) + 30, eye_cy(i) - 40, 0, -20, .7f, 0xFFFFFF);
+        }
+        if (live) scene_say(mood, -1, 1.4f);
+        break;
+    }
+    case PIP_ERASED: { /* rubbed out: each pass leaves him paler and smaller, crumbs of rubber; then "poof!" - back - and "hey!" */
+        float e = zz_since(mood), u = fmodf(t, 3.6f);
+        bool live = zz_live(mood), back = e >= 0 || (!live && u > 2.4f);
+        float a = back ? (e >= 0 ? e : u - 2.4f) : 0;
+        float fade = live ? fminf(1, zz.legs / 10.0f) : back ? 0 : u / 2.4f;
+        if (!back) {
+            f->tint = mix(0xFFFFFF, 0x383838, .85f * fade), o->scale = 1 - .25f * fade, f->s.lid = .2f + .25f * fade, f->tremble = .4f + fade;
+            int ee = s.fx < cx ? 0 : 1;
+            if (zz.hit || (!live && every(0, .3f, dt))) {
+                if (s.squint_t[ee] < 0) s.squint_t[ee] = 0;
+                for (int i = 0; i < 3; i++) dot((live ? zz.hx : eye_cx(ee)) + frand(-20, 20), (live ? zz.hy : eye_cy(ee)) + frand(-10, 20), frand(-60, 60), frand(40, 120), .5f, 5, 0xB8B8B8);
+            }
+        } else { /* poof! */
+            o->scale = a < .12f ? .7f : 1, o->stiff = 320, o->zeta = .3f;
+            if (a < dt * 1.5f || hits(u, dt, 2.4f))
+                for (int i = 0; i < 8; i++) {
+                    float g = i * .785f;
+                    sprite_go(i & 1 ? SP_STAR : SP_SPARK, i & 1, eye_cx(i & 1) + cosf(g) * 70, eye_cy(i & 1) + sinf(g) * 70, cosf(g) * 160, sinf(g) * 160, .6f, i & 2 ? 0xFFD23F : 0xFFFFFF);
+                }
+            if (a > .35f) f->s.lid = .2f, f->s.tilt = .22f, f->s.roll = .06f, f->s.smile = 0, f->gx = .2f; /* hey! */
+        }
+        break;
+    }
+    case PIP_CONDUCTOR: { /* conducted: a note sung at every turn of the finger, higher the higher it is; a bow at the end */
+        static const uint32_t c[4] = {0xFFD66B, 0x8FE3FF, 0xFF9AD5, 0xB7F59A};
+        float e = zz_since(mood);
+        bool live = zz_live(mood);
+        float y = live ? s.fy : cx - 90 * sinf(t * 1.7f), x = live ? s.fx : cx + 40 * sinf(t * 3.4f);
+        bool note = live ? zz.hit : e < 0 && every(0, .62f, dt);
+        f->gy = fmaxf(-.8f, fminf(.6f, (y - cx) / 150)), f->head_roll = fmaxf(-.2f, fminf(.2f, (x - cx) / 400));
+        o->pull[0][1] = o->pull[1][1] = fmaxf(-22, fminf(22, (y - cx) * .12f));
+        if (note) {
+            float ny = live ? zz.hy : y;
+            sc.k++, s.squash.v -= 1.6f;
+            if ((p = sprite_go(sc.k & 1 ? SP_NOTE : SP_NOTE2, 2, live ? zz.hx : x, ny, frand(-30, 30), -90, 1.2f, c[sc.k & 3]))) p->sway = 30, p->ph = sc.k;
+            if (live) { /* the note itself: up the scale with the finger */
+                tone_extra = fmaxf(-7, fminf(7, (cx - ny) / 22));
+                say_as(sc.k & 1 ? VOICE_LAHH : VOICE_OHHH, mood);
+                tone_extra = 0;
+            }
+        }
+        if (e >= 0) { /* bravo: a bow, stars */
+            o->sink = e < .7f ? 26 * sinf(e / .7f * 3.1416f) : 0, f->s.lid = 0, f->s.smile = .7f, f->gy = -.3f, o->pull[0][1] = o->pull[1][1] = 0;
+            if (hits(e, dt, .75f)) for (int i = 0; i < 6; i++) { float g = -.4f - i * .45f; sprite_go(SP_STAR, i & 1, cx + cosf(g) * 120, 280 + sinf(g) * 80, cosf(g) * 150, sinf(g) * 150, .8f, c[i & 3]); }
+        }
+        break;
+    }
+    case PIP_SAWN: { /* sawn in two: the finger saws between his eyes, they are drawn apart, sawdust flies; let go, they snap back */
+        float e = zz_since(mood), u = fmodf(t, 3.6f);
+        bool live = zz_live(mood), back = e >= 0 || (!live && u > 2.2f);
+        float a = back ? (e >= 0 ? e : u - 2.2f) : 0;
+        if (!back) {
+            int legs = live ? zz.legs : (int)(u * 5);
+            o->spread = fminf(.22f, .03f * legs), o->stiff = 140;
+            o->pull[0][0] = -4 * sinf(t * 25), o->pull[1][0] = 4 * sinf(t * 25);
+            if (zz.hit || (!live && every(0, .2f, dt))) {
+                s.squash.v -= 1.2f;
+                for (int i = 0; i < 3; i++) dot(cx + frand(-8, 8), (live ? zz.hy : cx + 60 * sinf(t * 10)) + frand(-10, 10), frand(-170, 170), frand(-60, 40), .45f, 5, 0xE8C88A);
+            }
+            if (live) scene_say(mood, VOICE_ZHIKZHIK, 1.0f);
+        } else { /* boi-oing - tok! */
+            o->spread = 0, o->stiff = 380, o->zeta = .12f;
+            if (hits(a, dt, .35f)) {
+                s.squash.v -= 3;
+                for (int i = 0; i < 5; i++) { float g = frand(0, 6.28f); sprite_go(i & 1 ? SP_STAR : SP_SPARK, 0, cx, cx, cosf(g) * 120, sinf(g) * 120, .5f, 0xFFD23F); }
+            }
+            if (a < .8f) f->s.smile = .1f, f->s.lid = 0, f->s.tilt = 0, f->s.roll = 0, f->s.h = 136, f->tremble = 0; /* whoa */
+            else f->s.smile = .7f, f->s.lid = 0, f->s.tilt = 0, f->s.roll = 0, f->s.h = 110, f->tremble = 0, f->gy = -.3f; /* phew, whole */
+        }
+        break;
+    }
+    case PIP_THUNDER: { /* drawn lightning: a cloud, the bolt flashes twice, he jumps with eyes wide, smoking - then dazed, and he laughs */
+        float u = fmodf(t, 4.0f), bx = s.react_name == zz.name && zz.mood == mood ? zz.cx : cx + 40;
+        bool own = s.react_mood == mood && s.react_name == zz.name && zz.mood == mood && t < 4.0f; /* drawn by you: its sounds */
+        sprite_pin(0, SP_CLOUD, SP_OWN, bx, 62 - 6 * ease(0, .2f, u), 0x7C8AA3);
+        bool flash = (u > .18f && u < .3f) || (u > .4f && u < .5f);
+        if (flash) sprite_pin(1, SP_BOLT, 4, bx, 150, 0xFFE34D), f->tint = 0xFFF4B0;
+        if (u < .3f) f->s.h = 124, f->s.pw = .34f, f->s.ph = .37f, f->tremble = 0, show.gaze = true, show.gx = (bx - cx) / 200, show.gy = -.8f; /* uh-oh, up there */
+        else if (u < 1.6f) { o->sink = u < .7f ? -42 : 0, o->stiff = 500; if (hits(u, dt, .3f)) s.squash.v += 5; } /* the jump */
+        else if (u < 2.8f) f->s.h = 120, f->s.pw = .36f, f->s.ph = .38f, f->s.lid = .25f, f->tremble = .5f, f->cross = .3f, f->tint = 0xE8E2D8; /* singed */
+        else f->s.h = 110, f->s.pw = .36f, f->s.ph = .38f, f->s.smile = .8f, f->tremble = .2f, f->gy = -.3f; /* and laughs */
+        if (u > .6f && u < 2.4f && every(0, .25f, dt))
+            for (int i = 0; i < 2; i++) if ((p = sprite_go(SP_PUFF, 1, eye_cx(i) + frand(-30, 30), eye_cy(i) - 70, frand(-20, 20), -60, 1.0f, 0x9A9A9A))) p->sway = 14;
+        if (u > .9f && u < 1.7f && every(1, .1f, dt)) { int i = frand(0, 1) < .5f; float g = frand(0, 6.28f); sprite_go(SP_SPARK, 0, eye_cx(i) + cosf(g) * 75, eye_cy(i) + sinf(g) * 80, 0, 0, .25f, 0xFFE34D); }
+        if (own && hits(u, dt, .5f)) say_as(VOICE_YIKES, mood);
+        if (own && hits(u, dt, 1.2f)) say_as(VOICE_SIZZLE, mood);
+        break;
+    }
+    case PIP_SAILING: { /* waves under him: he rocks on them like a little boat; the finger drawn to and fro is the swell */
+        bool live = zz_live(mood);
+        float ph = live ? (s.fx - cx) / 90 : t * 2.2f;
+        for (int i = 0; i < 4; i++) {
+            float x = fmodf(t * 30 + i * 100, 400) + 33;
+            sprite_pin(i, SP_SWELL, SP_OWN, x, 404 + 6 * sinf(t * 2.2f + i * 1.7f), i & 1 ? 0x4FA8FF : 0x8FD0FF);
+        }
+        o->sink = 16 * sinf(ph), o->stiff = 120;
+        f->head_roll = .16f * sinf(ph + .8f);
+        if (zz.hit && live) for (int i = 0; i < 3; i++) dot(cx + frand(-120, 120), 380, frand(-60, 60), -frand(80, 160), .5f, 6, 0xBFE6FF); /* spray */
+        if (live) scene_say(mood, -1, 2.6f);
+        break;
+    }
+    case PIP_MIMIC: { /* a copycat: his head goes "no-no-no" after the finger; let go, he giggles, pleased with himself, a wink */
+        float e = zz_since(mood);
+        bool live = zz_live(mood);
+        float x = live ? s.fx : e >= 0 ? cx : cx + 120 * sinf(t * 4.5f), k = fmaxf(-1, fminf(1, (x - cx) / 140));
+        o->pull[0][0] = o->pull[1][0] = k * 26, o->stiff = 260;
+        f->head_roll = -k * .07f, show.gaze = true, show.gx = k * .22f, show.gy = 0;
+        if (e >= 0 || (!live && fmodf(t, 3.2f) > 2.4f)) { /* hee-hee */
+            float a = e >= 0 ? e : fmodf(t, 3.2f) - 2.4f;
+            o->pull[0][0] = o->pull[1][0] = 0, show.gaze = false;
+            f->s.smile = .85f, f->s.lid = 0, f->s.h = 108, f->blush = .3f, f->gy = -.3f;
+            if (hits(a, dt, .3f)) s.wink_t = 0, s.squash.v -= 2;
+        }
+        if (live) scene_say(mood, -1, 1.8f);
+        break;
+    }
     }
 }
 /* the eyes of this frame are known: what is stuck to them, and the pictures move on */
@@ -7617,7 +8145,7 @@ static const mood_def_t *scene_face(int mood, float dt, const mood_def_t *m)
         for (int e = 0; e < 2; e++) spring(&sc.ox[e], pull[e][0], pkk, pz, h), spring(&sc.oy[e], pull[e][1], pkk, pz, h);
         for (int e = 0; e < 2; e++) spring(&sc.kx[e], 0, 320, 0.42f, h), spring(&sc.ky[e], 0, 320, 0.42f, h);
     }
-    pk.hit = false; /* the scene showing has had it */
+    pk.hit = zz.hit = false; /* the scene showing has had it */
     return m;
 }
 /* where the scene's eyes look: overwhelmed from finger to finger, alert scanning the room */
@@ -7658,6 +8186,7 @@ static void update(float dt)
     power(dt);
     if (s.phew_due && !away && !s.dark && !s.pet.asleep) s.phew_due = false, react(PIP_RELIEVED, 2.0f, "phew");
     jealous_step(dt);
+    itch_step(dt);
     /* reactions */
     s.annoy = fmaxf(0, s.annoy - dt * 0.4f);
     s.finger_path *= expf(-dt / 0.25f);
@@ -7681,13 +8210,22 @@ static void update(float dt)
         bool making_up = s.react_mood >= 0 && !strcmp(s.react_name, "made up"); /* let him enjoy it */
         bool perking = s.react_mood >= 0 && !strcmp(s.react_name, "perked up"); /* let him open his eyes first */
         /* rubbed fast in one small patch, not stroked across: tickled, and he laughs */
-        s.tickle_t = s.tk_spread < TICKLE_SPREAD ? s.tickle_t + dt : 0;
+        s.tickle_t = s.tk_spread < TICKLE_SPREAD && zz.n < 2 && !itch.on ? s.tickle_t + dt : 0; /* a zigzag's long legs, or scratching an itch: no tickle */
+        int ee = pet_tune.zones > 0 ? eye_at(s.fx, s.fy) : -1; /* one eye stroked over and over */
+        if (ee >= 0 && (s.stroke_eye < 0 || ee == s.stroke_eye || s.eye_stroke_t <= 0)) s.stroke_eye = ee, s.eye_stroke_t = fminf(1.2f, s.eye_stroke_t + dt);
+        else s.eye_stroke_t = fmaxf(0, s.eye_stroke_t - 2 * dt);
+        if (!itch.on && !itch.rolled && pet_tune.vary > 0 && s.pet_total > 1.5f && stroke_place() == ST_BODY && s.t - itch.at > ITCH_GAP_S &&
+            s.pet.trust > 0.4f && pet_valence(&s.pet) > 0 && s.tickle_t <= 0) { /* an itch somewhere else, now and then */
+            itch.rolled = true;
+            if (life_rand(0, 1) < 0.3f) itch_start();
+        }
         if (s.tickle_t > TICKLE_S && s.tickle_t - dt <= TICKLE_S) /* it starts: the reaction laughs once; the next "ha" in a moment */
             pet_event(&s.pet, PET_TICKLE), s.laugh_voice = 1.2f, s.laugh_beat = 0;
         if (s.tickle_t > 5 && s.tickle_t - dt <= 5 && pet_tune.vary > 0 && hic_rand(0, 1) < 0.3f) pip_hiccups(1.5f); /* laughed himself into hiccups */
         if (made_up) react(PIP_TOUCHED, 3.0f, "made up"), s.squash.v -= 4, blink(); /* won round: he melts */
         else if (up >= 0) react(up, 1.5f, "perked up");                             /* stroked out of his drowsiness */
         else if (perking || making_up) {}
+        else if (itch.on) {} /* his itch holds (itch_step) */
         else if (pet_cold(&s.pet)) { /* still cross deep down: at first he puts up with it; kept at it, he comes round by
                                         degrees (pet_coax wears the grudge down): pouty, then shy, then he melts */
             float g = s.pet.grudge;
@@ -7695,13 +8233,20 @@ static void update(float dt)
             else react(g > 0.5f ? PIP_POUTY : PIP_SHY, 1.2f, "softening");
         }
         else if (s.tickle_t > TICKLE_S) { /* tickled, wherever (a cheek or the chin too: fast in a small patch is a tickle, not a rub) */
-            if (s.tickle_mood < 0) s.tickle_mood = vary_to(PIP_LAUGHING, PIP_XD, 0.45f); /* the real laugh, or "> <" */
-            if (s.tickle_t > 4 && s.tickle_t - dt <= 4 && vary_to(0, 1, 0.5f)) s.tickle_mood = PIP_ROFL; /* kept at it: rolling about */
-            if (s.tickle_mood != PIP_LAUGHING) react(s.tickle_mood, s.tickle_mood == PIP_XD ? 2.3f : 2.0f, show_name(s.tickle_mood));
+            if (s.tickle_mood < 0) s.tickle_mood = tickle_place(); /* the real laugh, or "> <"; or where it is: on top, an eye, his side */
+            if (s.tickle_t > 4 && s.tickle_t - dt <= 4 && s.tk_where == TW_NONE && (s.tickle_mood == PIP_LAUGHING || s.tickle_mood == PIP_XD) && vary_to(0, 1, 0.5f))
+                s.tickle_mood = PIP_ROFL; /* kept at it: rolling about */
+            if (s.tickle_mood != PIP_LAUGHING) react(s.tickle_mood, s.tickle_mood == PIP_XD ? 2.3f : s.tickle_mood >= PIP_SCRUNCH ? 1.4f : 2.0f, show_name(s.tickle_mood));
             else {
-                react(PIP_LAUGHING, 1.0f, "tickle");
+                react(PIP_LAUGHING, 1.0f, s.tk_where == TW_CHEEK ? "tickle: cheeks" : s.tk_where == TW_CHIN ? "tickle: chin" : "tickle");
                 laugh_step(dt);
+                if (s.tk_where == TW_CHIN) s.lean_pitch += (-0.2f - s.lean_pitch) * fminf(1, dt * 4);
             }
+        }
+        else if (pet_tune.vary > 0 && s.stroke_eye >= 0 && s.eye_stroke_t > 0.6f) react(PIP_ONEEYE, 1.0f, show_name(PIP_ONEEYE)); /* that eye closes */
+        else if (stroke_place() == ST_SIDE) { /* scratched in his side: he leans into it, a leg thumping */
+            react(PIP_SCRATCHY, 1.0f, show_name(PIP_SCRATCHY));
+            s.lean_roll += (0.3f * side_dir - s.lean_roll) * fminf(1, dt * 4);
         }
         else if (stroke_place() == ST_CHIN) { /* under his chin (stroked: a tickle there is the branch above) */
             if (s.chin_mood < 0) s.chin_mood = s.pet.love > 0.5f ? vary_to(PIP_BLISSFUL, PIP_KITTY, 0.35f) : PIP_BLISSFUL;
@@ -7767,7 +8312,7 @@ static void update(float dt)
            intent); kept moving about for pet_tune.chase_s it is a game: he hops after it and pounces when it stops */
         float held = lv_tick_elaps(s.press_tick) / 1000.0f, speed = s.finger_path * 4;
         float off = hypotf(s.fx - s.press_x, s.fy - s.press_y);
-        if (sp.on) s.chase_t = 0; /* a spiral drawn on him: no game of chase */
+        if (sp.on || zz.on || s.goose == 1 || itch.on) s.chase_t = 0; /* a spiral or a zigzag drawn on him, goose bumps, an itch: no game of chase */
         else s.chase_t = speed > 70 ? s.chase_t + dt : fmaxf(0, s.chase_t - dt * 0.5f); /* a pause does not end it at once */
         if (!s.chasing && s.chase_t > pet_tune.chase_s && pip_wants_play()) {
             s.chasing = true, s.pounce_t = 0;
@@ -7776,15 +8321,21 @@ static void update(float dt)
                 if (s.t - chase_at >= CHASE_GAP_S) chase_at = s.t, pet_event(&s.pet, PET_CHASED);
             }
         }
-        if (sp.on) { if (speed > 40) react(sp.mood, 1.0f, sp.name); } /* his answer holds while the finger goes on */
+        if (itch.on) {} /* itch_step */
+        else if (zz.on) { if (speed > 30 && zz.mood != PIP_THUNDER && s.react_mood == zz.mood) react(zz.mood, 1.2f, zz.name); } /* held while it goes on */
+        else if (sp.on) { if (speed > 40) react(sp.mood, 1.0f, sp.name); } /* his answer holds while the finger goes on */
         else if (s.chasing) chase_step(dt, speed);
-        else if (s.press_eye >= 0 && pet_tune.zones > 0 && held > EYE_HOLD_S && off < 30) eye_held(dt, held); /* on an eye: not warm, a bother */
+        else if (s.press_eye >= 0 && pet_tune.zones > 0 && held > EYE_HOLD_S && off < 30 && s.path < 60) eye_held(dt, held); /* on an eye, held there (not back over it): not warm, a bother */
         else if (held > REST_S && off < 30 && speed < 60) { /* held on long, now and then he drifts off into it altogether */
             if (s.rest_mood < 0 && held > REST_S + 2) s.rest_mood = vary_to(PIP_DREAMY, PIP_ZEN, 0.4f);
             if (s.rest_mood == PIP_ZEN) react(PIP_ZEN, 2.0f, "zen");
             else react(PIP_DREAMY, 0.6f, "warm finger");
         }
-        else if (held > TRACK_S && s.path > 150 && speed > 40) react(PIP_FOCUSED, 0.6f, "tracking");
+        else if (held > TRACK_S && s.path > 150 && speed > 40) { /* a slow light finger: he follows it - or it gives him goose bumps */
+            if (s.goose < 0) s.goose = pet_tune.vary > 0 && s.pet.trust > 0.35f && pet_valence(&s.pet) > -0.2f && life_rand(0, 1) < 0.45f;
+            if (s.goose == 1) react(PIP_GOOSEBUMPS, 1.0f, show_name(PIP_GOOSEBUMPS));
+            else react(PIP_FOCUSED, 0.6f, "tracking");
+        }
     }
     /* the mic hears his own voice from the speaker: nothing it picks up then (or just after) is someone else's */
     static float hush;
@@ -7956,7 +8507,7 @@ static void update(float dt)
         else m = toot_face(dt);
     }
     if (s.react_mood == PIP_LAUGHING && s.react_name && !strncmp(s.react_name, "tickle", 6)) { /* tickled: the real laugh */
-        if (strcmp(s.react_name, "tickle")) s.laugh_k = fmaxf(0, s.laugh_k - dt * 0.6f); /* let go: calming down */
+        if (!strcmp(s.react_name, "tickle: after")) s.laugh_k = fmaxf(0, s.laugh_k - dt * 0.6f); /* let go: calming down */
         m = laugh_face();
     }
     if (mood == PIP_EYEROLL) { if (s.eyeroll_t == 0) s.roll_dir = lv_rand(0, 1) ? 1 : -1; s.eyeroll_t += dt; }
@@ -8412,7 +8963,7 @@ static void touch_cb(lv_event_t *e)
     if (mt.seen && code != LV_EVENT_PRESSED) { /* two fingers or more this press: theirs (pip_fingers), no poke, stroke or swipe */
         if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
             mt.seen = false, s.touching = s.petting = s.chasing = false, s.eye_pressed = false, s.press_eye = -1;
-            s.tickle_t = 0, s.dodged = false, sp.on = false, s.next_look = frand(0.4f, 1.0f);
+            s.tickle_t = 0, s.dodged = false, sp.on = false, zz.on = false, s.next_look = frand(0.4f, 1.0f);
         }
         return;
     }
@@ -8438,9 +8989,9 @@ static void touch_cb(lv_event_t *e)
         s.fx_prev = p.x, s.fy_prev = p.y, s.finger_tick = lv_tick_get();
         if (d > 1.5f) s.pet_recent = 0.3f;
         float speed = s.finger_path * 4; /* px/s over the last quarter second */
-        if (code == LV_EVENT_PRESSING) spiral_feed(p.x, p.y);
-        /* a spiral on him, or the finger going steadily round towards one: not a stroke (he watches it go round) */
-        if (sp.on || fabsf(sp.turn) > SPIRAL_LEAD) s.petting = false;
+        if (code == LV_EVENT_PRESSING) spiral_feed(p.x, p.y), zz_feed(p.x, p.y);
+        /* a spiral on him, or the finger going steadily round towards one, or a zigzag: not a stroke (he watches it) */
+        if (sp.on || zz.on || fabsf(sp.turn) > SPIRAL_LEAD) s.petting = false;
         else if (lv_tick_elaps(s.press_tick) > 300 && s.path > 80 && speed > PET_FAST && fabsf(sp.turn) < SPIRAL_LEAD / 2)
             s.petting = true; /* a flick is too short */
         else if (speed < PET_SLOW) s.petting = false; /* slowed down: back to watching it */
@@ -8456,6 +9007,8 @@ static void touch_cb(lv_event_t *e)
         s.stroke_at = -1;
         s.eye_pressed = s.eye_hold_cross = false;
         spiral_reset(s.fx, s.fy), sp.on = false;
+        zz_reset(s.fx, s.fy), zz.ended = false, itch.rolled = false;
+        s.goose = -1, s.stroke_eye = -1, s.eye_stroke_t = 0;
         if (!flinch()) life_press(s.fx, s.fy); /* timid: a finger coming at him; playful, he may duck it */
         s.press_eye = eyes_open && !s.dodged && !s.pet.asleep ? eye_at(s.fx, s.fy) : -1;
     } else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
@@ -8465,7 +9018,7 @@ static void touch_cb(lv_event_t *e)
             s.squash.v -= 4;
         }
         s.chasing = false;
-        if (s.react_mood == PIP_LAUGHING && s.react_name && !strcmp(s.react_name, "tickle") && s.tickle_t > TICKLE_S + 1)
+        if (s.react_mood == PIP_LAUGHING && s.react_name && !strncmp(s.react_name, "tickle", 6) && strcmp(s.react_name, "tickle: after") && s.tickle_t > TICKLE_S + 1)
             react(PIP_LAUGHING, 1.2f + 1.2f * s.laugh_k, "tickle: after"), say(VOICE_GIGGLE); /* still giggling, getting his breath */
         s.tickle_t = 0;
         /* a stroke broken off before it got going, again and again: teased, he pouts */
@@ -8482,8 +9035,9 @@ static void touch_cb(lv_event_t *e)
         s.next_look = frand(0.4f, 1.0f);
         uint32_t ms = lv_tick_elaps(s.press_tick); /* a flick does nothing: the menu opens with the top button only */
         spiral_release();
+        zz_release();
         if (code == LV_EVENT_RELEASED && ms < TAP_MS && s.path < 25) { if (!life_tap(s.fx, s.fy)) poke_at(eye_at(s.fx, s.fy)); }
-        else if (code == LV_EVENT_RELEASED) life_swipe(ms);
+        else if (code == LV_EVENT_RELEASED && !ruffle_check(ms)) life_swipe(ms);
         s.dodged = false;
     }
 }

@@ -1141,6 +1141,70 @@ ok &= check("...let go after a good spin: woozy, his eyes go on round by themsel
 ev, t = spiral(0.3, 2.5, 100, 100, 1.9)
 _, st = run("0.05:H0 " + ev + f" {t + 0.03:.2f}:u", t + 0.6)
 ok &= check("...let go as soon as he noticed: no after-effect", st["reaction"] == "spiral", st)
+def rub(x, y, t0, secs, amp=12, step=0.03, ax=1, ay=0):
+    """a finger rubbed fast to and fro in one small patch (a tickle)"""
+    ev, n = [f"{t0:.2f}:d{x},{y}"], int(secs / step)
+    for i in range(1, n):
+        s = amp if i % 2 else -amp
+        ev.append(f"{t0 + i * step:.3f}:m{int(x + s * ax)},{int(y + s * ay)}")
+    return " ".join(ev), t0 + n * step
+def zig(x, y, t0, legs, amp, leg_s, ax=1, ay=0, down=0, step=0.02):
+    """a zigzag: legs of amp px each taking leg_s, along x (or y: ax 0, ay 1), creeping down by `down` a leg"""
+    ev, t, k = [f"{t0:.2f}:d{int(x - amp / 2 * ax)},{int(y - amp / 2 * ay)}"], t0, int(leg_s / step)
+    for l in range(legs):
+        sg = 1 if l % 2 == 0 else -1
+        for i in range(1, k + 1):
+            f, t = i / k, t + step
+            ev.append(f"{t:.3f}:m{int(x + sg * (-amp / 2 + amp * f) * ax)},{int(y + sg * (-amp / 2 + amp * f) * ay + down * (l + f))}")
+    return " ".join(ev), t
+LIVE = "0:Kvary=1 0:Kzones=1 0:s0 0.05:H0 "
+for name, (ev, t), mood in [("tickled on top of his head: scrunched up like a turtle", rub(233, 90, 0.3, 1.6), "scrunch"),
+                            ("...over an eye: it screws up as he laughs", rub(118, 233, 0.3, 1.6), "wincelaugh"),
+                            ("...in his side: he wriggles away", rub(30, 233, 0.3, 1.6, ax=0, ay=1), "squirmy"),
+                            ("...on a cheek: a blushing laugh", rub(150, 390, 0.3, 1.6), "laughing"),
+                            ("a fast zigzag across him: his eyes swing like wipers", zig(233, 233, 0.3, 8, 220, 0.12), "wipers"),
+                            ("...short and fast over an eye: his eye stroked a moment, then rubbed out", zig(118, 233, 0.3, 24, 100, 0.08), "erased"),
+                            ("...slow up and down: he conducts", zig(233, 233, 0.3, 6, 160, 0.5, ax=0, ay=1), "conductor"),
+                            ("...fast up and down: sawn in two", zig(233, 233, 0.3, 8, 160, 0.1, ax=0, ay=1), "sawn"),
+                            ("...creeping down: lightning", zig(233, 150, 0.3, 5, 140, 0.15, down=45), "thunder"),
+                            ("...slow low down: waves, he sails", zig(233, 360, 0.3, 6, 160, 0.5), "sailing"),
+                            ("...slow across the middle: he copies it", zig(233, 233, 0.3, 6, 160, 0.5), "mimic"),
+                            ("...over the top of his head: ruffled", zig(233, 90, 0.3, 8, 140, 0.1), "ruffled")]:
+    _, st = run(LIVE + ev, t + 0.1)
+    ok &= check(name, st["mood"] == mood, st)
+for leg in (0.25, 0.2, 0.16):
+    ev, t = zig(233, 300, 0.3, 10, 160, leg)
+    _, st = run(LIVE + ev, t + 0.1)
+    ok &= check(f"stroked to and fro at {160 / leg:.0f} px/s: a stroke, not a zigzag", st["reaction"] == "pet", st)
+ev, t = zig(30, 233, 0.3, 10, 160, 0.2, ax=0, ay=1)
+_, st = run(LIVE + ev, t + 0.1)
+ok &= check("stroked in his side: scratched, he leans into it", st["mood"] == "scratchy", st)
+ev, t = zig(233, 300, 0.3, 10, 160, 0.2)
+_, st = run(LIVE.replace("Kvary=1", "Kvary=0") + ev, t + 0.1)
+ok &= check("...vary 0: no zigzags, a stroke as ever", st["reaction"] == "pet", st)
+ruff = " ".join(f"{t:.2f}:d233,190 {t + .05:.2f}:m233,160 {t + .1:.2f}:m233,130 {t + .15:.2f}:m233,100 {t + .2:.2f}:u" for t in (0.3, 0.9, 1.5))
+_, st = run(LIVE + ruff, 2.0)
+ok &= check("stroked up his head against the fur three times: ruffled", st["mood"] == "ruffled", st)
+def faces(events, secs):
+    """the faces he showed (--trace), with the living answers and zones on"""
+    out = subprocess.run([sim, "--trace", "--out", os.path.join(tmp, "z.png"), "--secs", str(secs), "--events", "0:Klife_gap=0 0:Kcalm=0 0:Ktalk=0 0:Keveryday=0 " + LIVE + events],
+                         check=True, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300).stdout.splitlines()
+    return {l.split()[2] for l in out if l.startswith("trace") and len(l.split()) > 2}
+ev, t = [], 0.3
+for k in range(20):  # strokes, each a new touch: now and then one itches him somewhere else
+    e, t = zig(233, 300, t, 10, 160, 0.2, step=0.05)
+    ev.append(e + f" {t + 0.02:.2f}:u"); t += 0.4
+seen = faces(" ".join(ev), t + 0.5)
+ok &= check("stroked again and again: now and then an itch somewhere else", "itchy" in seen, seen)
+slow = lambda t0, y, dur=2.4, step=0.05: f"{t0:.2f}:d80,{y} " + " ".join(f"{t0 + i * step:.2f}:m{int(80 + 300 * i * step / dur)},{y}" for i in range(1, int(dur / step) + 1)) + f" {t0 + dur + 0.05:.2f}:u"
+seen = faces(" ".join(slow(0.3 + 3 * k, 300 + k % 3 * 10) for k in range(10)), 30.5)
+ok &= check("a slow light finger, again and again: he follows it, or it gives him goose bumps", {"focused", "goosebumps"} <= seen, seen)
+ev, t = zig(118, 233, 0.3, 9, 100, 0.15)
+_, st = run(LIVE + ev, t + 0.1)
+ok &= check("one eye stroked over and over: it closes, the other watches", st["mood"] == "oneeye", st)
+ev, t = zig(118, 233, 0.3, 20, 70, 0.11)
+_, st = run(LIVE + ev, t + 0.1)
+ok &= check("...rubbed on, short and brisk (the owner's way: 50..100 px, 500..900 px/s): rubbed out", st["mood"] == "erased", st)
 evs, t, ends = [], 0.3, []
 for k in range(8):
     e, t = spiral(t, 2.2, 160, 25, 1.8) if k % 3 == 0 else spiral(t, 2.2, 25, 160, 1.8, d=1 if k % 2 else -1)
@@ -1589,7 +1653,7 @@ ok &= check("a cheek stroked: he nestles into the hand", st["reaction"] == "chee
 tickle = lambda x, y, t0, n: f"{t0}:d{x},{y} " + " ".join(f"{t0 + i * 0.025:.3f}:m{x + (14 if i % 2 else -14)},{y + i % 3 - 1}" for i in range(1, n)) + f" {t0 + n * 0.025:.3f}:u"
 for x, y, where in ((233, 233, "between the eyes"), (150, 350, "a cheek"), (233, 420, "the chin")):
     tr, st = traced(Z + tickle(x, y, 0.2, 120), 3.0)
-    ok &= check(f"tickled ({where}): he laughs", any(r[1] == "laughing" and r[2] == "tickle" for r in tr), tr)
+    ok &= check(f"tickled ({where}): he laughs", any(r[1] == "laughing" and r[2] in ("tickle", "tickle:") for r in tr), tr)  # "tickle: chin" / "tickle: cheeks"
 tr, st = traced(Z + tickle(233, 233, 0.2, 140), 5.0)
 ok &= check("tickled a good while, let go: still giggling a moment", any(r[2] == "tickle:" for r in tr), tr)
 _, st = run(Z + "0.3:d118,233", 1.4)

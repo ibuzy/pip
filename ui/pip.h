@@ -28,6 +28,7 @@ typedef struct {
 
 void pip_create(lv_obj_t *parent);
 const char *pip_spiral_note(void);              /* the last touch as the spiral reader saw it (debug link) */
+const char *pip_zigzag_note(void);              /* ...and the zigzag reader: legs in a row, most, start-overs, pace, on, answer */
 void pip_set_mood(int mood);                      /* pin a mood by hand (turns the automatic one off) */
 void pip_auto(bool on);                           /* mood follows the pet's needs and day */
 void pip_time(int64_t unix_s, int tz_min);        /* wall clock, call often; the pet catches up any gap */

@@ -382,6 +382,28 @@ blissful, instead of a laugh); stroked wider it is still those. `laugh_step`/`la
 the head on every "ha", `VOICE_LAUGH` again every 1.1..1.5 s, helpless by `LAUGH_FULL_S` (shaking, blushing, tears flying
 from the eyes' outer corners: the sweat drops' pool); let go after a good one, "tickle: after" (a giggle, calming). The
 bottom key's tickle (`tap_tickle` taps) laughs too.
+Where and how he is touched (Dec 2026, moods.h after PIP_PARTY: scrunch .. mimic, 15 scenes in `show_face`, each its own
+sounds, VOICE_EEHEE..VOICE_COPYCAT, three for squirmy, ruffled, wipers, conductor, thunder; never at vary 0, the zones ones
+not at zones 0). A tickle by place (`tickle_place`, checked in this order): the rim (`SIDE_R`) "tickle: side" squirmy, over
+an eye (not the nose) "tickle: eye" wincelaugh, on top "tickle: top" scrunch (a turtle), a cheek or the chin the laugh with
+`s.tk_where` ("tickle: cheeks" blushing, "tickle: chin" head back), elsewhere the laugh as before (rofl only there). Stroked:
+his side (`ST_SIDE`) "side scratch" (scratchy: leans in, a dog's leg thumping; the side kept, `side_dir`, the near eye
+shut; drawn over to his other half it is a plain stroke - the shut eye flipped back and forth), one eye over and over (`s.eye_stroke_t` past
+0.6 s) "eye stroke" (oneeye), three strokes up over his head within `RUFF_S` (`ruffle_check`, the finger lifted each time)
+"ruffled", a slow light finger now and then goose bumps (`s.goose`, 45% a touch, trust > 0.35) instead of "tracking"; stroked
+a while (1.5 s, trust > 0.4, valence > 0) a 30% roll a touch, `ITCH_GAP_S` apart, makes an itch elsewhere (`itch_*`: a
+blinking dot, "itch"; rubbed there `ITCH_RUB` "itch: there", bliss; not found in `ITCH_S` "itch: never mind"). The zigzag
+(`zz_feed`, `zz_start`, `zz_release`): legs `ZZ_MIN`..`ZZ_MAX` (70..440) px (shorter is a tickle's patch), each under `ZZ_LEG_S` (1.4 s), each
+turning back on the last, `ZZ_LEGS` (4) in a row; at a stroke's pace (`ZZ_SLOW`..`ZZ_FAST`, 500..1000 px/s) it stays a stroke.
+Then: crossed (`irk`) "zigzag: enough"; creeping down past 90 px "zigzag: lightning" (thunder); on his head ruffled; up and
+down fast the saw (sawn), slow conducting (a note at each turn, higher the higher); legs from `ZZ_MIN_EYE` (45) px under
+150 over one eye at `ZZ_EYE_V` (450 px/s) or more: the eraser (erased), once his eye has shown stroked (oneeye, `s.eye_stroke_t`
+0.8) or after `ZZ_EYE_LEGS`; across fast wipers; slow low down waves (sailing), else copied (mimic). Let go, each its ending. A zigzag stops
+tickles, spirals and the chase; `ZZ_GAP_S` between two. Debug `@S` `zz` (`pip_zigzag_note`): legs, mean speed, axis, what
+it decided. pipsim tests: check.py's `rub`/`zig` helpers. The finger in an eye now needs `s.path` under 60 (a slow zigzag
+crossed back over an eye). Tuned on the owner's finger (Dec 2026, `touchtrace`): wipers ~340 px legs at ~1100..1500
+px/s, conducting ~300 px a second a leg, an eye rubbed out in 50..100 px legs at 500..900 px/s; a back-and-forth stroke of
+theirs runs 1000..1500 px/s too, so fast and straight it is wipers.
 His voice (pip.c, the voice section before `react`): every reaction's sound goes through `speak(sound, cls, mood)`.
 `react_cls`: 3 a fright, a fall, a throw and the few that must show (waking, the song, the alarm: the `must` list); 2 an
 answer to you (within 1.5 s of `s.input_at`: touch_cb, pip_seen, pip_tap/feed/wash/game/phone/note, a breath, the IMU

@@ -9,7 +9,7 @@
 
 #define CHECK(c, msg, ...) do { if (!(c)) { fprintf(stderr, "FAIL: " msg "\n", ##__VA_ARGS__); exit(1); } } while (0)
 #define RATE 16000
-static int16_t pcm[RATE * 480]; /* every sound in a row with gaps, and room after them for the grids rendered past the end */
+static int16_t pcm[RATE * 600]; /* every sound in a row with gaps, and room after them for the grids rendered past the end */
 
 /* renders one sound; returns its length in samples, and its zero-crossing pitch estimate */
 static int bb_kind = -1; /* render(VOICE_BABBLE, ...) asks for this kind of phrase */
