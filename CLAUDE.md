@@ -70,7 +70,7 @@ served as it is): `/` the panel, `/sim/` the web sim (copied by `tools\sim.ps1 w
 by the likest two moments; played only while seen), `snd/*.mp3` (every feeling's sounds, pipsim `--sounds <dir>`), `names.js` = every mood's number, Russian name and
 how-to for the debug page), `/debug/` the developer page (cable/Bluetooth buttons, or `tools/pipdebug.py`'s bridge,
 which serves the whole `docs/` and sends `/` to `/debug/`). Every link between them is relative (the site lives under
-/pip/ on github.io); the debug page uses `docs/pip.css`; the list (Dec 2026) has the panel's glass look inline (its tokens,
+/pip/ on github.io); the debug page uses `docs/pip.css` (the same glass look: the list's header and nav, glass cards, pills; the connect buttons inside the hero, both columns ending level); the list (Dec 2026) has the panel's glass look inline (its tokens,
 grain, glows; a grid of cards, a sticky glass bar with the search and filters, a `<dialog>` for one emotion opened large, `#name`
 opens it; films play only in view, 8 at most, 4 on a phone; a card's line is exactly two lines: the page picks the longest piece
 of the how-to cut at a sentence/comma/colon/dash that fits, else clamps the next with "…"; soft hyphens from `hyph`; no "all" filter, a

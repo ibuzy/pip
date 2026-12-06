@@ -15,89 +15,116 @@
 <style>
 /* The developer page in the panel's look: what Pip feels and why, his last day, and every lever - in plain Russian.
    It talks to the board over the cable (Web Serial), Bluetooth (Web Bluetooth) or tools/pipdebug.py's bridge. */
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:28px;padding:24px 28px;margin-bottom:18px}
-.face{width:150px;height:150px;border-radius:50%;background:#000;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 6px #1b1b20,0 0 0 7px var(--line2)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.linkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.linkbar button{height:36px;padding:0 15px;font-size:13.5px}.linkbar button svg{width:16px;height:16px}
+body:not(.offline) .linkbar button{display:none}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin-bottom:18px;padding:24px 28px;border-radius:26px;
+  background:radial-gradient(360px 260px at 100px 50%,rgba(255,122,51,.15),transparent 70%),var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);
+  animation:rise .55s var(--ease) .1s backwards}
+.face{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#0d0d12,#000 70%);display:grid;place-items:center;overflow:hidden;
+  box-shadow:0 0 0 6px rgba(255,255,255,.055),0 0 0 7px rgba(255,255,255,.14),0 26px 50px -22px #000,0 0 60px -10px rgba(255,122,51,.25)}
 .face img{width:100%;height:100%;display:block}
 .face .off{display:flex;gap:16px}.face .off i{width:30px;height:8px;border-radius:4px;background:#fff;opacity:.45}
-.hero .lbl{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.hero h1{font:800 32px/1.1 var(--sans);letter-spacing:-.6px;margin:2px 0 4px}
-.hero .sub{color:var(--dim);margin:0 0 14px}
-.hero .sub b{color:var(--acc2);font-weight:700}
+.hero .lbl{text-align:left;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font:700 30px/1.15 var(--sans);letter-spacing:-.025em;margin:2px 0 4px}
+.hero .sub{color:var(--dim);margin:0 0 14px;font-size:14px}
+.hero .sub b{color:var(--acc2);font-weight:650}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--r2);padding:9px 12px;min-width:0}
-.stat span{display:block;font-size:11.5px;color:var(--dim);font-weight:600}
-.stat b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
-.col{display:flex;flex-direction:column;gap:16px;min-width:0}
-@media (max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;justify-items:start}}
-.offline .need-link{opacity:.45;pointer-events:none}
+.stat{border-radius:var(--r3);padding:9px 13px;min-width:0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.stat span{display:block;font-size:11.5px;color:var(--dim);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:stretch;animation:rise .6s var(--ease) .15s backwards}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.col>.card:last-child{flex:1} /* the columns end level: the last card of each takes the rest */
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px 18px;gap:18px}
+  .hero>div:last-child{width:100%}.hero-top{justify-content:center}.hero .lbl{width:100%;text-align:center}.linkbar{justify-content:center}.stat{text-align:left}.face{width:120px;height:120px}.hero h1{font-size:24px}}
+.offline .need-link{opacity:.45;pointer-events:none;filter:saturate(.3)}
 /* the decision tree: each step a row; the one taken lit, the ones passed dimmed, the ones after faint */
 .steps{display:flex;flex-direction:column;gap:8px}
-.step{border:1px solid var(--line);border-radius:var(--r2);padding:11px 14px;opacity:.5;transition:opacity .2s,border-color .2s,background .2s}
+.step{border:1px solid var(--line);background:var(--cell);border-radius:var(--r2);padding:11px 14px;opacity:.5;transition:opacity .2s,border-color .2s,background .2s}
 .step.pass{opacity:.8}
-.step.hit{opacity:1;border-color:var(--acc);background:var(--accbg)}
-.step .q{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.step.hit{opacity:1;border-color:var(--accline);background:linear-gradient(180deg,rgba(255,122,51,.16),rgba(255,122,51,.07));box-shadow:var(--rim)}
+.step .q{display:flex;justify-content:space-between;gap:12px;font-weight:600}
 .step .q em{font-style:normal;color:var(--acc2);white-space:nowrap}
 .step .d{font-size:13px;color:var(--dim);margin-top:3px}
-.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--card2);border:1px solid var(--line2);font:700 12px var(--mono);margin-right:8px;color:var(--dim)}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--line);font:600 11.5px var(--mono);margin-right:8px;color:var(--dim)}
+.step.hit .n{background:var(--acc);border-color:transparent;color:#1d0a00}
 .urge{display:grid;grid-template-columns:90px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
 .urge.win{color:var(--acc2);font-weight:700}
-.meter{position:relative;height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+.meter{position:relative;height:10px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .meter u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad)}
-.gauge{position:relative;height:14px;background:linear-gradient(90deg,#3a3a40 0%,#5a5a62 45%,#3f8f60 70%,var(--good) 100%);border-radius:7px;margin:12px 0 22px}
+.gauge{position:relative;height:14px;background:linear-gradient(90deg,#3a3a42 0%,#5a5a64 45%,#3f8f60 70%,var(--good) 100%);border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);margin:12px 0 22px}
 .gauge u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text)}
 .gauge u span{position:absolute;top:19px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--dim);white-space:nowrap}
 .gauge b{position:absolute;top:-5px;width:8px;height:24px;margin-left:-4px;background:var(--acc);border-radius:4px;box-shadow:0 0 0 3px rgba(255,106,43,.25)}
 .pools{font-size:12.5px;color:var(--dim);display:grid;gap:2px}
 .pools .on{color:var(--acc2);font-weight:700}
-canvas{width:100%;height:230px;display:block;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
-.strip{height:14px;border-radius:5px;overflow:hidden;display:flex}
+canvas{width:100%;height:230px;flex:1 1 230px;min-height:230px;display:block;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--r2)}
+.strip{height:14px;border-radius:7px;overflow:hidden;display:flex}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
-.seg button{height:32px;border:0;background:transparent;color:var(--dim);border-radius:9px;padding:0 12px;font-size:13px}
-.seg button.on{background:var(--card2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
-.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;max-height:330px;overflow:auto;padding-right:4px}
-.moods button{height:auto;min-height:36px;padding:6px 10px;justify-content:flex-start;text-align:left;font-weight:600;font-size:13px;border-radius:10px}
-.moods button.on{background:var(--acc);border-color:var(--acc);color:#140800}
-.moods button.sel{border-color:var(--acc);color:var(--acc2);background:var(--accbg)}
+.seg{display:inline-flex;gap:2px;padding:4px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
+.seg button{height:34px;border:0;background:transparent;box-shadow:none;color:var(--dim);padding:0 14px;font-size:13px}
+.seg button:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.seg button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;max-height:330px;overflow:auto;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.moods button{height:auto;min-height:36px;padding:6px 12px;justify-content:flex-start;text-align:left;font-weight:550;font-size:13px;border-radius:var(--r3)}
+.moods button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--acc);border-color:rgba(255,200,160,.35);color:#1d0a00}
+.moods button.sel{border-color:var(--accline);color:var(--acc2);background:var(--accbg)}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.acts button{font-size:13px;height:38px}
+.acts button{font-size:13px;height:40px;padding:0 12px}
 .feats{display:flex;flex-wrap:wrap;gap:6px}
-.feats button{font-size:13px;height:34px;border-radius:999px}
+.feats button{font-size:13px;height:34px;padding:0 14px}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) 150px 52px;gap:10px;align-items:center;font-size:13px;margin:4px 0}
 .sl output{font:600 12.5px var(--mono);color:var(--dim);text-align:right}
-details.grp{border-top:1px solid var(--line);padding:8px 0}
+details.grp{border-top:1px solid var(--sep);padding:10px 0}
 details.grp:first-of-type{border-top:0}
 details.grp summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.grp summary::-webkit-details-marker{display:none}
-details.grp summary:after{content:"›";color:var(--dim);transform:rotate(90deg);transition:transform .2s}
+details.grp summary:after{content:"›";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.07);color:var(--dim);transform:rotate(90deg);transition:transform .45s var(--spring)}
 details.grp[open] summary:after{transform:rotate(-90deg)}
+#howto{animation:rise .55s var(--ease) .08s backwards}
+.howto{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.45}
 .hint{font-size:12.5px;color:var(--faint);margin:0}
-.kbd{font:600 11.5px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--dim)}
+.kbd{font:600 11.5px var(--mono);padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
 </style>
 </head>
 <body class="offline">
 <div class="wrap">
-<header class="top">
-  <a class="brand" href="../"><span class="logo"><i></i><i></i></span><span><b>Пип</b><small>отладка</small></span></a>
-  <nav class="nav"><a href="../">Панель</a><a href="../sim/">Симулятор</a><a href="../list/">Эмоции</a><a href="./" class="on">Отладка</a></nav>
-  <span class="pill"><span class="dot" id="conn"></span><span id="via">Не подключён</span></span>
-  <button class="main" id="usb">По кабелю</button>
-  <button id="bt">По Bluetooth</button>
-</header>
+<div class="topbar">
+  <a class="brand" href="../"><span class="logo" aria-hidden="true"><i></i><i></i></span><span><b>Пип</b><small>отладка</small></span></a>
+  <a class="maker" href="https://t.me/ibuzy" target="_blank" rel="noopener" title="ibuzy projects в Telegram"><b>ibuzy</b><span>projects</span></a>
+</div>
+<nav class="nav" aria-label="Страницы">
+  <a href="../"><span class="ni c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="long">Панель управления</span><span class="short">Панель</span></a>
+  <a href="../sim/"><span class="ni c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>Симулятор</a>
+  <a href="../list/"><span class="ni c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2M9 9.5v.5M15 9.5v.5"/></svg></span><span class="long">Список эмоций</span><span class="short">Эмоции</span></a>
+  <a href="./" class="on" aria-current="page"><span class="ni c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l4 4-4 4M12 17h7"/></svg></span>Отладка</a>
+</nav>
 
-<div class="notice" id="howto" style="margin-bottom:16px">
-  <div>Подключи брелок кабелем или по Bluetooth — нужен Chrome или Edge на компьютере. Пока открыта отладка, панель не может
-    подключиться к этому же брелоку: закрой панель или отключи её. Всё, что меняется здесь, живёт до перезагрузки брелока.</div>
+<div class="notice" id="howto" style="margin:18px 0">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+  <ul class="howto">
+    <li>Нажми «По кабелю» или «По Bluetooth» в блоке Пипа ниже. Работает в Chrome или Edge на компьютере.</li>
+    <li>Брелок слушает кого-то одного: если открыта панель управления и подключена к нему, сначала отключи её.</li>
+    <li>Всё, что меняешь здесь, пропадёт, когда брелок перезагрузится.</li>
+  </ul>
 </div>
 
 <section class="hero">
   <div class="face" id="face"><div class="off"><i></i><i></i></div></div>
   <div>
-    <div class="lbl">Сейчас на экране</div>
+    <div class="hero-top">
+      <div class="lbl">Сейчас на экране</div>
+      <div class="linkbar">
+      <span class="pill"><span class="dot" id="conn"></span><span id="via">Не подключён</span></span>
+      <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4"/></svg>По кабелю</button>
+      <button id="bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>По Bluetooth</button>
+    </div>
+    </div>
     <h1 id="mood">—</h1>
     <p class="sub" id="moodSub">Пип не подключён</p>
     <div class="stats">
@@ -116,7 +143,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
 <div class="grid">
 <div class="col">
   <section class="card">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg></div>
+    <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg></div>
       <div><h2>Почему у него такое настроение</h2><p>Правила проверяются сверху вниз: срабатывает первое подходящее</p></div></div>
     <div class="steps">
       <div class="step" id="n0"><div class="q"><span><span class="n">1</span>Спит?</span><em>Спит</em></div><div class="d">Пока спит, остальное не важно.</div></div>
@@ -138,7 +165,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
   </section>
 
   <section class="card">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+    <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
       <div><h2>Последние сутки</h2><p>Раз в минуту брелок записывает потребности и настроение</p></div></div>
     <div class="row"><button class="need-link" id="loadh">Загрузить с брелока</button><span class="muted" id="hinfo">Наведи на график — покажет, что было в эту минуту</span></div>
     <canvas id="chart" width="1200" height="460"></canvas>
@@ -146,11 +173,17 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
     <div class="legend" id="legend1"></div>
     <div class="legend" id="legend2"></div>
   </section>
+
+  <section class="card need-link">
+    <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
+      <div><h2>Потребности и настрой</h2><p>Двигай — и сразу увидишь, как он поменяется</p></div></div>
+    <div id="needs"></div>
+  </section>
 </div>
 
 <div class="col">
   <section class="card need-link">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg></div>
+    <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15s1.3 1.5 3.5 1.5 3.5-1.5 3.5-1.5"/></svg></div>
       <div><h2>Показать эмоцию на брелоке</h2><p>Выбери, что делает нажатие, и нажми на эмоцию</p></div></div>
     <div class="row">
       <div class="seg" id="pickMode">
@@ -168,7 +201,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
   </section>
 
   <section class="card need-link">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+    <div class="card-h"><div class="ic c-orange"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
       <div><h2>Действия</h2><p>Как будто это сделал ты на брелоке</p></div></div>
     <div class="acts">
       <button data-c="feed">Покормить</button><button data-c="play">Позвать играть</button><button data-c="meet">Познакомиться</button>
@@ -181,19 +214,13 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
   </section>
 
   <section class="card need-link">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+    <div class="card-h"><div class="ic c-teal"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
       <div><h2>Что Пип замечает</h2><p>Оранжевое — включено. Как на панели, но сразу и без сохранения настройки</p></div></div>
     <div class="feats" id="feats"></div>
   </section>
 
   <section class="card need-link">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div>
-      <div><h2>Потребности и настрой</h2><p>Двигай — и сразу увидишь, как он поменяется</p></div></div>
-    <div id="needs"></div>
-  </section>
-
-  <section class="card need-link">
-    <div class="card-h"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+    <div class="card-h"><div class="ic c-gray"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
       <div><h2>Правила характера</h2><p>Пороги и сроки, по которым он решает, что чувствовать</p></div></div>
     <p class="hint">Для подбора чисел. Изменения живут до перезагрузки брелока; подходящие значения потом вписываются в прошивку (ui/pet.c).</p>
     <div id="tune"><span class="muted">Появятся после подключения</span></div>
@@ -548,7 +575,9 @@ $('legend1').innerHTML = NEED.slice(0, 5).map((n, i) => `<span><i style="backgro
 $('legend2').innerHTML = 'Полоса — почему было такое настроение:' + [['спал', WHYC[0]], ['карта', WHYC[1]], ['тело', WHYC[2]], ['послевкусие', WHYC[3]], ['потребность', WHYC[4]],
   ['ночь', WHYC[5]], ['занят', WHYC[6]], ['палитра хорошая', POOLC[0]], ['так себе', POOLC[2]], ['плохая', POOLC[3]]].map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
 function drawHist() {
-  const c = $('chart'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const c = $('chart');
+  c.width = Math.round(c.clientWidth * 2); c.height = Math.round(c.clientHeight * 2); /* the card stretches it: drawn at its size, twice over */
+  const g = c.getContext('2d'), W = c.width, H = c.height;
   g.clearRect(0, 0, W, H);
   if (!hist.length) { $('strip').innerHTML = ''; $('hinfo').textContent = 'Лога нет: история эмоций выключена (панель, «Продвинутые настройки» → «История эмоций») или ещё ничего не записала'; return; }
   const t0 = hist[0].t, t1 = hist[hist.length - 1].t || t0 + 1, X = t => (t - t0) / Math.max(60, t1 - t0) * (W - 20) + 10;
@@ -574,6 +603,7 @@ $('chart').onmousemove = e => {
     NEED.slice(0, 5).map((n, i) => `${n}: ${pct(h.n[i])}`).join('<br>') + `<br>Настрой дня ${h.day.toFixed(2)} · настроение ${h.v.toFixed(2)}`;
   tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 14, innerWidth - 330) + 'px'; tip.style.top = e.clientY + 14 + 'px';
 };
+addEventListener('resize', () => hist.length && drawHist());
 $('chart').onmouseleave = () => $('tip').style.display = 'none';
 
 /* ---------- lines from the board ---------- */

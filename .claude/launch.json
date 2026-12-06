@@ -38,6 +38,18 @@
         "docs"
       ],
       "port": 8770
+    },
+    {
+      "name": "docs-check",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8775",
+        "--directory",
+        "docs"
+      ],
+      "port": 8775
     }
   ]
 }

@@ -301,8 +301,10 @@ body:not(.linked) .needs-link,body.outdated .needs-link{opacity:.4;pointer-event
 .toggle.off .switch input{cursor:not-allowed}
 .toggle.soon>div,.toggle.soon .switch{opacity:.4}
 .toggle.soon .switch input{cursor:not-allowed}
-/* not ready yet: a quiet badge before its switch */
-.sashBox{position:absolute;right:78px;top:50%;transform:translateY(-50%);pointer-events:none}
+/* not ready yet: a quiet badge before its switch, in the row's flow (absolute, it ran over the text on a phone) */
+.toggle.soon>div{flex:1}
+.sashBox{order:1;flex:none;margin-right:-4px;pointer-events:none}
+.toggle.soon .switch{order:2}
 .sash{display:block;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--dim);
   font:650 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;font-style:normal}
 /* the switch: as a phone's */
@@ -863,6 +865,7 @@ dialog[open]::backdrop{opacity:1}
   .row button{flex:1 1 auto}
   .toggle{min-height:56px;padding:10px 12px 10px 14px}
   .toggles>.toggle+.toggle:before,#privacy .opt+.opt:before,.lic li+li:before{left:14px}
+  .menuFoot button{flex:1}
   .applybar #applyText{display:none}.applybar{padding-left:14px}.applybar button{height:42px}
   .toast{width:max-content;white-space:normal;text-align:left}
   .undo{display:none}.renamed>.undo{display:inline-flex}
