@@ -74,11 +74,14 @@ which serves the whole `docs/` and sends `/` to `/debug/`). Every link between t
 grain, glows; a grid of cards, a sticky glass bar with the search and filters, a `<dialog>` for one emotion opened large, `#name`
 opens it; films play only in view, 8 at most, 4 on a phone; a card's line is exactly two lines: the page picks the longest piece
 of the how-to cut at a sentence/comma/colon/dash that fits, else clamps the next with "…"; soft hyphens from `hyph`; no "all" filter, a
-filter tapped again lets go; on a phone the search and filters float at the bottom like the panel's tab bar, the search a round button that opens over the row, and a filter glides the page to the first card (its own rAF easing: the browser's smooth scroll stopped halfway as cards changed height); cards rise into view as the panel's pages do, no text selection), the panel keeps its own inline copy; all four share the pages' header. The debug page is all Russian: moods and reactions by
+filter tapped again lets go; on a phone the search and filters float at the bottom like the panel's tab bar, the search a round button that opens over the row, and a filter glides the page to the first card (its own rAF easing: the browser's smooth scroll stopped halfway as cards changed height); cards on the screen rise as the page opens or a filter/search shows them anew (`reveal`), the rest are simply there when scrolled to, no text selection), the panel keeps its own inline copy; all four share the pages' header. The debug page is all Russian: moods and reactions by
 their Russian names (`names.js`, its `REACT`, `SCREENS`, `KNOB` tables: a new reaction or knob needs its words there). Board commands for settings: `power s`,
 `bright %`, `theme i`, `care i` (how much looking after he needs: `pet_level`, the `levels[]` table in pet.c: need rates, steps, and his days: the morning's mood bias, yesterday's walk goal, how early needs show, and how he loses: `sore_after` games lost in a row (a win of his or 30 min clears it) make him sad / hurt or angry / furious for `sore_min` and cost fun and love, aftertaste `PET_AFTER_SORE`, reaction "sore loser"; pipsim `Y<n>`, a game's end `w1` / `w0`), `calls 0|1` (calls on the keychain at all: Приватность's "Звонки" row, phone.c `phone_set_calls`, NVS "calls"; the panel's switch in "Уведомления с телефона"), `btlock 0|1` (hidden from new devices: Приватность's "Bluetooth" row
 "Виден / Скрыт", phone.c `phone_set_bt_closed`, NVS "btlock", `@C` `btlock`, the panel's "Скрытие от новых устройств"; below
 under **iPhone**), `eyes i` (eye colours, `pip_eyes`; also Настройки > Глаза on the board, main.c saves a change made there; pipsim `I<n>`), `privacy i`, `feat i 0|1`, `eco 0|1`, `abright 0|1` (automatic brightness by the battery: the set level down to 50% charge, then down to a third of it at 10%, full on the charger, never under 20%; main.c `auto_level`), `panel 1|0` (the panel's heartbeat every 2 s, main.c `settings_panel`, held 6 s, ended at once by `panel 0` on pagehide/the debug button or the Bluetooth link going: shell.c `shell_setup` lays "РЕЖИМ НАСТРОЙКИ" over everything and drops touches, keys and motion; `shell_where` `setup`, pipsim `X1`/`X0`; the flash's "Обновление" takes over), `time <unix> [tz min]` (the computer's clock: the panel sends it on the first `@C` of every link, again whenever `@C` `clk` is 0 or `@S` `t` is off by >30 s (a reset mid-link) and reconnects by itself after flashing, `reconnectAfterFlash`, so the date is real with no iPhone; main.c `settings_time`, the zone kept in NVS "tz", the iPhone's CTS too), `config` (answers `@C {json}`; `clk` 1 once the real clock is set); the hero's "Возраст" reads `@S` `age` (debug.c: the day of his life, 0 dormant, -1 dead), `menu …` (the menu's layout, below); all persisted by main.c in NVS.
+The panel's design is pills ("таблеточный", the owner's rule): every field, button, chip, list row and status line is fully
+rounded (`border-radius:999px`; a list's frame a big radius with pill rows in it), never a plain rectangle; small facts are a
+row of icon chips, not tall rows of label + text; a two-column card's columns end level (no empty corner on either side). Buttons are liquid glass (`--lg-sheen`, `--lg-edge`: a sheen under the top, light on the top edge, tinted glass for `.main`/`.danger`); the floating bars on a phone (the panel's tab bar, apply bar, toast and way up; the list's bar and way up; the list's opened emotion card `#dlg` at any width, its buttons glass too) bend what lies under their rim: an SVG displacement filter a bar as `backdrop-filter: url(#lgN)`, its map drawn for the bar's size (the script at the end of the page), Chromium only (`navigator.userAgentData`: WebKit, every iPhone browser, would lose the blur with it), class `liquid` on html.
 Settings on the panel are staged (`set` -> `staged`, keyed by what they set): nothing reaches the board until the
 "Применить изменения" bar (fixed at the bottom, the toast's pill, `applyBar`) sends them all at once with the menu's layout;
 "Отменить" puts back what the board has (`base`, from its `@C`, or `DEFAULT_CFG`). A change set back as the board has it
@@ -93,7 +96,7 @@ drawn icon tiles (`.tiles`, inline SVG) and CSS theme cards rather than screensh
 `docs/guide/*.webp` (made by `py tools/guide_shots.py <pipsim> [names…]`). Keep it in step when mechanics change.
 "Обновить" refuses (a toast) when the linked board already runs firmware.js's version.
 Link and flashing errors are explained in plain Russian (`fail`: a short line in the pill, what to do in `needlink`; `usbFail`, `bleFail`, `flashFail` map the browser's and esptool's English), never the raw message alone. The board's log lines from other tasks can land inside a status line (a touch or a key logs at once): `onLine` wraps the handler (`lineIn`) in try/catch, a garbled line is dropped and the reading loop goes on (an exception there once ended it: "Пип перестал отвечать" after any press). The loading screen (`#loader`, also in the web sim) fades by one Web Animation and is then only hidden, never removed: a CSS transition plus `remove()` flashed it back after F5. Under "РЕЖИМ НАСТРОЙКИ" Pip is not drawn and says nothing (`pip_covered`: `say` is silent, the birthday song waits until the panel lets go). Brightness after a clean flash: 60%; the torch (Фонарик) lights the panel at 100% whatever it is (main.c `torch_on`) (main.c `bright`, the panel's `DEFAULT_CFG`).
-The panel's "Продвинутые настройки" tab: the simulator (`docs/sim`, copied by `tools\sim.ps1 web-build`; from a plain file
+The panel's "Продвинутые настройки" tab ("Эксперт" in the phone's tab bar): the simulator (`docs/sim`, copied by `tools\sim.ps1 web-build`; from a plain file
 it opens localhost:8466), "Список эмоций" (`openList`: `list/`), debug, dev mode, the battery log. Every control
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
 own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
@@ -707,6 +710,40 @@ an iPhone sets it on every link (CTS; the fake one too, `linked`) and, while it 
 `resync`: the chip's RC clock drifts in light sleep); the panel on every link (`time`) and every 24 h while linked; Android tells none.
 pipsim `t0`, the web sim's "Часы" card; the web sim drops the phone's link when it goes flat and the phone comes back
 2.5 s after power-on.
+**The clock over Wi-Fi** (firmware/main/wifi.c, 1.7.0): for a keychain with no iPhone near (Android tells no time) that ran
+flat. A network saved from the panel (Настройки > "Синхронизация по Wi‑Fi": `wifi ssid <hex>`, `wifi pass <hex|->` saves both in NVS
+"wssid" "wpass", `wifi forget`, `wifi sync` tries now; `@W {ssid,last,res,busy,least}` answers, `@C` `wifi` the same; the
+password never goes out; hex so any bytes fit one word, a BLE line holds 64 bytes of password). No network: Wi-Fi is never
+touched (only `wifi_boot`'s NVS read). At power-on with the clock unknown (a reset keeps it: the RTC) app_main's
+`wifi_boot` runs the sync in a task of its own (4 KB internal stack, gone after) *before* `ble_start`; then every
+`WIFI_DAY_H` (24) h nobody told the time (`wifi_time_told`: the iPhone's CTS, the panel's `time`, Wi-Fi itself; a reset that
+kept the clock counts as told at power-on), a try due (`WIFI_RETRY_H` 3 h after a failure), the screen dark and nobody on any
+Bluetooth link (`ble_idle`): `wifi_tick` from the sensors' task starts it - `ble_stop` (nimble_port_stop, the callouts'
+esp_timers deleted, nimble_port_deinit: host and controller; ble.c keeps `quiet`/`pace` while down and every entry the UI
+or main.c can call checks `up`), Wi-Fi up (STA, `WIFI_JOIN_MS` 15 s to an address, two retries), SNTP (pool.ntp.org,
+time.google.com, `WIFI_NTP_MS` 10 s, no startup delay), Wi-Fi down with its netif and the default event loop, `ble_start`
+again; not `ble_ready()` (synced) within `WIFI_BLE_BACK_MS` (5 s) and `board_reboot` (the pet saved, `esp_restart`; an RTC
+mark makes that boot skip its own Wi-Fi try, no loop). The clock is set by SNTP itself, the zone is the saved one (NVS "tz");
+the main loop sees it pass 2025 as for the phone (`shell_clock_known`, `pip_time_synced`). Results `WT_*` (board.h): 0 ok,
+1 no network, 2 not found, 3 password, 4 join, 5 no address, 6 no time (a login-page network ends here), 7 no memory; the
+panel words them. A PM lock (no light sleep) is held while it runs. Over Bluetooth the panel's check drops its own link:
+`wifiBleUntil` makes the disconnect `wifiRelink` (the same device linked again every 4 s, 75 s at most, no chooser).
+"Автопоиск" (a pill inside the name field; the networks drop down over the fields, folded by a pick, a click elsewhere or Esc): `wifi scan` - Bluetooth down too, a blocking scan of every channel, Wi-Fi down;
+`@L [[ssid,rssi,open],...]` strongest first, one entry a name, hidden ones left out (wifi.c `scan_now`, kept in PSRAM for
+`wifi list`: over Bluetooth the panel asks for it once it has linked again); a tap on one fills the name. The card is wide,
+under "Что Пип замечает", its columns ending level: left the header, the name and password pills and the buttons (no
+caption over the fields; the left column at most 430 px), right two pills side by side (a clock: the last sync `wifiWhen`; the
+network `wifiState`, its failure in red, "—" with none), a short paragraph in words (when it syncs, 2.4 GHz, no login pages) and "Подробнее о времени" (a book icon: the
+docs' "Время" section, `#d-time`: where the time comes from, iPhone / Android / panel / Wi-Fi tiles, why it matters).
+sdkconfig: Wi-Fi and lwIP buffers in PSRAM (`SPIRAM_TRY_ALLOCATE_WIFI_LWIP`), none of their code in IRAM (it is the heap's
+SRAM), few buffers, no AMPDU, softAP, WPA3 or IPv6, the Wi-Fi task and lwIP's on core 1; lwIP's tcpip task stays once made
+(esp_netif has no deinit). Linked in, the Wi-Fi libraries took 23 KB of internal RAM even with no network (static: net80211,
+pp, lwIP, wpa .bss, FreeRTOS functions they call in IRAM): `SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY` puts those libraries' .bss
+in PSRAM and `FREERTOS_PLACE_FUNCTIONS_INTO_FLASH` the FreeRTOS calls never made from an interrupt in flash - static internal
+RAM 243.6 KB against 245.3 before Wi-Fi. Measured on the board (Dec 2026): free internal running 48.8 KB, least 12.7 at boot
+(1.6.2: 49.7 / 13.7); after the first Wi-Fi round 44.1 KB free for good (the tcpip task and netif), least 7.7 KB (the Bluetooth
+start after it), the same after 20 rounds in a row (`wifi scan` x20: Bluetooth back every time, no reset); over a round
+itself the least is ~30 KB (Bluetooth down frees ~47 KB). bench.py the same (248 phases: median 30.5 fps, min 17.4; 1.6.2 29.2 / 3.3).
 
 **Board display port** (firmware/main/main.c): own LVGL port, DIRECT mode into one PSRAM frame buffer
 (RGB565_SWAPPED), flush hands the changed areas to the panel task, which streams them in 8 KB DMA chunks at 80 MHz QSPI:

@@ -151,7 +151,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 .ni{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px -4px rgba(0,0,0,.6)}
 .ni svg{width:17px;height:17px}
 .tabs .ind{position:absolute;left:0;top:0;z-index:0;border-radius:var(--r3);pointer-events:none;opacity:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.04);
+  background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 55%,rgba(255,255,255,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 14px rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.6);
   transition:transform .42s cubic-bezier(.25,.9,.3,1),width .42s cubic-bezier(.25,.9,.3,1),height .42s cubic-bezier(.25,.9,.3,1),opacity .2s}
 .tabs.has-ind .ind{opacity:1}
 .tabs.has-ind button.on{background:transparent}
@@ -207,20 +207,27 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
 .page-h h2{font:700 34px/1.1 var(--sans);letter-spacing:-.035em;margin:0 0 8px}
 .page-h p{margin:0;color:var(--dim);font-size:15px}
 
-/* buttons */
-button{font:600 14px var(--sans);letter-spacing:-.01em;border-radius:var(--r3);padding:0 18px;height:44px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+/* buttons: liquid glass - a clear body, a sheen pooled under the top, a bright line along the top edge where the light
+   catches it, a faint one along the bottom where it comes out again, and a glow inside; the coloured ones are tinted
+   glass the same way (--lg the sheen and edges, shared) */
+:root{--lg-sheen:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%);
+  --lg-edge:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.045)}
+button{font:600 14px var(--sans);letter-spacing:-.01em;border-radius:var(--r3);padding:0 18px;height:44px;border:1px solid rgba(255,255,255,.12);color:var(--text);cursor:pointer;
+  background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 55%,rgba(255,255,255,.065));
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--lg-edge),0 8px 18px -12px rgba(0,0,0,.75);
   transition:background .2s,border-color .2s,color .2s,box-shadow .25s,transform .3s var(--spring),filter .15s,opacity .2s}
-button:hover{background:rgba(255,255,255,.12);border-color:var(--line2)}
+button:hover{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.2)}
 button:active{transform:scale(.97)}
 button svg{width:18px;height:18px;flex:none}
-button.main{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--acc);border-color:rgba(255,200,160,.35);color:#1d0a00;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -10px rgba(0,0,0,.7)}
+button.main{background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.38),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%,rgba(255,255,255,.1)),var(--acc);
+  border-color:rgba(255,214,180,.45);color:#1d0a00;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 5px rgba(120,40,0,.22),inset 0 0 0 1px rgba(255,255,255,.1),0 10px 22px -12px rgba(255,122,51,.6)}
 button.main:hover{filter:brightness(1.07)}
 button.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--acc2)}
 button.ghost:hover{background:rgba(255,255,255,.07)}
-button.danger{border-color:rgba(255,69,58,.35);color:#ff8a82;background:rgba(255,69,58,.12)}
-button.danger:hover{border-color:var(--bad);background:rgba(255,69,58,.18)}
+button.danger{border-color:rgba(255,105,95,.4);color:#ff8a82;box-shadow:var(--lg-edge),0 8px 18px -12px rgba(0,0,0,.75);
+  background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.2),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.18),rgba(255,69,58,.08) 55%,rgba(255,69,58,.13))}
+button.danger:hover{border-color:var(--bad);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.26),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.24),rgba(255,69,58,.12) 55%,rgba(255,69,58,.18))}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none;background:rgba(255,255,255,.05);border-color:var(--line);color:var(--faint);box-shadow:none;filter:none}
 
 /* notices */
@@ -367,7 +374,6 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .opt.on:after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;
   background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat;
   box-shadow:0 3px 10px -2px rgba(255,122,51,.8);animation:pop .45s var(--spring)}
-.chars .lvl{margin-bottom:10px}
 /* the themes: each a tiny keychain screen - its black, a row lit in its colour, a line of its text */
 #theme{grid-template-columns:repeat(3,minmax(0,1fr))}
 #theme .opt{align-items:center;justify-content:center;text-align:center;padding:16px 10px 14px}
@@ -439,6 +445,74 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .mi input:hover,.mh input:hover{background:rgba(255,255,255,.04)}
 .mi input:focus,.mh input:focus{border-color:var(--accline);background:rgba(0,0,0,.3);box-shadow:0 0 0 3px rgba(255,122,51,.16)}
 .mi input::placeholder,.mh input::placeholder{color:var(--faint)}
+.winp{position:relative;display:grid;gap:8px;margin:0 0 12px}
+.winp input{width:100%;box-sizing:border-box;height:44px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(0,0,0,.22);color:var(--text);font:550 14px var(--sans);padding:0 18px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.winp input:focus{border-color:var(--accline);background:rgba(0,0,0,.3);box-shadow:0 0 0 3px rgba(255,122,51,.16)}
+.winp input::placeholder{color:var(--faint)}
+.wside{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.wstat{display:flex;align-items:center;gap:12px;border-radius:999px;background:var(--cell);border:1px solid var(--line);padding:7px 20px 7px 7px;min-width:0}
+.wstat .wico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--line);color:var(--text)}
+.wstat .wico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wstat .wtxt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.wstat .lbl{font-size:12px;color:var(--dim)}
+.wstat small{font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wshort{display:none}
+@media (max-width:600px){
+  .wshort{display:inline}.wlong{display:none}
+  .wstats{gap:8px}
+  .wstat{padding:9px 18px}
+  .wstat .wico{display:none}
+  .wstat .lbl{font-size:11px}
+  .wstat small{font-size:13px}
+  .wtext{display:none}
+  .wfield>.row{flex-wrap:nowrap}
+  .wfield>.row button{flex:1 1 auto;min-width:0;padding:0 14px}
+  .wfield>.row #wifiForget{flex:0 0 auto}
+  .wmore .muted{min-width:0;font-size:12.5px}
+  .wmore{flex-wrap:wrap}
+  .wmore .ipill{flex:1 1 100%;justify-content:center;height:44px}
+}
+.wstat.bad small{color:#ff8a82}
+.wstat.bad .wico{color:#ff8a82}
+.wtext{margin:0;font-size:14px;line-height:1.6;color:var(--dim);text-wrap:pretty}
+.wtext b{color:var(--text);font-weight:600}
+.wmore{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wmore .muted{margin:0;flex:1;min-width:180px}
+.wgrid{display:grid;gap:18px}
+.wmain>.card-h{margin-bottom:16px}
+.wmain,.wside{min-width:0}
+.wmain{display:flex;flex-direction:column;position:relative;z-index:3}
+.wfield{flex:1;display:flex;flex-direction:column;margin:0}
+.wfield>.row .pill{height:44px}
+.wfield>.row{margin-top:auto;padding-top:4px}
+@media (min-width:1100px){.wgrid{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:40px}}
+.ipill{display:inline-flex;align-items:center;gap:8px}
+.ipill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.pill{border-radius:999px;height:38px;padding:0 18px;font-size:13.5px}
+.wssid{position:relative}
+.wpass{position:relative}
+.wpass input{padding-right:56px}
+.wpass button{position:absolute;right:8px;top:5px;width:34px;height:34px;padding:0;border:0;border-radius:999px;background:none;box-shadow:none;display:grid;place-items:center;color:var(--dim);transition:color .2s}
+.wpass button:active{transform:none}
+.wpass button:hover{color:var(--text)}
+.wpass svg{grid-area:1/1;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s,transform .3s var(--spring)}
+.wpass svg.off,.wpass button.show svg.on{opacity:0;transform:scale(.6)}
+.wpass button.show svg.off{opacity:1;transform:none}
+.wssid input{padding-right:120px}
+.wssid button{position:absolute;right:5px;top:5px;height:34px;padding:0 14px;border-radius:999px;font-size:13px}
+.wnets{position:absolute;top:50px;left:0;right:0;z-index:20;display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:26px;background:var(--glass),#1b1b22;border:1px solid var(--line2);box-shadow:var(--rim),0 22px 46px -16px #000;max-height:232px;overflow:auto;animation:wdrop .25s var(--ease)}
+.wnets[hidden]{display:none}
+@keyframes wdrop{from{opacity:0;transform:translateY(-6px)}}
+.wnets button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:999px;background:transparent;box-shadow:none;height:auto;min-height:44px;padding:8px 14px;text-align:left;font:550 14px var(--sans);color:var(--text)}
+.wnets button:hover,.wnets button.on{background:rgba(255,255,255,.06)}
+.wnets button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wnets small{flex:none;color:var(--dim);font-size:12px;display:flex;align-items:center;gap:6px}
+.wnets .bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.wnets .bars i{width:3px;border-radius:1px;background:var(--faint)}
+.wnets .bars i.on{background:var(--text)}
+.wnets p{margin:0;padding:8px 14px;color:var(--dim);font-size:13px}
+
 .renamed input{color:var(--acc2)}
 .tag{font-size:11px;font-weight:600;color:var(--dim);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:2px 8px;flex:none}
 .undo{width:34px;height:34px;padding:0;flex:none;border:0;background:transparent;box-shadow:none;color:var(--faint);border-radius:9px;visibility:hidden}
@@ -549,6 +623,7 @@ section[data-tab=dev] .card:not(.wide):not(.logTile) .row{margin-top:auto}
   background:var(--glass),var(--float);border:1px solid var(--line2);border-radius:999px;padding:6px 6px 6px 18px;font-weight:600;font-size:13.5px;color:var(--text);
   box-shadow:var(--rim),0 22px 46px -16px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .55s var(--spring),opacity .25s;z-index:9}
 .applybar.show{transform:translate(-50%,0);opacity:1}
+.applybar:not(.show),.applybar:not(.show) *{pointer-events:none} /* gone, it lay over the phone's tab bar and took its taps */
 .applybar .adot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 4px var(--accbg);animation:ldpulse 1.2s ease-in-out infinite alternate}
 .applybar #applyText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:6px}
 .applybar button{height:38px;border-radius:999px;padding:0 16px;font-size:13.5px;white-space:nowrap}
@@ -562,6 +637,16 @@ body.pending{padding-bottom:90px} /* the bar never covers the last controls */
 .toast.bad i{background:var(--bad);box-shadow:0 0 10px var(--bad)}
 body.pending .toast{bottom:88px}
 
+.totop{position:fixed;right:28px;bottom:28px;z-index:9;display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:999px;cursor:pointer;color:var(--text);
+  background:var(--glass),var(--float);border:1px solid var(--line2);box-shadow:var(--rim),0 22px 46px -16px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  opacity:0;visibility:hidden;transform:translateY(16px) scale(.85);transition:transform .5s var(--spring),opacity .25s,visibility 0s .25s,background .2s,border-color .2s}
+.totop.show{opacity:1;visibility:visible;transform:none;transition:transform .5s var(--spring),opacity .25s,visibility 0s,background .2s,border-color .2s}
+.totop:hover{border-color:var(--accline)}
+.totop:active{transform:scale(.92)}
+.totop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.totop:hover svg{transform:translateY(-2px)}
+body.pending .totop{bottom:96px}
+
 /* ---------- documentation: contents beside, sections as cards, the keychain's screen as round shots ---------- */
 .doc{display:grid;grid-template-columns:184px minmax(0,1fr);gap:22px;align-items:start}
 .toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:1px;padding:10px;background:var(--glass),rgba(20,20,26,.4);border:1px solid var(--line);border-radius:var(--r);
@@ -571,7 +656,9 @@ body.pending .toast{bottom:88px}
 .toc a:hover{color:var(--text);background:rgba(255,255,255,.06);text-decoration:none}
 .toc a.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .dbody{display:flex;flex-direction:column;gap:18px;min-width:0}
-.dsec{background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:28px 30px;scroll-margin-top:24px;min-width:0}
+.dsec{background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:20px 30px;scroll-margin-top:24px;min-width:0}
+.dsec>:last-child{margin-bottom:0}
+.dsec>.kicker:first-child+h2{margin-top:4px}
 .dsec h2{font:700 25px/1.18 var(--sans);letter-spacing:-.025em;margin:6px 0 12px}
 .dsec h3{font:650 16.5px/1.3 var(--sans);letter-spacing:-.01em;margin:24px 0 10px}
 .dsec p{margin:0 0 12px;color:var(--body);line-height:1.62}
@@ -627,7 +714,11 @@ body.pending .toast{bottom:88px}
 .howto.slim .shot img{width:110px}
 .howto.slim p{margin:0}
 .chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 14px}
-.chars>div{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:16px}
+.chars>div{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;align-content:start}
+.chars .lvl{grid-row:span 2;margin:0}
+.chars>div:not(:has(small)) .lvl{grid-row:auto}
+.chars b,.chars small{grid-column:2}
+.chars ul{grid-column:1/-1}
 .chars>div.on{border-color:transparent;background:var(--accbg);box-shadow:inset 0 0 0 2px var(--acc)}
 .chars b{display:block;font-size:16px}
 .chars small{color:var(--acc2);font-weight:600;font-size:12px}
@@ -641,7 +732,7 @@ body.pending .toast{bottom:88px}
 .tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles.two>.tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--cell);border:1px solid var(--line);border-radius:var(--r2)}
-.tile.col{flex-direction:column;gap:8px}
+
 .tile b{display:block;font-size:14.5px;color:var(--text);margin-bottom:3px}
 .tile span:not(.ti){display:block;font-size:13px;color:var(--dim);line-height:1.45}
 .ti{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ffb04a,#ff7314);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px -6px rgba(0,0,0,.7)}
@@ -717,20 +808,24 @@ dialog[open]::backdrop{opacity:1}
   .stat+.stat{border-top:0;border-left:1px solid var(--sep)}
   /* the tab bar */
   .tabs{position:fixed;z-index:8;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 20px));
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;border-radius:999px;
     background:var(--glass),rgba(24,24,32,.6);border:1px solid var(--line2);box-shadow:var(--rim),0 20px 44px -14px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:none}
-  .tabs button{flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0 2px;border-radius:20px;font-size:10.5px;font-weight:600;text-align:center}
+  .tabs button{flex-direction:column;justify-content:center;gap:2px;height:46px;padding:0 2px;border-radius:999px;font-size:10.5px;font-weight:600;text-align:center}
   .tabs .tl{display:none}
   .tabs .ts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .tabs .ni{width:26px;height:26px;border-radius:8px;opacity:.75;transition:opacity .2s,transform .4s var(--spring)}
+  .tabs .ni{width:24px;height:24px;border-radius:8px;opacity:.75;transition:opacity .2s,transform .4s var(--spring)}
   .tabs button.on .ni{opacity:1;transform:translateY(-1px) scale(1.06)}
   .tabs button:hover{background:transparent}
-  .tabs .ind{border-radius:20px}
+  .tabs .ind{border-radius:999px}
   .side>.tabs{animation:none}
+  /* a tap just off the bar (its rounded ends, the gap round it) is the bar's: it went through to a switch below */
+  .tabs::before{content:"";position:absolute;inset:-10px -10px calc(-12px - env(safe-area-inset-bottom));z-index:-1}
   .applybar,.toast{left:50%}
-  .applybar{bottom:calc(88px + env(safe-area-inset-bottom))}
-  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
-  body.pending .toast{bottom:calc(152px + env(safe-area-inset-bottom))}
+  .applybar{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+  body.pending .toast{bottom:calc(142px + env(safe-area-inset-bottom))}
+  .totop{right:16px;width:46px;height:46px;bottom:calc(86px + env(safe-area-inset-bottom))}
+  body.pending .totop{bottom:calc(148px + env(safe-area-inset-bottom))}
   body.pending{padding-bottom:70px}
   .cards{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr;gap:14px}
@@ -760,8 +855,8 @@ dialog[open]::backdrop{opacity:1}
   .swatch{width:54px;height:54px}
   .swatch i:nth-child(2){left:10px;right:10px;top:21px;height:9px}
   .swatch i:nth-child(3){left:17px;right:17px;top:34px}
-  .chips{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .chips button{height:36px}
+  .chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;background:none}
+  .chips button{height:38px;background:var(--fill)}
   .modes,.repos{grid-template-columns:1fr}
   .row button{flex:1 1 auto}
   .toggle{min-height:56px;padding:10px 12px 10px 14px}
@@ -775,7 +870,7 @@ dialog[open]::backdrop{opacity:1}
   .tag{padding:2px 6px;font-size:10.5px}
   .lic li{flex-direction:column;align-items:flex-start;gap:8px}
   dialog{padding:24px}
-  .dsec{padding:20px 18px}
+  .dsec{padding:16px 18px}
   .dhero{grid-template-columns:1fr;justify-items:center;text-align:center}
   .shot.big img{width:170px}
   .howto{grid-template-columns:1fr;justify-items:center}
@@ -801,6 +896,22 @@ dialog[open]::backdrop{opacity:1}
 }
 /* the owner wants the motion everywhere, so a system's "reduce motion" (Windows' animation effects off) keeps it; only the scroll jumps */
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* liquid glass (the script at the end, Chromium on a narrow screen): the bars clearer, so what bends under their rim shows;
+   a light along the top edge and a shade along the bottom, as a drop of glass catches it */
+html.lgok .totop{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
+html.liquid :is(.tabs,.applybar,.toast,.totop){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
+/* a phone: the keychain's card short - a smaller screen beside the name, and the plain "how to link" line left out (what
+   went wrong, or what to do next, still shows: `plain` is set only while it says the plain thing) */
+@media (max-width:600px){
+  .hero{gap:20px 18px} /* the screen's ring stands 7 px out of it: room for it above the buttons */
+  .screen{width:72px;margin:7px 0 0 7px}
+  .eyes{gap:8px}.eyes i{width:18px;height:24px}
+  body:not(.linked) .eyes i{height:5px;transform:translateY(5px)}
+  #needlink.plain{display:none}
+  .hero:has(#needlink.plain) .screen{grid-row:auto}
+  .hero:has(#needlink.plain) .hero-t{align-self:center}}
 /* no backdrop filter: the floating panes go nearly opaque, still readable */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tabs,.toc,.applybar,.toast,dialog,#linking .box,.bat-note,.bat-tip{background-color:var(--solid)}}
@@ -896,6 +1007,7 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
 </style>
 </head>
 <body>
+<button class="totop" id="toTop" type="button" aria-label="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <script>
 /* the design last picked: the old one opens again by itself (its own button brings you back and remembers it) */
 /* the old design (classic.html) is kept in the files only: forget a choice of it made before */
@@ -957,7 +1069,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
       <button data-tab="settings" class="on" role="tab" aria-label="Настройки"><span class="ni c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tl">Настройки</span><span class="ts" aria-hidden="true">Настройки</span></button>
       <button data-tab="flash" role="tab" aria-label="Прошивка"><span class="ni c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></span><span class="tl">Прошивка</span><span class="ts" aria-hidden="true">Прошивка</span></button>
       <button data-tab="docs" role="tab" aria-label="Документация"><span class="ni c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/></svg></span><span class="tl">Документация</span><span class="ts" aria-hidden="true">Справка</span></button>
-      <button data-tab="dev" role="tab" aria-label="Продвинутые настройки"><span class="ni c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tl">Продвинутые настройки</span><span class="ts" aria-hidden="true">Продвинутые</span></button>
+      <button data-tab="dev" role="tab" aria-label="Продвинутые настройки"><span class="ni c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tl">Продвинутые настройки</span><span class="ts" aria-hidden="true">Эксперт</span></button>
       <button data-tab="lic" role="tab" aria-label="Лицензии"><span class="ni c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="tl">Лицензии</span><span class="ts" aria-hidden="true">Лицензии</span></button>
     </nav>
   </aside>
@@ -993,31 +1105,31 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
       <div class="cards">
         <div class="card">
           <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Глаза Пипа</h2><p>Слева цвет зрачка, справа — цвет вокруг него</p></div></div>
+            <div><h2>Глаза Пипа</h2><p>Слева зрачок, справа цвет вокруг</p></div></div>
           <div class="eyepick needs-link" id="eyes" role="radiogroup" aria-label="Цвет глаз"></div>
         </div>
 
         <div class="card">
           <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.2-1.8-1.2-3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-3.9-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="10" cy="7.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.2" r="1.4" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Оформление</h2><p>Тема меняет меню и приложения, сам Пип не меняется</p></div></div>
+            <div><h2>Оформление</h2><p>Меняет меню и приложения</p></div></div>
           <div class="opts list needs-link" id="theme" role="radiogroup" aria-label="Оформление"></div>
         </div>
 
         <div class="card">
           <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Характер Пипа</h2><p>Сколько заботы нужно Пипу: еда, прогулки и игры</p></div></div>
+            <div><h2>Характер Пипа</h2><p>Сколько заботы нужно Пипу</p></div></div>
           <div class="opts three needs-link" id="care" role="radiogroup" aria-label="Характер Пипа"></div>
         </div>
 
         <div class="card">
           <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4.5 19.5l1.2-3.6C4 14.6 3 12.9 3 11c0-3.9 4-7 9-7z" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Болтливость</h2><p>Как часто Пип говорит сам с собой и с тобой</p></div></div>
+            <div><h2>Болтливость</h2><p>Как часто Пип говорит</p></div></div>
           <div class="opts three needs-link" id="chat" role="radiogroup" aria-label="Болтливость"></div>
         </div>
 
         <div class="card">
           <div class="card-h"><div class="ic c-yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></div>
-            <div><h2>Экран и батарея</h2><p>Ранний сон и низкая яркость берегут заряд</p></div></div>
+            <div><h2>Экран и батарея</h2><p>Сон и яркость берегут заряд</p></div></div>
           <div class="field needs-link" id="brightField"><div class="lbl"><span>Яркость</span> <output id="brightOut">60%</output></div>
             <div class="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
               <input type="range" id="bright" autocomplete="off" min="10" max="100" step="5" value="60" aria-label="Яркость">
@@ -1056,7 +1168,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
         <div class="card">
           <div class="card-h"><div class="ic c-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></div>
-            <div><h2>Звук</h2><p>Громкость голоса Пипа и звуков меню, отдельно</p></div></div>
+            <div><h2>Звук</h2><p>Голос Пипа и звуки меню отдельно</p></div></div>
           <div class="vols needs-link">
             <div class="vol"><div class="lbl"><span><b>Голос Пипа</b><small>звуки, которые издаёт&nbsp;Пип</small></span><output id="sndPipOut">100%</output></div>
               <div class="range"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
@@ -1073,13 +1185,13 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
         <div class="card">
           <div class="card-h"><div class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></svg></div>
-            <div><h2>Неловкие звуки</h2><p>Звуки, которые Пип издаёт сам по себе</p></div></div>
+            <div><h2>Неловкие звуки</h2><p>Звуки, которые Пип издаёт сам</p></div></div>
           <div class="toggles needs-link" id="noises"></div>
         </div>
 
         <div class="card wide">
           <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
-            <div><h2>Что Пип замечает</h2><p>На что Пип реагирует: движения, звуки, праздники</p></div></div>
+            <div><h2>Что Пип замечает</h2><p>Движения, звуки и праздники</p></div></div>
           <div class="fgroups">
             <div class="fcol">
               <div class="fgroup"><h3 class="fh">Движения</h3>
@@ -1096,6 +1208,37 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                   <label>День<select id="bdayD" aria-label="День"></select></label>
                   <label>Месяц<select id="bdayM" aria-label="Месяц"></select></label>
                 </div></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card wide" id="wifiCard">
+          <div class="wgrid">
+            <div class="wmain">
+              <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.3" fill="currentColor" stroke="none"/></svg></div>
+                <div><h2>Синхронизация по Wi‑Fi</h2><p>Точное время без телефона</p></div></div>
+              <div class="field needs-link wfield">
+              <div class="winp">
+                <div class="wssid"><input id="wifiSsid" maxlength="32" spellcheck="false" autocomplete="off" placeholder="Название сети" aria-label="Название сети Wi‑Fi">
+                  <button type="button" id="wifiScan">Автопоиск</button></div>
+                <div class="wnets" id="wifiNets" role="listbox" aria-label="Сети вокруг Пипа" hidden></div>
+                <div class="wpass"><input id="wifiPass" type="password" maxlength="64" spellcheck="false" autocomplete="new-password" placeholder="Пароль (если есть)" aria-label="Пароль сети Wi‑Fi">
+                  <button type="button" id="wifiEye" aria-label="Показать пароль" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg></button></div>
+              </div>
+              <div class="row"><button class="main" id="wifiSave">Сохранить и проверить</button><button class="pill" id="wifiForget">Забыть сеть</button></div></div>
+            </div>
+            <div class="wside">
+              <div class="wstats">
+                <div class="wstat"><span class="wico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                  <span class="wtxt"><span class="lbl"><span class="wlong">Последняя синхронизация</span><span class="wshort">Синхронизация</span></span><small id="wifiWhen">—</small></span></div>
+                <div class="wstat" id="wifiNet"><span class="wico"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.3h.01"/></svg></span>
+                  <span class="wtxt"><span class="lbl">Сеть Wi‑Fi</span><small id="wifiState">—</small></span></div>
+              </div>
+              <p class="wtext">Пип <b>сам узнаёт время</b> через интернет, когда включается после разрядки, и потом
+                <b>раз в сутки</b>, если его не подсказали телефон или панель. Подходят домашние сети <b>2,4&nbsp;ГГц</b>,
+                а вот сети со страницей входа, как в кафе или отеле, не подойдут.</p>
+              <div class="wmore"><p class="muted">Без точного времени Пип не встретит праздники и не поздравит тебя с днём рождения, а часы на брелоке останутся пустыми</p>
+                <button class="pill ipill" id="wifiDocs" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/></svg>Подробнее о времени</button></div>
             </div>
           </div>
         </div>
@@ -1160,19 +1303,19 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
       <div class="cards">
         <div class="card">
           <div class="card-h"><div class="ic c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
-            <div><h2>Симулятор</h2><p>Пип в браузере: брелок в 3D, все приложения и эмоции</p></div></div>
+            <div><h2>Симулятор</h2><p>Брелок в 3D прямо в браузере</p></div></div>
           <p class="muted">Попробуй Пипа без брелока: покорми, погладь, поиграй и посмотри все приложения</p>
           <div class="row"><button id="openSim">Открыть симулятор</button></div>
         </div>
         <div class="card">
           <div class="card-h"><div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2M9 9.5v.5M15 9.5v.5"/></svg></div>
-            <div><h2>Список эмоций</h2><p>Все эмоции Пипа с картинками и их описанием</p></div></div>
+            <div><h2>Список эмоций</h2><p>Все эмоции с картинками и звуком</p></div></div>
           <p class="muted">С поиском и фильтрами: хорошие, плохие, автоматические и редкие</p>
           <div class="row"><button id="openList">Открыть список</button></div>
         </div>
         <div class="card">
           <div class="card-h"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l4 4-4 4M12 17h7"/></svg></div>
-            <div><h2>Отладка</h2><p>Дерево эмоций, история за сутки, любая эмоция и настройки правил</p></div></div>
+            <div><h2>Отладка</h2><p>Дерево эмоций, история и правила</p></div></div>
           <p class="muted">Откроется в новой вкладке и сама подключит брелок по кабелю</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
@@ -1221,7 +1364,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         </div>
         <div class="card wide">
           <button class="card-h fold" id="fontsFold" aria-expanded="false" aria-controls="fontsBody"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7"/><path d="M17 10h4M19 10v9"/></svg></div>
-            <div><h2>Шрифты</h2><p>Все под SIL Open Font License 1.1: свободны для любого использования, в том числе встроенными в прошивку</p></div>
+            <div><h2>Шрифты</h2><p>Все под SIL Open Font License 1.1</p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body stack" id="fontsBody" hidden>
           <ul class="lic">
@@ -1242,7 +1385,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <div class="fold-body stack" id="libsBody" hidden>
           <ul class="lic">
             <li><div><a class="lic-n" href="https://github.com/lvgl/lvgl" target="_blank" rel="noopener">LVGL</a><span>Графика и интерфейс брелока, симулятора и веб-симулятора</span><small>© 2025 LVGL Kft</small></div><em>MIT</em></li>
-            <li><div><a class="lic-n" href="https://github.com/espressif/esp-idf" target="_blank" rel="noopener">ESP-IDF и NimBLE</a><span>Система прошивки, Bluetooth, сон и питание</span><small>© Espressif Systems, © The Apache Software Foundation</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
+            <li><div><a class="lic-n" href="https://github.com/espressif/esp-idf" target="_blank" rel="noopener">ESP-IDF и NimBLE</a><span>Система прошивки, Bluetooth, Wi‑Fi, сон и питание</span><small>© Espressif Systems, © The Apache Software Foundation</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
+            <li><div><a class="lic-n" href="https://savannah.nongnu.org/projects/lwip/" target="_blank" rel="noopener">lwIP</a><span>Сеть для времени по Wi‑Fi (SNTP)</span><small>© Swedish Institute of Computer Science</small></div><em><a href="https://git.savannah.nongnu.org/cgit/lwip.git/tree/COPYING" target="_blank" rel="noopener">BSD 3-Clause</a></em></li>
             <li><div><a class="lic-n" href="https://components.espressif.com" target="_blank" rel="noopener">Компоненты Espressif</a><span>Дисплей, касания, кодеки звука, кнопки</span><small>© Espressif Systems</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/waveshareteam" target="_blank" rel="noopener">Waveshare BSP</a><span>Поддержка платы ESP32-S3-Touch-AMOLED-1.75C и сенсора CST9217</span><small>© Waveshare</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
             <li><div><a class="lic-n" href="http://www.libpng.org/pub/png/libpng.html" target="_blank" rel="noopener">libpng</a><span>Входит в прошивку через графические компоненты</span><small>© Contributing Authors and Group 42, Inc.</small></div><em><a href="http://www.libpng.org/pub/png/src/libpng-LICENSE.txt" target="_blank" rel="noopener">libpng</a></em></li>
@@ -1270,6 +1414,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <a href="#d-forget">Если забыть</a>
           <a href="#d-apps">Приложения</a>
           <a href="#d-iphone">Телефон</a>
+          <a href="#d-time">Время</a>
           <a href="#d-power">Экран и батарея</a>
           <a href="#d-panel">Панель</a>
           <a href="#d-faq">Вопросы</a>
@@ -1366,9 +1511,9 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
                 <div><b>Экраном вниз</b><span>Пип засыпает, и экран гаснет. Перевернёшь через секунду — это игра в прятки.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
-                <div><b>Кувырок</b><span>Несколько раз быстро переверни брелок — Пип закувыркается от восторга. Не переусердствуй: голова закружится.</span></div></div>
+                <div><b>Кувырок</b><span>Быстро переверни брелок пару раз — Пип закувыркается от восторга. Не переусердствуй: закружится голова.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v14M6 11l6 6 6-6M4 21h16"/></svg></span>
-                <div><b>Уронить или бросить</b><span>Пип испугается и обидится. Погладь его — и он простит.</span></div></div>
+                <div><b>Уронить или бросить</b><span>Пип испугается и обидится, а брошенный ещё и рассердится. Погладь его — и он простит.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 21V8M7 13l5-5 5 5M5 3h14"/></svg></span>
                 <div><b>Вверх ногами</b><span>Пипу так неуютно. Переверни обратно — и он с облегчением выдохнет.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 0 0-.1M8 21l3-6 3 2v5M10 9l-3 4 4 2 2-4 3 3"/></svg></span>
@@ -1404,20 +1549,20 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div><i style="--c:#e8e6e1"></i><b>Доверие</b><span>Растёт от заботы и падает от грубости.</span></div>
             </div>
             <div class="strip">
-              <figure class="shot"><img src="guide/feed.webp" alt="" loading="lazy"><figcaption>Печенье</figcaption></figure>
+              <figure class="shot"><img src="guide/feed.webp" alt="" loading="lazy"><figcaption>Кормление</figcaption></figure>
               <figure class="shot"><img src="guide/dirty.webp" alt="" loading="lazy"><figcaption>Пора помыть</figcaption></figure>
               <figure class="shot"><img src="guide/wash.webp" alt="" loading="lazy"><figcaption>Мытьё</figcaption></figure>
               <figure class="shot"><img src="guide/m_asleep.webp" alt="" loading="lazy"><figcaption>Сладкий сон</figcaption></figure>
             </div>
             <div class="tiles two">
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9h.01M15 8h.01M10 14h.01M15 15h.01M12 11h.01"/></svg></span>
-                <div><b>Не перекорми</b><span>Сытому Пипу от еды станет нехорошо, а потом он и вовсе откажется есть.</span></div></div>
+                <div><b>Не перекорми</b><span>Сытому Пипу от еды станет нехорошо: он позеленеет, а потом и вовсе откажется есть.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-8 5s4 9 8 9 8-4 8-9-4-8-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></svg></span>
-                <div><b>Разная еда</b><span>Кроме печенья бывают мороженое, яблоко, арбуз, лапша, пончик и клубника — и каждое Пип ест по-своему. Что упадёт, зависит от времени года и дня: летом арбуз и клубника, осенью яблоки, вечером лапша, а грустному — пончик.</span></div></div>
+                <div><b>Разная еда</b><span>Печенье, мороженое, арбуз, лапша, пончик — каждое Пип ест по-своему. Что упадёт, зависит от сезона, часа и его настроения.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/></svg></span>
-                <div><b>После мытья</b><span>Пип мокрый и капает. Подуй на него — он высохнет и довольно фыркнет.</span></div></div>
+                <div><b>После мытья</b><span>Пип мокрый и капает. Подуй на него — он высохнет и довольно фыркнет. Мокрым надолго не оставляй.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="9"/></svg></span>
-                <div><b>Чистого не мой</b><span>Немного пыльного мыть можно — ему приятно. А совсем чистый возмутится, и если мыть его два раза подряд, в третий раз просто не дастся. Отмылся — отпусти кнопку: тереть дальше ему надоест.</span></div></div>
+                <div><b>Чистого не мой</b><span>Пыльному мыться приятно, а чистый возмутится и в третий раз подряд не дастся. Отмылся — отпусти кнопку.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 12h6M12 9v6"/><circle cx="12" cy="12" r="9"/></svg></span>
                 <div><b>Грязь и простуда</b><span>Если долго не мыть, Пип заболеет. Замёрзнет мокрым — тоже. Помой и согрей — и через несколько часов он поправится.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 9c3-3 6 3 9 0s4-2 5 0M5 15c3-3 6 3 9 0s4-2 5 0"/></svg></span>
@@ -1456,12 +1601,12 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             </div>
             <h3>Откуда оно берётся</h3>
             <div class="tiles three">
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
-                <b>Нужды</b><span>Голодный злится, уставший клюёт носом, одинокий грустит, а грязный морщится.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
-                <b>События</b><span>Победа, испуг, вкусное печенье или обида ещё долго видны по глазам.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
-                <b>Его день</b><span>Одно утро выдаётся удачным, другое — не очень, а к вечеру Пип успокаивается.</span></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+                <div><b>Нужды</b><span>Голодный злится, уставший клюёт носом, одинокий грустит, а грязный морщится.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+                <div><b>События</b><span>Победа, испуг, вкусное печенье или обида ещё долго видны по глазам.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+                <div><b>Его день</b><span>Одно утро выдаётся удачным, другое — не очень, а к вечеру Пип успокаивается.</span></div></div>
             </div>
             <h3>Сам по себе</h3>
             <p>Когда его никто не трогает, Пип живёт своей жизнью: оглядывается, зевает, напевает, мечтательно смотрит вдаль,
@@ -1478,7 +1623,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 21h16M5 21v-7h14v7M12 14v-3M12 8a1.5 1.5 0 0 1-1.5-1.5C10.5 5 12 3 12 3s1.5 2 1.5 3.5A1.5 1.5 0 0 1 12 8z"/></svg></span>
                 <div><b>Твой день рождения</b><span>Укажи дату на панели в «Что Пип замечает» → «Дни рождения». В этот день Пип споёт тебе, устроит хлопушки и будет праздновать до вечера.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>
-                <div><b>Праздники</b><span>Новый год, 14 февраля, 23 февраля, 8 марта, Масленица, 1 апреля, 12 апреля, Пасха, 1 сентября, Хэллоуин и его собственный день рождения — в день первого включения. Пип встречает праздник своей сценкой, весь день в подходящем настроении, а иногда над ним летят сердечки, листья, звёзды или летучие мыши. Выключается в «Что Пип замечает» → «Праздники».</span></div></div>
+                <div><b>Праздники</b><span>Новый год, 8 Марта, Хэллоуин и другие. Пип встречает праздник своей сценкой и весь день в праздничном настроении. Выключаются в «Что Пип замечает».</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18c0-4 2.7-7 6-7s6 3 6 7M12 11V8M10 6h4"/></svg></span>
                 <div><b>Его день рождения</b><span>Каждый год в день, когда ты впервые его включил, Пип празднует: шарик-цифра с его возрастом, торт со свечками. Подуй на брелок вместе с ним — задуете свечи разом.</span></div></div>
             </div>
@@ -1487,22 +1632,26 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <article class="dsec" id="d-play">
             <span class="kicker">Веселье</span>
             <h2>Игры с Пипом</h2>
-            <p class="lead">Веселее всего Пипу играть с тобой. Но уставший, сонный или обиженный Пип играть не станет: вместо
-              игры появится «Пип устал».</p>
+            <p class="lead">Веселее всего Пипу играть с тобой. С ним самим — догонялки и ритм прямо на его экране, а в меню «Игры» —
+              пинг-понг, крестики-нолики и «Повтори за мной». Уставший, сонный или обиженный Пип играть не станет: вместо игры
+              появится «Пип устал».</p>
             <div class="tiles three">
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
-                <b>Догонялки</b><span>Води пальцем по экрану, не останавливаясь, — Пип начнёт прыгать за ним и ловить.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 18h3V9H4zM10.5 18h3V5h-3zM17 18h3v-6h-3z"/></svg></span>
-                <b>Ритм</b><span>Простучи нижней кнопкой четыре ровных удара. Пип ответит своим ритмом, а ты повтори.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 4v6M19 14v6"/><circle cx="12" cy="12" r="1.6"/></svg></span>
-                <b>Пинг-понг</b><span>Игра до пяти очков. Когда Пип ведёт, он начинает поддаваться.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="2"/></svg></span>
-                <b>Повтори за мной</b><span>Пип смотрит в разные стороны и поёт по ноте, а ты повторяешь свайпами или касаниями. Запомнишь длинную цепочку — победа твоя.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
-                <b>Крестики-нолики</b><span>У каждого только три знака: четвёртый стирает самый старый. Можно играть и с другом.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
-                <b>Кто победил</b><span>Пип радуется победе и грустит, проиграв. Если обыгрывать его раз за разом, он расстроится всерьёз.</span></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg></span>
+                <div><b>Догонялки</b><span>Води пальцем по экрану, не останавливаясь, — Пип начнёт прыгать за ним и ловить.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 18h3V9H4zM10.5 18h3V5h-3zM17 18h3v-6h-3z"/></svg></span>
+                <div><b>Ритм</b><span>Простучи нижней кнопкой четыре ровных удара. Пип ответит своим ритмом, а ты повтори.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 4v6M19 14v6"/><circle cx="12" cy="12" r="1.6"/></svg></span>
+                <div><b>Пинг-понг</b><span>Игра до пяти очков. Когда Пип ведёт, он начинает поддаваться.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="2"/></svg></span>
+                <div><b>Повтори за мной</b><span>Пип поёт ноты, глядя в разные стороны, а ты повторяешь свайпами или касаниями.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
+                <div><b>Крестики-нолики</b><span>У каждого только три знака: четвёртый стирает самый старый. Можно играть и с другом.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
+                <div><b>Кто победил</b><span>Пип радуется победе и грустит, проиграв. Если обыгрывать его раз за разом, он расстроится всерьёз.</span></div></div>
             </div>
+            <div class="tip"><b>Игры без Пипа.</b> Змейка, Flappy Pip, шарик, лабиринт, монетка, кубик и шар предсказаний — для тебя
+              одного, в них можно играть, даже когда Пип устал. Он всё равно рад, что ты рядом: такие игры тоже идут ему во внимание
+              и веселье, но игры с ним самим — в полтора раза больше.</div>
             <p class="muted">Насколько трудно обыграть Пипа, зависит от его характера.</p>
           </article>
 
@@ -1560,7 +1709,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
             <h3>Утилиты</h3>
             <div class="tiles two">
-              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Часы</b><span>Время и дата приходят с iPhone или с панели.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>Часы</b><span>Время и дата приходят с iPhone, с панели или по Wi‑Fi, если сеть задана на панели.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4M10 2h4"/></svg></span><div><b>Таймер</b><span>Прозвенит, даже если из него выйти.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M10 2h4M19 6l1-1"/></svg></span><div><b>Секундомер</b><span>Верхняя кнопка — старт и круг, касание — пауза, нижняя — сброс.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg></span><div><b>Шумомер</b><span>Покажет, насколько вокруг шумно.</span></div></div>
@@ -1620,8 +1769,29 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                 <div><b>Приватность</b><span>Текст сразу, по нажатию или вовсе без уведомлений. Там же звонки и Bluetooth: «Скрыт» — брелок не виден новым телефонам, уже сопряжённый работает как раньше.</span></div></div>
             </div>
             <div class="tip"><b>Android</b> тоже подключается, но уведомления и музыка с ним не работают. Камера и локатор —
-              работают, а время брелок узнает от панели.</div>
+              работают, а время брелок узнает от панели или сам по Wi‑Fi.</div>
             <p class="muted">Пока Пип спит экраном вниз, уведомления и звонки его не тревожат.</p>
+          </article>
+
+          <article class="dsec" id="d-time">
+            <span class="kicker">Часы</span>
+            <h2>Время</h2>
+            <p class="muted">По часам Пип живёт: утром просыпается, ночью спит, ждёт праздников и твоего дня рождения.
+              Сам он время не знает, ему его сообщают. Если батарея села, брелок время забывает и ждёт, кто подскажет.</p>
+            <div class="tiles two">
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+                <div><b>iPhone</b><span>Сообщает время и часовой пояс, как только подключится по Bluetooth, и потом раз в сутки.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="3"/><path d="M8 8a4 4 0 0 1 8 0M9 4.5 8 3M15 4.5l1-1.5"/></svg></span>
+                <div><b>Android</b><span>Время не передаёт. Пипу его подскажут панель или Wi‑Fi, если задать сеть.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+                <div><b>Панель</b><span>Подключи Пипа к этой странице кабелем или по Bluetooth, и она передаст время.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.3"/></svg></span>
+                <div><b>Wi‑Fi</b><span>Пип сам узнает время в интернете, когда включится, и потом раз в сутки.</span></div></div>
+            </div>
+            <div class="tip">Без точного времени не будет праздников, Нового года и поздравлений с днём рождения.</div>
+            <p class="muted">Сеть Wi‑Fi задаётся на панели в «Настройках». Подходят только сети 2,4&nbsp;ГГц, без входа через страницу, как в кафе и отелях. Пока Пип
+              ищет сети или узнаёт время, Bluetooth на брелоке выключается примерно на полминуты. Сеть хранится в брелоке,
+              «Прошить начисто» её стирает.</p>
           </article>
 
           <article class="dsec" id="d-power">
@@ -1654,15 +1824,15 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <p class="lead">Здесь настраивается всё, чего нет на самом брелоке: характер, сон экрана, что Пип замечает,
               день рождения и меню. Отсюда же обновляется прошивка.</p>
             <div class="tiles three">
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg></span>
-                <b>Подключи</b><span>Кабелем USB-C или по Bluetooth — кнопками вверху страницы.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/></svg></span>
-                <b>Настрой</b><span>Меняй что хочешь, а потом нажми «Применить изменения» внизу.</span></div>
-              <div class="tile col"><span class="ti"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
-                <b>Обнови</b><span>Когда выйдет новая версия, панель сама предложит обновиться. Пип и настройки сохранятся.</span></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg></span>
+                <div><b>Подключи</b><span>Кабелем USB-C или по Bluetooth — кнопками вверху страницы.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M16 16l2 2 4-4"/></svg></span>
+                <div><b>Настрой</b><span>Меняй что хочешь, а потом нажми «Применить изменения» внизу.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+                <div><b>Обнови</b><span>Когда выйдет новая версия, панель сама предложит обновиться. Пип и настройки сохранятся.</span></div></div>
             </div>
             <p class="muted">Пока брелок подключён к панели, на нём горит «Режим настройки»: Пип не отзывается на кнопки и касания.
-              Нужен Chrome или Edge; на Android — только Bluetooth.</p>
+              Нужен браузер с поддержкой USB или Bluetooth, например Chrome или Edge; на Android — только Bluetooth.</p>
           </article>
 
           <article class="dsec" id="d-faq">
@@ -1676,7 +1846,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               обиделся — подольше погладь.</p></details>
             <details><summary>Пип не реагирует, когда на него дуют</summary><p>Дуй прямо на брелок, ровно, пару секунд. Проверь на панели, что «Дуновение» включено, а энергосбережение — нет.</p></details>
             <details><summary>Часы пишут, что время не синхронизировано</summary><p>Брелок выключался и забыл время. Подключи
-              iPhone по Bluetooth или открой эту панель — время установится само.</p></details>
+              iPhone по Bluetooth или открой эту панель — время установится само. Чтобы это не повторялось без телефона,
+              задай на панели сеть Wi‑Fi в карточке «Синхронизация по Wi‑Fi».</p></details>
             <details><summary>Как выключить брелок?</summary><p>Подержи верхнюю кнопку несколько секунд.</p></details>
             <details><summary>Что сохранится после обновления?</summary><p>Всё: сам Пип, настройки, меню и связь с телефоном.
               Стереть всё может только «Прошить начисто».</p></details>
@@ -1810,6 +1981,8 @@ function lineIn(l) {
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
+  else if (l.startsWith('@W ')) wifiShow(JSON.parse(l.slice(3)));
+  else if (l.startsWith('@L ')) wifiNets(JSON.parse(l.slice(3)));
   else if (l.startsWith('@M ')) { try { menuFromBoard(JSON.parse(l.slice(3))); } catch (e) {} }
   else if (l.startsWith('@B ') && batRows) {
     if (l === '@B end') batGot(batRows), batRows = null;
@@ -1843,6 +2016,7 @@ let linkText = '';
 let gotS = false, cfgAt = 0, linkAsk = 0, linking = false, linkQuiet = false;
 const connecting = () => linking;
 function linkStart(text, quiet) { /* quiet: the pill's word for it instead of the loader */
+  if (wifiWaiting) wifiWaiting = 2; /* a check asked for over the link before: what this one tells is its result */
   state(quiet || 'Подключение…', false); /* locked, the last link's values gone (cfg too) */
   linkText = text; gotS = false; cfgAt = 0; linking = true; linkQuiet = !!quiet;
   if (!quiet) {
@@ -1934,11 +2108,15 @@ $('usb').onclick = async () => {
 };
 let bleDev = null;
 $('ble').onclick = async () => {
-  const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
   try { if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability()))
     return fail('Bluetooth выключен', 'На этом устройстве Bluetooth выключен или его нет. Включи Bluetooth в настройках системы и нажми «По Bluetooth» ещё раз'); } catch (e) {}
   try {
-    const dev = await navigator.bluetooth.requestDevice({filters: [{name: 'Pip'}], optionalServices: [SVC]});
+    await bleSetup(await navigator.bluetooth.requestDevice({filters: [{name: 'Pip'}], optionalServices: [SVC]}));
+  } catch (e) { if (!bleDev) ble = null; /* half set up: no link to keep */ bleFail(e); }
+};
+async function bleSetup(dev) {
+  const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
+  {
     linkStart('Подключён по Bluetooth'); /* the GATT link takes a few seconds: the loader from here */
     const svc = await (await dev.gatt.connect()).getPrimaryService(SVC);
     const tx = await svc.getCharacteristic(TX);
@@ -1952,14 +2130,15 @@ $('ble').onclick = async () => {
     });
     await tx.startNotifications();
     bleDev = dev;
-    dev.addEventListener('gattserverdisconnected', () => { if (bleDev !== dev) return; /* let go on purpose (the debug page) */
+    if (!dev.pipWatch) dev.pipWatch = true, dev.addEventListener('gattserverdisconnected', () => { if (bleDev !== dev) return; /* let go on purpose (the debug page) */
       bleDev = ble = null; cfg = null;
+      if (Date.now() < wifiBleUntil) { wifiRelink(dev); return; } /* the board checks Wi-Fi with Bluetooth off: back in a while */
       fail('Связь по Bluetooth прервалась', 'Пип отошёл слишком далеко, выключился или уснул в режиме экономии. Разбуди его экран и нажми «По Bluetooth» ещё раз'); });
     alive = 0; /* the last link's answers say nothing about this one */
     cfg = null; /* its first @C sends the clock */
     send('config').catch(() => {});
-  } catch (e) { if (!bleDev) ble = null; /* half set up: no link to keep */ bleFail(e); }
-};
+  }
+}
 function bleFail(e) {
   const m = e.message || '';
   if (/adapter|not available|unavailable/i.test(m))
@@ -1986,6 +2165,112 @@ const days = n => { const m10 = n % 10, m100 = n % 100; return `${n} ${m100 >= 1
 /* his age from @S "age": the day of his life (1 on the first), 0 not woken yet after a clean flash, -1 dead */
 const ageText = a => a === undefined ? '—' : a < 0 ? 'умер' : a === 0 ? 'ещё не проснулся' : days(a);
 
+/* ---------- the clock over Wi-Fi (firmware wifi.c): not a staged setting, the network goes to the board at once ---------- */
+/* @W / @C "wifi": {ssid, last (unix s of the last good sync, 0 never), res (WT_*: -1 none since power-on), busy} */
+const WIFI_RES = ['', 'Сеть не задана', 'Сеть не найдена. Проверь название и что это сеть 2,4 ГГц', 'Неверный пароль',
+  'Не удалось подключиться к сети', 'Роутер не выдал адрес', 'Нет ответа из интернета. Сети со входом через страницу не подходят',
+  'Брелоку не хватило памяти, попробуй ещё раз'];
+/* the pill's word for it (the toast keeps the whole line) */
+const WIFI_SHORT = ['', 'Сеть не задана', 'Сеть не найдена', 'Неверный пароль', 'Не подключился', 'Нет адреса', 'Нет интернета', 'Не хватило памяти'];
+/* wifiWaiting: 0 nothing asked, 1 a check asked for, 2 the board took it (it said busy, or the link was made anew
+   since: over Bluetooth it went down for the check). Only then is a finished result the answer: the answers to saving
+   the network still carry the last check's (an old "wrong password" toasted over a good network) */
+let wifiBleUntil = 0, wifiWaiting = 0;
+function wifiShow(w) {
+  const when = w.last ? new Date(w.last * 1000).toLocaleString('ru-RU', {day: 'numeric', month: matchMedia('(max-width:600px)').matches ? 'short' : 'long', hour: '2-digit', minute: '2-digit'}) : '';
+  if (document.activeElement !== $('wifiSsid') && !$('wifiSsid').value) $('wifiSsid').value = w.ssid || '';
+  $('wifiForget').disabled = !w.ssid;
+  if (wifiWaiting && w.busy) wifiWaiting = 2;
+  const asked = wifiWaiting === 1; /* the check is on its way: the last one's result is not shown meanwhile */
+  const bad = !!(w.ssid && !w.busy && !asked && w.res > 0);
+  $('wifiWhen').textContent = when || '—';
+  $('wifiState').textContent = !w.ssid ? '—' : w.busy || asked ? 'Проверяю…' : bad ? (WIFI_SHORT[w.res] || 'Не получилось') : w.ssid;
+  $('wifiNet').classList.toggle('bad', bad);
+  if (wifiWaiting === 2 && !w.busy && w.res >= 0) {
+    wifiWaiting = 0;
+    /* told once the panel has the board back: over Bluetooth the answer came while "linking" still covered it */
+    const say = bad ? [WIFI_RES[w.res] || 'Не получилось', true] : w.res === 0 ? ['Время по Wi‑Fi получено'] : null;
+    const tell = () => connecting() ? setTimeout(tell, 250) : setTimeout(() => toast(...say), 450);
+    if (say) tell();
+  }
+}
+const hex = s => [...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, '0')).join('');
+$('wifiSave').onclick = async () => {
+  if (!linked()) { offline(); return; }
+  const ssid = $('wifiSsid').value.trim(), pass = $('wifiPass').value;
+  if (!ssid) { toast('Впиши название сети', true); return; }
+  if (new TextEncoder().encode(ssid).length > 32) { toast('Название сети длиннее 32 байт', true); return; }
+  if (pass && (pass.length < 8 || new TextEncoder().encode(pass).length > 63)) { toast('Пароль Wi‑Fi: от 8 до 63 символов', true); return; }
+  wifiWaiting = 1;
+  $('wifiState').textContent = 'Проверяю…'; $('wifiNet').classList.remove('bad');
+  try {
+    await send(`wifi ssid ${hex(ssid)}`);
+    await send(`wifi pass ${pass ? hex(pass) : '-'}`);
+    $('wifiPass').value = '';
+    if (ble) wifiBleUntil = Date.now() + 8000; /* the board stops Bluetooth for it: wifiRelink links again */
+    await send('wifi sync');
+    /* not taken (a scan of its own under way): no "busy" comes, so its state as it is after a while */
+    setTimeout(() => { if (wifiWaiting === 1 && linked()) { wifiWaiting = 0; send('wifi').catch(() => {}); } }, 6000);
+  } catch (e) { wifiWaiting = 0; toast('Связь прервалась, сеть не сохранена', true); }
+};
+/* the networks round the keychain (wifi scan): the board looks with Wi-Fi, so over Bluetooth the link goes for a while */
+let wifiScanning = false;
+function wifiNets(list) {
+  const el = $('wifiNets'), was = wifiScanning;
+  wifiScanning = false; $('wifiScan').disabled = false; $('wifiScan').textContent = 'Автопоиск';
+  if (!was && el.hidden) return; /* an old answer after a relink: not asked for now */
+  el.hidden = false;
+  const esc = t => t.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const bars = r => { const n = r > -55 ? 4 : r > -67 ? 3 : r > -78 ? 2 : 1; return `<span class="bars" aria-hidden="true">${[5, 7, 10, 12].map((h, i) => `<i class="${i < n ? 'on' : ''}" style="height:${h}px"></i>`).join('')}</span>`; };
+  el.innerHTML = list.length ? list.map(([n, r, open]) => `<button type="button" role="option" data-n="${esc(n)}"><span>${esc(n)}</span><small>${open ? 'открытая' : ''}${bars(r)}</small></button>`).join('')
+    : '<p>Сетей 2,4 ГГц рядом не нашлось</p>';
+}
+/* the list drops over the fields (it moved the card's columns): a click elsewhere or Esc folds it */
+document.addEventListener('click', e => { if (!$('wifiNets').hidden && !e.target.closest('#wifiNets, #wifiScan')) $('wifiNets').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('wifiNets').hidden = true; });
+$('wifiEye').onclick = () => {
+  const b = $('wifiEye'), show = $('wifiPass').type === 'password';
+  $('wifiPass').type = show ? 'text' : 'password';
+  b.classList.toggle('show', show); b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+};
+$('wifiNets').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('wifiSsid').value = b.dataset.n;
+  $('wifiNets').hidden = true;
+  $('wifiPass').focus();
+};
+$('wifiScan').onclick = async () => {
+  if (!linked()) { offline(); return; }
+  wifiScanning = true; $('wifiScan').disabled = true; $('wifiScan').textContent = 'Ищу…';
+  $('wifiNets').hidden = false; $('wifiNets').innerHTML = '<p>Пип слушает эфир, это займёт несколько секунд…</p>';
+  try {
+    if (ble) wifiBleUntil = Date.now() + 8000; /* the board stops Bluetooth to look: wifiRelink links again and asks for the list */
+    await send('wifi scan');
+  } catch (e) { wifiNets([]); }
+  setTimeout(() => { if (wifiScanning) { wifiScanning = false; $('wifiScan').disabled = false; $('wifiScan').textContent = 'Автопоиск'; $('wifiNets').innerHTML = '<p>Пип не ответил, попробуй ещё раз</p>'; } }, 90000);
+};
+/* to the docs' time section: by layout (offsetTop), as the tabs do - the cards' rise animation moves them on screen */
+$('wifiDocs').onclick = () => {
+  showTab('docs');
+  setTimeout(() => {
+    const t = $('d-time');
+    let y = 0; for (let el = t; el; el = el.offsetParent) y += el.offsetTop;
+    scrollTo({top: Math.max(0, y - (parseFloat(getComputedStyle(t).scrollMarginTop) || 16)), behavior: 'smooth'});
+  }, 60);
+};
+$('wifiForget').onclick = () => { if (!linked()) { offline(); return; } $('wifiSsid').value = ''; $('wifiPass').value = ''; send('wifi forget').catch(() => {}); };
+/* over Bluetooth the board stops it for the check (~20..40 s): the same device is linked again, no chooser */
+async function wifiRelink(dev) {
+  linkStart(wifiScanning ? 'Пип ищет сети Wi‑Fi, Bluetooth вернётся через несколько секунд…' : 'Пип проверяет Wi‑Fi, Bluetooth вернётся через полминуты…');
+  for (const end = Date.now() + 75000; Date.now() < end;) {
+    await new Promise(r => setTimeout(r, 4000));
+    if (bleDev || port) return;
+    try { await bleSetup(dev); if (wifiScanning) setTimeout(() => send('wifi list').catch(() => {}), 1500); return; } catch (e) { /* not back yet */ }
+  }
+  fail('Связь по Bluetooth не вернулась', 'После проверки Wi‑Fi брелок не ответил. Разбуди его экран и нажми «По Bluetooth» ещё раз');
+}
+
 /* ---------- settings ---------- */
 /* the toast: what happened (sent, applied, or nobody to take it) */
 let toastT = 0;
@@ -1998,6 +2283,8 @@ function toast(text, bad) {
   toastT = setTimeout(() => t.classList.remove('show'), text.length > 40 ? 4000 : 1600); /* a sentence stays to be read */
 }
 const linked = () => !!(port || ble);
+{ const n = $('needlink'), mark = () => n.classList.toggle('plain', n.textContent.startsWith('Кабелем USB-C или по Bluetooth'));
+  new MutationObserver(mark).observe(n, {childList: true, characterData: true, subtree: true}); mark(); }
 function offline() { toast('Сначала подключи Пипа', true); }
 /* Settings are staged: each change waits on the panel, keyed by what it sets ("feat 7", "theme"...), until "Применить
    изменения" sends them all at once (the menu's layout too). Set back as the board has it, it is no change at all, and
@@ -2240,6 +2527,7 @@ function fill() {
   baseFrom(cfg);
   if (!staged.size) showSettings(cfg); /* changes waiting: they stay on screen, the board's values are only noted */
   $('ver').textContent = cfg.ver || '—';
+  if (cfg.wifi) wifiShow(cfg.wifi);
   /* he died on the board (forgotten until he starved): an update keeps it so, only a clean flash brings a new Pip */
   const dead = +cfg.dead || 0;
   $('deadBar').hidden = !dead;
@@ -2256,6 +2544,27 @@ function newer(a, b) { /* is version a later than b ("1.2.0" against "1.1.0"); n
   for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
+/* the way up (the documentation and the settings): shown once the page is scrolled past a screen, eased by hand (the browser's smooth scroll can stop halfway) */
+(() => {
+  const b = $('toTop'), pages = [...document.querySelectorAll('section[data-tab=docs], section[data-tab=settings]')];
+  let run = 0;
+  const show = () => b.classList.toggle('show', pages.some(p => !p.hidden) && scrollY > innerHeight * .8);
+  addEventListener('scroll', show, {passive: true});
+  for (const p of pages) new MutationObserver(show).observe(p, {attributes: true, attributeFilter: ['hidden']});
+  const stop = () => { run = 0; };
+  addEventListener('wheel', stop, {passive: true}); addEventListener('touchstart', stop, {passive: true});
+  b.onclick = () => {
+    const y0 = scrollY, t0 = performance.now(), d = Math.min(900, 380 + y0 / 12), id = ++run;
+    document.documentElement.style.scrollBehavior = 'auto';
+    const step = now => {
+      if (run !== id) { document.documentElement.style.scrollBehavior = ''; return; }
+      const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 4);
+      scrollTo(0, y0 * (1 - e));
+      if (k < 1) requestAnimationFrame(step); else { document.documentElement.style.scrollBehavior = ''; run = 0; }
+    };
+    requestAnimationFrame(step);
+  };
+})();
 function showTab(t) { document.querySelector(`#tabs [data-tab=${t}]`).click(); }
 /* old = the board's version when it must update first (null: all good). Settings and the developer tools lock,
    only the firmware tab stays open, and a prompt pops up. */
@@ -2867,6 +3176,78 @@ async function flashBoard(clean) {
   flashing = false;
   $('outdatedBar').hidden = !document.body.classList.contains('outdated'); /* a flash that failed: still outdated */
 }
+</script>
+<script>
+/* liquid glass on the floating bars of a phone (the tab bar, the apply bar, the toast, the way up): what scrolls under them
+   bends at their rim as through a lens, as on an iPhone. An SVG filter a bar (backdrop-filter: url(#…)), its displacement
+   map drawn for the bar's own size and shape: nothing in the middle, pulled in towards the rim. Only Chromium draws an SVG
+   filter behind an element (WebKit, every browser on an iPhone, would drop the blur with it): elsewhere the frosted glass
+   stays as it is */
+(() => {
+  if (!navigator.userAgentData || !window.ResizeObserver) return; /* Chromium only */
+  const narrow = matchMedia('(max-width:1000px)');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  const bars = [...document.querySelectorAll('.tabs, .applybar, .toast, .totop')];
+  /* the way up at any width: it floats over the page on a computer too */
+  const always = new Set([document.getElementById('toTop')].filter(Boolean));
+  document.documentElement.classList.add('lgok');
+  const made = new Map();
+  /* the map: red and green say where each pixel takes its colour from (128 = here); within the bezel round the rim a
+     pixel looks inward, more the nearer the edge (eased), so the rim shows what lies further in, stretched and curved */
+  function map(w, h, rad) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    const r = Math.min(rad, h / 2, w / 2), bz = Math.max(6, Math.min(20, h * .36)), hw = w / 2, hh = h / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - hw, py = y + .5 - hh, qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+      let nx, ny, sd;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; sd = l - r; }
+      else if (qx > qy) { nx = 1; ny = 0; sd = qx - r; }
+      else { nx = 0; ny = 1; sd = qy - r; }
+      nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+      const e = -sd, m = e >= bz ? 0 : Math.pow(1 - Math.max(0, e) / bz, 2);
+      const i = (y * w + x) * 4;
+      d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    return [c.toDataURL(), bz];
+  }
+  function build(el, k) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    const key = w + 'x' + h;
+    if (made.get(el) === key) return;
+    made.set(el, key);
+    const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const [url, bz] = map(w, h, rad), id = 'lg' + k;
+    let f = svg.querySelector('#' + id);
+    if (!f) { f = document.createElementNS(NS, 'filter'); f.id = id; svg.appendChild(f); }
+    f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h);
+    f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = `<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`
+      + '<feGaussianBlur in="SourceGraphic" stdDeviation="3" result="soft"/>'
+      + `<feDisplacementMap in="soft" in2="map" scale="${bz * 2.2}" xChannelSelector="R" yChannelSelector="G" result="bent"/>`
+      + '<feColorMatrix in="bent" type="saturate" values="1.5"/>';
+    el.style.backdropFilter = el.style.webkitBackdropFilter = `url(#${id})`;
+  }
+  const on = el => narrow.matches || always.has(el);
+  const ro = new ResizeObserver(es => { for (const e of es) if (on(e.target)) build(e.target, bars.indexOf(e.target)); });
+  function apply() {
+    document.documentElement.classList.toggle('liquid', narrow.matches);
+    for (const [k, el] of bars.entries()) {
+      if (on(el)) { made.delete(el); build(el, k); ro.observe(el); }
+      else { ro.unobserve(el); el.style.backdropFilter = el.style.webkitBackdropFilter = ''; }
+    }
+  }
+  narrow.addEventListener('change', apply);
+  apply();
+})();
 </script>
 </body>
 </html>

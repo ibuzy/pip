@@ -188,7 +188,7 @@ void settings_panel(bool on) { panel_until = on ? esp_timer_get_time() + PANEL_H
 bool settings_clock_known(void) { return time(NULL) > 1735689600; }
 void settings_time(int64_t unix_s, int tz)
 {
-    if (unix_s > 1735689600) settimeofday(&(struct timeval){.tv_sec = unix_s}, NULL);
+    if (unix_s > 1735689600) settimeofday(&(struct timeval){.tv_sec = unix_s}, NULL), wifi_time_told();
     if (tz >= -12 * 60 && tz <= 14 * 60) tz_min = tz;
     ESP_LOGI(TAG, "time from the panel: %lld, UTC%+d min", (long long)unix_s, tz_min);
     if (tz_min != tz_saved) settings_save();
@@ -291,6 +291,15 @@ static void pet_save(void)
     const void *p = pip_pet_state(&n);
     if (nvs_set_blob(h, "pet", p, n) == ESP_OK) nvs_commit(h);
     nvs_close(h);
+}
+
+void board_reboot(void) /* wifi.c: Bluetooth did not come back after a sync; the clock survives a restart */
+{
+    ui_lock();
+    pet_save();
+    ui_unlock();
+    vTaskDelay(pdMS_TO_TICKS(100)); /* the log line out */
+    esp_restart();
 }
 static void ny_save(void) /* New Year's marks, when they change (a few times a year) */
 {
@@ -851,6 +860,7 @@ static void sensors_task(void *arg)
         if (deep != deep_was && !(deep_was = deep) && lvgl_handle) xTaskNotifyGive(lvgl_handle); /* deep over: the touch woken now, not at LVGL's next 2 s */
         boot_prev = boot;
         if (quiet != ble_off) ble_off = quiet, ble_quiet(quiet);
+        wifi_tick(!panel_want); /* nobody told the time for a day: a sync over Wi-Fi when dark and nobody on Bluetooth */
         if (lit_held != (panel_want > 0)) {
             lit_held = panel_want > 0, pm_lit(lit_held);
             if (lit_held) { /* what lit it: pip.c's line (light_up's caller), the touch interrupts and presses meanwhile */
@@ -1717,6 +1727,6 @@ void app_main(void)
     voice_init(AUDIO_RATE);
     xTaskCreate(sensors_task, "sensors", 4096, NULL, 5, NULL);
     xTaskCreate(audio_task, "audio", 4096, NULL, 6, NULL);
-    ble_start();
+    wifi_boot(); /* the real clock over Wi-Fi first when it is unknown and a network is saved, then Bluetooth */
     debug_start();
 }

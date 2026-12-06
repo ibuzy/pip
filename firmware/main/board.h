@@ -10,7 +10,10 @@ void settings_time(int64_t unix_s, int tz); /* the real clock from the panel (th
 void settings_panel(bool on); /* the panel's heartbeat ("panel 1" every ~2 s; 0, or its Bluetooth link gone, ends it): Pip shows "РЕЖИМ НАСТРОЙКИ" */
 bool settings_clock_known(void); /* the real clock is set since power-on (a phone or the panel told it) */
 
-void ble_start(void); /* the iPhone link: ANCS notifications and calls, AMS music, CTS time */
+bool ble_start(void); /* the iPhone link: ANCS notifications and calls, AMS music, CTS time; false: NimBLE did not start */
+void ble_stop(void);  /* the whole stack down, the controller too (wifi.c: a sync needs its internal RAM) */
+bool ble_idle(void);  /* up and nobody on any link */
+bool ble_ready(void); /* up and the host synced with the controller */
 void ble_quiet(bool quiet); /* every link down and no advertising (saving energy while asleep); false: back on air */
 void board_deep(bool on); /* debug: the deep sleep of face down, forced */
 void ble_pace(int level); /* 0 lit, 1 dark, 2 asleep face down: how often the radio wakes (advertising, the phone's link) */
@@ -32,3 +35,22 @@ bool ble_debug_on(void);
 bool board_usb(void);    /* on a USB cable (the debug link's USB side can be there) */
 void ble_debug_send(const char *s, int n); /* to the BLE debug page */
  /* the USB debug link: status out, commands in (tools/pipdebug.py) */
+
+/* wifi.c: the real clock over Wi-Fi (SNTP) from a network the panel saved */
+enum { WT_OK, WT_NONE, WT_NOT_FOUND, WT_PASSWORD, WT_JOIN, WT_NO_IP, WT_NTP, WT_NOMEM }; /* a try's result (@C "wifi") */
+void wifi_boot(void);        /* app_main: a sync first if the clock is unknown and a network is saved, then ble_start */
+void wifi_tick(bool dark);   /* the sensors' task: the daily sync when due, dark and nobody on Bluetooth */
+void wifi_time_told(void);   /* the real time came (the iPhone's CTS, the panel): the daily sync waits a day from now */
+bool wifi_sync_now(void);    /* the panel's "Проверить": Bluetooth stops for it */
+bool wifi_scan(void);        /* the panel's "Найти сети": Bluetooth stops for it too */
+const char *wifi_scan_json(void); /* the last scan: [[ssid, rssi, open], ...] */
+int wifi_scans(void);        /* scans finished since power-on */
+void wifi_set(const char *ssid, const char *pass); /* saved in NVS; "" forgets */
+bool wifi_saved(void);
+const char *wifi_ssid(void);
+int wifi_result(void);       /* WT_* of the last try, -1 none since power-on */
+int64_t wifi_last_ok(void);  /* unix s of the last good sync, 0 never */
+bool wifi_busy(void);
+int wifi_rounds(void);       /* tries finished since power-on */
+int wifi_least_kb(void);     /* the least internal RAM free during the last try, KB */
+void board_reboot(void);     /* main.c: the pet saved, then esp_restart */

@@ -422,8 +422,9 @@ PAGE = """<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 /* The emotions list in the panel's look (docs/index.html: its tokens, glass, grain and glows): a grid of cards, a glass bar
-   with the search and the filters, and one emotion opened large in a dialog. Light on the page: the cards skip layout
-   and paint off screen (content-visibility), the pictures load lazily, and only a few films play at once - those in view */
+   with the search and the filters, and one emotion opened large in a dialog. Light on the page, though not lazy:
+   (every card is laid out and its picture loaded at once - ~1 MB: drawn lazily, a quick scroll showed empty space), and
+   only a few films play at once - those in view */
 :root{
   --bg:#060609; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.15); --sep:rgba(255,255,255,.08);
   --text:#f5f5f7; --dim:rgba(235,235,245,.62); --faint:rgba(235,235,245,.4); --body:rgba(235,235,245,.84);
@@ -475,7 +476,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 .nav{display:flex;gap:2px;margin-top:18px;padding:5px;border-radius:999px;background:var(--glass),rgba(18,18,26,.4);border:1px solid var(--line);box-shadow:var(--rim)}
 .nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 12px;border-radius:999px;color:var(--dim);font:550 14.5px var(--sans);letter-spacing:-.01em;white-space:nowrap;transition:background .2s,color .2s}
 .nav a:hover{background:rgba(255,255,255,.05);color:var(--text)}
-.nav a.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.04)}
+.nav a.on{color:var(--text);background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 55%,rgba(255,255,255,.09));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 14px rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.6)} /* liquid glass, as the panel's */
 .ni{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px -4px rgba(0,0,0,.6)}
 .ni svg{width:15px;height:15px}
 .c-gray{background:linear-gradient(180deg,#a1a1a8,#636369)}.c-blue{background:linear-gradient(180deg,#5ac8fa,#0a7aff)}.c-teal{background:linear-gradient(180deg,#6be4dc,#22a7c4)}
@@ -531,7 +533,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:14px}
 .mood{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 16px 14px;border-radius:var(--r);
   background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);cursor:pointer;
-  content-visibility:auto;contain-intrinsic-size:auto 330px;transition:transform .35s var(--spring),border-color .25s,background .25s}
+  transition:transform .35s var(--spring),border-color .25s,background .25s}
 /* hovered, a card's edge takes its kind's colour (the strongest of its marks) */
 .mood[data-tags~=self]{--t:90,169,255}.mood[data-tags~=good]{--t:48,209,88}.mood[data-tags~=bad]{--t:255,69,58}
 .mood[data-tags~=rare]{--t:255,214,10}.mood[data-tags~=hol]{--t:255,100,180}
@@ -568,6 +570,16 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-s
 dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line2);border-radius:30px;color:var(--text);
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(20,20,28,.8);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   box-shadow:var(--rim),0 0 0 1px rgba(0,0,0,.4),0 40px 90px -30px #000,0 0 120px -40px rgba(var(--t,255,122,51),.45);overflow:auto}
+/* liquid glass (Chromium: the script at the end bends the page at its rim): clearer, light caught along the top edge and
+   a faint one along the bottom */
+html.lgok dialog{background:radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 50%,rgba(255,255,255,.05)),rgba(18,18,26,.74);
+  border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 24px rgba(255,255,255,.04),0 40px 90px -30px #000,0 0 120px -40px rgba(var(--t,255,122,51),.45)}
+/* its buttons: liquid glass, as the panel's */
+.dlg .dbtn,.dlg .dnav button,.dlg .snd button:not(.on){border-color:rgba(255,255,255,.14);
+  background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 55%,rgba(255,255,255,.065));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 14px rgba(255,255,255,.045),0 8px 18px -12px rgba(0,0,0,.75)}
+.dlg .dbtn:hover,.dlg .dnav button:hover,.dlg .snd button:not(.on):hover{background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.24),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.22)}
+.dlg .snd button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 5px rgba(120,40,0,.22),0 8px 20px -10px rgba(255,122,51,.6)}
 dialog::backdrop{background:rgba(6,6,9,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 dialog[open]{animation:pop .45s var(--spring)}
 dialog[open]::backdrop{animation:fade .3s}
@@ -606,8 +618,8 @@ dialog[open]::backdrop{animation:fade .3s}
 
 @media (max-width:1000px){
   .wrap{padding:18px 16px 90px}
-  .nav{border-radius:24px}
-  .nav a{flex-direction:column;gap:4px;height:58px;font-size:11.5px;padding:0 4px;border-radius:20px}
+  .nav{border-radius:999px} /* pills, as the panel's tab bar */
+  .nav a{flex-direction:column;gap:3px;height:50px;font-size:11px;padding:0 4px;border-radius:999px}
   .hero{grid-template-columns:auto minmax(0,1fr);padding:18px;gap:14px 18px}
   .stats{grid-column:1/-1}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -629,6 +641,8 @@ dialog[open]::backdrop{animation:fade .3s}
   /* one row: the search is a round button left of the filters; tapped it opens over the whole row (the filters step aside)
      and folds back when left empty */
   .bar{flex-wrap:nowrap}
+  /* a tap just off the bar (its rounded ends, the gap round it) is the bar's: it opened a card below */
+  .bar::before{content:"";position:absolute;inset:-10px -10px calc(-12px - env(safe-area-inset-bottom));z-index:-1}
   .search{flex:0 0 38px;min-width:0;width:38px;height:38px;padding:0;gap:0;justify-content:center;transition:flex-basis .3s var(--ease),padding .3s var(--ease)}
   .search input{width:0;flex:0 0 0;opacity:0;font-size:16px}  /* 16 px: iOS zooms the page into a smaller field */
   .bar.open .search{flex:1 1 auto;justify-content:flex-start;gap:10px;padding:0 14px}
@@ -638,7 +652,7 @@ dialog[open]::backdrop{animation:fade .3s}
   .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .hero{margin-bottom:16px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .mood{padding:14px 10px 12px;gap:8px;contain-intrinsic-size:auto 280px}
+  .mood{padding:14px 10px 12px;gap:8px}
   .face{width:min(100%,120px)}
   .name b{font-size:14.5px}
   .how{font-size:12.5px}
@@ -656,8 +670,23 @@ dialog[open]::backdrop{animation:fade .3s}
 .topbar,.nav,.hero{animation:rise .55s var(--ease) backwards}
 .nav{animation-delay:.05s}.hero{animation-delay:.1s}
 @media (min-width:561px){.bar{animation:rise .55s var(--ease) .15s backwards}}
-.rv .mood:not(.in){opacity:0}
 .rv .mood.in{animation:rise .6s var(--ease) backwards;animation-delay:var(--d,0s)}
+/* the way up, as the panel's: a glass circle bottom right once the list is scrolled past a screen */
+.totop{position:fixed;right:28px;bottom:28px;z-index:25;display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:999px;cursor:pointer;color:var(--text);
+  background:var(--glass),var(--float);border:1px solid var(--line2);box-shadow:var(--rim),0 22px 46px -16px #000;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  opacity:0;visibility:hidden;transform:translateY(16px) scale(.85);transition:transform .5s var(--spring),opacity .25s,visibility 0s .25s,border-color .2s}
+.totop.show{opacity:1;visibility:visible;transform:none;transition:transform .5s var(--spring),opacity .25s,visibility 0s,border-color .2s}
+.totop:hover{border-color:var(--accline)}
+.totop:active{transform:scale(.92)}
+.totop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.totop:hover svg{transform:translateY(-2px)}
+@media (max-width:560px){.totop{right:16px;width:46px;height:46px;bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* liquid glass (the script at the end, Chromium on a phone): what bends under its rim shows, but the bar stays dark
+   enough for its words over the bright pictures (at .3 the filters' names drowned) */
+html.lgok .totop{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
+html.liquid :is(.bar,.totop){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -758,18 +787,22 @@ function apply() {
   $("none").hidden = shown.length > 0;
   reveal();
 }
-/* the cards rise into view (see .rv in the style): each the first time it nears the screen, all those shown anew after a
-   filter or a search; a batch's cards one after another, 60 ms apart */
+/* the cards rise (see .rv in the style) only as the page opens and when a filter or a search shows them anew: those on
+   the screen then, one after another, 60 ms apart; the ones further down are simply there when scrolled to */
 const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const riser = still0 ? null : new IntersectionObserver(es => {
-  let i = 0;
-  for (const e of es) if (e.isIntersecting) { const r = e.target; r.style.setProperty("--d", Math.min(i++, 8) * 0.06 + "s"); r.classList.add("in"); riser.unobserve(r); }
-}, { rootMargin: "0px 0px -30px" });
 function reveal() {
-  if (!riser) return;
-  for (const r of rows) { riser.unobserve(r); r.classList.remove("in"); if (!r.hidden) riser.observe(r); }
+  if (still0) return;
+  for (const r of rows) r.classList.remove("in");
+  void document.body.offsetWidth; /* the animation starts afresh */
+  let i = 0;
+  for (const r of rows) {
+    if (r.hidden) continue;
+    const b = r.getBoundingClientRect();
+    if (b.bottom < 0 || b.top > innerHeight) continue;
+    r.style.setProperty("--d", Math.min(i++, 8) * 0.06 + "s"); r.classList.add("in");
+  }
 }
-if (riser) { document.documentElement.classList.add("rv"); reveal(); }
+if (!still0) { document.documentElement.classList.add("rv"); reveal(); }
 for (const r of rows) r.dataset.text = (r.textContent + " " + r.querySelector("template").content.textContent).replace(/­/g, "").toLowerCase() + " " + r.id;
 q.addEventListener("input", apply);
 /* a phone's search folds into a round button: open while focused or holding words */
@@ -926,6 +959,102 @@ dlg.addEventListener("close", () => { hush(); $("dface").innerHTML = ""; history
 const at = decodeURIComponent(location.hash.slice(1));
 if (at && document.getElementById(at)?.classList.contains("mood")) open(document.getElementById(at));
 </script>
+<button class="totop" id="toTop" type="button" aria-label="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+<script>
+/* the way up: eased by hand, as the panel's (the browser's smooth scroll can stop halfway); a wheel or a touch stops it */
+(() => {
+  const b = document.getElementById("toTop");
+  let run = 0;
+  const show = () => b.classList.toggle("show", scrollY > innerHeight * .8);
+  addEventListener("scroll", show, { passive: true }); show();
+  const stop = () => { run = 0; };
+  addEventListener("wheel", stop, { passive: true }); addEventListener("touchstart", e => { if (!b.contains(e.target)) stop(); }, { passive: true });
+  b.onclick = () => {
+    const y0 = scrollY, t0 = performance.now(), d = Math.min(900, 380 + y0 / 12), id = ++run;
+    const html = document.documentElement; html.style.scrollBehavior = "auto";
+    const step = now => {
+      if (run !== id) { html.style.scrollBehavior = ""; return; }
+      const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 4);
+      scrollTo(0, y0 * (1 - e));
+      if (k < 1) requestAnimationFrame(step); else { html.style.scrollBehavior = ""; run = 0; }
+    };
+    requestAnimationFrame(step);
+  };
+})();
+</script>
+<script>
+/* liquid glass on the floating bars of a phone (the search and filters' bar, the way up): what scrolls under them
+   bends at their rim as through a lens, as on an iPhone. An SVG filter a bar (backdrop-filter: url(#…)), its displacement
+   map drawn for the bar's own size and shape: nothing in the middle, pulled in towards the rim. Only Chromium draws an SVG
+   filter behind an element (WebKit, every browser on an iPhone, would drop the blur with it): elsewhere the frosted glass
+   stays as it is */
+(() => {
+  if (!navigator.userAgentData || !window.ResizeObserver) return; /* Chromium only */
+  const narrow = matchMedia('(max-width:560px)');
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  const bars = [...document.querySelectorAll('.bar, .totop')];
+  /* the opened emotion's card at any width: the page under it bends at its rim (built when it opens: shut, it has no size) */
+  const always = new Set([document.getElementById('dlg'), document.getElementById('toTop')].filter(Boolean)); /* and the way up, at any width */
+  bars.push(...always);
+  document.documentElement.classList.add('lgok');
+  const made = new Map();
+  /* the map: red and green say where each pixel takes its colour from (128 = here); within the bezel round the rim a
+     pixel looks inward, more the nearer the edge (eased), so the rim shows what lies further in, stretched and curved */
+  function map(w, h, rad) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    const r = Math.min(rad, h / 2, w / 2), bz = Math.max(6, Math.min(20, h * .36)), hw = w / 2, hh = h / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - hw, py = y + .5 - hh, qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+      let nx, ny, sd;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; sd = l - r; }
+      else if (qx > qy) { nx = 1; ny = 0; sd = qx - r; }
+      else { nx = 0; ny = 1; sd = qy - r; }
+      nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+      const e = -sd, m = e >= bz ? 0 : Math.pow(1 - Math.max(0, e) / bz, 2);
+      const i = (y * w + x) * 4;
+      d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    return [c.toDataURL(), bz];
+  }
+  function build(el, k) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    const key = w + 'x' + h;
+    if (made.get(el) === key) return;
+    made.set(el, key);
+    const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const [url, bz] = map(w, h, rad), id = 'lg' + k;
+    let f = svg.querySelector('#' + id);
+    if (!f) { f = document.createElementNS(NS, 'filter'); f.id = id; svg.appendChild(f); }
+    f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h);
+    f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = `<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>`
+      + '<feGaussianBlur in="SourceGraphic" stdDeviation="6" result="soft"/>'
+      + `<feDisplacementMap in="soft" in2="map" scale="${bz * 2.2}" xChannelSelector="R" yChannelSelector="G" result="bent"/>`
+      + '<feColorMatrix in="bent" type="saturate" values="1.5"/>';
+    el.style.backdropFilter = el.style.webkitBackdropFilter = `url(#${id})`;
+  }
+  const on = el => narrow.matches || always.has(el);
+  const ro = new ResizeObserver(es => { for (const e of es) if (on(e.target)) build(e.target, bars.indexOf(e.target)); });
+  function apply() {
+    document.documentElement.classList.toggle('liquid', narrow.matches);
+    for (const [k, el] of bars.entries()) {
+      if (on(el)) { made.delete(el); build(el, k); ro.observe(el); }
+      else { ro.unobserve(el); el.style.backdropFilter = el.style.webkitBackdropFilter = ''; }
+    }
+  }
+  narrow.addEventListener('change', apply);
+  apply();
+})();
+</script>
 </body>
 </html>
 """
@@ -954,7 +1083,7 @@ def main():
             count[t] += 1
         dots = "".join(f'<i class="{d}"></i>' for t, d in (("good", "g"), ("bad", "b"), ("self", "s"), ("rare", "r"), ("hol", "h")) if t in tags)
         rows.append(f'<article class="mood" tabindex="0" data-tags="{" ".join(tags)}" data-n="{i}" id="{n}"><span class="num">{i}</span><span class="tags">{dots}</span>'
-                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" loading="lazy" decoding="async" width="148" height="148"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
+                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" decoding="async" width="148" height="148"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
                     f'<div class="name"><b>{esc(ru)}</b><code>{n}</code></div>'
                     f'<p class="how">{hyph(esc(brief(how)))}</p><template>{hyph(esc(how))}</template>{play(snd.get(n, []))}</article>')
         js.append(f'  {n}: [{i}, {json.dumps(ru, ensure_ascii=False)}, {json.dumps(how, ensure_ascii=False)}]')

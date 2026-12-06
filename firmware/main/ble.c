@@ -81,6 +81,8 @@ static void step(void);
 static void key(uint8_t bits);
 static void not_ours(uint16_t conn);
 static uint16_t pair_conn = BLE_HS_CONN_HANDLE_NONE; /* the connection the numeric comparison is for */
+static volatile bool up; /* the host runs (false before ble_start and while stopped for a Wi-Fi sync: ble_stop) */
+static bool quiet;        /* asleep in energy saving: off the air */
 
 static void ui(void (*fn)(void *), void *arg) /* run UI code under the LVGL lock */
 {
@@ -269,6 +271,7 @@ static void ams_update(const uint8_t *d, int len) /* entity, attribute, flags, v
 /* ---------- commands from the UI (called in the LVGL task) ---------- */
 static void command(int cmd, uint32_t uid)
 {
+    if (!up) return; /* stopped for a Wi-Fi sync (wifi.c): nothing to send it on */
     static const uint8_t remote[] = {[PHONE_PLAY_PAUSE] = 2, [PHONE_NEXT] = 3, [PHONE_PREV] = 4, [PHONE_VOL_UP] = 5, [PHONE_VOL_DOWN] = 6};
     switch (cmd) {
     case PHONE_NOTE_DISMISS: ancs_action(uid, 1); break;
@@ -311,6 +314,7 @@ static void cts_apply(const struct ble_gatt_error *err, struct ble_gatt_attr *at
         struct timeval tv = {.tv_sec = mktime(&t) - zone * 60}; /* the phone tells local time; the system keeps UTC */
         settimeofday(&tv, NULL);
         tz_min = zone;
+        wifi_time_told();
         ESP_LOGI(TAG, "time from the iPhone: %04d-%02d-%02d %02d:%02d, UTC%+d min", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, zone);
     }
 }
@@ -711,15 +715,15 @@ static int dbg_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt 
     return 0;
 }
 
-bool ble_debug_on(void) { return dbg_conn != BLE_HS_CONN_HANDLE_NONE; }
+bool ble_debug_on(void) { return up && dbg_conn != BLE_HS_CONN_HANDLE_NONE; }
 
 void ble_debug_send(const char *s, int n) /* notifications as big as the link allows; waits when the buffers are full */
 {
     uint16_t c = dbg_conn;
-    if (c == BLE_HS_CONN_HANDLE_NONE) return;
+    if (!up || c == BLE_HS_CONN_HANDLE_NONE) return;
     int mtu = ble_att_mtu(c) - 3;
     if (mtu < 20) mtu = 20;
-    for (int at = 0, waits = 0; at < n;) {
+    for (int at = 0, waits = 0; at < n && up;) {
         int k = n - at < mtu ? n - at : mtu;
         struct os_mbuf *om = ble_hs_mbuf_from_flat(s + at, (uint16_t)k);
         int rc = om ? ble_gatts_notify_custom(c, dbg_tx, om) : BLE_HS_ENOMEM;
@@ -866,6 +870,7 @@ static int gap_event(struct ble_gap_event *e, void *arg)
 /* ---------- the locator (phone.c phone_locate_*): the phone's link strength, read only while it is open ---------- */
 static int rssi_read(void)
 {
+    if (!up) return 0;
     if (!b.connected || b.conn == BLE_HS_CONN_HANDLE_NONE) return 0;
     int8_t r = 0;
     return ble_gap_conn_rssi(b.conn, &r) == 0 && r < 0 ? r : 0;
@@ -873,7 +878,7 @@ static int rssi_read(void)
 static void rssi_active(bool on) /* quick while it looks (a reading every connection event), easy again after */
 {
     locating = on;
-    if (b.connected && b.ready && b.conn != BLE_HS_CONN_HANDLE_NONE && dbg_conn != b.conn) link_pace(b.conn, !on);
+    if (up && b.connected && b.ready && b.conn != BLE_HS_CONN_HANDLE_NONE && dbg_conn != b.conn) link_pace(b.conn, !on);
 }
 
 /* ---------- the Bluetooth page (phone.c phone_bt_*): who is on which link, a reconnect, forgetting everyone ---------- */
@@ -892,6 +897,7 @@ static void bt_peer(phone_bt_t *s, uint16_t c, int role)
 static void bt_query(phone_bt_t *s)
 {
     memset(s, 0, sizeof *s);
+    if (!up) return;
     bt_peer(s, b.conn, PEER_PHONE);
     bt_peer(s, dbg_conn, PEER_DEBUG); /* may be the phone's own link: Chrome on that phone */
     bt_peer(s, pending, PEER_UNKNOWN);
@@ -909,6 +915,7 @@ static void forget_over(struct ble_npl_event *ev) { (void)ev; forgetting = false
 
 static void bt_act(int what)
 {
+    if (!up) return;
     if (what == BT_LOCK_CHANGED) { /* hidden or shown: advertising anew; the links up now stay either way */
         closed_at = esp_timer_get_time();
         if (ble_gap_adv_active()) ble_gap_adv_stop(), advertise();
@@ -929,12 +936,11 @@ static void bt_act(int what)
     ESP_LOGI(TAG, "forgot every bonded device");
 }
 
-static bool up, quiet; /* the host started; asleep in energy saving: off the air */
 
 void ble_quiet(bool q)
 {
+    quiet = q; /* kept while the stack is stopped (a Wi-Fi sync): ble_start advertises by it */
     if (!up) return;
-    quiet = q;
     if (!q) { advertise(); ESP_LOGI(TAG, "awake: advertising again"); return; }
     ble_gap_adv_stop();
     const uint16_t cs[] = {b.conn, dbg_conn, pending, pending2}; /* the iPhone reconnects by itself when we are back */
@@ -945,8 +951,9 @@ void ble_quiet(bool q)
 
 void ble_pace(int level)
 {
-    if (!up || level == pace) return;
-    pace = level;
+    if (level == pace) return;
+    pace = level; /* kept while stopped, as quiet */
+    if (!up) return;
     if (ble_gap_adv_active()) ble_gap_adv_stop(), advertise(); /* again at the new interval */
     if (b.connected && b.ready && b.conn != BLE_HS_CONN_HANDLE_NONE && dbg_conn != b.conn && !locating) link_pace(b.conn, true);
 }
@@ -1007,7 +1014,7 @@ static void host_task(void *arg)
     nimble_port_freertos_deinit();
 }
 
-void ble_start(void)
+bool ble_start(void)
 {
     uuid(&ANCS, "7905F431-B5CE-4E99-A40F-4B1E122D00D0");
     uuid(&ANCS_NS, "9FBF120D-6301-42D9-8C58-25E699A21DBD");
@@ -1019,7 +1026,7 @@ void ble_start(void)
     uuid(&DBG, "50495044-4247-4B45-5950-455400000001");
     uuid(&DBG_RX, "50495044-4247-4B45-5950-455400000002");
     uuid(&DBG_TX, "50495044-4247-4B45-5950-455400000003");
-    if (nimble_port_init() != ESP_OK) { ESP_LOGE(TAG, "NimBLE did not start"); return; }
+    if (nimble_port_init() != ESP_OK) { ESP_LOGE(TAG, "NimBLE did not start"); return false; }
     ble_npl_callout_init(&again, nimble_port_get_dflt_eventq(), look_again, NULL);
     ble_npl_callout_init(&resync, nimble_port_get_dflt_eventq(), resync_now, NULL);
     ble_npl_callout_init(&claim, nimble_port_get_dflt_eventq(), claim_phone, NULL);
@@ -1045,4 +1052,31 @@ void ble_start(void)
     phone_on_rssi(rssi_read, rssi_active);
     nimble_port_freertos_init(host_task);
     up = true;
+    return true;
+}
+
+/* Nobody on any link (wifi.c: the daily sync waits for it) */
+bool ble_idle(void)
+{
+    return up && !b.connected && b.conn == BLE_HS_CONN_HANDLE_NONE && dbg_conn == BLE_HS_CONN_HANDLE_NONE &&
+           pending == BLE_HS_CONN_HANDLE_NONE && pending2 == BLE_HS_CONN_HANDLE_NONE;
+}
+bool ble_ready(void) { return up && ble_hs_synced(); } /* the host and the controller are talking: on_sync came */
+
+/* The whole stack down, the controller too (wifi.c: Wi-Fi and Bluetooth do not fit in internal RAM together; the host
+   alone keeps ~47 KB). Its timers (callouts) are esp_timers: deleted here, made again by ble_start. */
+void ble_stop(void)
+{
+    if (!up) return;
+    up = false;
+    vTaskDelay(pdMS_TO_TICKS(100)); /* a notification the debug task is sending (it checks up) finishes */
+    ble_gap_adv_stop();
+    if (nimble_port_stop() != 0) ESP_LOGW(TAG, "NimBLE did not stop"); /* the host task leaves nimble_port_run */
+    struct ble_npl_callout *co[] = {&again, &resync, &claim, &sweep, &unforget};
+    for (unsigned i = 0; i < sizeof co / sizeof co[0]; i++) ble_npl_callout_deinit(co[i]);
+    nimble_port_deinit();
+    b.connected = false, b.ready = false, b.conn = BLE_HS_CONN_HANDLE_NONE;
+    dbg_conn = pending = pending2 = BLE_HS_CONN_HANDLE_NONE;
+    forgetting = false, locating = false;
+    ESP_LOGI(TAG, "stopped");
 }

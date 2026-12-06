@@ -1,5 +1,5 @@
 file(GLOB THEME_FONTS ${CMAKE_CURRENT_LIST_DIR}/../../ui/fonts/font_*_*.c)
-idf_component_register(SRCS main.c ble.c debug.c lv_mem_psram.c ../../ui/face.c ../../ui/imu.c ../../ui/pip.c ../../ui/pet.c ../../ui/shell.c ../../ui/apps.c ../../ui/voice.c
+idf_component_register(SRCS main.c ble.c debug.c wifi.c lv_mem_psram.c ../../ui/face.c ../../ui/imu.c ../../ui/pip.c ../../ui/pet.c ../../ui/shell.c ../../ui/apps.c ../../ui/voice.c
                             ../../ui/theme.c ../../ui/phone.c ../../ui/mic.c ../../ui/maze.c ../../ui/grime.c ../../ui/sprite.c ../../ui/cosmos.c ../../ui/sprite_art.c ${THEME_FONTS}
                        INCLUDE_DIRS ../../ui)
 # the face renderer: its per-pixel loop in IRAM (FACE_HOT), its tables in DRAM (FACE_DATA); no errno from the little libm it still calls

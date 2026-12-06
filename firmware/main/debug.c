@@ -5,12 +5,14 @@
      @N a,b,c           mood names, in order
      @K name value min max   one knob of the mood tree (pet_knobs[]), a line each, then
      @T {json}          the urges [need, line, mood, other face]
+     @L [[ssid, rssi, open], ...]   the Wi-Fi networks round it ("wifi scan", strongest first)
+     @W {json}          the Wi-Fi clock: ssid, last (unix s of the last good sync), res (wifi.c WT_*), busy, least (KB)
      @A db/low/zc/floor/on ...   with "mictrace 1": every mic block (25 ms) of the last second, USB only: dBFS, % low,
                         zero crossings a second / 40, the room's level, 1 heard as breath + 2 blowing (tuning breath)
    @S "bl": [loudest dBFS, its low share, share blowing, his go of breaths (s), its step, in a go, wet, quietest, room, spread, zcr]
    why = [kind, which, value]: the branch of the tree that picked the mood (ui/pet.h pet_mood_why).
    Commands in: mood <i> | auto | react <i> <s> | need <0-5> <v> | day <v> | annoy <v> | grudge <v> | urge <i> <line>
-                set <knob> <v> | time <unix> [tz min] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | btlock <0|1> | die | eco <0|1> | abright <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
+                set <knob> <v> | time <unix> [tz min] | wifi [ssid <hex> | pass <hex|-> | forget | sync | scan | list] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | btlock <0|1> | die | eco <0|1> | abright <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
                 open <app> | home | btn <0|1> | meet | feed | play | sleep | wake | mictrace <0|1> | rare [mood] | game <0 won|1 lost|2 record> */
 #include "board.h"
 #include "esp_pm.h"
@@ -214,16 +216,82 @@ static void tune(void)
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
+/* the saved Wi-Fi network as JSON: quotes and backslashes escaped, control bytes dropped */
+static int json_str(char *o, int cap, const char *s)
+{
+    int k = 0;
+    o[k++] = '"';
+    for (; *s && k < cap - 3; s++) {
+        if ((unsigned char)*s < 0x20) continue;
+        if (*s == '"' || *s == '\\') o[k++] = '\\';
+        o[k++] = *s;
+    }
+    o[k++] = '"', o[k] = 0;
+    return k;
+}
+
+/* @W: the Wi-Fi clock: the network (never the password), the last good sync (unix s, 0 never), the last try's result
+   (wifi.c WT_*, -1 none since power-on), trying now, the least internal RAM free during the last try (KB) */
+static int wifi_json(char *o, int cap)
+{
+    int n = snprintf(o, cap, "{\"ssid\":");
+    n += json_str(o + n, cap - n, wifi_ssid());
+    n += snprintf(o + n, cap - n, ",\"last\":%lld,\"res\":%d,\"busy\":%d,\"least\":%d}", (long long)wifi_last_ok(), wifi_result(), wifi_busy(), wifi_least_kb());
+    return n;
+}
+static void wifi_report(void)
+{
+    static char b[200];
+    memcpy(b, "@W ", 3);
+    int n = 3 + wifi_json(b + 3, sizeof b - 5);
+    b[n] = '\n', b[n + 1] = 0;
+    put(b);
+}
+static int unhex(const char *h, char *out, int cap) /* "wifi ssid/pass <hex>": any bytes, spaces too, in one word */
+{
+    int n = 0;
+    for (; h[0] && h[1] && n < cap - 1; h += 2) {
+        char t[3] = {h[0], h[1], 0};
+        out[n++] = (char)strtol(t, NULL, 16);
+    }
+    out[n] = 0;
+    return n;
+}
+static void wifi_list(void) /* @L: the last scan */
+{
+    const char *j = wifi_scan_json();
+    char *b = heap_caps_malloc(strlen(j) + 6, MALLOC_CAP_SPIRAM);
+    if (b) sprintf(b, "@L %s\n", j), put(b), free(b);
+}
+static char wifi_stage[33];
+static void wifi_cmd(int n, char **arg)
+{
+    if (n > 2 && !strcmp(arg[1], "ssid")) unhex(arg[2], wifi_stage, sizeof wifi_stage);
+    else if (n > 1 && !strcmp(arg[1], "pass")) { /* with the staged name: both saved; "-" or nothing: an open network */
+        static char p[65];
+        if (n > 2 && strcmp(arg[2], "-")) unhex(arg[2], p, sizeof p);
+        else p[0] = 0;
+        if (wifi_stage[0]) wifi_set(wifi_stage, p);
+        wifi_stage[0] = 0, memset(p, 0, sizeof p);
+    } else if (n > 1 && !strcmp(arg[1], "forget")) wifi_set("", "");
+    else if (n > 1 && !strcmp(arg[1], "sync")) wifi_sync_now(); /* no network or busy: the report says so */
+    else if (n > 1 && !strcmp(arg[1], "scan")) { if (!wifi_scan()) wifi_list(); return; } /* busy: the last list at once */
+    else if (n > 1 && !strcmp(arg[1], "list")) { wifi_list(); return; }
+    wifi_report();
+}
+
 static void config(void) /* @C: everything the settings page shows */
 {
-    static char b[420];
+    static char b[560];
     int bd, bm;
     pip_birthday_get(&bd, &bm);
     int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"logs\":%d,\"sound\":[%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
                      phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), settings_logs(), voice_pip_level(), voice_ui_level());
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
-    snprintf(b + n, sizeof b - n, "]}\n");
+    n += snprintf(b + n, sizeof b - n, "],\"wifi\":");
+    n += wifi_json(b + n, sizeof b - n - 4);
+    snprintf(b + n, sizeof b - n, "}\n");
     put(b);
 }
 
@@ -276,6 +344,7 @@ static void command(char *line)
     if (!strcmp(c, "names")) { names(); return; }
     if (!strcmp(c, "tune")) { tune(); return; }
     if (!strcmp(c, "config")) { config(); return; }
+    if (!strcmp(c, "wifi")) { wifi_cmd(n, arg); return; } /* the Wi-Fi clock: ssid <hex>, pass <hex|->, forget, sync; @W */
     if (!strcmp(c, "pm")) { esp_pm_dump_locks(stdout); return; } /* who keeps the chip awake */
     if (!strcmp(c, "perf")) { /* the benchmark (tools/bench.py): times since the last perf, outside the UI lock; "perf lit" keeps the screen on */
         static char *o; /* in PSRAM, made on the first call: internal RAM is the scarce one */
@@ -416,6 +485,10 @@ static void debug_task(void *arg)
                 fputs(tr, stdout), fflush(stdout);
             }
         }
+        static int wifi_seen;
+        if (wifi_rounds() != wifi_seen) wifi_seen = wifi_rounds(), wifi_report(); /* a sync finished: its result */
+        static int scan_seen;
+        if (wifi_scans() != scan_seen) scan_seen = wifi_scans(), wifi_list(); /* a scan finished: the networks */
         if (now >= next_hist && time(NULL) > 1735689600 && (settings_logs() & 2)) { next_hist = now + 60000000; ui_lock(), hist_add(), ui_unlock(); }
         if (demo_s && now >= demo_next) { /* the show: one mood after another */
             demo_next = now + (int64_t)demo_s * 1000000;
