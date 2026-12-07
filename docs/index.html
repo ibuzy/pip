@@ -672,7 +672,7 @@ body.pending .totop{bottom:96px}
 .dsec h3{font:650 16.5px/1.3 var(--sans);letter-spacing:-.01em;margin:24px 0 10px}
 .dsec p{margin:0 0 12px;color:var(--body);line-height:1.62}
 .dsec p.muted{color:var(--dim);font-size:14px}
-.dsec p.lead{font-size:15.5px;color:rgba(245,245,247,.9);margin-bottom:4px;text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.dsec p.lead{font-size:15.5px;color:rgba(245,245,247,.9);margin-bottom:4px}
 .dsec>h3:first-of-type{margin-top:18px}
 .kicker{font:600 11.5px var(--sans);color:var(--acc2);text-transform:uppercase;letter-spacing:.09em}
 .dhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;background:radial-gradient(420px 300px at 0% 40%,rgba(255,122,51,.14),transparent 70%),var(--glass)}
@@ -951,9 +951,6 @@ input[type=text],input[type=password],input[type=search],input:not([type]),selec
     box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
   .dsec{scroll-margin-top:72px}
 }
-@media (max-width:700px){
-  .dsec p,.dsec .tip,.dsec li{text-align:left;hyphens:manual;-webkit-hyphens:manual}
-}
 @media (min-width:1001px){.tabs{background:var(--glass),#0d0d12}}
 /* with no keychain the whole control is dimmed once: a row that is locked or not made yet is not dimmed again */
 body:not(.linked) .toggle.off>*,body:not(.linked) .field.off>*,body:not(.linked) .toggle.soon>div,body:not(.linked) .toggle.soon .switch,
@@ -1095,7 +1092,7 @@ dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
 /* questions (details): a pill of glass closed, a capsule with a big radius open (28 px: a one-line row is a full pill);
    no ▶, a chevron in a small glass disc on the right that turns over as it opens */
 details{border-radius:28px;padding:0 20px;transition:background .25s,border-color .25s}
-details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;padding:10px 0;margin-right:-10px;line-height:1.35}
+details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;padding:10px 0;margin-right:-10px;line-height:1.35;text-wrap:balance}
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/15px no-repeat,
