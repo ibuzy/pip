@@ -390,6 +390,9 @@ enum {
     VOICE_SEAHUM,    /* sailing: a slow hum rising and falling like the swell */
     VOICE_NUHNUH,    /* mimic: "nuh-nuh-nuh" sung to his head's no-no */
     VOICE_COPYCAT,   /* mimic: "hi-hi!" pleased with himself */
+    VOICE_YAWNSIGH,  /* face down, falling asleep: a yawn opening up and sinking into a long soft breath out */
+    VOICE_MMDOWN,    /* face down, falling asleep: "mm... mm..." two hums, each lower and fainter */
+    VOICE_SNOOZE,    /* face down, falling asleep: slow soft breaths in and out, each quieter, sleep coming on */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

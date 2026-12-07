@@ -1005,7 +1005,7 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_FLUSTERED: o[1] = VOICE_GIGGLE, o[2] = VB(BABBLE_GIGGLY); break;
     /* the rest had one sound only: a second way of saying each */
     case PIP_OUCH: o[1] = VB(BABBLE_INTERJ), o[2] = VOICE_EEK; break;
-    case PIP_ASLEEP: o[1] = VOICE_MMM; break;
+    case PIP_ASLEEP: o[1] = VOICE_MMM, o[2] = VOICE_YAWNSIGH, o[3] = VOICE_MMDOWN, o[4] = VOICE_SNOOZE; break;
     case PIP_COMFY: o[1] = VOICE_HUM, o[2] = VOICE_NUZZLE; break;
     case PIP_EXHAUSTED: o[1] = VOICE_SIGH, o[2] = VOICE_MUMBLE; break;
     case PIP_NAUSEOUS: o[1] = VOICE_UGH, o[2] = VOICE_MUMBLE; break;
@@ -1237,7 +1237,7 @@ static void react(int mood, float secs, const char *name)
     spoke[oldest].name = name, spoke[oldest].t = s.t;
     static const struct { const char *name; int sound; } said[] = {
         {"yum", VOICE_NOM}, {"charging", VOICE_NOM}, {"blown", VOICE_OH}, {"too full", VOICE_OH}, {"burp", -1}, {"dislikes you", VOICE_HMPH}, {"time's up", VOICE_ALARM},
-        {"fed up", VOICE_GROWL}, {"pet", VOICE_GIGGLE}, {"meet", VOICE_HM}, {"face down", VOICE_YAWN}, {"hello", VOICE_LOVE}, {"won", VOICE_HAPPY}, {"lost", VOICE_SAD},
+        {"fed up", VOICE_GROWL}, {"pet", VOICE_GIGGLE}, {"meet", VOICE_HM}, {"hello", VOICE_LOVE}, {"won", VOICE_HAPPY}, {"lost", VOICE_SAD},
         {"boop", -1}, {"rocked", -1}, {"dancing", -1} /* he dances without a word */, {"drying", -1}, {"dry", VOICE_HAPPY}, {"cold", VOICE_BRR}, {"shiver", VOICE_BRR}, {"yawns", VOICE_YAWN},
         {"sighs", VOICE_PHEW}, {"giggles", VOICE_GIGGLE}, {"ponders", VOICE_THINK}, {"shy look", VOICE_AWW}, {"fake sleep", -1}, {"boo", VOICE_PEEK},
         {"peeks", VOICE_LAUGH}, {"dodged", VOICE_LAUGH}, {"eyes pried open", VOICE_GROWL}, {"eyes closed", VOICE_YAWN}, {"lulled", VOICE_YAWN},
@@ -1255,6 +1255,19 @@ static void react(int mood, float secs, const char *name)
             else speak(said[i].sound, cls, mood);
             return;
         }
+    if (!strcmp(name, "face down")) { /* falling asleep face down: each of his five sleepy sounds in turn, never the same
+                                          twice running, as often as each other (vary 0: the classic yawn) */
+        static int last = -1;
+        int n, k = 0;
+        mood_sound_at(PIP_ASLEEP, &n, -1);
+        if (pet_tune.vary > 0 && n > 1) {
+            k = (int)vrand(0, (last >= 0 ? n - 1 : n) - 0.001f);
+            if (last >= 0 && k >= last) k++;
+            last = k;
+        }
+        speak(mood_sound_at(PIP_ASLEEP, &n, k), cls, mood);
+        return;
+    }
     speak(mood_sound(mood), cls, mood);
 }
 
