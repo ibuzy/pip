@@ -85,7 +85,7 @@ row of icon chips, not tall rows of label + text; a two-column card's columns en
 Settings on the panel are staged (`set` -> `staged`, keyed by what they set): nothing reaches the board until the
 "Применить изменения" bar (fixed at the bottom, the toast's pill, `applyBar`) sends them all at once with the menu's layout;
 "Отменить" puts back what the board has (`base`, from its `@C`, or `DEFAULT_CFG`). A change set back as the board has it
-drops out, and with nothing left the bar goes down. Developer tools (dev mode, the battery log…) still act at once (`setNow`).
+drops out, and with nothing left the bar goes down. Developer tools (dev mode, the battery log's download and clearing) still act at once (`setNow`); the two log switches (`logs`) are staged like a setting.
 The menu editor (Настройки > Меню брелока, folded until opened): rows dragged by a grip (or arrow keys), apps moved between blocks or onto the top
 list, renamed in place (16 characters, glyphs every theme's menu font has); under it "Отменить все изменения" (`menuReset`: the standard menu back in the editor, staged as any edit; dead while the editor shows the standard one), the bar applies or cancels it with the rest. Board side: `menu new`,
 `menu put <top|block> ids…` (lines ≤ ~110 bytes, the BLE line is 160), `menu name <id> <text>`, `menu apply` (shell.c

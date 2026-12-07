@@ -64,15 +64,26 @@ body:not(.offline) .linkbar button{display:none}
 .gauge b{position:absolute;top:-5px;width:8px;height:24px;margin-left:-4px;background:var(--acc);border-radius:4px;box-shadow:0 0 0 3px rgba(255,106,43,.25)}
 .pools{font-size:12.5px;color:var(--dim);display:grid;gap:2px}
 .pools .on{color:var(--acc2);font-weight:700}
-canvas{width:100%;height:160px;flex:1 1 0;min-height:160px;max-height:320px;display:block;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--r2)}
+canvas{width:100%;height:160px;flex:1 1 0;min-height:160px;max-height:320px;display:block;border:1px solid var(--line);border-radius:var(--r2);
+  background:radial-gradient(120% 60% at 50% -20%,rgba(255,255,255,.06),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 55%,rgba(255,255,255,.025)),rgba(0,0,0,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.03),inset 0 0 18px rgba(255,255,255,.02)} /* a well of glass under the chart */
 .strip{height:14px;border-radius:7px;overflow:hidden;display:flex}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;gap:2px;padding:4px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
+/* the bars: pills of glass, the colour seen through a sheen and a light along the top */
+.meter{border-radius:999px;background:radial-gradient(120% 110% at 50% -30%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%),rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.05)}
+.meter i{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.gauge{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.06)}
+.gauge b{border-radius:999px;background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.45),rgba(255,255,255,0) 62%),var(--acc)}
+.strip{border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.05)}
+.legend i{border-radius:50%}
+.seg{display:inline-flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;flex-wrap:wrap;
+  background:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.08),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 55%,rgba(255,255,255,.038));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.035),inset 0 0 18px rgba(255,255,255,.025)}
 .seg button{height:34px;border:0;background:transparent;box-shadow:none;color:var(--dim);padding:0 14px;font-size:13px}
 .seg button:hover{background:rgba(255,255,255,.05);color:var(--text)}
-.seg button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.seg button.on{color:var(--text);background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09) 55%,rgba(255,255,255,.14));box-shadow:var(--lg-edge),0 3px 8px rgba(0,0,0,.25)}
 #auto{width:100%}
 #pickMode{display:flex;flex-wrap:nowrap;width:100%}#pickMode button{flex:1;padding:0 8px;white-space:nowrap}
 .moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));align-content:start;gap:6px;flex:1 1 0;min-height:300px;overflow:auto;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
@@ -531,10 +542,12 @@ function slider(parent, label, min, max, step, val, cmd, fmt = v => (+v).toFixed
   d.innerHTML = `<span></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"><output>${fmt(val)}</output>`;
   d.children[0].textContent = label;
   const r = d.children[1], o = d.children[2];
-  r.oninput = () => { o.textContent = fmt(r.value); dragging = true; send(cmd(r.value)); };
+  const fill = () => r.style.setProperty('--p', (r.value - min) / (max - min) * 100 + '%'); /* the glass pill's fill (pip.css) */
+  fill();
+  r.oninput = () => { o.textContent = fmt(r.value); fill(); dragging = true; send(cmd(r.value)); };
   r.onchange = () => dragging = false;
   parent.appendChild(d);
-  return {set: v => { if (!dragging) r.value = v, o.textContent = fmt(v); }};
+  return {set: v => { if (!dragging) r.value = v, o.textContent = fmt(v), fill(); }};
 }
 const pct = v => Math.round(v * 100) + '%';
 const needS = NEED.map((n, i) => slider($('needs'), n, 0, 1, 0.01, 0.5, v => `need ${i} ${v}`, pct));

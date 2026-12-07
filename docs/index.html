@@ -661,9 +661,9 @@ body.pending .totop{bottom:96px}
 .toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:1px;padding:10px;background:var(--glass),rgba(20,20,26,.4);border:1px solid var(--line);border-radius:var(--r);
   box-shadow:var(--rim),var(--shadow);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .toc b{font:600 11.5px var(--sans);color:var(--faint);text-transform:uppercase;letter-spacing:.08em;padding:6px 10px 8px}
-.toc a{color:var(--dim);font-weight:500;font-size:13.5px;padding:7px 10px;border-radius:9px;transition:background .2s,color .2s}
+.toc a{color:var(--dim);font-weight:500;font-size:13.5px;padding:7px 12px;border-radius:999px;transition:background .2s,color .2s}
 .toc a:hover{color:var(--text);background:rgba(255,255,255,.06);text-decoration:none}
-.toc a.on{color:var(--text);background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.toc a.on{color:var(--text);background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09));box-shadow:var(--lg-edge)} /* a pill of glass, as the tabs' */
 .dbody{display:flex;flex-direction:column;gap:18px;min-width:0}
 .dsec{background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:20px 30px;scroll-margin-top:24px;min-width:0}
 .dsec>:last-child{margin-bottom:0}
@@ -941,7 +941,7 @@ input[type=text],input[type=password],input[type=search],input:not([type]),selec
 .toc{background:var(--glass),#0d0d12}
 /* phone and tablet: the contents ride along at the top, the section being read lit and kept in view */
 @media (max-width:1180px){
-  .toc{position:sticky;top:10px;z-index:5;gap:2px;border-radius:999px;padding:5px;scroll-padding:0 40px;
+  .toc{position:sticky;top:10px;z-index:5;gap:2px;border-radius:999px;padding:5px;margin-inline:14px; /* a little in from the cards' edges: it floats over them */ scroll-padding:0 40px;
     background:rgba(13,13,18,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
     box-shadow:var(--rim),0 10px 30px -10px rgba(0,0,0,.8)}
   .toc a{border-radius:999px;padding:8px 14px;font-size:13.5px}
@@ -1020,6 +1020,82 @@ button:not(.opt):not(.card-h):not([role=tab]):not([role=radio]),.bdayPick select
   .topbar{box-sizing:border-box;width:calc(100% - 96px);max-width:1180px;margin:0 auto;padding:20px 0 0}
   .topbar .brand{width:auto;margin:0}
   .side>.hero{margin-top:22px}
+}
+/* ---------- liquid glass on every block inside the panes too (the owner's rule: all of it one glass) ----------
+   --cell (every list, row group, tile, mode, question, step… inside a card: `background:var(--cell)`) is a clear glass:
+   a soft sheen pooled under its top and a light along its top edge (--cell-edge), as the panes and buttons, only
+   quieter, so a card's glass and the glass inside it read as layers */
+:root{
+  --cell-sheen:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.08),rgba(255,255,255,0) 60%);
+  --cell:var(--cell-sheen),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 55%,rgba(255,255,255,.038));
+  --cell2:var(--cell-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04) 55%,rgba(255,255,255,.06));
+  --cell-edge:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.035),inset 0 0 18px rgba(255,255,255,.025);
+  --tint-sheen:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.16),rgba(255,255,255,0) 62%)}
+.notice.info,.toggles,.check,.opts.three,.opt,#privacy,.bdayPick,.menuLock .toggle,.mi,.mb>.mh,.wstat,.mode,details,.lic,.repo,
+.steps-mini div,.rows,.ladder div,.needs div,.howto.slim,.chars>div,.game,.tile,.chips{box-shadow:var(--cell-edge)}
+.opts.three .opt,#privacy .opt{box-shadow:none} /* rows of one glass list: the list is the glass */
+details details{box-shadow:none}
+/* chosen: tinted glass, its ring kept */
+.opt.on,.chars>div.on{background:var(--tint-sheen),var(--accbg);box-shadow:inset 0 0 0 2px var(--acc),var(--cell-edge)}
+.opts.three .opt.on{background:var(--tint-sheen),var(--accbg);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.ladder .warn{background:var(--tint-sheen),rgba(255,69,58,.08)}
+.tip,.notice{box-shadow:var(--cell-edge)}
+.tip{background:var(--tint-sheen),linear-gradient(180deg,rgba(255,122,51,.13),rgba(255,122,51,.06))}
+/* the small pills: a value, a state, a label, an icon's disc */
+.vol output,.field>.lbl output,.hero .stat,.sash,.wstat .wico{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));
+  box-shadow:var(--lg-edge)}
+.keep{background:var(--tint-sheen),rgba(48,209,88,.12);box-shadow:var(--lg-edge)}
+.keep.no{background:var(--tint-sheen),rgba(255,69,58,.12)}
+/* the segmented control: a glass track, the chosen segment a lens on it */
+.chips{background:var(--cell)}
+.chips button.on{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1) 55%,rgba(255,255,255,.16));
+  box-shadow:var(--lg-edge),0 3px 8px rgba(0,0,0,.25)}
+/* every on/off switch: a pill of glass (off a clear one, on tinted green), its knob a drop of glass that turns into a clear
+   lens while held, as on an iPhone */
+.switch span{background:var(--cell-sheen),linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05) 55%,rgba(255,255,255,.08)),rgba(120,120,128,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 1px 4px rgba(0,0,0,.3)}
+.switch input:checked+span{background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.06)),var(--good);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 2px rgba(0,60,20,.25),inset 0 0 0 1px rgba(255,255,255,.1)}
+.switch span:before{background:radial-gradient(120% 90% at 50% 0,#fff 40%,#e6e6ec);
+  box-shadow:0 3px 8px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.16),inset 0 -1px 1px rgba(0,0,0,.08),inset 0 1px 0 #fff;
+  transition:transform .45s var(--spring),width .2s var(--ease),background .2s,box-shadow .2s}
+.switch input:active+span:before{background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.55),rgba(255,255,255,.18));
+  box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 1px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.35)}
+/* the round ticks: glass rings, ticked a tinted drop */
+.check input{background:var(--cell-sheen),rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.check input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/15px no-repeat,
+  radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.38),rgba(255,255,255,0) 62%),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px -4px rgba(255,122,51,.6)}
+/* numbers, the keychain's facts, the chosen privacy row */
+.steps-mini div>b{background:var(--tint-sheen),var(--accbg)}
+.hero .stat,.hero .stat+.stat{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));box-shadow:var(--lg-edge)}
+#privacy .opt.on{background:var(--tint-sheen),rgba(255,122,51,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+/* the birthday's pickers: glass fields like the rest */
+.bdayPick select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3a3ad' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,
+  var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06)),var(--bg2)}
+/* the theme cards keep their colours (they are the keychain's screens): the glass is over them */
+.theme{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 18px rgba(255,255,255,.035)}
+/* the sliders: pills of glass, the same height; the fill seen through the sheen */
+input[type=range]{border-radius:999px}
+input[type=range]::-webkit-slider-runnable-track{border-radius:999px;background:radial-gradient(120% 110% at 50% -30%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%),var(--track);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 14px rgba(255,255,255,.035)}
+input[type=range]::-moz-range-track{border-radius:999px;background:radial-gradient(120% 110% at 50% -30%,rgba(255,255,255,.2),rgba(255,255,255,0) 62%),var(--track);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.06)}
+/* the floating and small pieces too: the tip, the chart's tip, the networks' list, the menu editor's blocks, the versions */
+[data-tip]:after{background:var(--glass),rgba(30,30,38,.82);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:16px;border-color:rgba(255,255,255,.12)}
+.bat-tip{background:var(--glass),var(--float);border-radius:16px}
+.wnets button:hover,.wnets button.on{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05) 55%,rgba(255,255,255,.08));box-shadow:var(--lg-edge)}
+.mb{background:var(--cell);box-shadow:var(--cell-edge)}
+.mb>.mlist:empty:after{border:1px solid rgba(255,255,255,.07);border-radius:999px;
+  background:radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.08),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012) 55%,rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+dialog .vers span{border-radius:999px;background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));box-shadow:var(--lg-edge)}
+dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
+.opt.on:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat,
+  radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px -2px rgba(255,122,51,.8)}
+@media (max-width:1000px){
+  .chips{background:none;box-shadow:none}
+  .chips button{background:var(--cell);box-shadow:var(--cell-edge)}
+  .chips button.on{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1) 55%,rgba(255,255,255,.16));box-shadow:var(--lg-edge),0 3px 8px rgba(0,0,0,.25)}
 }
 </style>
 </head>
@@ -1995,7 +2071,7 @@ function lineIn(l) {
     const first = !cfg;
     cfg = JSON.parse(l.slice(3));
     if (connecting()) { cfgAt = Date.now(); linkReady(); } else fill(); /* still linking: filled once it is all in */
-    devShow(cfg.dev); logsShow(cfg.logs);
+    devShow(cfg.dev); logsBoard(cfg.logs);
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
@@ -2312,13 +2388,13 @@ function offline() { toast('Сначала подключи Пипа', true); }
    with nothing left to send the bar goes down again. base: what the board has (its @C, or the defaults it ships with). */
 const staged = new Map(), base = new Map();
 const keyOf = cmd => { const w = cmd.split(' '); return w[0] === 'feat' ? w[0] + ' ' + w[1] : w[0]; };
-const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, theme: 0, privacy: 1, calls: 1, btlock: 0, eyes: 0, care: 1, chat: 1, mlock: 0, sound: [5, 3], bday: [0, 0], feat: []};
+const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, theme: 0, privacy: 1, calls: 1, btlock: 0, eyes: 0, care: 1, chat: 1, mlock: 0, logs: 0, sound: [5, 3], bday: [0, 0], feat: []};
 function baseFrom(c) {
   base.clear();
   const b = v => (v ? 1 : 0);
   for (const cmd of [`power ${c.power}`, `bright ${c.bright}`, `eco ${b(c.eco)}`, `abright ${b(c.abright)}`, `theme ${c.theme}`,
     `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
-    `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`,
+    `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`,
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
   for (const [k, cmd] of staged) if (base.get(k) === cmd) staged.delete(k); /* the board has it already */
   applyBar();
@@ -2525,6 +2601,7 @@ abrightShow(false); featsShow(); bdayShow(0, 0);
 function showSettings(cfg) {
   const pw = [15, 30, 60, 120, 300, 0].includes(cfg.power) ? cfg.power : 30;
   $('f9').checked = cfg.feat[9] ?? true;
+  logsShow(cfg.logs);
   mark($('power'), pw); powerNote(pw);
   $('bright').value = cfg.bright; brightShow(cfg.bright);
   $('eco').checked = !!cfg.eco;
@@ -2656,21 +2733,22 @@ function devShow(on) {
   $('devOff').disabled = known && !devIs;
 }
 $('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
-/* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash, a tool, so at once */
+/* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash; staged like the
+   settings, so they wait for "Применить изменения" too. logsIs: what the board writes now (its @C); the switches show
+   what is staged, if anything is */
 var logsIs = 0;
-function logsShow(v) {
+function logsShow(v) { v |= 0; $('batLogOn').checked = !!(v & 1), $('histLogOn').checked = !!(v & 2); }
+function logsBoard(v) {
   logsIs = v | 0;
-  $('batLogOn').checked = !!(logsIs & 1), $('histLogOn').checked = !!(logsIs & 2);
+  logsShow(staged.has('logs') ? +staged.get('logs').split(' ')[1] : logsIs);
   if (typeof drawBat === 'function') drawBat();
 }
-function logsSet(bit, on) {
-  if (!linked()) { offline(); logsShow(logsIs); return; }
-  logsShow(on ? logsIs | bit : logsIs & ~bit);
-  setNow('logs ' + logsIs), send('config').catch(() => {});
-  toast(bit === 1 ? (on ? 'Лог батареи пишется' : 'Лог батареи выключен') : (on ? 'История эмоций пишется' : 'История эмоций выключена'));
+function logsSet() {
+  if (!linked()) { offline(); logsShow(staged.has('logs') ? +staged.get('logs').split(' ')[1] : logsIs); return; }
+  set('logs ' + (($('batLogOn').checked ? 1 : 0) | ($('histLogOn').checked ? 2 : 0)));
 }
-$('batLogOn').onchange = e => logsSet(1, e.target.checked);
-$('histLogOn').onchange = e => logsSet(2, e.target.checked);
+$('batLogOn').onchange = logsSet;
+$('histLogOn').onchange = logsSet;
 /* ---------- the battery log (main.c batlog_*: "bat" answers "@B seq uptime_s mV % flags lit% unix_s" rows, oldest
    first, then "@B end"; "bat clear" erases it and answers with the empty log) ---------- */
 let batRows = null, batLog = null, batWant = null, batAsked = 0;
