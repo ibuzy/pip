@@ -417,8 +417,9 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 #privacy .opt.on:after{top:calc(50% - 10px);right:14px}
 
 /* the sound levels: a slider each */
-.vols{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--sep)}
+.vols{display:flex;flex-direction:column;gap:14px;padding-top:6px}
 .vol{display:flex;flex-direction:column;gap:8px}
+.vol+.vol{padding-top:14px;background:linear-gradient(90deg,transparent,var(--sep) 12%,var(--sep) 88%,transparent) top/100% 1px no-repeat}
 .vol .lbl{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .vol .lbl b{display:block;font-weight:550;font-size:14.5px}
 .vol .lbl small{display:block;color:var(--dim);font-size:12.5px;line-height:1.35}
@@ -1590,7 +1591,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9c4-5 12-5 16 0"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></span>
                 <div><b>По макушке</b><span>Гладь у верхнего края экрана — Пип зажмурится и подставит голову.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
-                <div><b>Щекотка</b><span>Быстро потри пальцем одно место — Пип расхохочется.</span></div></div>
+                <div><b>Щекотка</b><span>Быстро потри пальцем одно место — Пип расхохочется. Подольше — будет хохотать до слёз.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0 6 6 0 0 1-12 0 7.5 7.5 0 0 1 15 0"/></svg></span>
                 <div><b>Спираль</b><span>Нарисуй на экране круги — глаза Пипа закружатся следом, а потом у него поплывёт голова.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 4v13M7 12l5 5 5-5"/></svg></span>
@@ -1613,6 +1614,53 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                 <div><b>Два пальца</b><span>Положи два пальца где-нибудь не на глаза — у Пипа глаза разбегаются: он не знает, на какой смотреть.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 10V3.5a1.5 1.5 0 0 1 3 0V10M13 10V4.5a1.5 1.5 0 0 1 3 0V11M16 11V7.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3 14.5a1.5 1.5 0 0 1 2.4-1.8L7 14"/></svg></span>
                 <div><b>Ладонь</b><span>Накрой экран ладонью — Пипа сплющит. Убери руку — он выпрыгнет обратно и отряхнётся. Это тоже игра в прятки.</span></div></div>
+            </div>
+
+            <h3>Где щекотать</h3>
+            <div class="tiles three">
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 12h4M5 10l2 2-2 2M21 12h-4M19 10l-2 2 2 2"/><circle cx="12" cy="12" r="4"/></svg></span>
+                <div><b>Сбоку</b><span>У края экрана Пип ёрзает и отпрыгивает, оглядываясь на палец.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><path d="M8 12h8"/></svg></span>
+                <div><b>Над глазом</b><span>Этот глаз зажмурится и задёргается, а другой будет смеяться.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 14c0-4 3-7 7-7s7 3 7 7M3 17h18"/><path d="M9 4l1 2M15 4l-1 2"/></svg></span>
+                <div><b>Макушка</b><span>Втянет голову, как черепашка, и пискляво захихикает.</span></div></div>
+            </div>
+
+            <h3>Почесать и приласкать</h3>
+            <div class="tiles two">
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 7c3 0 4 2 4 5s-1 5-4 5"/><path d="M12 8h8M12 12h6M12 16h8"/></svg></span>
+                <div><b>Бочок</b><span>Гладь сбоку, у края: Пип прильнёт к руке, прикроет ближний глаз и застучит лапкой, как собака.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7"/><path d="M5 13c2 2 4.5 3 7 3s5-1 7-3"/></svg></span>
+                <div><b>Один глаз</b><span>Гладь по одному глазу — он сонно закроется, а другой будет следить за пальцем.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 21V9M8 13l4-4 4 4M8 7l4-4 4 4"/></svg></span>
+                <div><b>Взъерошить</b><span>Проведи три раза вверх по макушке — хохолок дыбом, глаза вразнобой. Потом Пип отряхнётся.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="6" cy="8" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="18" cy="9" r="1"/><circle cx="8" cy="14" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="11" cy="19" r="1"/></svg></span>
+                <div><b>Мурашки</b><span>Веди пальцем медленно и легко — иногда по Пипу побегут мурашки.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6" stroke-dasharray="2 3"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 4"/></svg></span>
+                <div><b>Чешется</b><span>Когда его долго гладят, у Пипа может где-то зачесаться: мигающая точка покажет где. Потри там — блаженство.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg></span>
+                <div><b>Взмах</b><span>Быстро чиркни пальцем — Пип проводит его глазами. А иногда увернётся от пальца, летящего в глаз, как ниндзя.</span></div></div>
+            </div>
+
+            <h3>Зигзаги</h3>
+            <p class="muted">Води пальцем туда-сюда, не отрывая, — и Пип превратит это в игру. Какую, зависит от того, где ты водишь и как быстро. Отпусти палец — и сценка закончится.</p>
+            <div class="tiles two">
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 6l4-3 4 3M8 18l4 3 4-3"/><path d="M6 10l2 1-2 1M18 12l-2 1 2 1"/></svg></span>
+                <div><b>Распил</b><span>Быстро вверх-вниз между глаз: глаза разъезжаются, летят опилки. Отпустишь — щёлк обратно.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M20 20H9l-5-5a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 9"/><path d="M8 9l7 7"/></svg></span>
+                <div><b>Ластик</b><span>Три один глаз короткими движениями — он бледнеет и уменьшается. Отпустишь — «пуф!», и глаз на месте.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 20 5 8M12 20l7-12"/><path d="M3 10a12 12 0 0 1 18 0"/></svg></span>
+                <div><b>Дворники</b><span>Быстро туда-сюда поперёк глаз: глаза качаются за пальцем, на разворотах летят капли.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 20 18 6"/><circle cx="19" cy="5" r="1.5"/><path d="M9 4v6"/><circle cx="7.5" cy="10.5" r="1.5"/></svg></span>
+                <div><b>Дирижёр</b><span>Медленно вверх-вниз: на каждом развороте Пип поёт ноту, а в конце кланяется.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2 6 13h5l-2 9 8-12h-5l3-8z"/></svg></span>
+                <div><b>Молния</b><span>Нарисуй зигзаг сверху вниз: туча, вспышка — и Пип подпрыгивает с круглыми глазами.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M12 4v7M12 4l4 4h-4"/></svg></span>
+                <div><b>Волны</b><span>Медленно туда-сюда внизу экрана: под Пипом волны, и он качается на них, как кораблик.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-4 3 8 2-4h6"/></svg></span>
+                <div><b>Повторюшка</b><span>Медленно туда-сюда посередине: Пип мотает головой следом, а потом хихикает и подмигивает.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9l2 1M15 9l-2 1"/></svg></span>
+                <div><b>Если сердит</b><span>Сердитому Пипу не до игр: зигзаг его только разозлит.</span></div></div>
             </div>
 
             <h3>Движения</h3>
@@ -1673,7 +1721,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 9h.01M15 8h.01M10 14h.01M15 15h.01M12 11h.01"/></svg></span>
                 <div><b>Не перекорми</b><span>Сытому Пипу от еды станет нехорошо: он позеленеет, а потом и вовсе откажется есть.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-8 5s4 9 8 9 8-4 8-9-4-8-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></svg></span>
-                <div><b>Разная еда</b><span>Печенье, мороженое, арбуз, лапша, пончик — каждое Пип ест по-своему. Что упадёт, зависит от сезона, часа и его настроения.</span></div></div>
+                <div><b>Разная еда</b><span>Печенье, мороженое, яблоко, арбуз, клубника, лапша, пончик, а на Масленицу блины — каждое Пип ест по-своему. Что упадёт, зависит от сезона, часа и его настроения.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/></svg></span>
                 <div><b>После мытья</b><span>Пип мокрый и капает. Подуй на него — он высохнет и довольно фыркнет. Мокрым надолго не оставляй.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="9"/></svg></span>
