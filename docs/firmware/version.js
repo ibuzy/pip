@@ -1,2 +1,2 @@
 /* what docs/firmware/firmware.js holds (bytes: its size, for the download's progress): made by tools/release.ps1 */
-window.PIP_FIRMWARE_INFO = {"version": "1.8.0", "built": "2026-12-07", "bytes": 5052703};
+window.PIP_FIRMWARE_INFO = {"version": "1.8.1", "built": "2026-12-07", "bytes": 5052807};
