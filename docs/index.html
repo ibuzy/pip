@@ -1092,6 +1092,22 @@ dialog .vers span{border-radius:999px;background:var(--lg-sheen),linear-gradient
 dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
 .opt.on:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat,
   radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px -2px rgba(255,122,51,.8)}
+/* questions (details): a pill of glass closed, a capsule with a big radius open (28 px: a one-line row is a full pill);
+   no ▶, a chevron in a small glass disc on the right that turns over as it opens */
+details{border-radius:28px;padding:0 20px;transition:background .25s,border-color .25s}
+details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;padding:10px 0;margin-right:-10px;line-height:1.35}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/15px no-repeat,
+    var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045) 55%,rgba(255,255,255,.08));
+  box-shadow:var(--lg-edge),0 4px 10px -6px rgba(0,0,0,.7);transition:transform .45s var(--spring)}
+details[open]>summary::after{transform:rotate(180deg)}
+details:has(>summary:hover){background:var(--cell2);border-color:rgba(255,255,255,.14)}
+details[open]{background:var(--cell2)}
+details>summary~*:last-child{margin-bottom:16px}
+details>summary+*{margin-top:2px}
+details:has(>summary:focus-visible){outline:2px solid var(--acc2);outline-offset:2px}
+details summary:focus-visible{outline:none}
 @media (max-width:1000px){
   .chips{background:none;box-shadow:none}
   .chips button{background:var(--cell);box-shadow:var(--cell-edge)}
