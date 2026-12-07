@@ -892,6 +892,14 @@ white, _ = rgb_at("0.05:H0 0.1:I7", 1.5, lambda r, g, b: min(r, g, b) > 200)
 ok &= check("eye colours: Леди Баг is red, no white left", len(red) > 500 and len(white) < 20 and st["eyes"] == "7", (len(red), len(white), st))
 std, st = rgb_at("0.05:H0 0.1:I7 0.2:I0", 1.5, lambda r, g, b: min(r, g, b) > 200)
 ok &= check("eye colours: back to the standard white", len(std) > 500 and st["eyes"] == "0", (len(std), st))
+mint, st = rgb_at("0.05:H0 0.1:Io2b1055,7cf5c8", 1.5, lambda r, g, b: g > 200 and b > 160 and r < 160)
+ok &= check("eye colours: «Своё сочетание» from the panel (mint white) is put on as set 11", len(mint) > 500 and st["eyes"] == "11", (len(mint), st))
+_, st = run("0.05:Io2b1055,7cf5c8 0.1:I0 0.2:oeyes 0.6:d233,132 0.65:u", 1.2)
+ok &= check("Глаза: «Своё сочетание» is the first row, a tap puts it back on", st["eyes"] == "11" and st["screen"] == "eyes", st)
+_, st = run("0.05:Io2b1055,7cf5c8 0.2:oeyes 0.6:d233,198 0.65:u", 1.2)
+ok &= check("Глаза: under «Своё сочетание» comes Стандартный", st["eyes"] == "0" and st["screen"] == "eyes", st)
+_, st = run("0.1:I11", 0.5)
+ok &= check("eye colours: set 11 with no own pair made is the standard", st["eyes"] == "0", st)
 def pet_line(events, secs):
     out = subprocess.run([sim, "--out", os.path.join(tmp, "p.png"), "--secs", str(secs), "--events", events], check=True,
                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout

@@ -108,6 +108,7 @@ EMSCRIPTEN_KEEPALIVE float sim_get_volume(void) { return voice_volume(); }
 EMSCRIPTEN_KEEPALIVE void sim_set_theme(int t) { shell_set_theme(t); }
 EMSCRIPTEN_KEEPALIVE int sim_theme(void) { return theme_index(); }
 EMSCRIPTEN_KEEPALIVE void sim_set_eyes(int i) { pip_eyes(i); }
+EMSCRIPTEN_KEEPALIVE void sim_set_eyes_own(unsigned pupil, unsigned white, int wear) { pip_eyes_own(pupil, white, wear); } /* «Своё сочетание» */
 EMSCRIPTEN_KEEPALIVE void sim_set_care(int i) { pip_care(i); }
 EMSCRIPTEN_KEEPALIVE void sim_set_chat(int i) { pip_chat(i); }
 EMSCRIPTEN_KEEPALIVE int sim_care(void) { return pip_care_get(); }

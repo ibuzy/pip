@@ -1331,13 +1331,15 @@ static void style_open(lv_obj_t *scr)
     }
 }
 
-/* ================= eye colours: a scrolling list of names, a tap on one puts it on (as the panel's "eyes i") ================= */
+/* ================= eye colours: a scrolling list of names, a tap on one puts it on (as the panel's "eyes i");
+   «Своё сочетание» (the pair made on the panel) first, once there is one ================= */
 
 #define EYE_ROWS 4   /* rows seen at once */
 #define EYE_PITCH 76 /* a row and the gap under it, as in Темы */
 #define EYE_TOP 104  /* the window's top edge */
 static struct {
-    lv_obj_t *marks[PIP_EYES_COUNT], *rows[PIP_EYES_COUNT], *list;
+    lv_obj_t *marks[PIP_EYES_COUNT + 1], *rows[PIP_EYES_COUNT + 1], *list;
+    int n, own; /* rows; 1 when the first is the own pair */
     /* the wheel, in rows (the top one seen): where it is, dragged from, coasting from and to; its speed when let go */
     float pos, drag_from, anim_from, anim_to, vy;
     lv_point_t press, last;
@@ -1346,21 +1348,24 @@ static struct {
     bool caught; /* the press stopped a coasting wheel: letting go only settles it */
 } ey;
 
+static int eyes_of(int row) { return ey.own ? (row ? row - 1 : PIP_EYES_OWN) : row; } /* a row's set */
+static int eyes_row(int set) { return set == PIP_EYES_OWN ? 0 : set + ey.own; }
+
 static void eyes_show(void)
 {
-    for (int i = 0; i < PIP_EYES_COUNT; i++) {
-        bool on = i == pip_eyes_get();
+    for (int i = 0; i < ey.n; i++) {
+        bool on = eyes_of(i) == pip_eyes_get();
         lv_label_set_text(ey.marks[i], TH_TERMINAL ? (on ? "[X]" : "[ ]") : th_label(on ? "вкл" : ""));
         lv_obj_set_style_text_color(ey.marks[i], lv_color_hex(on ? (TH_TERMINAL ? th->text : th->accent) : th->dim), 0);
     }
 }
 
 
-#define EYE_LAST ((float)(PIP_EYES_COUNT - EYE_ROWS)) /* the furthest the wheel goes: the last row at the bottom */
+#define EYE_LAST ((float)(ey.n - EYE_ROWS)) /* the furthest the wheel goes: the last row at the bottom */
 
 static void eyes_layout(void) /* the rows where the wheel puts them; only the window is redrawn */
 {
-    for (int i = 0; i < PIP_EYES_COUNT; i++) {
+    for (int i = 0; i < ey.n; i++) {
         float y = (i - ey.pos) * EYE_PITCH;
         bool out = y < -EYE_PITCH || y > EYE_ROWS * EYE_PITCH;
         lv_obj_set_flag(ey.rows[i], LV_OBJ_FLAG_HIDDEN, out);
@@ -1419,8 +1424,8 @@ static void eyes_input(lv_event_t *e)
             int row = (int)floorf(ey.pos + (float)(p.y - EYE_TOP) / EYE_PITCH);
             bool in = p.x >= 73 && p.x < 73 + 320 && p.y >= EYE_TOP && p.y < EYE_TOP + EYE_ROWS * EYE_PITCH - 16;
             float off = (ey.pos + (float)(p.y - EYE_TOP) / EYE_PITCH) - row; /* not in the gap under a row */
-            if (in && row >= 0 && row < PIP_EYES_COUNT && off < 60.0f / EYE_PITCH) {
-                pip_eyes(row); /* the face takes them at once; main.c keeps them */
+            if (in && row >= 0 && row < ey.n && off < 60.0f / EYE_PITCH) {
+                pip_eyes(eyes_of(row)); /* the face takes them at once; main.c keeps them */
                 eyes_show();
                 voice_say(VOICE_TICK);
             }
@@ -1447,16 +1452,17 @@ static void eyes_open(lv_obj_t *scr)
     lv_obj_add_event_cb(scr, eyes_input, LV_EVENT_PRESSED, NULL);
     lv_obj_add_event_cb(scr, eyes_input, LV_EVENT_PRESSING, NULL);
     lv_obj_add_event_cb(scr, eyes_input, LV_EVENT_RELEASED, NULL);
-    for (int i = 0; i < PIP_EYES_COUNT; i++) {
+    ey.own = pip_eyes_own_get(NULL, NULL), ey.n = PIP_EYES_COUNT + ey.own;
+    for (int i = 0; i < ey.n; i++) {
         lv_obj_t *r = ey.rows[i] = th_box(list, 0, 0, 320, 60, th->radius ? 16 : 0, th->panel);
         lv_obj_remove_flag(r, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); /* the screen takes the touch */
-        lv_obj_align(th_text(r, th->small, th->text, pip_eyes_name(i)), LV_ALIGN_LEFT_MID, 20, 0);
+        lv_obj_align(th_text(r, th->small, th->text, pip_eyes_name(eyes_of(i))), LV_ALIGN_LEFT_MID, 20, 0);
         ey.marks[i] = th_text(r, th->small, th->accent, "");
         lv_obj_align(ey.marks[i], LV_ALIGN_RIGHT_MID, -20, 0);
     }
     eyes_show();
     /* opens with the ones he wears in view, a row from the top when it can */
-    float top = (float)(pip_eyes_get() - 1);
+    float top = (float)(eyes_row(pip_eyes_get()) - 1);
     ey.pos = fmaxf(0, fminf(EYE_LAST, top)), ey.vy = 0, ey.caught = false;
     ey.tick_row = (int)ey.pos; /* no click for opening */
     eyes_layout();

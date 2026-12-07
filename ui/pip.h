@@ -123,10 +123,14 @@ void pip_holiday_burst(void);    /* today's holiday's effect now (debug "key !")
 bool pip_birthday_get(int *day, int *month); /* false: off */
 void pip_clock_known(bool known);            /* the shell's: a phone or the panel has told the real time since power-on */
 int pip_care_get(void);
-#define PIP_EYES_COUNT 10
+#define PIP_EYES_COUNT 11          /* the ready sets, 0..10 */
+#define PIP_EYES_OWN PIP_EYES_COUNT /* «Своё сочетание»: the panel's own pair, set 11 (only once there is one) */
 void pip_eyes(int set);            /* eye colours (pupil + white), 0 = standard; the Глаза app or the panel */
 int pip_eyes_get(void);
 const char *pip_eyes_name(int set);
+void pip_eyes_own(uint32_t pupil, uint32_t white, bool wear); /* the own pair (0xRRGGBB), kept by main.c in NVS "eyeown" */
+bool pip_eyes_own_get(uint32_t *pupil, uint32_t *white);       /* false: none made yet */
+void pip_eyes_own_forget(void);                                /* none again (debug "eyes own -"), the standard on if it was worn */
 const char *pip_mood_name(int mood);
 int pip_mood_sounds(int mood); /* how many sounds the feeling has (0: none, it keeps quiet) */
 const char *pip_mood_say(int mood, int k, bool *babble); /* says the k-th of them plainly; its voice (NULL: no such), babble: his talk, made for this feeling */

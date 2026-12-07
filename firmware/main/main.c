@@ -208,6 +208,9 @@ void settings_save(void)
     nvs_set_u8(h, "calls", phone_calls());
     nvs_set_u8(h, "btlock", phone_bt_closed());
     nvs_set_u8(h, "eyes", (uint8_t)pip_eyes_get());
+    uint32_t op, ow;
+    if (pip_eyes_own_get(&op, &ow)) nvs_set_u64(h, "eyeown", (uint64_t)op << 24 | ow); /* «Своё сочетание»: pupil, white */
+    else nvs_erase_key(h, "eyeown");                                                    /* forgotten (or never made) */
     nvs_set_u8(h, "care", (uint8_t)pip_care_get());
     nvs_set_u8(h, "chat", (uint8_t)pip_chat_level());
     nvs_set_u8(h, "mlock", shell_menu_locked());
@@ -235,6 +238,8 @@ static void settings_load(void)
         shell_brightness(bright); /* the Яркость app shows it */
         bright_recalc = true; /* the saved level (and auto) now, not 15 s after power-on */
         if (nvs_get_u8(h, "eco", &eco) == ESP_OK) pip_eco(eco);
+        uint64_t own;
+        if (nvs_get_u64(h, "eyeown", &own) == ESP_OK) pip_eyes_own((uint32_t)(own >> 24), (uint32_t)own, false); /* before "eyes": 11 needs it */
         if (nvs_get_u8(h, "eyes", &eyes) == ESP_OK) pip_eyes(eyes); /* none yet (a fresh board): the standard ones */
         eyes_saved = pip_eyes_get();
         if (nvs_get_u8(h, "care", &care) == ESP_OK) pip_care(care); /* none yet: Уравновешенный */

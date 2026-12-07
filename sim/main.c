@@ -48,7 +48,8 @@
                  w<0|1>         a game with him ends: w1 you beat him, w0 he beat you
                  Y<n>           how much care he needs: 0 Неприхотливый, 1 Уравновешенный (default), 2 Требовательный
                  j<n>           how much he talks (the panel's "Болтливость"): 0 quiet, 1 as he is (default), 2 a chatterbox
-                 I<n>           eye colours (0 standard .. 9, pip_eyes; on the board only the panel sets them)
+                 I<n>           eye colours (0 standard .. 10, 11 the own pair once made; pip_eyes)
+                 Io<rgb>,<rgb>  «Своё сочетание»: pupil and white in hex (the panel's "eyes own"), put on
                  g<layout>      the menu's layout as the panel sets it (shell_menu_set): ';' between lines, '_' a space,
                                 e.g. gput_top_tools_care;name_tools_Мелочи; "g" alone: the default menu
    .png saves the last frame. Prints pip's status at the end. --wav out.wav also records Pip's voice (16 kHz mono). */
@@ -233,6 +234,7 @@ static void run_event(const char *ev)
     else if (ev[0] == 'z') pip_drained(), pip_drained_wake(), pip_wake_up(); /* ran flat, then switched on again */
     else if (ev[0] == 'E') pip_eco(atoi(ev + 1) != 0);
     else if (ev[0] == 'H') shell_set_theme(atoi(ev + 1));
+    else if (ev[0] == 'I' && ev[1] == 'o') { char *e; uint32_t p = strtoul(ev + 2, &e, 16); pip_eyes_own(p, *e == ',' ? strtoul(e + 1, NULL, 16) : 0xFFFFFF, true); }
     else if (ev[0] == 'I') pip_eyes(atoi(ev + 1));
     else if (ev[0] == 'Y') pip_care(atoi(ev + 1));
     else if (ev[0] == 'j') pip_chat(atoi(ev + 1));

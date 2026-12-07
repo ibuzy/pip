@@ -2690,20 +2690,39 @@ static const struct { const char *name; uint32_t pupil, white; } eye_sets[PIP_EY
     {"Бабл-гам", 0xFFFFFF, 0xF542E6},     {"Снежок", 0x5878F3, 0xFFFFFF},  {"Карамель", 0xE8FCA5, 0xF673D9},
     {"Персик", 0xF76E5C, 0xFDFBE2},       {"Смузи", 0xCE0959, 0xFEECE0},   {"Лазурь", 0xFFFFFF, 0x03A9F7},
     {"Леди Баг", 0x1C1C1C, 0xC3110D},     /* #000000 asked; the same lifted black as the standard pupil */
-    {"Петуния", 0xF006B5, 0xF7AFFB},      {"Золотая рыбка", 0xDF9109, 0xE0F4FB},
+    {"Петуния", 0xF006B5, 0xF7AFFB},      {"Яичница", 0xDF9109, 0xE0F4FB},  {"Клубничка", 0xD42026, 0xFFEAD7},
 };
 static int eyes_set;
+static struct { uint32_t pupil, white; bool made; } eyes_own; /* «Своё сочетание», made on the panel */
 
 void pip_eyes(int set)
 {
-    if (set < 0 || set >= PIP_EYES_COUNT) set = 0;
+    if (set < 0 || set > PIP_EYES_OWN || (set == PIP_EYES_OWN && !eyes_own.made)) set = 0;
     eyes_set = set;
 }
 int pip_eyes_get(void) { return eyes_set; }
+void pip_eyes_own(uint32_t pupil, uint32_t white, bool wear)
+{
+    eyes_own.pupil = pupil & 0xFFFFFF, eyes_own.white = white & 0xFFFFFF, eyes_own.made = true;
+    if (wear) eyes_set = PIP_EYES_OWN;
+}
+void pip_eyes_own_forget(void)
+{
+    eyes_own.made = false;
+    if (eyes_set == PIP_EYES_OWN) eyes_set = 0;
+}
+bool pip_eyes_own_get(uint32_t *pupil, uint32_t *white)
+{
+    if (pupil) *pupil = eyes_own.pupil;
+    if (white) *white = eyes_own.white;
+    return eyes_own.made;
+}
+static uint32_t eyes_pupil(void) { return eyes_set == PIP_EYES_OWN ? eyes_own.pupil : eye_sets[eyes_set].pupil; }
+static uint32_t eyes_white(void) { return eyes_set == PIP_EYES_OWN ? eyes_own.white : eye_sets[eyes_set].white; }
 
 void pip_care(int level) { pet_level = level >= 0 && level < PET_LEVELS ? level : 1; }
 int pip_care_get(void) { return pet_level; }
-const char *pip_eyes_name(int set) { return set >= 0 && set < PIP_EYES_COUNT ? eye_sets[set].name : ""; }
+const char *pip_eyes_name(int set) { return set == PIP_EYES_OWN ? "Своё сочетание" : set >= 0 && set < PIP_EYES_COUNT ? eye_sets[set].name : ""; }
 
 /* Colours of a frame, worked out once per frame from the set and the mood's tint: nothing per pixel, the renderer paints
    any colour at the same cost. RGB in 0..1. */
@@ -2743,7 +2762,7 @@ static rgbf_t legible(rgbf_t c, rgbf_t bg, const uint32_t *alt, int n)
 static void eye_colors(void)
 {
     rgbf_t t = {fminf(fmaxf(s.tint[0].x, 0), 1), fminf(fmaxf(s.tint[1].x, 0), 1), fminf(fmaxf(s.tint[2].x, 0), 1)};
-    rgbf_t w = rgbf(eye_sets[eyes_set].white), white = t;
+    rgbf_t w = rgbf(eyes_white()), white = t;
     if (eyes_set) {
         float far = 1 - fminf(t.r, fminf(t.g, t.b)); /* 0 untinted .. ~0.8 rage */
         float k = fminf(1, fmaxf(0, (far - 0.1f) * 5));
@@ -2754,7 +2773,7 @@ static void eye_colors(void)
     static const uint32_t veins[] = {0xD8343A, 0x5A0A14, 0xFFB0B4};
     static const uint32_t water[] = {0xA8D8FF, 0xFFFFFF, 0x1E5AA8};
     s.face.color = rgb565(white);
-    s.face.pupil_color = rgb565(legible(rgbf(eye_sets[eyes_set].pupil), white, ink, 2));
+    s.face.pupil_color = rgb565(legible(rgbf(eyes_pupil()), white, ink, 2));
     s.face.heart_color = rgb565(legible(rgbf(hearts[0]), white, hearts + 1, 2));
     s.face.vein_color = rgb565(legible(rgbf(veins[0]), white, veins + 1, 2));
     s.face.water_color = rgb565(legible(rgbf(water[0]), white, water + 1, 2));
