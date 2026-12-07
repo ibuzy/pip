@@ -1660,10 +1660,11 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <p class="muted">Откроется в новой вкладке и сама подключит брелок по кабелю</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
-        <div class="card logTile">
-          <div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
-          <div><b>Режим разработчика</b><small>Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</small></div>
-          <label class="switch needs-link"><input type="checkbox" id="devSw" autocomplete="off" aria-label="Режим разработчика"><span></span></label>
+        <div class="card">
+          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
+            <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
+          <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
+          <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff">Выключить</button></div>
         </div>
         <div class="card logTile">
           <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
@@ -2690,7 +2691,6 @@ function baseFrom(c) {
     `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`,
     Array.isArray(c.eyeown) ? `eyes own ${c.eyeown[0]} ${c.eyeown[1]}` : 'eyes own -', /* "-": none (an own pair deleted here) */
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
-  if (c.dev !== undefined) base.set('dev', 'dev ' + b(c.dev)); /* the developer overlay (devShow keeps it current) */
   for (const [k, cmd] of staged) if (base.get(k) === cmd) staged.delete(k); /* the board has it already */
   applyBar();
 }
@@ -3084,7 +3084,6 @@ function showSettings(cfg) {
   const pw = [15, 30, 60, 120, 300, 0].includes(cfg.power) ? cfg.power : 30;
   $('f9').checked = cfg.feat[9] ?? true;
   logsShow(cfg.logs);
-  $('devSw').checked = !!(devIs ?? cfg.dev);
   mark($('power'), pw); powerNote(pw);
   $('bright').value = cfg.bright; brightShow(cfg.bright);
   $('eco').checked = !!cfg.eco;
@@ -3209,23 +3208,17 @@ function mlockShow(locked) {
   $('mlockTag').hidden = !locked;
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
-/* the developer overlay: a switch, staged like a setting ("Применить изменения" sends "dev 1|0"). The board says what it
-   is in @C and every second in @S ("dev": a reset turns it off); that is the base a staged change is weighed against.
-   A board that says nothing (older): no base, a change always waits to be applied */
+/* the developer overlay: two buttons that act at once ("dev 1|0", a tool, not a setting). The board says what it is in @C
+   and every second in @S ("dev": a reset turns it off); the button for what it already is stays dead */
 var devIs = null; /* var: state() may ask before this line has run */
 function devShow(on) {
   devIs = on === undefined ? null : !!on;
-  try {
-    if (devIs === null) base.delete('dev'); else base.set('dev', 'dev ' + (devIs ? 1 : 0));
-    if (staged.get('dev') === base.get('dev')) staged.delete('dev');
-    $('devSw').checked = staged.has('dev') ? staged.get('dev') === 'dev 1' : !!devIs;
-    applyBar();
-  } catch (e) { /* at start-up, before the staging is set up */ }
+  const known = devIs !== null && linked();
+  $('devOn').disabled = known && devIs;
+  $('devOff').disabled = known && !devIs;
 }
-$('devSw').onchange = e => {
-  if (!linked()) { offline(); e.target.checked = !!devIs; return; }
-  set('dev ' + (e.target.checked ? 1 : 0));
-};
+$('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
+$('devOff').onclick = () => { if (devIs !== false) setNow('dev 0'); };
 /* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash; staged like the
    settings, so they wait for "Применить изменения" too. logsIs: what the board writes now (its @C); the switches show
    what is staged, if anything is */
