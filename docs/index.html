@@ -1122,6 +1122,12 @@ details summary:focus-visible{outline:none}
   .chips button{background:var(--cell);box-shadow:var(--cell-edge)}
   .chips button.on{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1) 55%,rgba(255,255,255,.16));box-shadow:var(--lg-edge),0 3px 8px rgba(0,0,0,.25)}
 }
+/* a phone: the page's title alone, centred on one line */
+@media (max-width:700px){
+  .page-h p{display:none}
+  .page-h:has(.ph-ic){grid-template-columns:auto auto;justify-content:center}
+  .page-h h2{margin:0;white-space:nowrap;font-size:min(28px,7vw)}.page-h .ph-ic{margin:0}
+}
 </style>
 </head>
 <body>
