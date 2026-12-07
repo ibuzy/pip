@@ -153,6 +153,8 @@ static const char *status(void) /* the line, made under the UI lock; sent after 
     k = (int)strlen(b); /* his age for the panel's top line: the day of his life, 0 not woken yet (dormant), -1 dead */
     if (k > 2 && k < (int)sizeof b - 20)
         snprintf(b + k - 2, sizeof b - k + 2, ",\"age\":%d}\n", pip_dead_days() ? -1 : !p->met ? 0 : pet_age_days(p, tz_min));
+    k = (int)strlen(b); /* the developer overlay, every second (a reset turns it off, the debug page may switch it); the zone, for the clock */
+    if (k > 2 && k < (int)sizeof b - 24) snprintf(b + k - 2, sizeof b - k + 2, ",\"dev\":%d,\"tz\":%d}\n", pip_dev_on(), tz_min);
     return b;
 }
 

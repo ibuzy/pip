@@ -945,7 +945,10 @@ input[type=text],input[type=password],input[type=search],input:not([type]),selec
     background:rgba(13,13,18,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
     box-shadow:var(--rim),0 10px 30px -10px rgba(0,0,0,.8)}
   .toc a{border-radius:999px;padding:8px 14px;font-size:13.5px}
-  .toc a.on{color:#111;background:var(--text);box-shadow:none}
+  .toc a.on{color:var(--text);background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06) 55%,rgba(255,255,255,.09));box-shadow:var(--lg-edge)}
+  /* liquid glass (the script at the end): clearer, so what bends under its rim shows */
+  html.lgok .toc{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),rgba(16,16,22,.3);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.8)}
   .dsec{scroll-margin-top:72px}
 }
 @media (max-width:700px){
@@ -1983,7 +1986,8 @@ function lineIn(l) {
     const s = JSON.parse(l.slice(3));
     gotS = true;
     /* its clock is not the computer's (never set since power-on, a reset mid-link, a drift): set it, at most every 10 s */
-    if (cfg && !flashing && s.t && Math.abs(s.t - Date.now() / 1000) > 30 && Date.now() - timeSent > 10000) sendTime();
+    if (cfg && !flashing && s.t && Math.abs(s.t - Date.now() / 1000) > 30 && Date.now() - timeSent > 10000) { sendTime(); send('config').catch(() => {}); } /* a reset: what it had (the developer overlay) asked anew */
+    if (s.dev !== undefined && linked() && !!s.dev !== devIs) devShow(s.dev); /* 1.8.1+: the overlay every second (a reset turns it off, the debug page switches it) */
     $('age').textContent = ageText(s.age);
     $('bat').textContent = s.bat >= 0 ? `${s.bat}%${s.ch ? ' · заряжается' : ''}` : '—';
     linkReady();
@@ -2121,6 +2125,8 @@ $('usb').onclick = async () => {
   catch (e) { usbFail(e); }
 };
 let bleDev = null;
+/* Pip's data service (ble.c): asked for in requestDevice's optionalServices too, so out here */
+const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
 $('ble').onclick = async () => {
   try { if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability()))
     return fail('Bluetooth выключен', 'На этом устройстве Bluetooth выключен или его нет. Включи Bluetooth в настройках системы и нажми «По Bluetooth» ещё раз'); } catch (e) {}
@@ -2129,7 +2135,6 @@ $('ble').onclick = async () => {
   } catch (e) { if (!bleDev) ble = null; /* half set up: no link to keep */ bleFail(e); }
 };
 async function bleSetup(dev) {
-  const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
   {
     linkStart('Подключён по Bluetooth'); /* the GATT link takes a few seconds: the loader from here */
     const svc = await (await dev.gatt.connect()).getPrimaryService(SVC);
@@ -2273,7 +2278,9 @@ $('wifiDocs').onclick = () => {
     scrollTo({top: Math.max(0, y - (parseFloat(getComputedStyle(t).scrollMarginTop) || 16)), behavior: 'smooth'});
   }, 60);
 };
-$('wifiForget').onclick = () => { if (!linked()) { offline(); return; } $('wifiSsid').value = ''; $('wifiPass').value = ''; send('wifi forget').catch(() => {}); };
+$('wifiForget').onclick = () => { if (!linked()) { offline(); return; }
+  if (!confirm('Забыть сеть Wi‑Fi?\n\nПип перестанет сверять по ней часы, а название и пароль сотрутся с брелока. Чтобы вернуть, введи их заново')) return;
+  $('wifiSsid').value = ''; $('wifiPass').value = ''; send('wifi forget').catch(() => {}); };
 /* over Bluetooth the board stops it for the check (~20..40 s): the same device is linked again, no chooser */
 async function wifiRelink(dev) {
   linkStart(wifiScanning ? 'Пип ищет сети Wi‑Fi, Bluetooth вернётся через несколько секунд…' : 'Пип проверяет Wi‑Fi, Bluetooth вернётся через полминуты…');
@@ -2546,7 +2553,7 @@ function fill() {
   const dead = +cfg.dead || 0;
   $('deadBar').hidden = !dead;
   if (dead) $('deadText').innerHTML = `<b>Пип прожил ${days(dead)} и умер.</b> Завести нового питомца можно только через «Прошить начисто»`;
-  $('needlink').textContent = 'Изменения уходят в брелок по кнопке «Применить изменения» внизу';
+  $('needlink').textContent = 'Пока панель на связи, на брелоке горит «Режим настройки»: Пип не отзывается на кнопки и касания'; /* not the settings' own line again */
   lockOutdated(fw && newer(fw.version, cfg.ver) ? cfg.ver || 'старая' : null);
   send('menu'); /* the menu's layout answers as @M */
 }
@@ -2647,8 +2654,6 @@ function devShow(on) {
   const known = devIs !== null && linked();
   $('devOn').disabled = known && devIs;
   $('devOff').disabled = known && !devIs;
-  tip($('devOn'), known && devIs ? 'Режим разработчика уже включён' : '');
-  tip($('devOff'), known && !devIs ? 'Режим разработчика уже выключен' : '');
 }
 $('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
 /* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash, a tool, so at once */
@@ -3206,7 +3211,9 @@ async function flashBoard(clean) {
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
   document.body.appendChild(svg);
-  const bars = [...document.querySelectorAll('.tabs, .applybar, .toast, .totop')];
+  const bars = [...document.querySelectorAll('.tabs, .applybar, .toast, .totop, .toc')];
+  /* the docs' contents float as a bar of pills up to 1180 px (its own media query in the styles) */
+  const tocWide = matchMedia('(max-width:1180px)'), toc = document.querySelector('.toc');
   /* the way up at any width: it floats over the page on a computer too */
   const always = new Set([document.getElementById('toTop')].filter(Boolean));
   document.documentElement.classList.add('lgok');
@@ -3251,7 +3258,7 @@ async function flashBoard(clean) {
       + '<feColorMatrix in="bent" type="saturate" values="1.5"/>';
     el.style.backdropFilter = el.style.webkitBackdropFilter = `url(#${id})`;
   }
-  const on = el => narrow.matches || always.has(el);
+  const on = el => el === toc ? tocWide.matches : narrow.matches || always.has(el);
   const ro = new ResizeObserver(es => { for (const e of es) if (on(e.target)) build(e.target, bars.indexOf(e.target)); });
   function apply() {
     document.documentElement.classList.toggle('liquid', narrow.matches);
@@ -3261,6 +3268,7 @@ async function flashBoard(clean) {
     }
   }
   narrow.addEventListener('change', apply);
+  tocWide.addEventListener('change', apply);
   apply();
 })();
 </script>

@@ -334,6 +334,13 @@ const REACT = { /* reaction names (ui/pip.c react) */
   'zigzag: copies': 'зигзаг: повторяет', 'zigzag: enough': 'зигзаг: хватит'
 };
 const reactRu = r => !r ? '' : REACT[r] || (MOODS[r] ? ru(r) : r);
+/* the keychain's clock: its unix time in its zone (@S tz, 1.8.1+; older ones the computer's, which the panel gave it);
+   not the pet's hour (st.h: his own clock, behind while dormant, dead or not yet caught up) */
+function boardClock(st) {
+  if (!st.t || st.t < 1735689600) return 'не синхронизировано';
+  const tz = st.tz !== undefined ? st.tz : -new Date().getTimezoneOffset(), d = new Date((st.t + tz * 60) * 1000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
 const SCREENS = { pip: 'Пип', menu: 'меню', care: 'Пип: забота', games: 'игры', tools: 'утилиты', phone: 'телефон', settings: 'настройки', clock: 'часы', timer: 'таймер', stopwatch: 'секундомер',
   noise: 'шумомер', torch: 'фонарик', xo: 'крестики-нолики', pong: 'пинг-понг', snake: 'змейка', flight: 'Flappy Pip', repeat: 'Повтори за мной', ball: 'шарик', eight: 'шар предсказаний', coin: 'монетка',
   dice: 'кубик', maze: 'лабиринт', notify: 'уведомления', music: 'музыка', camera: 'камера', locate: 'локатор', sound: 'звуки', style: 'темы', bright: 'яркость', eyes: 'глаза', privacy: 'приватность',
@@ -574,7 +581,7 @@ function render() {
   $('moodSub').innerHTML = st.r ? `Реакция: <b></b>` : 'Своё настроение, без реакции';
   if (st.r) $('moodSub').querySelector('b').textContent = reactRu(st.r);
   $('mode').textContent = st.demo ? `показ по ${st.demo} с` : st.auto ? 'он сам' : 'закреплено тобой';
-  $('scr').textContent = SCREENS[st.scr] || st.scr; $('hour').textContent = st.h + ':00';
+  $('scr').textContent = SCREENS[st.scr] || st.scr; $('hour').textContent = boardClock(st);
   $('bat').textContent = st.bat < 0 ? '—' : st.bat + '%' + (st.ch ? ' · заряжается' : '');
   $('db').textContent = st.db < 0 ? 'выключен' : st.db + ' дБ'; $('steps').textContent = st.st;
   $('fms').textContent = st.fms + ' мс' + (st.fw && st.fw[0] > 0 ? ` (худший ${st.fw[0]})` : '');
