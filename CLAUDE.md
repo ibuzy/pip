@@ -252,7 +252,7 @@ The little scenes with pictures (moods.h after PIP_GROGGY, 22 kind faces: starst
 sweetdream, melting, applause, cool, puppy, butterfly, bubbles, robot, kitty, silly, snicker, campfire, stargazing, zapped, sipping):
 pip.c `show_face` (state `show`; each loops on its own clock, like `scene_face`'s; `show.out` lets the eyes leave the glass,
 `show.gaze` says where he looks), `show_after` (what is stuck to the eyes: starstruck's stars, smaller as the lids close). The
-pictures are `ui/sprite.c`: hearts, stars, notes, ears, a fire... A8 masks in flash (`ui/sprite_art.c`, ~475 KB, made by
+pictures are `ui/sprite.c`: hearts, stars, notes, ears, a fire... A8 masks in flash (`ui/sprite_art.c`, ~1.2 MB in the image (Dec 2026), made by
 `py tools/sprites.py`: add a shape or a size there, in its `ART`; not on the board - a big one is a hundred thousand hypotf; the
 square sizes 0..4, or `SP_OWN`, a picture's own w x h, `sprite_own`), 14
 held (`sprite_pin`/`sprite_bar`, anew every frame) and 14 flying (`sprite_go`), one object draws them all in a few joined
@@ -816,6 +816,14 @@ changed in pip.c/pet.c changes its line there too.
 
 ## Board constraints that bite
 
+- The app slot is the tight one, not the flash (Dec 2026): `firmware/partitions.csv` gives two 4 MB OTA slots and ~24 MB of
+  `storage` (only the battery log and the moods' history in it); the image is 3.76 MB, ~425 KB (~10%) left. What weighs:
+  `sprite_art.c` 1.2 MB, pip.c 0.3 MB, voice.c 0.17 MB, the theme fonts ~0.7 MB. A mood on springs alone costs ~2-5 KB with
+  its sounds (a hundred more fit), a scene with new pictures 20-60 KB (~10-15 more). `idf.py size` / `size-files` after
+  adding pictures. The way out, not done yet (the owner's call): 8 MB slots (`ota_0`/`ota_1` 8M, `storage` the rest, ~16 MB) -
+  a new partition table means a clean flash (Pip born anew), the panel's flashing (`docs/firmware/firmware.js` addresses,
+  `wipe`, `tools/pack_firmware.py`) moved with it and an update from the old layout to the new tried; or the pictures moved
+  out of the image into `storage`. RAM is not the limit for moods: pictures and frames live in the 8 MB PSRAM.
 - Internal RAM is the scarce one (face.c's hot code in IRAM takes from the same SRAM); allocations ≥ 2 KB go to PSRAM automatically, smaller ones stay
   internal - except LVGL's: `firmware/main/lv_mem_psram.c` (CONFIG_LV_USE_CUSTOM_MALLOC, pulled in by `-u` in main's
   CMakeLists: lvgl links after main) gives every LVGL object, style and label PSRAM first, internal only when PSRAM is out.
