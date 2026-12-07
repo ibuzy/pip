@@ -575,8 +575,6 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 details{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:13px 16px}
 details summary{cursor:pointer;color:var(--text);font-weight:600;font-size:14px;transition:color .15s}
 details p{margin:8px 0 0}
-details::details-content{block-size:0;overflow:hidden;opacity:0;transition:block-size .35s var(--ease),opacity .25s,content-visibility .35s allow-discrete}
-details[open]::details-content{block-size:auto;opacity:1}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .saved{color:var(--good);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
 .saved.show{opacity:1}
@@ -1098,9 +1096,9 @@ details summary::after{content:"";flex:none;width:30px;height:30px;border-radius
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/15px no-repeat,
     var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045) 55%,rgba(255,255,255,.08));
   box-shadow:var(--lg-edge),0 4px 10px -6px rgba(0,0,0,.7);transition:transform .45s var(--spring)}
-details[open]>summary::after{transform:rotate(180deg)}
+details[open]:not(.shut)>summary::after{transform:rotate(180deg)} /* .shut: closing, still open while it glides */
 details:has(>summary:hover){background:var(--cell2);border-color:rgba(255,255,255,.14)}
-details[open]{background:var(--cell2)}
+details[open]:not(.shut){background:var(--cell2)}
 details>summary~*:last-child{margin-bottom:16px}
 details>summary+*{margin-top:2px}
 details:has(>summary:focus-visible){outline:2px solid var(--acc2);outline-offset:2px}
@@ -1425,11 +1423,10 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <p class="muted">Откроется в новой вкладке и сама подключит брелок по кабелю</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
-        <div class="card">
-          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
-            <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
-          <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
-          <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff">Выключить</button></div>
+        <div class="card logTile">
+          <div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
+          <div><b>Режим разработчика</b><small>Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</small></div>
+          <label class="switch needs-link"><input type="checkbox" id="devSw" autocomplete="off" aria-label="Режим разработчика"><span></span></label>
         </div>
         <div class="card logTile">
           <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
@@ -2409,6 +2406,7 @@ function baseFrom(c) {
     `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
     `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`,
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
+  if (c.dev !== undefined) base.set('dev', 'dev ' + b(c.dev)); /* the developer overlay (devShow keeps it current) */
   for (const [k, cmd] of staged) if (base.get(k) === cmd) staged.delete(k); /* the board has it already */
   applyBar();
 }
@@ -2615,6 +2613,7 @@ function showSettings(cfg) {
   const pw = [15, 30, 60, 120, 300, 0].includes(cfg.power) ? cfg.power : 30;
   $('f9').checked = cfg.feat[9] ?? true;
   logsShow(cfg.logs);
+  $('devSw').checked = !!(devIs ?? cfg.dev);
   mark($('power'), pw); powerNote(pw);
   $('bright').value = cfg.bright; brightShow(cfg.bright);
   $('eco').checked = !!cfg.eco;
@@ -2643,7 +2642,7 @@ function fill() {
   const dead = +cfg.dead || 0;
   $('deadBar').hidden = !dead;
   if (dead) $('deadText').innerHTML = `<b>Пип прожил ${days(dead)} и умер.</b> Завести нового питомца можно только через «Прошить начисто»`;
-  $('needlink').textContent = 'Пока панель на связи, на брелоке горит «Режим настройки»: Пип не отзывается на кнопки и касания'; /* not the settings' own line again */
+  $('needlink').innerHTML = 'Пока панель на связи, на брелоке горит «Режим настройки»:<br>Пип не отзывается на кнопки и касания'; /* not the settings' own line again */
   lockOutdated(fw && newer(fw.version, cfg.ver) ? cfg.ver || 'старая' : null);
   send('menu'); /* the menu's layout answers as @M */
 }
@@ -2736,16 +2735,23 @@ function mlockShow(locked) {
   $('mlockTag').hidden = !locked;
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
-/* the developer overlay: the board says in @C whether it is on ("dev"), and answers a "dev" with a fresh @C; the button for
-   what it already is stays dead, so the page never says "on" to a board that is on. A board that says nothing (older): both work */
+/* the developer overlay: a switch, staged like a setting ("Применить изменения" sends "dev 1|0"). The board says what it
+   is in @C and every second in @S ("dev": a reset turns it off); that is the base a staged change is weighed against.
+   A board that says nothing (older): no base, a change always waits to be applied */
 var devIs = null; /* var: state() may ask before this line has run */
 function devShow(on) {
   devIs = on === undefined ? null : !!on;
-  const known = devIs !== null && linked();
-  $('devOn').disabled = known && devIs;
-  $('devOff').disabled = known && !devIs;
+  try {
+    if (devIs === null) base.delete('dev'); else base.set('dev', 'dev ' + (devIs ? 1 : 0));
+    if (staged.get('dev') === base.get('dev')) staged.delete('dev');
+    $('devSw').checked = staged.has('dev') ? staged.get('dev') === 'dev 1' : !!devIs;
+    applyBar();
+  } catch (e) { /* at start-up, before the staging is set up */ }
 }
-$('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
+$('devSw').onchange = e => {
+  if (!linked()) { offline(); e.target.checked = !!devIs; return; }
+  set('dev ' + (e.target.checked ? 1 : 0));
+};
 /* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash; staged like the
    settings, so they wait for "Применить изменения" too. logsIs: what the board writes now (its @C); the switches show
    what is staged, if anything is */
@@ -2882,7 +2888,6 @@ $('batClear').onclick = () => {
   if (!confirm('Удалить лог батареи на брелоке?\n\nОтменить это нельзя')) return;
   batRows = [], batWant = null, send('bat clear').catch(() => { batRows = null; });
 };
-$('devOff').onclick = () => { if (devIs !== false) setNow('dev 0'); };
 
 /* ---------- the menu's layout (ui/shell.c shell_menu_set; debug.c "menu new / put / name / apply / reset") ---------- */
 /* the default one, as apps[] in ui/apps.c: [id, name] or [id, name, [apps…]] for a block */
@@ -3114,22 +3119,63 @@ $('openSim').onclick = () => location.assign(served ? 'sim/index.html' : 'http:/
 /* the emotions list (docs/list): a page of its own beside the panel, from the site or as a plain file */
 $('openList').onclick = () => location.assign(served ? 'list/' : 'list/index.html');
 
+/* ---------- every question (details) opens and closes by gliding: its height animated, the answer fading in. Not
+   ::details-content's transition: only a new Chromium has it, elsewhere (Safari, Firefox, Yandex on an older engine) a
+   question opened with a jump. A click mid-way turns it back from where it is ---------- */
+document.addEventListener('click', e => {
+  const sum = e.target.closest('details>summary');
+  if (!sum) return;
+  e.preventDefault();
+  const d = sum.parentElement, from = d.offsetHeight, opening = !d.open || d.classList.contains('shut');
+  const first = [...d.children].find(c => c !== sum), op = d.glide && first ? +getComputedStyle(first).opacity : opening ? 0 : 1; /* mid-way: from where the answer is */
+  if (d.glide) d.glide.cancel(), d.kids.forEach(k => k.cancel());
+  d.classList.toggle('shut', !opening);
+  d.open = true;
+  const cs = getComputedStyle(d), shut = sum.offsetHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+  const to = opening ? d.offsetHeight : shut;
+  d.style.overflow = 'hidden';
+  const a = d.glide = d.animate({height: [from + 'px', to + 'px']}, {duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  d.kids = [...d.children].filter(c => c !== sum).map(c => c.animate({opacity: [op, opening ? 1 : 0],
+    transform: opening ? ['translateY(-6px)', 'none'] : ['none', 'translateY(-4px)']}, {duration: opening ? 380 : 220, easing: 'ease-out', fill: 'both'}));
+  a.onfinish = () => {
+    d.glide = null; d.style.overflow = '';
+    if (!opening) d.open = false, d.classList.remove('shut');
+    d.kids.forEach(k => k.cancel()); /* closed, or fully open: the answer as it is */
+  };
+});
+
 /* ---------- documentation: the contents list marks the section being read ---------- */
 {
   const links = [...document.querySelectorAll('#toc a')];
   /* the lit link is brought to the middle of the strip by scrolling the strip alone, never the page */
   const inView = a => { const t = $('toc'); if (t.scrollWidth > t.clientWidth) t.scrollTo({left: a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2, behavior: 'smooth'}); };
-  const spy = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) links.forEach(a => { const on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) inView(a); });
-  }, {rootMargin: '-20% 0px -70% 0px'});
-  document.querySelectorAll('.dsec[id]').forEach(s => spy.observe(s));
+  /* the section being read: the last whose top has passed a quarter of the screen; at the page's end the last one (a
+     short last section never reaches that line: "Панель" stayed lit under "Вопросы") */
+  const secs = [...document.querySelectorAll('.dsec[id]')];
+  let lit = null, held = 0; /* held: a click's own section, kept while the page glides to it */
+  const light = a => { if (a === lit) return; lit = a; links.forEach(x => x.classList.toggle('on', x === a)); if (a) inView(a); };
+  function spy() {
+    if (!secs.length || !secs[0].offsetParent || Date.now() < held) return; /* the docs tab hidden, or a click gliding */
+    const line = innerHeight * .25, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    let cur = secs[0];
+    for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+    if (end) cur = secs[secs.length - 1];
+    light(links.find(a => a.getAttribute('href') === '#' + cur.id) || null);
+  }
+  let spyQueued = false;
+  addEventListener('scroll', () => { if (!spyQueued) spyQueued = true, requestAnimationFrame(() => { spyQueued = false; spy(); }); }, {passive: true});
+  addEventListener('resize', spy);
+  addEventListener('scrollend', () => { held = 0; });
+  document.querySelector('.tabs').addEventListener('click', () => setTimeout(spy, 50));
   $('toc').onclick = e => {
     const a = e.target.closest('a');
     if (!a) return;
     e.preventDefault();
+    held = Date.now() + 1500; /* scrollend lets go sooner */
     document.querySelector(a.getAttribute('href')).scrollIntoView({behavior: 'smooth', block: 'start'});
-    links.forEach(x => x.classList.toggle('on', x === a)); inView(a);
+    light(a);
   };
+  spy();
 }
 
 /* ---------- flashing (esptool-js) ---------- */
