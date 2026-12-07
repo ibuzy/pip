@@ -763,7 +763,8 @@ showTheme();
 /* eye colours: the same list as eye_sets[] in ui/pip.c (name, pupil, white) */
 const EYES = [['Стандартный', '#1c1c1c', '#ffffff'], ['Бабл-гам', '#ffffff', '#f542e6'], ['Снежок', '#5878f3', '#ffffff'],
   ['Карамель', '#e8fca5', '#f673d9'], ['Персик', '#f76e5c', '#fdfbe2'], ['Смузи', '#ce0959', '#feece0'], ['Лазурь', '#ffffff', '#03a9f7'],
-  ['Леди Баг', '#1c1c1c', '#c3110d'], ['Петуния', '#f006b5', '#f7affb'], ['Золотая рыбка', '#df9109', '#e0f4fb']];
+  ['Леди Баг', '#1c1c1c', '#c3110d'], ['Петуния', '#f006b5', '#f7affb'], ['Яичница', '#df9109', '#e0f4fb'],
+  ['Клубничка', '#d42026', '#ffead7']];
 const eyesEl = document.getElementById('eyecolors');
 const showEyes = () => { [...eyesEl.children].forEach((b, k) => b.classList.toggle('on', k === M._sim_eyes())); };
 EYES.forEach(([name, pupil, white], i) => {
