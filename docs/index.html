@@ -1135,6 +1135,23 @@ details summary:focus-visible{outline:none}
 /* with no Pip linked everything in the settings dims, its words too (the docs' link still works) */
 .wside,.fold-body>.muted{transition:opacity .3s,filter .3s}
 body:not(.linked) :is(.wside,.fold-body>.muted),body.outdated :is(.wside,.fold-body>.muted){opacity:.4;filter:saturate(.3)}
+/* the birthday's day and month: glass pills that open a glass grid like the Wi-Fi list (the native list held the page still) */
+.bdayPick{position:relative}
+.bdayPick select{display:none}
+.gsel-b{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 12px 8px 14px;border:0;border-radius:999px;font:550 14px/1.2 var(--sans);color:var(--text);text-align:left;
+  background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06)),var(--bg2);box-shadow:var(--lg-edge),0 0 0 1px rgba(255,255,255,.1)}
+.gsel-b:after{content:"";flex:none;width:12px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3a3ad' stroke-width='2'/%3E%3C/svg%3E") no-repeat;transition:transform .35s var(--spring)}
+.gsel-b[aria-expanded=true]{box-shadow:var(--lg-edge),0 0 0 1.5px var(--accline)}
+.gsel-b[aria-expanded=true]:after{transform:rotate(180deg)}
+.gsel-l.wnets{top:calc(100% + 6px);display:grid;gap:4px;max-height:none;overflow:visible;padding:8px}
+.gsel-l.wnets[hidden]{display:none}
+.gsel-l.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+.gsel-l.months{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gsel-l.wnets button{justify-content:center;min-height:38px;padding:6px 4px;text-align:center;font-variant-numeric:tabular-nums}
+.gsel-l.wnets button.on{background:var(--tint-sheen),linear-gradient(180deg,rgba(255,122,51,.34),rgba(255,122,51,.18));box-shadow:var(--lg-edge),0 0 0 1px rgba(255,122,51,.5);color:#fff}
+.gsel-l.wnets button:disabled{opacity:.25;cursor:default;background:transparent;box-shadow:none}
+.bdayWrap.popped>div{overflow:visible}
+.card:has(.gsel-l:not([hidden])){z-index:6}
 </style>
 </head>
 <body>
@@ -1462,8 +1479,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         </div>
         <div class="card logTile">
           <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
-          <div><b>Запись лога батареи</b><small>Записывает заряд для графика ниже</small></div>
-          <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Запись лога батареи"><span></span></label>
+          <div><b>Лог батареи</b><small>Записывает заряд для графика ниже</small></div>
+          <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Лог батареи"><span></span></label>
         </div>
         <div class="card wide">
           <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
@@ -2674,6 +2691,26 @@ $('bdayOn').onchange = e => {
   bdaySend();
 };
 $('bdayD').onchange = $('bdayM').onchange = bdaySend;
+/* each select becomes a glass pill with a grid of choices under the pair (days a week wide, months three across); the
+   select stays the value (bdayShow and the rest set it as ever: its value setter repaints the pill) */
+(() => {
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'), pick = $('bdayPick'), all = [];
+  const close = () => { all.forEach(g => { g.list.hidden = true; g.btn.setAttribute('aria-expanded', 'false'); }); $('bdayWrap').classList.remove('popped'); };
+  for (const [sel, kind] of [[$('bdayD'), 'days'], [$('bdayM'), 'months']]) {
+    const btn = document.createElement('button'), list = document.createElement('div');
+    btn.type = 'button'; btn.className = 'gsel-b'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+    list.className = 'wnets gsel-l ' + kind; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', sel.getAttribute('aria-label')); list.hidden = true;
+    sel.after(btn); pick.append(list);
+    const paint = () => { btn.textContent = sel.selectedOptions[0]?.text || ''; };
+    const fill = () => { list.innerHTML = [...sel.options].map(o => `<button type="button" role="option" data-v="${o.value}"${o.disabled ? ' disabled' : ''} class="${o.value === sel.value ? 'on' : ''}" aria-selected="${o.value === sel.value}">${o.text}</button>`).join(''); };
+    Object.defineProperty(sel, 'value', {get() { return desc.get.call(this); }, set(v) { desc.set.call(this, v); paint(); }});
+    btn.onclick = () => { const open = list.hidden; close(); if (!open) return; fill(); list.hidden = false; btn.setAttribute('aria-expanded', 'true'); $('bdayWrap').classList.add('popped'); };
+    list.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; sel.value = b.dataset.v; close(); sel.dispatchEvent(new Event('change')); };
+    all.push({btn, list}); paint();
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('#bdayPick')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
 
 /* before the board answers: the defaults it ships with */
 /* the browser puts a slider and switches back where they were before a reload; the panel shows the board's values

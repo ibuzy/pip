@@ -153,7 +153,7 @@ internal RAM and the Bluetooth controller's `esp_timer_create` on waking from mo
 is false), BLE off the air while the screen sleeps (`ble_quiet`). `bat [clear]` dumps the battery log (`@B`, a row a minute
 in the `storage` partition at 64 KB) — the panel's dev tab saves it as CSV, for measuring what a charge lasts.
 The logs that write to flash are off unless switched on (1.6.0): `logs <bits>` (1 the battery's, 2 the moods' history `@H`;
-main.c `settings_logs`, NVS "logs", none after a flash = both off, `@C` `logs`), the advanced tab's two tiles "Запись лога
+main.c `settings_logs`, NVS "logs", none after a flash = both off, `@C` `logs`), the advanced tab's two tiles "Лог
 батареи" / "История эмоций" over the chart. With neither on and nobody listening over Bluetooth the debug task on battery
 wakes every 10 s, not every second.
 Saving the battery (1.6.0): dark, the panel's controller sleeps too (main.c `panel_sleep`: SLPIN, its frame memory kept,
