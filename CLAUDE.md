@@ -735,7 +735,7 @@ pipsim `t0`, the web sim's "Часы" card; the web sim drops the phone's link w
 2.5 s after power-on.
 **The clock over Wi-Fi** (firmware/main/wifi.c, 1.7.0): for a keychain with no iPhone near (Android tells no time) that ran
 flat. A network saved from the panel (Настройки > "Синхронизация по Wi‑Fi": `wifi ssid <hex>`, `wifi pass <hex|->` saves both in NVS
-"wssid" "wpass", `wifi forget`, `wifi sync` tries now; `@W {ssid,last,res,busy,least}` answers, `@C` `wifi` the same; the
+"wssid" "wpass", `wifi forget`, `wifi sync` tries now; a new network saved over one there was keeps the old in `prev_ssid` until its first try, and failed, the old one comes back (wifi.c `sync_done`): the panel shows the failure in its pill `WIFI_BAD_MS` (2 s), then the network and the name field as the board has them, and a failure it did not just ask about not at all; `@W {ssid,last,res,busy,least}` answers, `@C` `wifi` the same; the
 password never goes out; hex so any bytes fit one word, a BLE line holds 64 bytes of password). No network: Wi-Fi is never
 touched (only `wifi_boot`'s NVS read). At power-on with the clock unknown (a reset keeps it: the RTC) app_main's
 `wifi_boot` runs the sync in a task of its own (4 KB internal stack, gone after) *before* `ble_start`; then every

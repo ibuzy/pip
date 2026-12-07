@@ -36,6 +36,8 @@ static const char *TAG = "wifi";
 #define H_US (3600LL * 1000000LL)
 
 static char ssid[33], pass[65];
+static char prev_ssid[33], prev_pass[65]; /* the network before the panel's new one, until the new one's first try:
+                                             failed, it comes back (a typo never loses a network that worked) */
 static int64_t last_ok;     /* unix s of the last good sync, NVS "wlast" */
 static int last_res = -1;   /* WIFI_* of the last try (-1 none since power-on) */
 static int least_kb = -1;   /* the least internal RAM free during the last try, KB */
@@ -70,8 +72,19 @@ static void load(void)
     nvs_close(h);
 }
 
+static void keep(void)
+{
+    nvs_handle_t h;
+    if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_str(h, "wssid", ssid), nvs_set_str(h, "wpass", pass);
+    nvs_commit(h);
+    nvs_close(h);
+}
+
 void wifi_set(const char *s, const char *p) /* the panel's network ("" forgets it) */
 {
+    if (s && s[0] && ssid[0] && !prev_ssid[0]) memcpy(prev_ssid, ssid, sizeof ssid), memcpy(prev_pass, pass, sizeof pass);
+    if (!s || !s[0]) prev_ssid[0] = 0, memset(prev_pass, 0, sizeof prev_pass);
     snprintf(ssid, sizeof ssid, "%s", s ? s : "");
     snprintf(pass, sizeof pass, "%s", ssid[0] && p ? p : "");
     nvs_handle_t h;
@@ -222,6 +235,12 @@ static int sync_once(bool scan)
 static void sync_done(int res)
 {
     last_res = res, tried = true, tried_us = esp_timer_get_time();
+    if (prev_ssid[0] && res != WT_OK) { /* the new network failed its first try: the one before it again */
+        memcpy(ssid, prev_ssid, sizeof ssid), memcpy(pass, prev_pass, sizeof pass);
+        keep();
+        ESP_LOGI(TAG, "new network failed (%d): the previous one kept", res);
+    }
+    prev_ssid[0] = 0, memset(prev_pass, 0, sizeof prev_pass);
     if (res != WT_OK) return;
     wifi_time_told();
     last_ok = time(NULL);

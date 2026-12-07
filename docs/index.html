@@ -2565,20 +2565,31 @@ const WIFI_SHORT = ['', 'Сеть не задана', 'Сеть не найде�
    since: over Bluetooth it went down for the check). Only then is a finished result the answer: the answers to saving
    the network still carry the last check's (an old "wrong password" toasted over a good network) */
 let wifiBleUntil = 0, wifiWaiting = 0;
+/* a failed check shows in the pill WIFI_BAD_MS, then the network again (the board went back to the one before: wifi.c
+   prev_ssid), in the name field too; a failure not just asked about is not shown at all */
+const WIFI_BAD_MS = 2000;
+let wifiLast = null, wifiBadUntil = 0, wifiBadT = 0;
 function wifiShow(w) {
+  wifiLast = w;
   const when = w.last ? new Date(w.last * 1000).toLocaleString('ru-RU', {day: 'numeric', month: matchMedia('(max-width:600px)').matches ? 'short' : 'long', hour: '2-digit', minute: '2-digit'}) : '';
   if (document.activeElement !== $('wifiSsid') && !$('wifiSsid').value) $('wifiSsid').value = w.ssid || '';
   $('wifiForget').disabled = !w.ssid;
   if (wifiWaiting && w.busy) wifiWaiting = 2;
   const asked = wifiWaiting === 1; /* the check is on its way: the last one's result is not shown meanwhile */
-  const bad = !!(w.ssid && !w.busy && !asked && w.res > 0);
+  const fresh = wifiWaiting === 2 && !w.busy && w.res >= 0; /* the answer to the check just asked */
+  if (fresh && w.res > 0) {
+    wifiBadUntil = Date.now() + WIFI_BAD_MS - 20;
+    clearTimeout(wifiBadT);
+    wifiBadT = setTimeout(() => { if (document.activeElement !== $('wifiSsid')) $('wifiSsid').value = wifiLast.ssid || ''; wifiShow(wifiLast); }, WIFI_BAD_MS);
+  }
+  const bad = !!(w.ssid && !w.busy && !asked && w.res > 0 && Date.now() < wifiBadUntil);
   $('wifiWhen').textContent = when || '—';
   $('wifiState').textContent = !w.ssid ? '—' : w.busy || asked ? 'Проверяю…' : bad ? (WIFI_SHORT[w.res] || 'Не получилось') : w.ssid;
   $('wifiNet').classList.toggle('bad', bad);
   if (wifiWaiting === 2 && !w.busy && w.res >= 0) {
     wifiWaiting = 0;
     /* told once the panel has the board back: over Bluetooth the answer came while "linking" still covered it */
-    const say = bad ? [WIFI_RES[w.res] || 'Не получилось', true] : w.res === 0 ? ['Время по Wi‑Fi получено'] : null;
+    const say = w.res > 0 ? [WIFI_RES[w.res] || 'Не получилось', true] : w.res === 0 ? ['Время по Wi‑Fi получено'] : null;
     const tell = () => connecting() ? setTimeout(tell, 250) : setTimeout(() => toast(...say), 450);
     if (say) tell();
   }
@@ -2590,7 +2601,7 @@ $('wifiSave').onclick = async () => {
   if (!ssid) { toast('Впиши название сети', true); return; }
   if (new TextEncoder().encode(ssid).length > 32) { toast('Название сети длиннее 32 байт', true); return; }
   if (pass && (pass.length < 8 || new TextEncoder().encode(pass).length > 63)) { toast('Пароль Wi‑Fi: от 8 до 63 символов', true); return; }
-  wifiWaiting = 1;
+  wifiWaiting = 1; clearTimeout(wifiBadT); wifiBadUntil = 0;
   $('wifiState').textContent = 'Проверяю…'; $('wifiNet').classList.remove('bad');
   try {
     await send(`wifi ssid ${hex(ssid)}`);
