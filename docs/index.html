@@ -299,8 +299,8 @@ section[data-tab=settings] .cards{grid-template-columns:minmax(0,1fr)}
 .fold-body.stack{display:flex;flex-direction:column;gap:16px}
 
 /* locked until linked (and while the firmware is old) */
-.needs-link{transition:opacity .3s,filter .3s}
-body:not(.linked) .needs-link,body.outdated .needs-link{opacity:.4;pointer-events:none;filter:saturate(.3)}
+.needs-link,.fh{transition:opacity .3s,filter .3s}
+body:not(.linked) .needs-link,body.outdated .needs-link,body:not(.linked) .fh,body.outdated .fh{opacity:.4;pointer-events:none;filter:saturate(.3)}
 
 /* ---------- controls ---------- */
 /* a grouped list: rows under hairlines inside one rounded pane, the switch on the right */
@@ -1288,10 +1288,10 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <div class="toggle"><div><b>Скрытие от новых устройств</b><small>новые устройства не увидят брелок в Bluetooth</small></div>
               <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
           </div></div>
-          <div class="notice info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div class="notice info needs-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
             <div>На <b>Android</b> музыка и уведомления работать не будут</div>
           </div>
-          <p class="muted">Чтобы подключить брелок, открой на телефоне <b>Настройки</b> → <b>Bluetooth</b> → <b>Pip</b></p>
+          <p class="muted needs-link">Чтобы подключить брелок, открой на телефоне <b>Настройки</b> → <b>Bluetooth</b> → <b>Pip</b></p>
         </div>
 
         <div class="card">
