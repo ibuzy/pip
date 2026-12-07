@@ -120,12 +120,17 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
 #linking{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,9,.45);
   -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .connecting #linking{opacity:1;visibility:visible;transition:opacity .3s}
-#linking .box{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 40px;border-radius:30px;background:var(--glass),var(--float);
-  border:1px solid var(--line2);box-shadow:var(--rim),0 40px 80px -30px #000;text-align:center;max-width:min(360px,calc(100vw - 48px));
+#linking .box{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"eyes b" "eyes s" "eyes bar";align-items:center;column-gap:20px;row-gap:6px;padding:14px 36px 14px 14px;border-radius:999px;background:var(--glass),var(--float);
+  border:1px solid var(--line2);box-shadow:var(--rim),0 40px 80px -30px #000;text-align:left;max-width:min(420px,calc(100vw - 32px));
   transform:translateY(12px) scale(.95);transition:transform .5s var(--spring)}
 .connecting #linking .box{transform:none}
-#linking b{font:650 17px/1.3 var(--sans);letter-spacing:-.01em}
-#linking small{color:var(--dim);font-size:13px;margin-top:-8px}
+#linking .ld-eyes{grid-area:eyes;width:84px;height:84px;border-radius:50%;align-items:center;justify-content:center;gap:10px;
+  background:var(--lg-sheen),radial-gradient(circle at 50% 40%,rgba(255,255,255,.07),rgba(0,0,0,.25));box-shadow:var(--lg-edge),inset 0 2px 10px rgba(0,0,0,.35)}
+#linking .ld-eyes i{width:17px;height:24px}
+#linking .ld-bar{grid-area:bar;justify-self:stretch;width:auto;height:4px;border-radius:999px;margin-top:8px}#linking .ld-bar:after{border-radius:999px}
+#linking b{grid-area:b;align-self:end;white-space:nowrap;font:650 17px/1.3 var(--sans);letter-spacing:-.01em}
+#linking small{grid-area:s;color:var(--dim);font-size:13px;line-height:1.35}
+@media (max-width:420px){#linking .box{column-gap:16px;padding:12px 28px 12px 12px}#linking .ld-eyes{width:70px;height:70px;gap:8px}#linking .ld-eyes i{width:15px;height:21px}#linking b{font-size:16px}}
 .ld-eyes{display:flex;gap:14px}
 .ld-eyes i{width:22px;height:30px;border-radius:44% 44% 46% 46%;background:#fff;box-shadow:0 0 24px rgba(255,255,255,.25);animation:ldblink 2.4s infinite}
 .ld-bar{width:72px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
