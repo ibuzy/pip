@@ -1237,10 +1237,10 @@ static void react(int mood, float secs, const char *name)
     spoke[oldest].name = name, spoke[oldest].t = s.t;
     static const struct { const char *name; int sound; } said[] = {
         {"yum", VOICE_NOM}, {"charging", VOICE_NOM}, {"blown", VOICE_OH}, {"too full", VOICE_OH}, {"burp", -1}, {"dislikes you", VOICE_HMPH}, {"time's up", VOICE_ALARM},
-        {"fed up", VOICE_GROWL}, {"pet", VOICE_GIGGLE}, {"meet", VOICE_HM}, {"hello", VOICE_LOVE}, {"won", VOICE_HAPPY}, {"lost", VOICE_SAD},
+        {"pet", VOICE_GIGGLE}, {"meet", VOICE_HM}, {"hello", VOICE_LOVE}, {"won", VOICE_HAPPY}, {"lost", VOICE_SAD},
         {"boop", -1}, {"rocked", -1}, {"dancing", -1} /* he dances without a word */, {"drying", -1}, {"dry", VOICE_HAPPY}, {"cold", VOICE_BRR}, {"shiver", VOICE_BRR}, {"yawns", VOICE_YAWN},
         {"sighs", VOICE_PHEW}, {"giggles", VOICE_GIGGLE}, {"ponders", VOICE_THINK}, {"shy look", VOICE_AWW}, {"fake sleep", -1}, {"boo", VOICE_PEEK},
-        {"peeks", VOICE_LAUGH}, {"dodged", VOICE_LAUGH}, {"eyes pried open", VOICE_GROWL}, {"eyes closed", VOICE_YAWN}, {"lulled", VOICE_YAWN},
+        {"peeks", VOICE_LAUGH}, {"dodged", VOICE_LAUGH}, {"eyes pried open", VOICE_GROWL},
         {"shakes off", VOICE_SNORT}, {"misses you", VOICE_SAD}, {"head pat", VOICE_AWW}, {"poke: ignore", VOICE_HMPH}, {"poke: again", VOICE_TEASE}, {"blown: chilly", VOICE_BRR}, {"blown: enough", VOICE_HMPH}, {"chats", -1}, {"tells", -1}, {"coughs", -1},
         {"drums", -1}, {"your turn", VOICE_HM}, {"head spin", VOICE_DIZZY}, {"tumbling", VOICE_LOOP}, {"tumbled out", VOICE_DIZZY}, {"birthday", VOICE_BIRTHDAY}, {"festive", VOICE_TADA},
         {"hic", -1}, {"toot", -1}, {"chin rub", VOICE_MMM}, {"hiccups gone", VOICE_PHEW}, {"aha", VOICE_AHA}, {"rolls eyes", VOICE_UGH},
@@ -1255,8 +1255,9 @@ static void react(int mood, float secs, const char *name)
             else speak(said[i].sound, cls, mood);
             return;
         }
-    if (!strcmp(name, "face down")) { /* falling asleep face down: each of his five sleepy sounds in turn, never the same
-                                          twice running, as often as each other (vary 0: the classic yawn) */
+    /* falling asleep (face down, a finger drawn down over his eyes, rocked off): each of his five sleepy sounds in turn,
+       never the same twice running, as often as each other (vary 0: the classic yawn) */
+    if (!strcmp(name, "face down") || !strcmp(name, "eyes closed") || !strcmp(name, "lulled")) {
         static int last = -1;
         int n, k = 0;
         mood_sound_at(PIP_ASLEEP, &n, -1);
