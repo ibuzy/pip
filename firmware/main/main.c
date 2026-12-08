@@ -1718,6 +1718,7 @@ void app_main(void)
         ESP_ERROR_CHECK(nvs_flash_erase());
         ESP_ERROR_CHECK(nvs_flash_init());
     }
+    backup_boot(); /* a copy from the panel's «Резервная копия» goes in before anything reads the settings or the pet */
 
     face_done = xSemaphoreCreateBinary();
     codec_mx = xSemaphoreCreateMutex(); /* before the touch and the audio task: see codec_hold */

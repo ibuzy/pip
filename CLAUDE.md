@@ -98,7 +98,17 @@ drawn icon tiles (`.tiles`, inline SVG) and CSS theme cards rather than screensh
 "Обновить" refuses (a toast) when the linked board already runs firmware.js's version.
 Link and flashing errors are explained in plain Russian (`fail`: a short line in the pill, what to do in `needlink`; `usbFail`, `bleFail`, `flashFail` map the browser's and esptool's English), never the raw message alone. The board's log lines from other tasks can land inside a status line (a touch or a key logs at once): `onLine` wraps the handler (`lineIn`) in try/catch, a garbled line is dropped and the reading loop goes on (an exception there once ended it: "Пип перестал отвечать" after any press). The loading screen (`#loader`, also in the web sim) fades by one Web Animation and is then only hidden, never removed: a CSS transition plus `remove()` flashed it back after F5. Under "РЕЖИМ НАСТРОЙКИ" Pip is not drawn and says nothing (`pip_covered`: `say` is silent, the birthday song waits until the panel lets go). Brightness after a clean flash: 60%; the torch (Фонарик) lights the panel at 100% whatever it is (main.c `torch_on`) (main.c `bright`, the panel's `DEFAULT_CFG`).
 The panel's "Продвинутые настройки" tab ("Эксперт" in the phone's tab bar): the simulator (`docs/sim`, copied by `tools\sim.ps1 web-build`; from a plain file
-it opens localhost:8466), "Список эмоций" (`openList`: `list/`), debug, dev mode, the battery log. Every control
+it opens localhost:8466), "Список эмоций" (`openList`: `list/`), debug, «Резервная копия», the three switches, the battery log.
+«Резервная копия» (firmware/main/backup.c, panel `bk*`): the "keypet" NVS namespace as a `.pip` file (JSON: `format` 1,
+`firmware`, `made`, `keys` [[key, type, hex]...], `crc`) and back; never the Wi-Fi network (wssid/wpass/wlast), the
+Bluetooth bonds or the one-shot marks (drained, gatt). `nvs dump` answers `@V begin <ver>`, `@V <key> <type> <hex>` a key,
+`@V end <count> <crc>`; in, `nvs begin`, `nvs key <key> <type> <len>` + `nvs data <hex>` (≤140 digits), `nvs end <count>
+<crc>` -> `@V ok` or `@V err <word>` (pet: another PET_VERSION). The CRC-32 (zlib's) covers each key's name, a 0, its NVS
+type byte, its length (2 bytes LE) and its bytes; both the page (`bkCheck`: the extension, size ≤ 48 KB, JSON, format,
+every key in `BK_KEYS` with its type, size and sane range, the crc) and the board (backup.c `keys[]`, `stream_ok`) check a
+copy. The board keeps it as one blob (NVS "piprest" "restore") and restarts; `backup_boot()` in app_main puts it into
+"keypet" (everything there erased first but the kept keys) before anything reads it, so no task saving the pet meanwhile
+writes over it. A key added to NVS goes into backup.c `keys[]` and the panel's `BK_KEYS`. Every control
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
 own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
 board's `@C` and a `@S` are in (or 2.5 s after `@C`) the panel stays locked; no answer in 12 s: "Брелок не отвечает". The flash's own links (before it, and after it for the clock: `openPort(p, word)`) are quiet: no loader, the pill says "Прошивка…"/"Перезапуск…", and a flash's success is told at once (a toast and "Готово!") while the link back goes on behind it.
@@ -154,8 +164,8 @@ internal RAM and the Bluetooth controller's `esp_timer_create` on waking from mo
 is false), BLE off the air while the screen sleeps (`ble_quiet`). `bat [clear]` dumps the battery log (`@B`, a row a minute
 in the `storage` partition at 64 KB) — the panel's dev tab saves it as CSV, for measuring what a charge lasts.
 The logs that write to flash are off unless switched on (1.6.0): `logs <bits>` (1 the battery's, 2 the moods' history `@H`;
-main.c `settings_logs`, NVS "logs", none after a flash = both off, `@C` `logs`), the advanced tab's two tiles "Лог
-батареи" / "История эмоций" over the chart. With neither on and nobody listening over Bluetooth the debug task on battery
+main.c `settings_logs`, NVS "logs", none after a flash = both off, `@C` `logs`), the advanced tab's row of three switches
+over the chart: "Режим разработчика" (`dev 1|0` at once, `devTog`), "История эмоций", "Лог батареи". With neither on and nobody listening over Bluetooth the debug task on battery
 wakes every 10 s, not every second.
 Saving the battery (1.6.0): dark, the panel's controller sleeps too (main.c `panel_sleep`: SLPIN, its frame memory kept,
 SLPOUT and `PANEL_WAKE_MS` to wake; not the driver's disp_sleep, which is deep standby and needs the whole init). The radio's

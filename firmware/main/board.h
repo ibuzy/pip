@@ -54,3 +54,7 @@ bool wifi_busy(void);
 int wifi_rounds(void);       /* tries finished since power-on */
 int wifi_least_kb(void);     /* the least internal RAM free during the last try, KB */
 void board_reboot(void);     /* main.c: the pet saved, then esp_restart */
+
+/* backup.c: the keychain's data ("keypet" in NVS) as a file for the panel: "nvs dump" out (@V), "nvs begin/key/data/end" in */
+void backup_cmd(int n, char **arg, void (*out)(const char *));
+void backup_boot(void); /* app_main, before anything reads "keypet": a copy that came in goes into it */

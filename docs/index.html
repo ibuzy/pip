@@ -790,6 +790,14 @@ section[data-tab=flash] details code{display:inline-block;white-space:nowrap} /*
 
 /* ---------- the advanced tab ---------- */
 section[data-tab=dev] .card:not(.wide):not(.logTile) .row{margin-top:auto}
+/* the three switches of the developer's tools in one row (one under another on a phone) */
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1000px){.tiles3{grid-template-columns:minmax(0,1fr)}}
+/* the backup's warning: a pill line, the amber of a caution */
+.bk-note{display:flex;align-items:center;gap:9px;margin:0;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:550;line-height:1.35;
+  color:#ffd9a0;background:var(--tint-sheen),rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.28);box-shadow:var(--lg-edge)}
+.bk-note svg{width:16px;height:16px;flex:none;color:#ffb340}
+dialog .bk-note{margin:0 0 14px;text-align:left}
 .logTile{flex-direction:row;align-items:center;gap:14px;padding:16px 18px}
 .logTile>div:not(.ic){flex:1;min-width:0}
 .logTile b{display:block;font-weight:600;font-size:15px}
@@ -1446,6 +1454,16 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     <div class="acts"><button class="main" id="updGo">Обновить сейчас</button><button class="ghost" id="updLater">Позже</button></div>
   </dialog>
 
+  <dialog id="bkDlg" aria-labelledby="bkTitle">
+    <div class="ic big c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+    <h2 id="bkTitle">Загрузить копию?</h2>
+    <p>Питомец, настройки и меню на брелоке заменятся данными из файла. Отменить это нельзя</p>
+    <div class="vers"><span id="bkMade">—</span></div>
+    <p class="bk-note" id="bkWarn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="bkWarnText"></span></p>
+    <p>Брелок перезапустится и через несколько секунд снова подключится</p>
+    <div class="acts"><button class="main" id="bkGo">Загрузить</button><button class="ghost" id="bkNo">Отмена</button></div>
+  </dialog>
+
   <main>
     <section data-tab="settings">
       <header class="page-h"><h2>Настройки</h2><p>Изменения копятся здесь и уходят в брелок по кнопке «Применить изменения»</p></header>
@@ -1697,21 +1715,30 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <p class="muted">Откроется в новой вкладке и сама подключит брелок по кабелю</p>
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
-        <div class="card">
-          <div class="card-h"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
-            <div><h2>Режим разработчика</h2><p>Служебная информация поверх Пипа</p></div></div>
-          <p class="muted">Каркас глаз, взгляд, области перерисовки и счётчики прямо на экране брелока</p>
-          <div class="row needs-link"><button id="devOn">Включить</button><button id="devOff">Выключить</button></div>
+        <div class="card" id="bk">
+          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg></div>
+            <div><h2>Резервная копия</h2><p>Питомец и настройки в одном файле</p></div></div>
+          <p class="muted">Сохрани Пипа в файл перед прошивкой начисто и верни, когда понадобится. Wi‑Fi и сопряжение с телефоном в копию не входят</p>
+          <p class="bk-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Не меняй файл: изменённый брелок не примет</span></p>
+          <div class="row needs-link"><button id="bkGet">Скачать копию</button><button id="bkPut">Загрузить копию</button><span class="saved" id="bkState"></span></div>
+          <input type="file" id="bkFile" accept=".pip" hidden>
         </div>
-        <div class="card logTile">
-          <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
-          <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для отладки</small></div>
-          <label class="switch needs-link"><input type="checkbox" id="histLogOn" autocomplete="off" aria-label="История эмоций"><span></span></label>
-        </div>
-        <div class="card logTile">
-          <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
-          <div><b>Лог батареи</b><small>Записывает заряд для графика ниже</small></div>
-          <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Лог батареи"><span></span></label>
+        <div class="tiles3 wide">
+          <div class="card logTile">
+            <div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
+            <div><b>Режим разработчика</b><small>Каркас глаз, взгляд и счётчики на экране брелока</small></div>
+            <label class="switch needs-link"><input type="checkbox" id="devTog" autocomplete="off" aria-label="Режим разработчика"><span></span></label>
+          </div>
+          <div class="card logTile">
+            <div class="ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></div>
+            <div><b>История эмоций</b><small>Раз в минуту записывает эмоцию и потребности для отладки</small></div>
+            <label class="switch needs-link"><input type="checkbox" id="histLogOn" autocomplete="off" aria-label="История эмоций"><span></span></label>
+          </div>
+          <div class="card logTile">
+            <div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
+            <div><b>Лог батареи</b><small>Записывает заряд для графика ниже</small></div>
+            <label class="switch needs-link"><input type="checkbox" id="batLogOn" autocomplete="off" aria-label="Лог батареи"><span></span></label>
+          </div>
         </div>
         <div class="card wide">
           <div class="card-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><rect x="5" y="9.5" width="8" height="5" rx="1" fill="currentColor" stroke="none"/></svg></div>
@@ -2276,6 +2303,9 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <details><summary>Как выключить брелок?</summary><p>Подержи верхнюю кнопку несколько секунд.</p></details>
             <details><summary>Что сохранится после обновления?</summary><p>Всё: сам Пип, настройки, меню и связь с телефоном.
               Стереть всё может только «Прошить начисто».</p></details>
+            <details><summary>Как сохранить Пипа перед прошивкой начисто?</summary><p>В «Продвинутых настройках» есть «Резервная копия»:
+              скачай файл, прошей брелок начисто и загрузи файл обратно. Вернутся сам Пип, настройки и меню. Wi‑Fi и телефон
+              придётся подключить заново. Файл не меняй: изменённый брелок не примет.</p></details>
             <details><summary>Пип умер. Его можно вернуть?</summary><p>Этого Пипа — нет. Но «Прошить начисто» подарит тебе нового.</p></details>
           </article>
         </div>
@@ -2433,6 +2463,7 @@ function onLine(l) { try { lineIn(l); } catch (e) { /* a garbled line: the next 
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
+  else if (l.startsWith('@V ')) bkLine(l.slice(3));
   else if (l.startsWith('@W ')) wifiShow(JSON.parse(l.slice(3)));
   else if (l.startsWith('@L ')) wifiNets(JSON.parse(l.slice(3)));
   else if (l.startsWith('@M ')) { try { menuFromBoard(JSON.parse(l.slice(3))); } catch (e) {} }
@@ -2729,14 +2760,16 @@ $('wifiForget').onclick = () => { if (!linked()) { offline(); return; }
   if (!confirm('Забыть сеть Wi‑Fi?\n\nПип перестанет сверять по ней часы, а название и пароль сотрутся с брелока. Чтобы вернуть, введи их заново')) return;
   $('wifiSsid').value = ''; $('wifiPass').value = ''; send('wifi forget').catch(() => {}); };
 /* over Bluetooth the board stops it for the check (~20..40 s): the same device is linked again, no chooser */
+let relinkNote = ''; /* why Bluetooth went (a restart after a backup came in), when it is not Wi-Fi */
 async function wifiRelink(dev) {
-  linkStart(wifiScanning ? 'Пип ищет сети Wi‑Fi, Bluetooth вернётся через несколько секунд…' : 'Пип проверяет Wi‑Fi, Bluetooth вернётся через полминуты…');
+  linkStart(relinkNote ? relinkNote : wifiScanning ? 'Пип ищет сети Wi‑Fi, Bluetooth вернётся через несколько секунд…' : 'Пип проверяет Wi‑Fi, Bluetooth вернётся через полминуты…');
   for (const end = Date.now() + 75000; Date.now() < end;) {
     await new Promise(r => setTimeout(r, 4000));
     if (bleDev || port) return;
-    try { await bleSetup(dev); if (wifiScanning) setTimeout(() => send('wifi list').catch(() => {}), 1500); return; } catch (e) { /* not back yet */ }
+    try { await bleSetup(dev); relinkNote = ''; if (wifiScanning) setTimeout(() => send('wifi list').catch(() => {}), 1500); return; } catch (e) { /* not back yet */ }
   }
-  fail('Связь по Bluetooth не вернулась', 'После проверки Wi‑Fi Пип не вернулся. Разбуди его экран и подключись снова');
+  fail('Связь по Bluetooth не вернулась', relinkNote ? 'Пип не вернулся после перезапуска. Разбуди его экран и подключись снова' : 'После проверки Wi‑Fi Пип не вернулся. Разбуди его экран и подключись снова');
+  relinkNote = '';
 }
 
 /* ---------- settings ---------- */
@@ -3285,17 +3318,17 @@ function mlockShow(locked) {
   $('mlockTag').hidden = !locked;
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
-/* the developer overlay: two buttons that act at once ("dev 1|0", a tool, not a setting). The board says what it is in @C
-   and every second in @S ("dev": a reset turns it off); the button for what it already is stays dead */
+/* the developer overlay: a switch that acts at once ("dev 1|0", a tool, not a setting). The board says what it is in @C
+   and every second in @S ("dev": a reset turns it off); the switch shows that, never a guess */
 var devIs = null; /* var: state() may ask before this line has run */
 function devShow(on) {
   devIs = on === undefined ? null : !!on;
-  const known = devIs !== null && linked();
-  $('devOn').disabled = known && devIs;
-  $('devOff').disabled = known && !devIs;
+  $('devTog').checked = !!devIs && linked();
 }
-$('devOn').onclick = () => { if (devIs !== true) setNow('dev 1'); };
-$('devOff').onclick = () => { if (devIs !== false) setNow('dev 0'); };
+$('devTog').onchange = e => {
+  if (!linked()) { offline(); e.target.checked = false; return; }
+  setNow('dev ' + (e.target.checked ? 1 : 0)); /* its @C answer puts the switch where the board is */
+};
 /* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash; staged like the
    settings, so they wait for "Применить изменения" too. logsIs: what the board writes now (its @C); the switches show
    what is staged, if anything is */
@@ -3432,6 +3465,147 @@ $('batClear').onclick = () => {
   if (!confirm('Удалить лог батареи на брелоке?\n\nОтменить это нельзя')) return;
   batRows = [], batWant = null, send('bat clear').catch(() => { batRows = null; });
 };
+
+/* ---------- the backup (firmware backup.c): the keychain's data ("keypet" in NVS: the pet, settings, the menu) as a .pip
+   file and back. Out: "nvs dump" -> @V begin <ver>, @V <key> <type> <hex> a key, @V end <count> <crc>. In: "nvs begin",
+   "nvs key <key> <type> <len>" + "nvs data <hex>" lines, "nvs end <count> <crc>" -> @V ok (it restarts and puts the copy
+   in at boot) or @V err <word>. The crc (zlib's CRC-32) covers each key's name, a 0, its NVS type byte, its length (2 bytes,
+   little-endian) and its bytes: the board checks it, and so does the page when a file comes in, so a file edited or
+   broken never reaches the keychain. Every key is checked against BK_KEYS (type, size, sane values) on both sides ---------- */
+const BK_TYPES = {u8: 0x01, i8: 0x11, u16: 0x02, i16: 0x12, u64: 0x08, str: 0x21, blob: 0x42};
+/* key: [type, most bytes (ints: exactly their size), [least, most] of the value or null] */
+const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], menu: ['str', 2047], dead: ['i16', 2, [0, 32767]], power: ['i16', 2, [0, 32767]],
+  tz: ['i16', 2, [-720, 840]], privacy: ['i8', 1, [0, 2]], theme: ['i8', 1, [0, 2]], bday: ['u16', 2], featoff: ['u16', 2],
+  eyeown: ['u64', 8], abright: ['u8', 1, [0, 1]], bright: ['u8', 1, [10, 100]], btlock: ['u8', 1, [0, 1]], calls: ['u8', 1, [0, 1]],
+  care: ['u8', 1, [0, 2]], chat: ['u8', 1, [0, 2]], eco: ['u8', 1, [0, 1]], eyes: ['u8', 1, [0, 11]], logs: ['u8', 1, [0, 3]],
+  mlock: ['u8', 1, [0, 1]], sounds: ['u8', 1, [0, 0x55]]};
+const BK_FORMAT = 1, BK_MAX = 48 * 1024; /* a copy is ~1..6 KB: the menu's text is the most of it */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = ~0; for (const b of bytes) c = CRC_T[(c ^ b) & 255] ^ c >>> 8; return (~c >>> 0).toString(16).padStart(8, '0'); }
+const hexBytes = h => Uint8Array.from(h.match(/../g) || [], x => parseInt(x, 16));
+function bkStream(rows) { /* what the crc covers */
+  const out = [];
+  for (const [k, t, h] of rows) { const v = hexBytes(h); out.push(...new TextEncoder().encode(k), 0, BK_TYPES[t], v.length & 255, v.length >> 8, ...v); }
+  return out;
+}
+/* one key's value as a number (ints, little-endian), for the sanity ranges */
+const bkNum = (t, h) => { const v = hexBytes(h); let x = 0; for (let i = v.length - 1; i >= 0; i--) x = x * 256 + v[i]; return t[0] === 'i' && x >= 2 ** (8 * v.length - 1) ? x - 2 ** (8 * v.length) : x; };
+function bkRowOk([k, t, h], seen) {
+  const d = BK_KEYS[k];
+  if (!d || d[0] !== t || seen.has(k) || typeof h !== 'string' || !/^([0-9a-f]{2})*$/.test(h)) return false;
+  seen.add(k);
+  const n = h.length / 2;
+  if (t === 'str' || t === 'blob' ? n > d[1] : n !== d[1]) return false;
+  if (t === 'str') { const v = hexBytes(h); if (v.includes(0)) return false; try { new TextDecoder('utf-8', {fatal: true}).decode(v); } catch (e) { return false; } }
+  if (k === 'sounds') { const v = bkNum(t, h); return (v & 15) <= 5 && v >> 4 <= 5; }
+  if (d[2]) { const v = bkNum(t, h); return v >= d[2][0] && v <= d[2][1]; }
+  return true;
+}
+let bk = null; /* a dump coming in: {rows, ver, timer} */
+let bkBusy = false, bkFileData = null;
+function bkLock(on) { bkBusy = on; $('bkGet').disabled = $('bkPut').disabled = on; }
+function bkDone(text, bad) { clearTimeout(bk && bk.timer), bk = null, bkLock(false); if (text) toast(text, bad); }
+$('bkGet').onclick = () => {
+  if (!linked()) { offline(); return; }
+  if (bkBusy) return;
+  bkLock(true);
+  bk = {rows: [], ver: null, out: true, timer: setTimeout(() => bkDone('Пип не прислал данные. Попробуй ещё раз', true), 15000)};
+  send('nvs dump').catch(() => bkDone('Не получилось попросить у Пипа данные', true));
+};
+const BK_ERR = {pet: 'Копия от другой версии прошивки: питомец в ней не подходит к этой', crc: 'Данные дошли с ошибкой. Попробуй ещё раз',
+  count: 'Данные дошли не полностью. Попробуй ещё раз', short: 'Данные дошли не полностью. Попробуй ещё раз', data: 'Данные дошли с ошибкой. Попробуй ещё раз',
+  memory: 'Брелоку не хватило памяти. Перезапусти его и попробуй снова', write: 'Брелок не смог записать копию. Попробуй ещё раз'};
+function bkLine(l) {
+  if (!bk) return;
+  const w = l.split(' ');
+  if (w[0] === 'ok' && bk.in) { bkDone(); bkRestarted(); return; }
+  if (w[0] === 'err') { bkDone(BK_ERR[w[1]] || 'Брелок не принял копию: файл не подходит', true); return; }
+  if (!bk.out) return;
+  if (w[0] === 'begin') { bk.ver = w[1] || ''; bk.rows = []; return; }
+  if (w[0] === 'end') {
+    const rows = bk.rows, ver = bk.ver;
+    if (+w[1] !== rows.length || crc32(bkStream(rows)) !== w[2]) { bkDone('Данные дошли с ошибкой. Попробуй ещё раз', true); return; }
+    bkDone();
+    bkSave(rows, ver, w[2]);
+    return;
+  }
+  if (w.length === 3 && BK_KEYS[w[0]]) bk.rows.push([w[0], w[1], w[2]]);
+}
+function bkSave(rows, ver, crc) {
+  const now = new Date(), d = now.toISOString().slice(0, 10);
+  const file = {pip: 'Резервная копия брелока Пип', warning: 'Не меняй этот файл: панель и брелок проверяют его и не примут изменённый',
+    format: BK_FORMAT, firmware: ver, made: now.toISOString(), keys: rows, crc};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], {type: 'application/octet-stream'}));
+  a.download = `pip-${d}.pip`;
+  document.body.appendChild(a), a.click(), a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Копия сохранена в файл ' + a.download);
+}
+/* a file picked: every check before anything is sent, in plain words for what is wrong */
+function bkCheck(f, text) {
+  const bad = m => { throw new Error(m); };
+  if (!/\.pip$/i.test(f.name)) bad('Это не резервная копия Пипа: нужен файл .pip');
+  if (!f.size) bad('Файл пустой');
+  if (f.size > BK_MAX) bad('Файл слишком большой для копии Пипа');
+  let o;
+  try { o = JSON.parse(text); } catch (e) { bad('Файл повреждён: его не получается прочитать'); }
+  if (!o || typeof o !== 'object' || !Array.isArray(o.keys) || typeof o.crc !== 'string' || typeof o.format !== 'number') bad('Это не резервная копия Пипа');
+  if (o.format > BK_FORMAT) bad('Копия сделана более новой панелью. Обнови страницу');
+  if (o.format !== BK_FORMAT) bad('Это не резервная копия Пипа');
+  if (!o.keys.length) bad('В копии нет данных');
+  const seen = new Set();
+  for (const r of o.keys) if (!Array.isArray(r) || r.length !== 3 || !bkRowOk(r, seen)) bad('Файл изменён или повреждён: брелок его не примет');
+  if (crc32(bkStream(o.keys)) !== o.crc.toLowerCase()) bad('Файл изменён или повреждён: брелок его не примет');
+  return o;
+}
+$('bkPut').onclick = () => {
+  if (!linked()) { offline(); return; }
+  if (bkBusy) return;
+  $('bkFile').value = '';
+  $('bkFile').click();
+};
+$('bkFile').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  let o;
+  try { o = bkCheck(f, f.size && f.size <= BK_MAX ? await f.text() : ''); } catch (err) { toast(err.message, true); return; }
+  bkFileData = o;
+  const made = new Date(o.made);
+  $('bkMade').textContent = (isNaN(made) ? 'Копия' : 'Копия от ' + made.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, ''))
+    + (o.firmware ? ', прошивка ' + o.firmware : '');
+  const other = o.firmware && cfg && cfg.ver && o.firmware !== cfg.ver;
+  $('bkWarn').hidden = !other;
+  if (other) $('bkWarnText').textContent = `На брелоке прошивка ${cfg.ver}. Если питомец в копии от другой версии, брелок её не примет`;
+  $('bkDlg').showModal();
+};
+$('bkNo').onclick = () => { $('bkDlg').close(); bkFileData = null; };
+$('bkGo').onclick = async () => {
+  $('bkDlg').close();
+  const o = bkFileData;
+  bkFileData = null;
+  if (!o || !linked()) { if (o) offline(); return; }
+  bkLock(true);
+  bk = {in: true, timer: setTimeout(() => bkDone('Брелок не ответил. Попробуй ещё раз', true), 20000)};
+  try {
+    const lines = ['nvs begin'];
+    for (const [k, t, h] of o.keys) {
+      lines.push(`nvs key ${k} ${t} ${h.length / 2}`);
+      for (let i = 0; i < h.length; i += 140) lines.push('nvs data ' + h.slice(i, i + 140));
+    }
+    lines.push(`nvs end ${o.keys.length} ${o.crc.toLowerCase()}`);
+    for (let i = 0; i < lines.length; i++) {
+      await send(lines[i]);
+      if (i % 12 === 11) await new Promise(r => setTimeout(r, 120)); /* the board's queue holds 32 lines */
+    }
+  } catch (err) { bkDone('Не получилось отправить копию. Попробуй ещё раз', true); }
+};
+/* the copy is in: the board restarts to put it in place; the link comes back by itself */
+async function bkRestarted() {
+  toast('Копия загружена. Пип перезапускается');
+  if (ble) { relinkNote = 'Пип перезапускается, подключаюсь снова…'; wifiBleUntil = Date.now() + 8000; return; }
+  if (port) { const p = port; await new Promise(r => setTimeout(r, 600)); await closePort(); if (!await reconnectAfterFlash(p)) fail('Пип не вернулся после перезапуска', 'Отключи кабель, подключи снова и нажми «По кабелю»'); }
+}
 
 /* ---------- the menu's layout (ui/shell.c shell_menu_set; debug.c "menu new / put / name / apply / reset") ---------- */
 /* the default one, as apps[] in ui/apps.c: [id, name] or [id, name, [apps…]] for a block */
