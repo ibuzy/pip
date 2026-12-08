@@ -2541,6 +2541,7 @@ enum { RP_READY, RP_SHOW, RP_INPUT, RP_GOOD, RP_OVER };
 static const float rp_pace[PET_LEVELS] = {1.15f, 1, 0.85f};
 static int rp_best;
 static bool rp_auto; /* the autopilot (apps_autoplay, below with the flight's) */
+static bool rx_auto; /* "Реакция" too: it presses RX_AUTO_MS after the change */
 static void rp_go(void);
 static struct {
     lv_obj_t *eye[2], *pupil[2], *pad[4], *msg, *top;
@@ -2866,7 +2867,7 @@ static void fl_lift(void)
 /* the debug link's autopilot (`flauto 1`, for measuring the frame rate the same way in every theme): it flaps whenever it
    sinks under the middle of the next gap, and starts again after a crash */
 static bool fl_auto;
-void apps_autoplay(bool on) { fl_auto = rp_auto = on; } /* "Повтори за мной" too (rp_tick): it answers right every time */
+void apps_autoplay(bool on) { fl_auto = rp_auto = rx_auto = on; } /* "Повтори за мной" too (rp_tick): it answers right every time; "Реакция" presses */
 static void fl_pilot(void)
 {
     if (fl.state != FL_PLAY) {
@@ -2988,6 +2989,141 @@ const char *apps_flight(void)
     return b;
 }
 
+/* ================= "Реакция": the screen one colour, then of a sudden another: how quick is the press ================= */
+/* A tap (or the top key) starts a round: the whole screen goes RX_WAIT_C and stays so RX_WAIT_MIN..MAX ms (drawn anew each
+   round), then turns RX_GO_C - press. The time is counted from the frame that showed the change (the display's
+   REFR_READY), to the press itself (LV_EVENT_PRESSED, not the release). Pressed while it still waits: "Рано". The best of
+   this power-on is kept. One full-screen object recoloured a few times a round: nothing per frame. */
+#define RX_WAIT_MIN 1500
+#define RX_WAIT_MAX 4500
+#define RX_SLOW 5000   /* ms after the change with no press: too slow, the round is off */
+#define RX_AUTO_MS 240 /* the autopilot's press */
+#define RX_WAIT_C 0xC62828 /* red, then green: plain in every theme, white words on both */
+#define RX_GO_C 0x2E9E4F
+enum { RX_READY, RX_WAIT, RX_GO, RX_DONE, RX_EARLY, RX_SLOWED };
+static int rx_best; /* ms, 0: none yet */
+static struct {
+    lv_obj_t *field, *top, *big, *unit, *word, *hint;
+    lv_timer_t *timer;
+    int state, last;
+    uint32_t go_in, go_at; /* go_at: when the change was on the glass, 0 until it is */
+} rx;
+
+static void rx_show(void) /* the words for the state: one label set a round, the field's colour */
+{
+    bool lit = rx.state == RX_WAIT || rx.state == RX_GO;
+    uint32_t ink = lit ? 0xFFFFFF : th->text;
+    if (lit) lv_obj_set_style_bg_color(rx.field, lv_color_hex(rx.state == RX_GO ? RX_GO_C : RX_WAIT_C), 0), lv_obj_remove_flag(rx.field, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_add_flag(rx.field, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_text_color(rx.word, lv_color_hex(ink), 0);
+    lv_obj_set_style_text_color(rx.top, lv_color_hex(lit ? 0xFFFFFF : th->dim), 0);
+    bool num = rx.state == RX_DONE;
+    if (num) {
+        char b[16];
+        snprintf(b, sizeof b, "%d", rx.last);
+        lv_label_set_text(rx.big, b);
+        lv_obj_remove_flag(rx.big, LV_OBJ_FLAG_HIDDEN), lv_obj_remove_flag(rx.unit, LV_OBJ_FLAG_HIDDEN), lv_obj_add_flag(rx.word, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        static const char *const words[] = {"Нажимай, когда\nсменится цвет" /* a break of its own: a wrapped line keeps its space and stands off centre */, "Жди", "Жми!", "", "Рано", "Слишком долго"};
+        lv_label_set_text(rx.word, th_label(words[rx.state]));
+        lv_obj_add_flag(rx.big, LV_OBJ_FLAG_HIDDEN), lv_obj_add_flag(rx.unit, LV_OBJ_FLAG_HIDDEN), lv_obj_remove_flag(rx.word, LV_OBJ_FLAG_HIDDEN);
+    }
+    char t[48] = "";
+    if (rx.state == RX_DONE) snprintf(t, sizeof t, rx.last == rx_best ? "Новый рекорд" : "Рекорд %d мс", rx_best);
+    else if (rx.state != RX_READY && !lit && rx_best) snprintf(t, sizeof t, "Рекорд %d мс", rx_best);
+    lv_label_set_text(rx.top, th_label(lit ? "" : t));
+    lv_label_set_text(rx.hint, th_label(lit ? "" : rx.state == RX_READY ? "Нажми для старта" : "Коснись — ещё раз"));
+}
+
+static void rx_drawn(lv_event_t *e) /* a frame is out: the first one after the change starts the clock */
+{
+    (void)e;
+    if (rx.state == RX_GO && !rx.go_at) rx.go_at = lv_tick_get() | 1;
+}
+
+static void rx_press(void)
+{
+    uint32_t now = lv_tick_get();
+    switch (rx.state) {
+    case RX_WAIT: rx.state = RX_EARLY; rx_show(); return; /* too soon */
+    case RX_GO:
+        if (!rx.go_at) { rx.state = RX_EARLY; rx_show(); return; } /* not even on the glass yet: a guess */
+        rx.last = (int)(now - rx.go_at);
+        if (!rx_best || rx.last < rx_best) rx_best = rx.last, voice_app(VOICE_POINT); /* a record: "ding-ding" */
+        else voice_app(VOICE_TICK);
+        rx.state = RX_DONE;
+        rx_show();
+        return;
+    default: /* ready, or a round over: the next one */
+        rx.state = RX_WAIT, rx.go_in = now + lv_rand(RX_WAIT_MIN, RX_WAIT_MAX), rx.go_at = 0;
+        rx_show();
+    }
+}
+
+static void rx_tick(lv_timer_t *t)
+{
+    (void)t;
+    uint32_t now = lv_tick_get();
+    if (rx.state == RX_WAIT && (int32_t)(now - rx.go_in) >= 0) { rx.state = RX_GO, rx.go_at = 0; rx_show(); }
+    else if (rx.state == RX_GO && rx.go_at && now - rx.go_at > (rx_auto ? RX_AUTO_MS : RX_SLOW)) {
+        if (rx_auto) { rx_press(); return; }
+        rx.state = RX_SLOWED; rx_show();
+    } else if (rx_auto && rx.state != RX_WAIT && rx.state != RX_GO && (int32_t)(now - rx.go_in) > 1500) rx_press();
+}
+
+static void rx_input(lv_event_t *e)
+{
+    if (rx.timer && lv_event_get_code(e) == LV_EVENT_PRESSED) rx_press(); /* the press itself: a release would add ~0.1 s */
+}
+
+static bool rx_button(int id)
+{
+    if (id != PIP_BTN_PWR) return false;
+    rx_press();
+    return true;
+}
+
+static void rx_close(void)
+{
+    if (rx.timer) lv_timer_delete(rx.timer), rx.timer = NULL;
+    lv_display_remove_event_cb_with_user_data(lv_display_get_default(), rx_drawn, NULL);
+}
+
+static void rx_open(lv_obj_t *scr)
+{
+    memset(&rx, 0, sizeof rx);
+    th_header(scr, shell_title("reaction"), 40); /* high, as every app's; the coloured field (made after it) covers it in a round */
+    rx.field = th_box(scr, 0, 0, SCR, SCR, 0, RX_WAIT_C);
+    lv_obj_remove_flag(rx.field, LV_OBJ_FLAG_CLICKABLE);
+    rx.top = th_text(scr, th->small, th->dim, "");
+    lv_obj_align(rx.top, LV_ALIGN_TOP_MID, 0, 100);
+    rx.big = th_text(scr, th->digits, th->text, "");
+    lv_obj_align(rx.big, LV_ALIGN_CENTER, 0, -14);
+    rx.unit = th_text(scr, th->small, th->dim, th_label("мс"));
+    lv_obj_align(rx.unit, LV_ALIGN_CENTER, 0, 52);
+    rx.word = th_text(scr, th->body, th->text, "");
+    lv_obj_set_width(rx.word, 300);
+    lv_obj_set_style_text_align(rx.word, LV_TEXT_ALIGN_CENTER, 0);
+    lv_label_set_long_mode(rx.word, LV_LABEL_LONG_WRAP);
+    lv_obj_align(rx.word, LV_ALIGN_CENTER, 0, 0);
+    rx.hint = th_text(scr, th->small, th->dim, "");
+    lv_obj_align(rx.hint, LV_ALIGN_BOTTOM_MID, 0, -96);
+    lv_obj_add_flag(scr, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(scr, rx_input, LV_EVENT_PRESSED, NULL);
+    lv_display_add_event_cb(lv_display_get_default(), rx_drawn, LV_EVENT_REFR_READY, NULL);
+    rx.state = RX_READY, rx.go_in = lv_tick_get();
+    rx_show();
+    rx.timer = lv_timer_create(rx_tick, 10, NULL);
+}
+
+const char *apps_reaction(void) /* the sim's status: "last ms,state" while it is open, else "-" */
+{
+    static char b[16];
+    if (!rx.timer) return "-";
+    snprintf(b, sizeof b, "%d,%d", rx.last, rx.state);
+    return b;
+}
+
 /* ================= the menu, in order; then the groups ================= */
 
 const app_t apps[] = {
@@ -3007,11 +3143,12 @@ const app_t apps[] = {
     {.id = "snake", .name = "Змейка", .open = sn_open, .close = sn_close, .button = sn_button, .group = "games"},
     {.id = "flight", .name = "Flappy Pip", .open = fl_open, .close = fl_close, .button = fl_button, .group = "games"},
     {.id = "repeat", .name = "Повтори за мной", .open = rp_open, .close = rp_close, .button = rp_button, .group = "games", .with_pip = true},
+    {.id = "reaction", .name = "Реакция", .open = rx_open, .close = rx_close, .button = rx_button, .group = "games"},
     {.id = "ball", .name = "Шарик", .open = game_open, .close = game_close, .imu = game_imu, .button = game_button, .group = "games"},
+    {.id = "maze", .name = "Лабиринт", .open = mz_open, .close = mz_close, .imu = mz_imu, .button = mz_button, .group = "games"},
     {.id = "eight", .name = "Шар предсказаний", .open = e8_open, .close = toy_close, .imu = toy_imu, .group = "games"},
     {.id = "coin", .name = "Монетка", .open = cn_open, .close = toy_close, .imu = toy_imu, .group = "games"},
     {.id = "dice", .name = "Кубик", .open = dc_open, .close = toy_close, .imu = toy_imu, .group = "games"},
-    {.id = "maze", .name = "Лабиринт", .open = mz_open, .close = mz_close, .imu = mz_imu, .button = mz_button, .group = "games"},
     {.id = "notify", .name = "Уведомления", .open = phone_notify_open, .close = phone_notify_close,
      .button = phone_notify_button, .group = "phone"},
     {.id = "music", .name = "Музыка", .open = phone_music_open, .close = phone_music_close,
@@ -3027,5 +3164,6 @@ const app_t apps[] = {
     {.id = "bt", .name = "Bluetooth", .open = phone_bt_open, .close = phone_bt_close, .group = "settings"},
 };
 const int app_total = sizeof apps / sizeof apps[0];
+_Static_assert(sizeof apps / sizeof apps[0] <= MAX_APPS, "more apps than the menu holds: raise MAX_APPS (shell.h)");
 
 void apps_init(void) { lv_timer_create(timer_watch, 250, NULL); }

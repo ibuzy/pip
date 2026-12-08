@@ -35,6 +35,7 @@ extern const int app_total;
 void apps_init(void);                  /* background work that outlives an open app (the timer) */
 bool apps_alert_on(void);              /* the timer's "time's up" card is on top of everything */
 const char *apps_repeat(void);         /* the same for "Повтори за мной" */
+const char *apps_reaction(void);       /* "Реакция" (pipsim's rx=): "last ms,state" (0 ready 1 wait 2 go 3 done 4 early 5 too slow) */
 void apps_autoplay(bool on);           /* debug `flauto 1`: Flappy Pip (a frame-rate bench) and "Повтори за мной" play themselves */
 const char *apps_flight(void);         /* pipsim's status: "points,state" while the flight game is open (0 ready 1 flying 2 over), else "-" */
 const char *apps_snake(void);          /* pipsim's status: "len,state" while the snake is open, else "-" */
@@ -53,6 +54,7 @@ const char *shell_battery_text(void);           /* "82%", "82%+" while charging,
    is an app with no .open, it lives on the top list only) and "name <id> <text>" (empty text = its own name).
    Apps no line places go where they are by default; a block nothing is put in is not shown. NULL or "" = the
    default menu. Callable before shell_create (main.c loads it from NVS); after it the list is rebuilt at once. */
+#define MAX_APPS 40 /* rows the menu's list can hold: every app, grouped or not (apps.c checks it when built) */
 #define MENU_TEXT_MAX 2048
 #define MENU_NAME_MAX 40   /* bytes of UTF-8 */
 #define MENU_NAME_CHARS 16 /* letters: the panel's NAME_MAX */

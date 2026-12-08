@@ -396,6 +396,22 @@ ok &= check("repeat: the bottom key leaves it", st["screen"] == "menu" and st["r
 # a game for the record only: no goal to beat him at, the autopilot (x1) just plays on
 _, st = run("0.05:H0 0.06:Y0 0.07:s0 0.1:x1 0.2:orepeat", 40)
 ok &= check("repeat: no goal, the autopilot plays on for the record", st["screen"] == "repeat" and int(st["repeat"].split(",")[0]) >= 7, st)
+# "Реакция" (status rx=last ms,state: 0 ready, 1 wait, 2 go, 3 done, 4 early, 5 too slow)
+_, st = run("0.2:oreaction", 0.6)
+ok &= check("reaction: opens ready", st["screen"] == "reaction" and st["rx"] == "0,0", st)
+_, st = run("0.2:oreaction 0.5:d233,233 0.55:u", 1.2)
+ok &= check("reaction: a touch starts a round, the screen red: wait", st["rx"] == "0,1", st)
+_, st = run("0.2:oreaction 0.5:d233,233 0.55:u 0.9:d233,233 0.95:u", 1.2)
+ok &= check("reaction: pressed while it waits: too early", st["rx"] == "0,4", st)
+_, st = run("0.2:oreaction 0.5:P 0.9:P", 1.2)
+ok &= check("reaction: the top key plays as a touch (and too early)", st["rx"] == "0,4", st)
+_, st = run("0.2:oreaction 0.5:d233,233 0.55:u", 11)
+ok &= check("reaction: no press for 5 s after the change: too slow", st["rx"] == "0,5", st)
+img, st = run("0.1:x1 0.2:oreaction", 7)
+ms = [int(r.split(",")[0]) for r in [st["rx"]]]
+ok &= check("reaction: pressed after the change: its time in ms (the autopilot at ~0.24 s)", 230 <= ms[0] <= 300, st)
+_, st = run("0.2:oreaction 0.6:B", 1.0)
+ok &= check("reaction: the bottom key leaves it", st["screen"] == "menu" and st["rx"] == "-", st)
 # twice quickly on the bottom key from an app or a group: straight home to Pip
 _, st = run("0.2:oclock 0.6:B 0.8:B", 1.6)
 ok &= check("bottom twice from an app (in its group) -> Pip", st["screen"] == "pip", st)
@@ -604,7 +620,7 @@ _, st = run(lay + " 0.2:P 0.6:P 1.0:P 1.4:B", 1.9)
 ok &= check("panel menu: back from it lands in its new block, not the old one", st["screen"] == "menu", st)
 _, st = run("0.05:gput_top_xo_care 0.2:P 0.6:P", 1.0)
 ok &= check("panel menu: an app out of its block, first on the top list", st["screen"] == "xo", st)
-empty = "0.05:gput_top_games_care_xo_pong_snake_flight_repeat_ball_eight_coin_dice_maze"
+empty = "0.05:gput_top_games_care_xo_pong_snake_flight_repeat_reaction_ball_maze_eight_coin_dice"
 _, st = run(empty + " 0.2:P 0.6:P", 1.0)
 ok &= check("panel menu: an emptied block is not listed", st["screen"] == "care", st)
 _, st = run(empty + " 0.2:ogames", 0.6)
@@ -671,7 +687,7 @@ ok &= check("list menu: drag up two rows (past the games), tap -> the utilities'
 # the second top press opens the first game if the flick stopped on the games row (a sub-list, not an app)
 _, st = run("0.1:H1 0.2:P 0.5:d233,330 0.53:m233,280 0.56:m233,230 0.59:m233,180 0.6:u 2.2:P 2.5:P", 2.9)
 ok &= check("list menu: a flick coasts several rows and lands on one", st["screen"] not in ("menu", "clock", "care", "noise"), st)
-app_ids = ["bright", "bt", "clock", "care", "noise", "games", "tools", "settings", "xo", "eight", "coin", "dice", "maze", "timer", "stopwatch", "torch", "ball", "sound", "style", "eyes", "pong", "snake", "flight", "repeat", "notify", "music", "camera", "locate", "phone", "privacy"]
+app_ids = ["bright", "bt", "clock", "care", "noise", "games", "tools", "settings", "xo", "eight", "coin", "dice", "maze", "timer", "stopwatch", "torch", "ball", "sound", "style", "eyes", "pong", "snake", "flight", "repeat", "notify", "music", "camera", "locate", "phone", "privacy", "reaction"]
 # the maze: the physics on its own (perfect mazes, a steered ball gets out, nothing shakes it through a wall), then the app
 r = subprocess.run([os.path.join(os.path.dirname(sim), "maze_test")], capture_output=True, text=True, encoding="utf-8", errors="replace")
 ok &= check("maze: perfect mazes, a steered ball gets out, never through a wall (maze_test)", r.returncode == 0, r.stderr.strip())

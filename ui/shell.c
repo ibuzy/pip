@@ -13,7 +13,6 @@
 #define LENS_W 320
 #define LENS_H 56
 
-#define MAX_APPS 32 /* rows the list can hold: every app, grouped or not (apps.c checks it) */
 static struct {
     lv_obj_t *pip_scr, *menu_scr, *app_scr;
     lv_obj_t *rows[MAX_APPS], *marker;
