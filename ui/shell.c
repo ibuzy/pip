@@ -47,6 +47,7 @@ static struct {
     uint8_t par[MAX_APPS];      /* TOP, or the index of the block it is in */
     uint8_t seq[MAX_APPS];      /* every app, in the layout's order */
     const char *name[MAX_APPS]; /* NULL: apps[i].name */
+    bool hid[MAX_APPS];         /* hidden on the panel ("hide ids…"): not listed; a hidden block hides its apps too */
     char *text, *names;         /* the layout as set and the names' storage, MENU_TEXT_MAX each (PSRAM on the board) */
     void (*cb)(const char *text);
     /* the list's rows in order: the top list's (a block only with something in it), then each block's apps */
@@ -85,7 +86,7 @@ static void menu_build(const char *text)
 {
     bool placed[MAX_APPS] = {0};
     int n = 0, used = 0;
-    for (int i = 0; i < app_total; i++) mn.name[i] = NULL;
+    for (int i = 0; i < app_total; i++) mn.name[i] = NULL, mn.hid[i] = false;
     for (const char *p = text ? text : ""; *p;) {
         const char *e = strchr(p, '\n');
         if (!e) e = p + strlen(p);
@@ -105,6 +106,15 @@ static void menu_build(const char *text)
                     if (k >= 0 && !placed[k] && (to == TOP || !is_block(k))) placed[k] = true, mn.par[k] = (uint8_t)to, mn.seq[n++] = (uint8_t)k;
                     a = ae;
                 }
+        } else if (we - w == 4 && !strncmp(w, "hide", 4) && we < e) { /* hide ids… */
+            for (const char *a = we; a < e;) {
+                while (a < e && *a == ' ') a++;
+                const char *ae = a;
+                while (ae < e && *ae != ' ' && *ae != '\r') ae++;
+                int k = ae > a ? app_find(a, (int)(ae - a)) : -1;
+                if (k >= 0) mn.hid[k] = true;
+                a = ae > a ? ae : a + 1;
+            }
         } else if (we - w == 4 && !strncmp(w, "name", 4) && we < e) { /* name <id> <text> */
             const char *t = we + 1, *te = t;
             while (te < e && *te != ' ') te++;
@@ -128,11 +138,11 @@ static void menu_build(const char *text)
         }
     for (int i = 0; i < app_total; i++) mn.blk_n[i] = 0, mn.blk_lo[i] = -1;
     for (int k = 0; k < n; k++)
-        if (mn.par[mn.seq[k]] != TOP) mn.blk_n[mn.par[mn.seq[k]]]++;
+        if (mn.par[mn.seq[k]] != TOP && !mn.hid[mn.seq[k]] && !mn.hid[mn.par[mn.seq[k]]]) mn.blk_n[mn.par[mn.seq[k]]]++;
     int s = 0;
     for (int k = 0; k < n; k++) {
         int i = mn.seq[k];
-        if (mn.par[i] == TOP && (!is_block(i) || mn.blk_n[i])) mn.slot[s++] = (uint8_t)i;
+        if (mn.par[i] == TOP && !mn.hid[i] && (!is_block(i) || mn.blk_n[i])) mn.slot[s++] = (uint8_t)i;
     }
     mn.top_n = s;
     for (int k = 0; k < n; k++) {
@@ -140,7 +150,7 @@ static void menu_build(const char *text)
         if (mn.par[b] != TOP || !is_block(b) || !mn.blk_n[b]) continue;
         mn.blk_lo[b] = (int16_t)s;
         for (int j = 0; j < n; j++)
-            if (mn.par[mn.seq[j]] == b) mn.slot[s++] = mn.seq[j];
+            if (mn.par[mn.seq[j]] == b && !mn.hid[mn.seq[j]]) mn.slot[s++] = mn.seq[j];
     }
     mn.slots = s;
 }
@@ -178,7 +188,7 @@ static int json_app(char *o, int cap, int n, int i)
             }
         n += lv_snprintf(o + n, n < cap ? cap - n : 0, "]");
     }
-    return n + lv_snprintf(o + n, n < cap ? cap - n : 0, "]");
+    return n + lv_snprintf(o + n, n < cap ? cap - n : 0, mn.hid[i] ? ",1]" : "]"); /* hidden: a 1 at the end */
 }
 int shell_menu_json(char *out, int cap)
 {
@@ -604,6 +614,7 @@ static void menu_relayout(void)
     sh.group = NULL, sh.lo = 0, sh.n = mn.top_n;
     sh.saved_pos = 0;
     restyle_menu();
+    if (!mn.top_n && lv_screen_active() == sh.menu_scr) shell_home(); /* everything hidden: no menu to stay in */
 }
 
 /* load a screen: the terminal scans it in top-down, the other themes slide or fade */
@@ -643,6 +654,8 @@ static void go(lv_obj_t *scr, lv_screen_load_anim_t anim, uint32_t ms, bool dele
    timer's card work as ever */
 static bool menu_locked;
 bool shell_menu_locked(void) { return menu_locked; }
+/* no menu at all: locked, or every row hidden on the panel (it is then as good as off) */
+static bool menu_off(void) { return menu_locked || !mn.top_n; }
 void shell_menu_lock(bool on)
 {
     menu_locked = on;
@@ -698,16 +711,17 @@ static void open_app(int i)
     lv_screen_load_anim(sh.app_scr, LV_SCREEN_LOAD_ANIM_FADE_IN, 200, 0, old != NULL); /* the replaced app goes after */
 }
 
-static void group_return(int i) /* the list shows app i's group, on app i */
+static void group_return(int i) /* the list shows app i's group, on app i (hidden: on its first row; its block hidden: the top list) */
 {
-    int b = mn.par[i];
-    group_enter(b, slot_of(i) - mn.blk_lo[b]);
+    int b = mn.par[i], s = slot_of(i);
+    if (!mn.blk_n[b]) { if (sh.group) group_leave(); return; }
+    group_enter(b, s >= 0 ? s - mn.blk_lo[b] : 0);
 }
 
 static void back_to_menu(void)
 {
     if (sh.open < 0) return;
-    if (menu_locked) { shell_home(); return; } /* no menu to go back to */
+    if (menu_off()) { shell_home(); return; } /* no menu to go back to */
     int i = sh.open;
     bool grouped = mn.par[i] != TOP;
     close_app();
@@ -849,7 +863,7 @@ void shell_button(int id)
     back_armed = false;
     if (now == sh.pip_scr) {
         if (id == PIP_BTN_PWR) {
-            if (menu_locked) pip_react(PIP_NO, 1.4f, "menu locked"); /* no menu: he shakes his head */
+            if (menu_off()) pip_react(PIP_NO, 1.4f, "menu locked"); /* no menu: he shakes his head */
             else show_menu(LV_SCREEN_LOAD_ANIM_FADE_IN);
         }
         else if (boot_tapped && lv_tick_elaps(boot_tap_tick) < WASH_AFTER_MS) { /* right after a tap: a wash, if held */
@@ -861,7 +875,7 @@ void shell_button(int id)
             lv_timer_set_repeat_count(boot_hold, 1);
         }
     } else if (now == sh.menu_scr) {
-        if (id == PIP_BTN_PWR) voice_say(VOICE_TICK), open_app(mn.slot[sh.lo + list_middle()]);
+        if (id == PIP_BTN_PWR) { if (sh.n) voice_say(VOICE_TICK), open_app(mn.slot[sh.lo + list_middle()]); }
         else if (twice) shell_home();                                  /* the second of two quick presses: home */
         else if (sh.group) group_leave(), back_armed = true, back_tick = lv_tick_get(); /* out of the games first */
         else shell_home();

@@ -305,7 +305,7 @@ static void config(void) /* @C: everything the settings page shows */
 }
 
 /* The menu's layout from the panel, in pieces short enough for a line: "menu new", then "menu put <top|block> ids…"
-   and "menu name <id> <text>" gather here, "menu apply" sets them all at once (shell_menu_set, main.c keeps it).
+   "menu name <id> <text>" and "menu hide ids…" gather here, "menu apply" sets them all at once (shell_menu_set, main.c keeps it).
    "menu reset" is the default menu; "menu" alone answers @M with the layout as it is. */
 static char *menu_stage;
 static void menu_dump(void)
@@ -327,7 +327,7 @@ static void menu_cmd(char *rest)
     while (*rest == ' ') rest++;
     if (!*rest) { menu_dump(); return; }
     if (!strcmp(rest, "new")) menu_stage[0] = 0;
-    else if (!strncmp(rest, "put ", 4) || !strncmp(rest, "name ", 5)) {
+    else if (!strncmp(rest, "put ", 4) || !strncmp(rest, "name ", 5) || !strncmp(rest, "hide ", 5)) {
         size_t k = strlen(rest);
         if (len + k + 2 < MENU_TEXT_MAX) memcpy(menu_stage + len, rest, k), menu_stage[len + k] = '\n', menu_stage[len + k + 1] = 0;
     } else if (!strcmp(rest, "apply") || !strcmp(rest, "reset")) {

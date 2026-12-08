@@ -733,6 +733,19 @@ button.pill{border-radius:999px;height:38px;padding:0 18px;font-size:13.5px}
 .undo:hover{color:var(--acc2);background:rgba(255,255,255,.06)}
 .undo svg{width:16px;height:16px}
 .renamed>.undo{visibility:visible}
+/* hidden on the keychain: the eye shut, the name crossed out by a line drawn over its text (--tw, measured), a block's list folded */
+.nm{flex:1;min-width:0;display:flex;position:relative}
+.nm:after{content:"";position:absolute;left:10px;top:50%;height:1.5px;margin-top:-.75px;width:min(var(--tw,0px),calc(100% - 52px));border-radius:999px;background:var(--dim);transform:scaleX(0);transform-origin:left center;transition:transform .42s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.hid>.nm:after{transform:scaleX(1)}
+.mi .nm input,.mh .nm input{padding-right:40px}
+.nm input{transition:color .3s,border-color .2s,background .2s,box-shadow .2s}
+.hid>.nm input{color:var(--faint)}
+.eye{position:absolute;right:3px;top:50%;margin-top:-14px;width:28px;height:28px;padding:0;border:0;background:transparent;box-shadow:none;color:var(--dim);border-radius:999px;display:grid;place-items:center}
+.eye:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.eye svg{width:16px;height:16px;grid-area:1/1;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.eye .off,.hid>.nm>.eye .on{opacity:0;transform:scale(.6)}
+.hid>.nm>.eye .off{opacity:1;transform:none}
+.hid>.nm>.eye{color:var(--faint)}
 .dragging{position:fixed!important;z-index:20;pointer-events:none;background:var(--solid2)!important;box-shadow:0 24px 50px -14px #000,0 0 0 1.5px var(--acc);opacity:.97}
 .dragging .grip{cursor:grabbing}
 .ph{border:1.5px dashed var(--accline);background:var(--accbg);border-radius:var(--r3);flex:none}
@@ -1654,7 +1667,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
         <div class="card wide">
           <button class="card-h fold" id="menuFold" aria-expanded="false" aria-controls="menuBody"><div class="ic c-gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6h10.5M9.5 12h10.5M9.5 18h10.5"/><circle cx="4.8" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.8" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.8" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Меню брелока</h2><p>Порядок приложений и их названия<span class="mlockTag" id="mlockTag" hidden> · меню выключено</span></p></div>
+            <div><h2>Меню брелока</h2><p>Порядок приложений, их названия и что скрыто<span class="mlockTag" id="mlockTag" hidden> · меню выключено</span></p></div>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body" id="menuBody" hidden>
             <div class="menuLock needs-link">
@@ -1662,7 +1675,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                 <div><b>Меню на брелоке</b><small id="mlockNote">верхняя кнопка открывает меню</small></div>
                 <label class="switch"><input type="checkbox" id="mlockOn" checked autocomplete="off" aria-label="Меню на брелоке"><span></span></label></div>
             </div>
-            <p class="muted" style="margin:16px 0 12px">Перетаскивай строки за ручку слева: блоки меняются местами, приложения переходят из блока в блок или в главное меню. Нажми на название, чтобы переименовать</p>
+            <p class="muted" style="margin:16px 0 12px">Перетаскивай строки за ручку слева: блоки меняются местами, приложения переходят из блока в блок или в главное меню. Нажми на название, чтобы переименовать, на глаз справа — чтобы скрыть</p>
             <div class="menued needs-link" id="menuEd"><div class="mlist" id="mTop" aria-label="Главное меню"></div></div>
             <div class="menuFoot needs-link"><button type="button" class="ghost" id="menuReset" disabled>Отменить все изменения</button></div>
           </div>
@@ -2209,7 +2222,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="theme t2"><span class="tw">Меню</span><b>Барби</b><small>розовая, рукописная</small></div>
             </div>
             <p class="muted">Тема меняет меню и приложения, а Пип остаётся собой. Порядок строк и их названия можно поменять
-              на панели, в «Меню брелока». Там же меню можно выключить совсем («Меню на брелоке»): верхняя кнопка перестанет его открывать,
+              на панели, в «Меню брелока», а ненужное скрыть глазом справа от строки (целым блоком тоже). Там же меню можно выключить совсем («Меню на брелоке»): верхняя кнопка перестанет его открывать,
               останется только Пип — уведомления и звонки при этом работают.</p>
           </article>
 
@@ -3354,7 +3367,13 @@ function mlockShow(locked) {
   /* the menu off: its editor and reset take no drag, rename or click until it is on again */
   if (locked && $('menuEd').contains(document.activeElement)) document.activeElement.blur();
   lockInert();
-  $('mlockTag').hidden = !locked;
+  menuOffShow();
+}
+/* "меню выключено" in the card's title: switched off, or every row hidden (the keychain then has no menu either) */
+function menuOffShow() {
+  const locked = !$('mlockOn').checked, none = !menu.some(menuShown);
+  $('mlockTag').hidden = !(locked || none);
+  if (!locked) $('mlockNote').textContent = none ? 'всё скрыто — верхняя кнопка не открывает меню' : 'верхняя кнопка открывает меню';
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
 /* the developer overlay ("dev 1|0"): staged like the log switches beside it, so it waits for "Применить изменения" too.
@@ -3558,7 +3577,7 @@ function bkValOk(k, t, h) {
   if (k === 'sounds') { const x = bkNum(t, h); return (x & 15) <= 5 && (x >> 4 & 15) <= 5 && (x >> 8 & 15) <= 5 && x >> 12 === 0; }
   if (k === 'bday') { const x = bkNum(t, h), d = x & 255, m = x >> 8; return x === 0 || d >= 1 && d <= 31 && m >= 1 && m <= 12 && d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
   if (k === 'ny') return h.length === 48;
-  if (k === 'menu') return new TextDecoder().decode(hexBytes(h)).split('\n').every(l => !l || /^(put|name) \S/.test(l));
+  if (k === 'menu') return new TextDecoder().decode(hexBytes(h)).split('\n').every(l => !l || /^(put|name|hide) \S/.test(l));
   if (k === 'pet') {
     const v = hexBytes(h);
     if (v.length !== PET_SIZE) return false;
@@ -3692,7 +3711,9 @@ const NAME_MAX = 16; /* what fits a row of the keychain's menu in every theme */
 const NAME_BAD = /[^A-Za-zА-Яа-яЁё0-9 .,!?:;\-+()'&/#%*]/g; /* the glyphs every theme's menu font has */
 const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
-const menuOf = list => list.map(([id, def, kids]) => ({id, def, name: '', kids: kids && menuOf(kids)}));
+const EYE = '<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1Q11.3 5 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+const menuOf = list => list.map(([id, def, kids]) => ({id, def, name: '', hid: false, kids: kids && menuOf(kids)}));
 let menu = menuOf(MENU_DEFAULT), drag = null;
 const menuItems = () => menu.flatMap(it => [it, ...(it.kids || [])]);
 const el = (tag, cls) => Object.assign(document.createElement(tag), {className: cls});
@@ -3702,7 +3723,7 @@ function menuRow(it, num, cls) {
   r.dataset.id = it.id;
   r.innerHTML = `<button type="button" class="grip" title="Перетащи или двигай стрелками ↑ ↓" aria-label="Переместить «${it.def}»">${GRIP}</button>` +
     (num ? `<span class="num">${num}</span>` : '') +
-    `<input maxlength="${NAME_MAX}" spellcheck="false" autocomplete="off" placeholder="${it.def}" aria-label="Название «${it.def}»">` +
+    `<span class="nm"><input maxlength="${NAME_MAX}" spellcheck="false" autocomplete="off" placeholder="${it.def}" aria-label="Название «${it.def}»"><button type="button" class="eye">${EYE}${EYE_OFF}</button></span>` +
     (it.kids ? '<span class="tag">блок</span>' : '') +
     `<button type="button" class="undo" title="Вернуть «${it.def}»" aria-label="Вернуть название «${it.def}»">${UNDO}</button>`;
   r.querySelector('input').value = it.name || it.def;
@@ -3715,19 +3736,82 @@ function menuRender() {
   let n = 0;
   const num = () => String(++n).padStart(2, '0');
   for (const it of menu) {
-    if (!it.kids) { top.append(menuRow(it, num(), 'mi')); continue; }
+    if (!it.kids) { top.append(menuRow(it, '—', 'mi')); continue; }
     const b = el('div', 'mb');
     b.dataset.id = it.id;
-    b.append(menuRow(it, it.kids.length ? num() : '—', 'mh'));
+    b.append(menuRow(it, '—', 'mh'));
     const l = el('div', 'mlist');
     for (const k of it.kids) l.append(menuRow(k, '', 'mi'));
+    l.hidden = it.hid; /* a hidden block: folded */
     b.append(l);
     top.append(b);
   }
+  menuMarks();
+  top.querySelectorAll('.nm input').forEach(menuMeasure);
 }
+/* what is listed on the keychain: a visible app, a visible block with a visible app in it */
+const menuShown = it => !it.hid && (!it.kids || it.kids.some(k => !k.hid));
+/* the rows' marks from `menu`, on the rows there are (so a change animates): hidden, the eye's words, the numbers */
+function menuMarks() {
+  let n = 0;
+  for (const it of menuItems()) {
+    const r = $('mTop').querySelector(`[data-id="${it.id}"]`), row = it.kids ? r.firstElementChild : r;
+    row.classList.toggle('hid', it.hid);
+    if (it.kids) r.classList.toggle('hid', it.hid);
+    const e = row.querySelector('.eye'), name = it.name || it.def;
+    e.title = (it.hid ? 'Показать' : 'Скрыть') + ` «${name}»`;
+    e.setAttribute('aria-label', e.title);
+    e.setAttribute('aria-pressed', it.hid);
+    const num = row.querySelector('.num');
+    if (num) num.textContent = menu.includes(it) && menuShown(it) ? String(++n).padStart(2, '0') : '—';
+  }
+  menuOffShow();
+}
+/* the crossing-out line as long as the text: measured in the input's own font */
+const measurer = document.createElement('canvas').getContext('2d');
+function menuMeasure(i) {
+  const cs = getComputedStyle(i);
+  measurer.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  i.parentElement.style.setProperty('--tw', Math.ceil(measurer.measureText(i.value).width) + 'px');
+}
+document.fonts && document.fonts.ready.then(() => $('mTop').querySelectorAll('.nm input').forEach(menuMeasure));
+/* a block's list folding away (hidden) or out again, while its name is crossed out or back */
+function menuFold(l, open) {
+  l.getAnimations().forEach(a => a.cancel());
+  clearTimeout(l.foldT);
+  l.hidden = false;
+  const h = l.offsetHeight, shut = {height: '0px', minHeight: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '-6px', opacity: 0};
+  const full = {height: h + 'px', minHeight: '0px', paddingTop: '2px', paddingBottom: '2px', marginTop: '0px', opacity: 1};
+  l.style.overflow = 'hidden';
+  l.animate(open ? [shut, full] : [full, shut], {duration: Math.min(560, 340 + h / 8), easing: 'cubic-bezier(.2,.8,.2,1)'});
+  /* by the clock (a background tab may never finish the animation) */
+  l.foldT = setTimeout(() => { l.style.overflow = ''; l.hidden = !open; }, Math.min(560, 340 + h / 8));
+}
+$('menuEd').addEventListener('click', e => {
+  const b = e.target.closest('.eye');
+  if (!b) return;
+  const id = b.closest('[data-id]').dataset.id, it = menuItems().find(x => x.id === id);
+  const blk = menu.find(x => x.kids && x.kids.includes(it));
+  const list = id => $('mTop').querySelector(`.mb[data-id="${id}"] > .mlist`);
+  menuMeasure(b.parentElement.querySelector('input'));
+  it.hid = !it.hid;
+  if (it.kids) {
+    /* shown again with every app in it hidden: they come back with it */
+    if (!it.hid && it.kids.length && it.kids.every(k => k.hid)) it.kids.forEach(k => k.hid = false);
+    menuFold(list(it.id), !it.hid);
+  } else if (blk && it.hid && blk.kids.every(k => k.hid) && !blk.hid) {
+    /* the last app of a block hidden: the whole block goes, folded away */
+    blk.hid = true;
+    menuMeasure(list(blk.id).parentElement.querySelector('.mh .nm input'));
+    menuFold(list(blk.id), false);
+  }
+  menuMarks();
+  menuChanged();
+});
 /* what the board has: [[id, default name, name, [apps…]?]…] */
 function menuFromBoard(list) {
-  const conv = l => l.map(([id, def, name, kids]) => ({id, def, name: name || '', kids: kids && conv(kids)}));
+  /* [id, default, name, [apps…]?, 1?]: a 1 at the end is hidden */
+  const conv = l => l.map(a => ({id: a[0], def: a[1], name: a[2] || '', hid: a[a.length - 1] === 1, kids: Array.isArray(a[3]) ? conv(a[3]) : undefined}));
   const board = conv(list), dirty = sig() !== menuApplied;
   menuApplied = sig(board), menuBoard = board;
   /* edits not applied yet, or a row under the user's hands: theirs stays on screen, only the board's is noted */
@@ -3751,18 +3835,20 @@ $('menuReset').onclick = () => { menu = menuOf(MENU_DEFAULT); menuRender(); menu
 async function menuSend() {
   if (sig() === MENU_DEFAULT_SIG) { await send('menu reset'); return; }
   const lines = ['menu new'];
-  const put = (to, ids) => {
-    let l = 'menu put ' + to;
-    for (const id of ids) { if (l.length + id.length > 110) { lines.push(l); l = 'menu put ' + to; } l += ' ' + id; }
+  const put = (to, ids, cmd = 'menu put ' + to) => {
+    if (!to && !ids.length) return;
+    let l = cmd;
+    for (const id of ids) { if (l.length + id.length > 110) { lines.push(l); l = cmd; } l += ' ' + id; }
     lines.push(l);
   };
   put('top', menu.map(it => it.id));
   for (const it of menu) if (it.kids && it.kids.length) put(it.id, it.kids.map(k => k.id));
   for (const it of menuItems()) if (it.name) lines.push(`menu name ${it.id} ${it.name}`);
+  put('', menuItems().filter(it => it.hid).map(it => it.id), 'menu hide');
   lines.push('menu apply');
   for (const l of lines) { await send(l); await new Promise(r => setTimeout(r, ble ? 70 : 15)); } /* the board's queue is short */
 }
-const sig = (m = menu) => JSON.stringify(m.map(it => [it.id, it.name, it.kids && it.kids.map(k => [k.id, k.name])]));
+const sig = (m = menu) => JSON.stringify(m.map(it => [it.id, it.name, !!it.hid, it.kids && it.kids.map(k => [k.id, k.name, !!k.hid])]));
 const MENU_DEFAULT_SIG = sig(menuOf(MENU_DEFAULT));
 let menuApplied = MENU_DEFAULT_SIG; /* what the board has, as far as the panel knows */
 let menuBoard = menuOf(MENU_DEFAULT);  /* and the layout itself, for "Отменить" */
@@ -3796,6 +3882,7 @@ $('menuEd').addEventListener('input', e => {
   if (i.tagName !== 'INPUT') return;
   const v = i.value.replace(NAME_BAD, '');
   if (v !== i.value) { const at = Math.max(0, i.selectionStart - (i.value.length - v.length)); i.value = v; i.setSelectionRange(at, at); }
+  menuMeasure(i);
 });
 $('menuEd').addEventListener('change', e => {
   const i = e.target;
@@ -3811,7 +3898,7 @@ $('menuEd').addEventListener('change', e => {
 $('menuEd').addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') {
     if (e.key === 'Enter') e.target.blur();
-    if (e.key === 'Escape') { const it = menuItems().find(x => x.id === e.target.closest('[data-id]').dataset.id); e.target.value = it.name || it.def; e.target.blur(); }
+    if (e.key === 'Escape') { const it = menuItems().find(x => x.id === e.target.closest('[data-id]').dataset.id); e.target.value = it.name || it.def; menuMeasure(e.target); e.target.blur(); }
     return;
   }
   const g = e.target.closest('.grip');
@@ -3870,6 +3957,7 @@ function dragPlace() {
   let list = $('mTop');
   if (!drag.block)
     for (const l of $('mTop').querySelectorAll('.mb > .mlist')) {
+      if (l.hidden) continue; /* a hidden block's, folded */
       const r = l.getBoundingClientRect();
       if (drag.y >= r.top - 6 && drag.y <= r.bottom + 2 && drag.x >= r.left - 40 && drag.x <= r.right) { list = l; break; }
     }

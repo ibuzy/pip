@@ -88,8 +88,13 @@ Settings on the panel are staged (`set` -> `staged`, keyed by what they set): no
 "Отменить" puts back what the board has (`base`, from its `@C`, or `DEFAULT_CFG`). A change set back as the board has it
 drops out, and with nothing left the bar goes down. Developer tools (the battery log's download and clearing) act at once (`setNow`); the dev mode's switch (`dev`) and the two log switches (`logs`) are staged like a setting.
 The menu editor (Настройки > Меню брелока, folded until opened): rows dragged by a grip (or arrow keys), apps moved between blocks or onto the top
-list, renamed in place (16 characters, glyphs every theme's menu font has); under it "Отменить все изменения" (`menuReset`: the standard menu back in the editor, staged as any edit; dead while the editor shows the standard one), the bar applies or cancels it with the rest. Board side: `menu new`,
-`menu put <top|block> ids…` (lines ≤ ~110 bytes, the BLE line is 160), `menu name <id> <text>`, `menu apply` (shell.c
+list, renamed in place (16 characters, glyphs every theme's menu font has), hidden by the eye at a row's right end (`menuMarks`: the name
+crossed out by a line drawn over its text, `.nm:after` as long as `--tw`, measured by `menuMeasure`; a block hidden folds its
+list at the same time, `menuFold`; the last app of a block hidden hides the block, a block shown again with all its apps
+hidden shows them too; everything hidden is "меню выключено" in the card's title, as the board has no menu then); under it "Отменить все изменения" (`menuReset`: the standard menu back in the editor, staged as any edit; dead while the editor shows the standard one), the bar applies or cancels it with the rest. Board side: `menu new`,
+`menu put <top|block> ids…` (lines ≤ ~110 bytes, the BLE line is 160), `menu name <id> <text>`, `menu hide ids…` (shell.c
+`mn.hid`: not listed; a hidden block hides its apps, its blk_n 0; every row hidden is as `mlock 1`, shell.c `menu_off`; an app
+opened anyway (a banner) goes back to its block's first row or the top list; `@M` ends a hidden one's entry with `,1`), `menu apply` (shell.c
 `shell_menu_set`, main.c keeps the text in NVS "menu"), `menu reset`; `menu` answers `@M [[id,default,name,[apps…]?]…]`.
 A block is an app with no `.open`; an empty one is not listed on the board. Over the editor "Меню на брелоке" (`mlock 0|1`, NVS "mlock", `@C` `mlock`, shell.c `shell_menu_lock`, pipsim `&1`, status `mlock=`): off, the top key on Pip opens no menu (he shakes his head, reaction "menu locked"), an app's way back goes to him (`back_to_menu`), locked with the menu showing he is shown; calls, banners and the timer's card as ever; the editor dims, the card's header says "меню выключено". An app added to `apps[]` goes into the panel's `MENU_DEFAULT` too. pipsim: `g<layout>` (';' a newline, '_' a space).
 The panel's "Документация" tab (to the right of the advanced one): the user guide, short and plain (no technical detail),
