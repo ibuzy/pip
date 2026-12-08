@@ -104,7 +104,7 @@ it opens localhost:8466), "Список эмоций" (`openList`: `list/`), deb
 Bluetooth bonds or the one-shot marks (drained, gatt). `nvs dump` answers `@V begin <ver>`, `@V <key> <type> <hex>` a key,
 `@V end <count> <crc>`; in, `nvs begin`, `nvs key <key> <type> <len>` + `nvs data <hex>` (≤140 digits), `nvs end <count>
 <crc>` -> `@V ok` or `@V err <word>`. The file is the owner's to read and edit (the owner's rule: whatever NVS is poured in,
-the board lives by it): no crc or "do not edit" in it, values never judged, only damage refused - the page (`bkCheck`:
+the board lives by it): no crc or "do not edit" in it; the board judges no values, the page refuses damage and values Pip cannot read (`bkValOk`: a theme there is not, brightness outside 10..100, a pet_t of another size/`PET_VERSION`, needs outside 0..1, a mood byte past `PIP_MOOD_COUNT`, a menu line not `put`/`name`; `BK_RANGE`, `PET_SIZE`, `PET_VER`, `MOODS` follow ui/ - change them with pet.h/moods.h) - the page (`bkCheck`:
 the extension, size ≤ 48 KB, JSON, format, `firmware` exactly the panel's latest (`fw.version`), every key in `BK_KEYS` with its type and size, hex, a string's UTF-8) and the
 board (backup.c `keys[]`, `stream_ok`). A pet save of another PET_VERSION is simply not read at boot: a new pet. The CRC-32 (zlib's) is the link's, made by the page as it sends: each key's name, a
 0, its NVS type byte, its length (2 bytes LE) and its bytes. The board keeps it as one blob (NVS "piprest" "restore") and restarts; `backup_boot()` in app_main puts it into

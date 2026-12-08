@@ -1717,7 +1717,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         <div class="card" id="bk">
           <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></div>
             <div><h2><span class="tx-pc">Редактирование Non-Volatile Storage</span><span class="tx-ph">Редактирование NVS</span></h2><p>Просмотр и изменение данных брелока</p></div></div>
-          <p class="muted">Опасные параметры: после загрузки отката нет, меняй данные на своё усмотрение</p>
+          <p class="muted">Без предварительного сохранения NVS все изменения отменить будет невозможно</p>
           <div class="row needs-link"><button id="bkGet">Скачать NVS</button><button id="bkPut">Загрузить NVS</button><span class="saved" id="bkState"></span></div>
           <input type="file" id="bkFile" accept=".pip" hidden>
         </div>
@@ -3496,6 +3496,31 @@ function bkRowOk([k, t, h], seen) {
   const n = h.length / 2;
   if (t === 'str' || t === 'blob' ? n > d[1] : n !== d[1]) return false;
   if (t === 'str') { const v = hexBytes(h); if (v.includes(0)) return false; try { new TextDecoder('utf-8', {fatal: true}).decode(v); } catch (e) { return false; } }
+  return bkValOk(k, t, h);
+}
+/* values Pip cannot read are garbage too (the owner's rule): a theme there is not, a brightness past 100... */
+const BK_RANGE = {dead: [0, 32767], power: [0, 3600], tz: [-720, 840], privacy: [0, 2], theme: [0, 2], featoff: [0, 2 ** 15 - 1],
+  eyeown: [0, 2 ** 48 - 1], abright: [0, 1], bright: [10, 100], btlock: [0, 1], calls: [0, 1], care: [0, 2], chat: [0, 2],
+  eco: [0, 1], eyes: [0, 11], logs: [0, 3], mlock: [0, 1]};
+const PET_SIZE = 240, PET_VER = 14, MOODS = 233; /* ui/pet.h sizeof(pet_t), PET_VERSION; ui/moods.h PIP_MOOD_COUNT */
+function bkValOk(k, t, h) {
+  const r = BK_RANGE[k];
+  if (r) { const x = bkNum(t, h); return x >= r[0] && x <= r[1]; }
+  if (k === 'sounds') { const x = bkNum(t, h); return (x & 15) <= 5 && x >> 4 <= 5; }
+  if (k === 'bday') { const x = bkNum(t, h), d = x & 255, m = x >> 8; return x === 0 || d >= 1 && d <= 31 && m >= 1 && m <= 12 && d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  if (k === 'ny') return h.length === 48;
+  if (k === 'menu') return new TextDecoder().decode(hexBytes(h)).split('\n').every(l => !l || /^(put|name) \S/.test(l));
+  if (k === 'pet') {
+    const v = hexBytes(h);
+    if (v.length !== PET_SIZE) return false;
+    const dv = new DataView(v.buffer), f = o => dv.getFloat32(o, true);
+    if (dv.getUint32(0, true) !== PET_VER) return false;
+    for (const o of [24, 28, 32, 36, 40, 184, 208, 232]) if (!(f(o) >= 0 && f(o) <= 1)) return false; /* food .. walk, clean, trust, grudge */
+    if (!(f(44) >= -1 && f(44) <= 1)) return false; /* day_mood */
+    for (const o of [48, 212, 216, 224]) if (!(f(o) >= 0 && f(o) < 1e6)) return false; /* annoy, trust_today, starve_h, full_h */
+    for (const o of [64, 65, 66, 67, 69]) if (v[o] > 1) return false; /* asleep, bedded, met, napping, charging */
+    for (const o of [71, 73, 76, 77]) if (v[o] >= MOODS && v[o] !== 255) return false; /* after_mood, rare_mood, cur, prev */
+  }
   return true;
 }
 let bk = null; /* a dump coming in: {rows, ver, timer} */
