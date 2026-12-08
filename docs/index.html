@@ -147,6 +147,14 @@ body:not(.linked) .eyes i:after{opacity:0}
 .linked .pill{color:var(--text)}
 .connect{display:flex;flex-direction:column;gap:8px;width:100%}
 .linked .connect{display:none}
+/* a browser that cannot reach the keychain: a red note where the buttons were (body.noapi); one the browser lacks is hidden */
+.connect button.nope{display:none}
+.noapi #needlink{display:none}
+.nolink{display:flex;align-items:center;gap:10px;margin:0;padding:11px 16px;border-radius:22px;text-align:left;font-size:13px;line-height:1.4;font-weight:550;
+  color:#ffc8c3;border:1px solid rgba(255,69,58,.4);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.16),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));box-shadow:var(--lg-edge)}
+.nolink[hidden]{display:none}
+.nolink svg{width:18px;height:18px;flex:none;color:#ff8a82}
+.nolink b{color:#fff;font-weight:650}
 .stats{width:100%;display:flex;flex-direction:column;border-radius:var(--r3);background:rgba(0,0,0,.18);border:1px solid var(--line)}
 .stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;min-width:0}
 .stat+.stat{border-top:1px solid var(--sep)}
@@ -489,10 +497,10 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 #look #lkRand{grid-area:rand;height:40px;flex:none}
 #look .lk-more{display:none}
 @container (max-width:719px){
-  #look .lk-pick{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;scrollbar-width:none;margin:0 -16px;padding:4px 16px;
+  #look .lk-pick{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0;padding:4px 0;
     --fl:0px;--fr:34px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .3s,--fr .3s}
   .lk-pick::-webkit-scrollbar{display:none}
-  #look .lk-pick button{flex:none;width:calc((100% + 16px) / 4.5 - 2px);white-space:nowrap;scroll-snap-align:start;font-size:10.5px;letter-spacing:-.02em;gap:6px;padding:6px 0}
+  #look .lk-pick button{flex:none;width:calc(100% / 4.5 - 2px);white-space:nowrap;scroll-snap-align:start;font-size:10.5px;letter-spacing:-.02em;gap:6px;padding:6px 0}
   #look .lk-pick button[data-v="pal"],#look .lk-pick button[data-v="11"]{order:-1}
   #look .lk-pick button:last-child{scroll-snap-align:end}
   .lk-ball{width:44px;height:44px}
@@ -743,6 +751,8 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 details{background:var(--cell);border:1px solid var(--line);border-radius:var(--r2);padding:13px 16px}
 details summary{cursor:pointer;color:var(--text);font-weight:600;font-size:14px;transition:color .15s}
 details p{margin:8px 0 0}
+section[data-tab=flash] details p{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
+section[data-tab=flash] details code{display:inline-block;white-space:nowrap} /* justified, its spaces stretched apart */
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .saved{color:var(--good);font-size:13px;font-weight:600;opacity:0;transition:opacity .3s}
 .saved.show{opacity:1}
@@ -967,7 +977,7 @@ dialog[open]::backdrop{opacity:1}
   :root{--side:0px}
   .app{display:block}
   .side{position:static;height:auto;overflow:visible;background:none;border:0;box-shadow:none;padding:16px 16px 0;max-width:720px;margin:0 auto;gap:14px}
-  .page{padding:28px 16px 130px}
+  .page{padding:28px 16px calc(92px + env(safe-area-inset-bottom))}
   .page-in{max-width:720px}
   /* the keychain's card across: the screen on the left */
   .hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;gap:12px 18px;padding:18px}
@@ -1056,7 +1066,7 @@ dialog[open]::backdrop{opacity:1}
   .needs{grid-template-columns:1fr}
 }
 @media (max-width:380px){
-  .side{padding:12px 12px 0}.page{padding:24px 12px 130px}
+  .side{padding:12px 12px 0}.page{padding:24px 12px calc(92px + env(safe-area-inset-bottom))}
   .screen{width:88px}.eyes i{width:22px;height:30px}
   .connect button{font-size:13px;gap:6px}
   .stat span{font-size:11px}
@@ -1355,7 +1365,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     <div class="topbar">
       <a class="brand" href="" title="Обновить страницу" onclick="event.preventDefault();location.reload()">
         <div class="logo" aria-hidden="true"><i></i><i></i></div>
-        <div><b>Пип</b><small>панель брелока</small></div>
+        <div><b>Пип</b><small>панель</small></div>
       </a>
       <a class="maker" href="https://t.me/ibuzy" target="_blank" rel="noopener" title="ibuzy projects в Telegram"><b>ibuzy</b><span>projects</span></a>
     </div>
@@ -1369,6 +1379,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
       <div class="connect">
         <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>По кабелю</button>
         <button id="ble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>По Bluetooth</button>
+        <p class="nolink" id="nolink" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="nolinkText"></span></p>
       </div>
       <div class="stats">
         <div class="stat"><span>Возраст</span><b id="age">—</b></div>
@@ -1385,11 +1396,6 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     </nav>
   </aside>
   <div class="page"><div class="page-in">
-  <div class="notice warn" id="nobrowser" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-    <div id="nobrowserText">Этот браузер несовместим с брелоком. Используй <b>Google Chrome</b> или <b>Microsoft Edge</b></div>
-  </div>
-
   <div class="notice" id="deadBar" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
     <div style="flex:1" id="deadText"></div>
@@ -1566,7 +1572,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                 <div class="wpass"><input id="wifiPass" type="password" maxlength="64" spellcheck="false" autocomplete="new-password" placeholder="Пароль (если есть)" aria-label="Пароль сети Wi‑Fi">
                   <button type="button" id="wifiEye" aria-label="Показать пароль" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 5.2A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg></button></div>
               </div>
-              <div class="row"><button class="main" id="wifiSave">Сохранить и проверить</button><button class="pill" id="wifiForget">Забыть сеть</button></div></div>
+              <div class="row needs-link"><button class="main" id="wifiSave">Сохранить и проверить</button><button class="pill" id="wifiForget">Забыть сеть</button></div></div>
             </div>
             <div class="wside">
               <div class="wstats">
@@ -1606,7 +1612,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
       <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p></header>
       <div class="cards">
         <div class="card wide">
-          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M5 20.5h14"/></svg></div>
+          <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M10 10h4v4h-4zM9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5h3.5M2.5 14.5h3.5M18 9.5h3.5M18 14.5h3.5"/></svg></div>
             <div><h2>Обновить или прошить Пипа</h2><p id="fwinfo"></p></div></div>
           <ol class="steps">
             <li><b>Подключи кабель</b><span class="muted">USB-C с передачей данных</span></li>
@@ -1631,8 +1637,9 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           </div>
           <div id="flashProg" hidden><div class="bar"><i id="prog"></i></div><p id="flashState" class="muted" style="margin-top:8px"></p></div>
           <details class="muted"><summary>Не получается?</summary>
-            <p>Брелока нет в списке — попробуй другой кабель или USB-порт. В Linux один раз выполни
-              <code>sudo usermod -aG dialout $USER</code> и войди в систему заново</p>
+            <p>Брелока нет в списке — попробуй другой кабель или USB-порт. В Linux один раз выполни команду
+              и войди в систему заново:</p>
+            <p><code>sudo usermod -aG dialout $USER</code></p>
             <p>Прошивка не начинается — зажми нижнюю кнопку, коротко нажми верхнюю и отпусти нижнюю. Брелок перейдёт
               в режим прошивки, нажми «Обновить» ещё раз</p></details>
         </div>
@@ -2299,16 +2306,26 @@ const FEAT_IDS = [...FEATS, ...BODY].map(f => f[0]);
 /* The board is reached by Web Serial (cable) or Web Bluetooth. What counts is whether this browser really has them
    (asked of the API itself, not of its name): Chrome and Edge have both, some others one (Zen: the cable), Chrome on
    Android only Bluetooth, Safari neither. With neither the panel says so at once and the buttons stay in sight, unpressable. */
-const hasSerial = !!(navigator.serial && typeof navigator.serial.requestPort === 'function');
-const hasBle = !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
+/* A phone has no cable to Pip: Chrome on Android lists serial devices now, but never the keychain (it only charges
+   from the phone). Yandex Browser on Android has both APIs only as stubs: no chooser, at once "Bluetooth is off" / nothing
+   picked - so it counts as a browser with neither. */
+const UA = navigator.userAgent, isAndroid = /Android/i.test(UA) || (navigator.userAgentData && navigator.userAgentData.platform === 'Android');
+const isPhone = isAndroid || /iPhone|iPad|iPod/.test(UA) || (navigator.userAgentData && navigator.userAgentData.mobile);
+const yaStub = isAndroid && /YaBrowser|YaApp_Android|YaSearchBrowser/.test(UA);
+const hasSerial = !isPhone && !yaStub && !!(navigator.serial && typeof navigator.serial.requestPort === 'function');
+const hasBle = !yaStub && !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
 const noWay = (b, why) => { b.disabled = true; b.title = why; b.setAttribute('aria-disabled', 'true'); };
-if (!hasSerial && hasBle) { /* Chrome on Android: Bluetooth only (settings, the clock), no cable and no flashing */
-  for (const id of ['usb', 'flash', 'flashClean']) noWay($(id), 'В этом браузере только Bluetooth. Кабель и прошивка — из Chrome или Edge на компьютере');
-} else if (!hasSerial) {
-  $('nobrowser').hidden = false;
-  $('nobrowserText').innerHTML = 'Этот браузер не умеет подключаться к брелоку: в нём нет Web Serial и Web Bluetooth. Используй <b>Google Chrome</b> или <b>Microsoft Edge</b>';
-  for (const id of ['usb', 'ble', 'flash', 'flashClean']) noWay($(id), 'Браузер не умеет подключаться к брелоку: нужен Chrome или Edge');
-} else if (!hasBle) noWay($('ble'), 'В этом браузере нет Bluetooth для сайтов. Подключайся кабелем');
+if (!hasSerial) for (const id of ['flash', 'flashClean']) noWay($(id), hasBle ? 'Прошивка — только кабелем, из Chrome или Edge на компьютере' : 'Браузер не умеет подключаться к брелоку');
+if (!hasSerial) $('usb').classList.add('nope');
+if (!hasBle) $('ble').classList.add('nope');
+if (!hasSerial && !hasBle) { /* neither: a short red line in the keychain's card instead of the buttons */
+  document.body.classList.add('noapi');
+  $('nolink').hidden = false;
+  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не подключается к брелоку. Открой панель в <b>Chrome</b>'
+    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не подключаются к брелоку. Открой панель в <b>Chrome</b> на компьютере'
+    : isAndroid ? 'Этот браузер не подключается к брелоку. Открой панель в <b>Chrome</b>'
+    : 'Этот браузер не подключается к брелоку. Открой панель в <b>Chrome</b> или <b>Edge</b>';
+}
 /* the page carries only what the firmware is (version.js: version, date, size); the image itself (firmware.js,
    ~2.5 MB) is fetched when "Обновить" or "Прошить начисто" is pressed (loadFirmware), so a slow link (GitHub Pages)
    does not hold the page up */
@@ -2317,6 +2334,11 @@ $('fwinfo').textContent = fw ? `Версия в панели: ${fw.version} от
 
 /* ---------- the link: a USB serial port (Web Serial) or Bluetooth ---------- */
 let port = null, reader = null, ble = null, bleq = Promise.resolve(), serq = Promise.resolve(), alive = 0, cfg = null;
+let flashing = false; /* the flasher talks to the board itself: no update prompt over it */
+/* "Обновить" and "Прошить начисто" wait for a linked Pip (or a port opened to one that does not answer: a hung or
+   foreign firmware is flashed from there), never while linking or flashing */
+function fwLock() { const off = !hasSerial || flashing || linking || !(port || ble);
+  for (const id of ['flash', 'flashClean']) $(id).disabled = off; }
 const enc = new TextEncoder();
 async function send(c) {
   if (port && port.writable) { /* one writer at a time: a second getWriter() while a write holds the lock throws */
@@ -2412,6 +2434,7 @@ function linkStart(text, quiet) { /* quiet: the pill's word for it instead of th
     $('heroTitle').textContent = 'Подключаюсь к Пипу…';
     $('needlink').textContent = 'Получаю настройки брелока. Это займёт несколько секунд';
   }
+  fwLock();
   clearInterval(linkAsk);
   let tries = 0;
   /* ask until it answers: opening the port may reset the keychain (it boots in ~4 s), a Bluetooth line may get lost.
@@ -2464,7 +2487,7 @@ function lockInert() {
   for (const el of document.querySelectorAll('.needs-link'))
     el.inert = off || (menuOff && (el.id === 'menuEd' || el.classList.contains('menuFoot'))) || (bdayOff && el.id === 'bdayWrap');
 }
-lockInert(); /* nothing linked yet */
+lockInert(); fwLock(); /* nothing linked yet */
 function state(text, on) {
   $('state').textContent = text; document.body.classList.toggle('linked', on); document.body.classList.remove('connecting'); linking = false; lockInert(); if (!on && typeof devShow === 'function') devShow(); /* unlinked: nothing known of the board's overlay */
   $('heroTitle').textContent = on ? 'Пип на связи' : 'Пип не подключён';
@@ -2474,6 +2497,7 @@ function state(text, on) {
     $('needlink').textContent = 'Кабелем USB-C или по Bluetooth. Настройки брелока появятся здесь, а изменения уйдут в него по кнопке «Применить изменения»';
     lockOutdated(null);
   }
+  fwLock();
   setTimeout(() => { if (!on) batLog = batRows = null; drawBat(); }); /* the log was that board's: the example again */
 }
 /* A failed link in plain words: a short line in the pill, what to do in the hero under it. The browser's own
@@ -2788,9 +2812,9 @@ const ownOf = c => Array.isArray(c.eyeown) ? {p: '#' + c.eyeown[0], w: '#' + c.e
 const lkHex = p => hsv2hex(lk.col[p].h, lk.col[p].s, lk.col[p].v);
 const ballOf = (p, w) => `background:linear-gradient(90deg,${p} 50%,${w} 50%)`;
 function eyesBuild() {
-  $('eyes').innerHTML = EYES.map(([n, p, w], i) => `<button type="button" role="radio" data-v="${i}"><span class="lk-ball" style="${ballOf(p, w)}"></span>${n}</button>`).join('')
-    + (lk.own ? `<button type="button" role="radio" data-v="${EYE_OWN}"><span class="lk-ball" style="${ballOf(lk.own.p, lk.own.w)}"></span><span class="nm-l">Своё сочетание</span><span class="nm-s">Свой</span></button>`
-      : `<button type="button" role="radio" data-v="pal"><span class="lk-ball ring"><svg class="q" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 8.4a2.9 2.9 0 0 1 5.6.9c0 1.9-2.8 2.4-2.8 4.3"/><path d="M12 17.3h.01" stroke-width="3.2"/></svg></span><span class="nm-l">Своё сочетание</span><span class="nm-s">Свой</span></button>`);
+  $('eyes').innerHTML = EYES.map(([n, p, w], i) => `<button type="button" role="radio" data-v="${i}"><span class="lk-ball" style="${ballOf(p, w)}"></span>${i ? n : `<span class="nm-l">${n}</span><span class="nm-s">Стандарт</span>`}</button>`).join('')
+    + (lk.own ? `<button type="button" role="radio" data-v="${EYE_OWN}"><span class="lk-ball" style="${ballOf(lk.own.p, lk.own.w)}"></span><span class="nm-l">Своё сочетание</span><span class="nm-s">Свой цвет</span></button>`
+      : `<button type="button" role="radio" data-v="pal"><span class="lk-ball ring"><svg class="q" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 8.4a2.9 2.9 0 0 1 5.6.9c0 1.9-2.8 2.4-2.8 4.3"/><path d="M12 17.3h.01" stroke-width="3.2"/></svg></span><span class="nm-l">Своё сочетание</span><span class="nm-s">Свой цвет</span></button>`);
   $('lkEd').classList.toggle('noown', !lk.own); /* «Удалить» only for a pair there is */
   requestAnimationFrame(lkEnds);
 }
@@ -2949,7 +2973,7 @@ const CARE = [[0, 'Неприхотливый', 'Ест и моется раз �
 const lvl = (c, g) => `<span class="lvl ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${g}</svg></span>`;
 radios($('care'), CARE.map(([v, name, note, c, g]) => [v, `${lvl(c, g)}${name}<small>${note}</small>`]), 'opt', v => { featsShow(); set('care ' + v); });
 
-const PRIVACY = [[1, 'Скрыто', 'видно только приложение и время'], [0, 'Открыто', 'видно весь текст сообщения'],
+const PRIVACY = [[1, 'Скрыто', 'только приложение и время'], [0, 'Открыто', 'видно весь текст сообщения'],
   [2, 'Выключены', 'уведомления не приходят']];
 radios($('privacy'), PRIVACY.map(([v, name, note]) => [v, `${name}<small>${note}</small>`]), 'opt', v => set('privacy ' + v));
 
@@ -3661,7 +3685,6 @@ document.addEventListener('click', e => {
    computer bonds) and the start of "storage" (the mood history and the battery log). img.wipe comes from
    tools/pack_firmware.py (partitions.csv); older firmware.js files lack it, hence the same regions written out here. */
 const WIPE = [[0x9000, 0x6000], [0x820000, 0x20000]];
-let flashing = false; /* the flasher talks to the board itself: no update prompt over it */
 $('flash').onclick = () => {
   /* the board is linked and already runs this version: there is nothing to update to */
   if (cfg && cfg.ver && fw && !newer(fw.version, cfg.ver)) {
@@ -3739,8 +3762,7 @@ function flashFail(e) {
 async function flashBoard(clean) {
   if (!fw) return;
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  $('flash').disabled = $('flashClean').disabled = true;
-  flashing = true;
+  flashing = true; fwLock();
   $('outdatedBar').hidden = true; /* "Обновить сейчас" pressed: the bar has done its job */
   $('flashProg').hidden = false; /* the bar and its line show up once flashing starts */
   $('prog').style.width = '0';
@@ -3807,8 +3829,7 @@ async function flashBoard(clean) {
     if (transport) try { await transport.disconnect(); } catch (e2) {}
     $('flashState').textContent = flashFail(e);
   }
-  $('flash').disabled = $('flashClean').disabled = !hasSerial;
-  flashing = false;
+  flashing = false; fwLock();
   $('outdatedBar').hidden = !document.body.classList.contains('outdated'); /* a flash that failed: still outdated */
 }
 </script>

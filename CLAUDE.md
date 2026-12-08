@@ -57,7 +57,7 @@ py tools\emotions_table.py       # docs/list: every mood (ui/moods.h) - number, 
 
 ## The panel (what end users get)
 
-`docs/index.html`: connect (Web Serial, VID 0x303A, or Web Bluetooth; detected by the API itself, not the browser's name: Zen has Web Serial; a browser with neither gets a notice and dead buttons, one with only Bluetooth loses the cable and flashing buttons), settings (sleep timer,
+`docs/index.html`: connect (Web Serial, VID 0x303A, or Web Bluetooth; detected by the API itself, not the browser's name: Zen has Web Serial; a phone never counts the cable (Chrome on Android lists serial devices but never Pip), Yandex Browser on Android has both APIs as stubs and counts as neither; a button the browser lacks is hidden, with neither a short red `.nolink` line stands in the keychain's card where the buttons were (body `noapi`; the debug page the same in its `.linkbar`); "Обновить" and "Прошить начисто" stay dead until a Pip is linked or a cable port is open to one that does not answer, `fwLock`), settings (sleep timer,
 brightness, theme, features, notification privacy) and flashing with esptool-js (parts at their own addresses, so NVS -
 pet, settings, bonds - survives; "Прошить начисто" also writes erased flash over NVS and the start of `storage`, `wipe` in firmware.js).
 The page loads only `version.js` (version, date, `bytes`); the ~2.5 MB `firmware.js` is fetched when "Обновить" or

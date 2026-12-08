@@ -750,7 +750,7 @@ html.liquid :is(.bar,.totop){background:linear-gradient(180deg,rgba(255,255,255,
 </script>
 <div class="wrap">
 <div class="topbar">
-  <a class="brand" href="../"><span class="logo" aria-hidden="true"><i></i><i></i></span><span><b>Пип</b><small>все эмоции</small></span></a>
+  <a class="brand" href="../"><span class="logo" aria-hidden="true"><i></i><i></i></span><span><b>Пип</b><small>эмоции</small></span></a>
   <a class="maker" href="https://t.me/ibuzy" target="_blank" rel="noopener" title="ibuzy projects в Telegram"><b>ibuzy</b><span>projects</span></a>
 </div>
 <nav class="nav" aria-label="Страницы">

@@ -864,6 +864,12 @@ static void sensors_task(void *arg)
         pip_info_t in;
         pip_get_info(&in);
         panel_want = pip_display_level();
+        /* lit again: the whole frame goes to the panel. What LVGL drew while it was dark (the menu turned back into
+           his face when laid face down) never reached the panel's memory, asleep (SLPIN): only his eyes' boxes were
+           sent on waking, round them the menu's battery and rows stayed on the glass */
+        static int want_was = 100;
+        if (panel_want && !want_was) lv_obj_invalidate(lv_screen_active()), lv_obj_invalidate(lv_layer_top());
+        want_was = panel_want;
         bool quiet = (pip_eco_on() && !panel_want) || deep; /* saving energy: Bluetooth sleeps with the screen; asleep face down too */
         face_down_asleep = pip_sleeping_face_down();
         if (!face_down_asleep || panel_want) down_at = now;

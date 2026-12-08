@@ -19,6 +19,13 @@
 .linkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .linkbar button{height:36px;padding:0 15px;font-size:13.5px}.linkbar button svg{width:16px;height:16px}
 body:not(.offline) .linkbar button{display:none}
+/* a browser that cannot reach the keychain (the panel's rule): the buttons it lacks hidden, with neither a red note there */
+.linkbar button.nope{display:none}
+.nolink{display:flex;align-items:center;gap:10px;margin:0;padding:9px 16px;border-radius:22px;text-align:left;font-size:13px;line-height:1.4;font-weight:550;
+  color:#ffc8c3;border:1px solid rgba(255,69,58,.4);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.16),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));box-shadow:var(--lg-edge)}
+.nolink[hidden],body:not(.offline) .nolink{display:none}
+.nolink svg{width:18px;height:18px;flex:none;color:#ff8a82}
+.nolink b{color:#fff;font-weight:650}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin:18px 0; /* its own: the notice over it goes once linked */padding:24px 28px;border-radius:26px;
   background:radial-gradient(360px 260px at 100px 50%,rgba(255,122,51,.15),transparent 70%),var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);
   animation:rise .55s var(--ease) .1s backwards}
@@ -174,6 +181,7 @@ details.grp[open] summary:after{transform:rotate(-90deg)}
       <span class="pill"><span class="dot" id="conn"></span><span id="via">Не подключён</span></span>
       <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4"/></svg>По кабелю</button>
       <button id="bt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>По Bluetooth</button>
+      <p class="nolink" id="nolink" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="nolinkText"></span></p>
     </div>
     </div>
     <h1 id="mood">—</h1>
@@ -451,8 +459,21 @@ const send = c => {
   for (let i = 0; i < data.length; i += 20) btq = btq.then(() => bt.writeValueWithoutResponse(data.slice(i, i + 20))).catch(() => {}); /* the smallest MTU */
   return btq;
 };
-if (!('serial' in navigator)) $('usb').disabled = true, $('usb').title = 'Этот браузер не умеет работать с кабелем — открой в Chrome или Edge на компьютере';
-if (!('bluetooth' in navigator)) $('bt').disabled = true, $('bt').title = 'Этот браузер не умеет Bluetooth — открой в Chrome или Edge';
+/* as the panel: a phone has no cable to Pip, Yandex Browser on Android has both APIs only as stubs */
+const UA = navigator.userAgent, isAndroid = /Android/i.test(UA) || (navigator.userAgentData && navigator.userAgentData.platform === 'Android');
+const isPhone = isAndroid || /iPhone|iPad|iPod/.test(UA) || (navigator.userAgentData && navigator.userAgentData.mobile);
+const yaStub = isAndroid && /YaBrowser|YaApp_Android|YaSearchBrowser/.test(UA);
+const hasSerial = !isPhone && !yaStub && !!(navigator.serial && typeof navigator.serial.requestPort === 'function');
+const hasBle = !yaStub && !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
+if (!hasSerial) $('usb').classList.add('nope');
+if (!hasBle) $('bt').classList.add('nope');
+if (!hasSerial && !hasBle) {
+  $('nolink').hidden = false;
+  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не подключается к брелоку. Открой страницу в <b>Chrome</b>'
+    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не подключаются к брелоку. Открой страницу в <b>Chrome</b> на компьютере'
+    : isAndroid ? 'Этот браузер не подключается к брелоку. Открой страницу в <b>Chrome</b>'
+    : 'Этот браузер не подключается к брелоку. Открой страницу в <b>Chrome</b> или <b>Edge</b>';
+}
 /* the cable: picked by the button, or taken over at once from the panel (its "Открыть отладку" lets the port go first):
    a port this site was given before opens again with no picker (the panel and this page share the site) */
 async function openUsb(port) {
@@ -485,7 +506,7 @@ $('usb').onclick = async () => {
 };
 /* on opening: the keychain this site already knows, if it is on the cable (the panel hands it over this way) */
 async function autoUsb() {
-  if (!('serial' in navigator) || usb || bt) return;
+  if (!hasSerial || usb || bt) return;
   const ports = (await navigator.serial.getPorts()).filter(p => p.getInfo().usbVendorId === 0x303a);
   if (!ports.length) return;
   for (let k = 0; k < 6 && !usb; k++) { /* the panel may still be letting it go: a few tries over a couple of seconds */
