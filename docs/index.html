@@ -142,7 +142,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 .hero-t{display:flex;flex-direction:column;align-items:center;gap:8px}
 .hero h1{font:700 21px/1.2 var(--sans);letter-spacing:-.02em;margin:0;text-wrap:balance}
-.hero p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.45;text-wrap:pretty}
+.hero p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.45;text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
 .pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);
   font-weight:550;font-size:12px;color:var(--dim);white-space:nowrap;max-width:100%}
 .pill #state{overflow:hidden;text-overflow:ellipsis}
@@ -155,6 +155,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 .connect button.nope{display:none}
 .connect button:disabled{pointer-events:none}
 .noapi #needlink{display:none}
+#needlink:not(.plain){padding:10px 14px;border-radius:18px;color:var(--body);background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));box-shadow:var(--lg-edge)}
 .nolink{display:flex;align-items:center;gap:10px;margin:0;padding:11px 16px;border-radius:22px;text-align:left;font-size:13px;line-height:1.4;font-weight:550;
   color:#ffc8c3;border:1px solid rgba(255,69,58,.4);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.16),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));box-shadow:var(--lg-edge)}
 .nolink[hidden]{display:none}
@@ -1392,7 +1393,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         <h1 id="heroTitle">Пип не подключён</h1>
         <div class="pill" role="status"><span class="dot"></span><span id="state">Не подключён</span></div>
       </div>
-      <p id="needlink">Кабелем USB-C или по Bluetooth. Настройки брелока появятся здесь, а изменения уйдут в него по кнопке «Применить изменения»</p>
+      <p id="needlink">Подключи Пипа кабелем USB-C или по Bluetooth, и здесь появятся его настройки</p>
       <div class="connect">
         <button class="main" id="usb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0V7zM12 17v4"/></svg>По кабелю</button>
         <button id="ble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>По Bluetooth</button>
@@ -2456,7 +2457,7 @@ function linkStart(text, quiet) { /* quiet: the pill's word for it instead of th
   if (!quiet) {
     document.body.classList.add('connecting');
     $('heroTitle').textContent = 'Подключаюсь к Пипу…';
-    $('needlink').textContent = 'Получаю настройки брелока. Это займёт несколько секунд';
+    $('needlink').textContent = 'Получаю настройки брелока, это займёт пару секунд';
   }
   fwLock();
   clearInterval(linkAsk);
@@ -2474,8 +2475,8 @@ function linkStart(text, quiet) { /* quiet: the pill's word for it instead of th
     if (linkQuiet) { state('Не подключён', false); return; } /* the flash's own: it says what happened itself */
     state('Брелок не отвечает', false);
     $('needlink').textContent = port
-      ? 'Брелок подключён, но не отвечает. Возможно, на нём не прошивка Пипа или он завис: нажми «Обновить» в разделе прошивки или выключи и включи брелок'
-      : 'Пип на связи по Bluetooth, но не отвечает. Разбуди его экран и подключись снова. Если не помогает, подключи его кабелем и нажми «Обновить»';
+      ? 'Возможно, он завис или на нём чужая прошивка. Перезапусти брелок или нажми «Обновить» во вкладке «Прошивка»'
+      : 'Разбуди экран Пипа и подключись снова. Не помогло — обнови прошивку по кабелю';
   }, 1000);
 }
 /* everything in: the settings and a status line (or 2.5 s after the settings, should no status come) - unlocked */
@@ -2518,7 +2519,7 @@ function state(text, on) {
   if (!on) {
     cfg = null; /* what an unlinked board had says nothing now ("Обновить" checks it) */
     $('deadBar').hidden = true;
-    $('needlink').textContent = 'Кабелем USB-C или по Bluetooth. Настройки брелока появятся здесь, а изменения уйдут в него по кнопке «Применить изменения»';
+    $('needlink').textContent = 'Подключи Пипа кабелем USB-C или по Bluetooth, и здесь появятся его настройки';
     lockOutdated(null);
   }
   fwLock();
@@ -2530,13 +2531,13 @@ function fail(short, long) {
   if (port || ble) { if (short !== 'Брелок не выбран') toast(short, true); return; } /* still linked the other way: that link stands */
   state(short, false); $('needlink').textContent = long;
 }
-const BUSY = 'Порт брелока занят другой программой. Закрой другие вкладки с панелью, страницу отладки, Arduino IDE или монитор порта и нажми «По кабелю» ещё раз';
+const BUSY = 'Закрой другие вкладки с панелью или отладкой, Arduino IDE и монитор порта, затем подключись снова';
 function usbFail(e) {
   if (e.name === 'NotFoundError') /* the list closed with nothing picked */
-    return fail('Брелок не выбран', 'Пипа не было в списке? Проверь, что он включён, и попробуй другой кабель или USB-порт: некоторые кабели только заряжают и не передают данные');
-  if (e.name === 'SecurityError') return fail('Браузер запретил USB', 'Браузер не дал доступ к USB-устройствам. Разреши его в настройках сайта (значок слева от адреса) и попробуй снова');
+    return fail('Брелок не выбран', 'Пипа нет в списке? Проверь, что он включён, или возьми другой кабель: некоторые только заряжают');
+  if (e.name === 'SecurityError') return fail('Браузер запретил USB', 'Разреши сайту доступ к USB (значок слева от адреса) и попробуй снова');
   if (e.name === 'NetworkError' || e.name === 'InvalidStateError' || /open|busy|access/i.test(e.message)) return fail('Порт занят', BUSY);
-  fail('Не удалось подключиться по кабелю', `Отключи кабель, подожди пару секунд, вставь снова и нажми «По кабелю». Если не помогает, перезагрузи брелок (ошибка браузера: ${e.message})`);
+  fail('Не удалось подключиться по кабелю', `Переподключи кабель и попробуй снова. Не помогло — перезагрузи брелок (${e.message})`);
 }
 $('usb').onclick = async () => {
   try { await openPort(await navigator.serial.requestPort({filters: [{usbVendorId: 0x303a}]})); }
@@ -2547,7 +2548,7 @@ let bleDev = null;
 const SVC = '50495044-4247-4b45-5950-455400000001', RX = '50495044-4247-4b45-5950-455400000002', TX = '50495044-4247-4b45-5950-455400000003';
 $('ble').onclick = async () => {
   try { if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability()))
-    return fail('Bluetooth выключен', 'На этом устройстве Bluetooth выключен или его нет. Включи Bluetooth в настройках системы и нажми «По Bluetooth» ещё раз'); } catch (e) {}
+    return fail('Bluetooth выключен', 'Включи Bluetooth в настройках устройства и нажми «По Bluetooth» ещё раз'); } catch (e) {}
   try {
     await bleSetup(await navigator.bluetooth.requestDevice({filters: [{name: 'Pip'}], optionalServices: [SVC]}));
   } catch (e) { if (!bleDev) ble = null; /* half set up: no link to keep */ bleFail(e); }
@@ -2570,7 +2571,7 @@ async function bleSetup(dev) {
     if (!dev.pipWatch) dev.pipWatch = true, dev.addEventListener('gattserverdisconnected', () => { if (bleDev !== dev) return; /* let go on purpose (the debug page) */
       bleDev = ble = null; cfg = null;
       if (Date.now() < wifiBleUntil) { wifiRelink(dev); return; } /* the board checks Wi-Fi with Bluetooth off: back in a while */
-      fail('Связь по Bluetooth прервалась', 'Пип отошёл слишком далеко, выключился или уснул в режиме экономии. Разбуди его экран и нажми «По Bluetooth» ещё раз'); });
+      fail('Связь по Bluetooth прервалась', 'Пип далеко, выключился или уснул. Разбуди его экран и подключись снова'); });
     alive = 0; /* the last link's answers say nothing about this one */
     cfg = null; /* its first @C sends the clock */
     send('config').catch(() => {});
@@ -2579,22 +2580,22 @@ async function bleSetup(dev) {
 function bleFail(e) {
   const m = e.message || '';
   if (/adapter|not available|unavailable/i.test(m))
-    return fail('Bluetooth выключен', 'На этом устройстве Bluetooth выключен или его нет. Включи Bluetooth в настройках системы и нажми «По Bluetooth» ещё раз');
+    return fail('Bluetooth выключен', 'Включи Bluetooth в настройках устройства и нажми «По Bluetooth» ещё раз');
   if (e.name === 'NotFoundError' && /service|characteristic|UUID/i.test(m))
-    return fail('Это не Пип', 'Устройство нашлось, но не отвечает как Пип: на нём старая или чужая прошивка. Подключи брелок кабелем и нажми «Обновить»');
+    return fail('Это не Пип', 'На брелоке старая или чужая прошивка. Подключи его кабелем и нажми «Обновить»');
   if (e.name === 'NotFoundError') /* the chooser closed with nothing picked */
-    return fail('Брелок не выбран', 'Пипа не было в списке? Разбуди его экран (нажми кнопку) и поднеси ближе: со спящим экраном в режиме экономии Bluetooth выключается. Если он скрыт от новых устройств (на брелоке «Настройки» → «Приватность» → Bluetooth), подключи его кабелем');
+    return fail('Брелок не выбран', 'Пипа нет в списке? Разбуди его экран и поднеси ближе. Не появился — включи на брелоке «Виден»: Настройки → Приватность → Bluetooth');
   if (/not permitted|NotAllowed/i.test(m) || e.name === 'NotAllowedError') /* btlock 1: writes from a link that is not bonded are refused */
-    return fail('Брелок скрыт от новых устройств', 'По Bluetooth он принимает только сопряжённые устройства. Подключи его кабелем или на брелоке открой «Настройки» → «Приватность» → Bluetooth: «Виден»');
-  if (e.name === 'SecurityError') return fail('Браузер запретил Bluetooth', 'Браузер не дал доступ к Bluetooth. Разреши его в настройках сайта (значок слева от адреса) и попробуй снова');
+    return fail('Брелок скрыт от новых устройств', 'Пип принимает только знакомые устройства. Включи на брелоке «Виден»: Настройки → Приватность → Bluetooth');
+  if (e.name === 'SecurityError') return fail('Браузер запретил Bluetooth', 'Разреши сайту доступ к Bluetooth (значок слева от адреса) и попробуй снова');
   if (e.name === 'NetworkError' || /GATT|connect/i.test(m))
-    return fail('Не удалось связаться по Bluetooth', 'Пип не ответил. Разбуди его экран, поднеси ближе и попробуй снова. Если не помогает, удали «Pip» из списка Bluetooth-устройств компьютера и подключись заново');
-  fail('Не удалось подключиться по Bluetooth', `Разбуди экран Пипа и попробуй снова (ошибка браузера: ${m || e.name})`);
+    return fail('Не удалось связаться по Bluetooth', 'Разбуди экран Пипа и поднеси ближе. Не помогло — удали «Pip» из Bluetooth-устройств и подключись заново');
+  fail('Не удалось подключиться по Bluetooth', `Разбуди экран Пипа и попробуй снова (${m || e.name})`);
 }
-setInterval(() => { if ((port || ble) && Date.now() - alive > 4000 && alive && !flashing) { state('Пип перестал отвечать', false); $('needlink').textContent = 'Связь есть, но брелок молчит: он мог выключиться, разрядиться или перезагрузиться. Проверь, что экран включается, и подключи его заново'; } }, 1000);
+setInterval(() => { if ((port || ble) && Date.now() - alive > 4000 && alive && !flashing) { state('Пип перестал отвечать', false); $('needlink').textContent = 'Он мог выключиться, разрядиться или перезагрузиться. Проверь экран и подключись заново'; } }, 1000);
 /* the cable pulled out: the port is gone, nothing more can be sent over it */
 if (hasSerial) navigator.serial.addEventListener('disconnect', e => {
-  if (port && e.target === port && !flashing) { closePort(); cfg = null; fail('Кабель отключён', 'Кабель вынули или он отошёл. Вставь его и нажми «По кабелю»'); }
+  if (port && e.target === port && !flashing) { closePort(); cfg = null; fail('Кабель отключён', 'Вставь кабель и нажми «По кабелю»'); }
 });
 
 /* "1 день", "3 дня", "11 дней" */
@@ -2718,7 +2719,7 @@ async function wifiRelink(dev) {
     if (bleDev || port) return;
     try { await bleSetup(dev); if (wifiScanning) setTimeout(() => send('wifi list').catch(() => {}), 1500); return; } catch (e) { /* not back yet */ }
   }
-  fail('Связь по Bluetooth не вернулась', 'После проверки Wi‑Fi брелок не ответил. Разбуди его экран и нажми «По Bluetooth» ещё раз');
+  fail('Связь по Bluetooth не вернулась', 'После проверки Wi‑Fi Пип не вернулся. Разбуди его экран и подключись снова');
 }
 
 /* ---------- settings ---------- */
@@ -2733,7 +2734,7 @@ function toast(text, bad) {
   toastT = setTimeout(() => t.classList.remove('show'), text.length > 40 ? 4000 : 1600); /* a sentence stays to be read */
 }
 const linked = () => !!(port || ble);
-{ const n = $('needlink'), mark = () => n.classList.toggle('plain', n.textContent.startsWith('Кабелем USB-C или по Bluetooth'));
+{ const n = $('needlink'), mark = () => n.classList.toggle('plain', n.textContent.startsWith('Подключи Пипа кабелем'));
   new MutationObserver(mark).observe(n, {childList: true, characterData: true, subtree: true}); mark(); }
 function offline() { toast('Сначала подключи Пипа', true); }
 /* Settings are staged: each change waits on the panel, keyed by what it sets ("feat 7", "theme"...), until "Применить
@@ -3172,7 +3173,7 @@ function fill() {
   $('deadBar').hidden = !dead;
   if (dead) $('deadText').innerHTML = `<b>Пип прожил ${days(dead)} и умер.</b> Завести нового питомца можно только через «Прошить начисто»`;
   /* not the settings' own line again; a phone gets it shorter, the quote never broken */
-  $('needlink').innerHTML = '<span class="no-phone">Пока панель на связи, на брелоке</span><span class="phone-only">На брелоке</span> горит <span class="nw">«Режим настройки»</span>:<br class="no-phone"> Пип не отзывается на кнопки и касания';
+  $('needlink').innerHTML = 'На брелоке горит <span class="nw">«Режим настройки»</span>: Пип не отзывается на кнопки и касания';
   lockOutdated(fw && newer(fw.version, cfg.ver) ? cfg.ver || 'старая' : null);
   send('menu'); /* the menu's layout answers as @M */
 }
