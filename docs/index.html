@@ -778,6 +778,9 @@ details p{margin:8px 0 0}
 section[data-tab=flash] details p{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
 /* no Pip linked: the flash buttons and "Не получается?" take nothing at all - no hover, no press, no opening */
 #flash:disabled,#flashClean:disabled{pointer-events:none}
+/* a phone's narrow card: the flash modes' words of their own, two lines there as on a computer */
+.tx-ph{display:none}
+@media (max-width:600px){.tx-pc{display:none}.tx-ph{display:inline}}
 #fwHelp.off{opacity:.4;filter:saturate(.3);pointer-events:none}
 section[data-tab=flash] details code{display:inline-block;white-space:nowrap} /* justified, its spaces stretched apart */
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -1650,14 +1653,14 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="mode-h"><div class="ic c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></svg></div>
               <div class="mode-t"><h3>Обновить прошивку</h3>
               <span class="keep"><i>✓</i>Данные сохранятся</span></div></div>
-              <p class="muted">Новая версия поверх старой. Питомец, настройки, цвет глаз и сопряжение с телефоном остаются</p>
+              <p class="muted"><span class="tx-pc">Новая версия поверх старой. Питомец, настройки, цвет глаз и сопряжение с телефоном остаются</span><span class="tx-ph">Питомец, настройки, цвет глаз и сопряжение с телефоном останутся</span></p>
               <button class="main" id="flash">Обновить</button>
             </div>
             <div class="mode clean">
               <div class="mode-h"><div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg></div>
               <div class="mode-t"><h3>Прошить начисто</h3>
               <span class="keep no"><i>✕</i>Всё сотрётся</span></div></div>
-              <p class="muted">Родится совсем новый Пип. Все настройки сбросятся к заводским, а сопряжение с телефоном, история эмоций и лог батареи удалятся</p>
+              <p class="muted"><span class="tx-pc">Родится совсем новый Пип. Все настройки сбросятся к заводским, а сопряжение с телефоном, история эмоций и лог батареи удалятся</span><span class="tx-ph">Родится совсем новый Пип, все настройки и данные удалятся</span></p>
               <button class="danger" id="flashClean">Прошить начисто</button>
             </div>
           </div>
