@@ -743,6 +743,7 @@ dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .mode p{margin:0;flex:1}
 .mode button{align-self:stretch;margin-top:4px}
 .mode.clean{border-color:rgba(255,69,58,.22)}
+.mode:not(.clean){border-color:rgba(48,209,88,.22)} /* the update keeps everything: green, as its tick */
 .keep{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--good);background:rgba(48,209,88,.12);padding:3px 10px 3px 8px;border-radius:999px}
 .keep.no{color:#ff8a82;background:rgba(255,69,58,.12)}
 .keep i{font-style:normal;font-size:12px;line-height:1}
