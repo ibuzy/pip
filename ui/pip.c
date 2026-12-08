@@ -8781,9 +8781,14 @@ static void update(float dt)
         y0 += (sh->h * k - e->h) * 0.25f; /* closing settles toward the lower half */
         e->x = cx + x0 * cosf(hr) - y0 * sinf(hr) + jx + frand(-0.3f, 0.3f) * trem + sc.shx + sc.kx[i].x;
         e->y = cy + x0 * sinf(hr) + y0 * cosf(hr) + jy + frand(-0.3f, 0.3f) * trem + sc.shy + sc.ky[i].x;
-        if (fabsf(px) + fabsf(py) > 0.5f) { /* drawn off by a finger: never past the round glass */
+        if (fabsf(px) + fabsf(py) > 0.5f) { /* drawn off by a finger: never past the round glass, nor past where it stood
+                                                without the pull (an eye the head turn took out stays there: pulled in, it
+                                                jumped back out whenever a pull swinging round 0 dipped under 0.5 - the
+                                                kitty's kneading shook his eye every 0.9 s) */
+            float r0 = hypotf(e->x - SCR / 2, e->y - SCR / 2);
             e->x += px, e->y += py;
-            float ex = e->x - SCR / 2, ey = e->y - SCR / 2, er = hypotf(ex, ey), lim = fmaxf(40, SCR / 2 - 6 - 0.5f * fmaxf(e->w, e->h));
+            float ex = e->x - SCR / 2, ey = e->y - SCR / 2, er = hypotf(ex, ey);
+            float lim = fmaxf(r0, fmaxf(40, SCR / 2 - 6 - 0.5f * fmaxf(e->w, e->h)));
             if (er > lim && er > 1) e->x = SCR / 2 + ex * lim / er, e->y = SCR / 2 + ey * lim / er;
         }
         e->yaw = hy + side * SPREAD * 0.5f;
