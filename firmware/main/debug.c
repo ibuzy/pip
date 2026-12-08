@@ -293,9 +293,9 @@ static void config(void) /* @C: everything the settings page shows */
     uint32_t op, ow;
     char own[24] = "null"; /* «Своё сочетание»: ["rrggbb","rrggbb"] (pupil, white), null before one is made */
     if (pip_eyes_own_get(&op, &ow)) snprintf(own, sizeof own, "[\"%06lx\",\"%06lx\"]", (unsigned long)op, (unsigned long)ow);
-    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"eyeown\":%s,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"logs\":%d,\"sound\":[%d,%d],\"feat\":[",
+    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"eyeown\":%s,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"logs\":%d,\"sound\":[%d,%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
-                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), own, pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), settings_logs(), voice_pip_level(), voice_ui_level());
+                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), own, pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), settings_logs(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU));
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
     n += snprintf(b + n, sizeof b - n, "],\"wifi\":");
     n += wifi_json(b + n, sizeof b - n - 4);
@@ -408,7 +408,7 @@ static void command(char *line)
     else if (!strcmp(c, "chat") && n > 1) pip_chat((int)a1), settings_save();          /* how much he talks, 0..2 */
     else if (!strcmp(c, "theme") && n > 1) shell_set_theme((int)a1);                   /* kept by main.c theme_keep */
     else if (!strcmp(c, "bday") && n > 2) pip_birthday((int)a1, (int)a2), settings_save(); /* the owner's birthday, day month; 0 0 off */
-    else if (!strcmp(c, "sound") && n > 2) voice_levels((int)a1, (int)a2); /* how loud his voice and the menu's clicks are, 0..VOICE_STEPS (the Звуки app); main.c sound_keep */
+    else if (!strcmp(c, "sound") && n > 3) voice_levels((int)a1, (int)a2, atoi(arg[3])); /* his voice, the apps', the menu's, 0..VOICE_STEPS (the Звуки app); main.c sound_keep */
     else if (!strcmp(c, "panel") && n > 1) settings_panel(a1 != 0); /* the panel's heartbeat: "РЕЖИМ НАСТРОЙКИ" while it lasts */
     else if (!strcmp(c, "time") && n > 1) settings_time(strtoll(arg[1], NULL, 10), n > 2 ? (int)a2 : tz_min); /* the panel's clock: unix s, zone in min east of UTC */
     else if (!strcmp(c, "demo")) {

@@ -428,13 +428,15 @@ void voice_babble(int kind, float valence, float arousal);
 void voice_tone(float semis, float tempo);
 void voice_set_volume(float v);  /* 0 = mute .. 1 */
 float voice_volume(void);
-/* the Звуки settings: how loud his own voice is, and the interface's (the menu's clicks, the timer's song, the ring),
-   each 0 (off) .. VOICE_STEPS (as loud as it goes) */
+/* the Звуки settings, each 0 (off) .. VOICE_STEPS (as loud as it goes): his own voice, the apps' and games' sounds
+   (everything said inside an app, the ring too; voice_app), the menu's clicks (the wheel, an app opened) */
 #define VOICE_STEPS 5
-#define VOICE_UI_DEFAULT 3 /* after a clean flash: the interface at 60%, his voice full (VOICE_STEPS) */
-void voice_levels(int pip, int ui);
-int voice_pip_level(void);
-int voice_ui_level(void);
+enum { VOICE_PIP, VOICE_APP, VOICE_MENU, VOICE_LEVELS };
+#define VOICE_MENU_DEFAULT 3 /* after a clean flash: the menu at 60%, his voice and the apps full (VOICE_STEPS) */
+void voice_levels(int pip, int app, int menu);
+int voice_level(int which);   /* VOICE_PIP / VOICE_APP / VOICE_MENU */
+void voice_say_in(int sound, int which); /* a sound at that level (the timer's song always at full) */
+#define voice_app(sound) voice_say_in(sound, VOICE_APP)
 /* a soft chord held under everything (his birth): up to 5 notes, Hz, at a level 0..1, reached in about `secs`, one chord
    flowing into the next; n 0: fades out */
 void voice_pad(const float *hz, int n, float level, float secs);

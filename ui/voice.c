@@ -2343,21 +2343,23 @@ void voice_init(int rate)
     v.rate = rate, v.i = v.cur.n = 0, v.rng = 0x1234567u, v.noise = 99;
     v.warm_k = 1 - expf(-TWO_PI * 3000.0f / (float)rate); /* ~3 kHz */
 }
-static int pip_lvl = VOICE_STEPS, ui_lvl = VOICE_UI_DEFAULT;
+static int lvls[VOICE_LEVELS] = {VOICE_STEPS, VOICE_STEPS, VOICE_MENU_DEFAULT};
 static int lvl_clamp(int l) { return l < 0 ? 0 : l > VOICE_STEPS ? VOICE_STEPS : l; }
-void voice_levels(int pip, int ui) { pip_lvl = lvl_clamp(pip), ui_lvl = lvl_clamp(ui); }
-int voice_pip_level(void) { return pip_lvl; }
-int voice_ui_level(void) { return ui_lvl; }
+void voice_levels(int pip, int app, int menu) { lvls[VOICE_PIP] = lvl_clamp(pip), lvls[VOICE_APP] = lvl_clamp(app), lvls[VOICE_MENU] = lvl_clamp(menu); }
+int voice_level(int which) { return which >= 0 && which < VOICE_LEVELS ? lvls[which] : 0; }
 /* the steps about 4-5 dB apart, so each sounds a step quieter on the small speaker, the first still heard */
 static const float gains[VOICE_STEPS + 1] = {0, 0.2f, 0.33f, 0.5f, 0.72f, 1};
 static void (*say_hook)(void);
 void voice_on_say(void (*cb)(void)) { say_hook = cb; }
 void voice_say(int sound)
 {
-    bool ui = sound == VOICE_TICK || sound == VOICE_ALARM || sound == VOICE_RING || sound == VOICE_FLAP || sound == VOICE_POINT; /* the
-                                                                       interface's (a game's too); the rest is Pip talking */
-    int l = sound == VOICE_ALARM ? VOICE_STEPS : ui ? ui_lvl : pip_lvl; /* the timer's song: always as loud as it goes, so it is
-                                                                            never missed; the ring follows the interface's level */
+    /* by the sound alone: a click is the menu's, a game's or the phone's own sounds the apps', the rest Pip talking; what an
+       app says goes through voice_app */
+    voice_say_in(sound, sound == VOICE_TICK ? VOICE_MENU : sound == VOICE_RING || sound == VOICE_FLAP || sound == VOICE_POINT ? VOICE_APP : VOICE_PIP);
+}
+void voice_say_in(int sound, int which)
+{
+    int l = sound == VOICE_ALARM ? VOICE_STEPS : voice_level(which); /* the timer's song: always as loud as it goes, never missed */
     if (sound < 0 || sound >= VOICE_COUNT || l == 0) return;
     v.pending_gain = gains[l];
     v.pending = sound;
@@ -2386,7 +2388,7 @@ static bool pad_on(void)
 }
 void voice_pad(const float *hz, int n, float level, float secs)
 {
-    level *= gains[pip_lvl]; /* as loud as his voice is set */
+    level *= gains[lvls[VOICE_PIP]]; /* as loud as his voice is set */
     if (level <= 0) n = 0;
     float k = 1 / (fmaxf(secs, 0.02f) * 0.35f * v.rate);
     for (int i = 0; i < 10; i++) pad[i].to = 0, pad[i].k = k;

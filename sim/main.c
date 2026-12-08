@@ -304,7 +304,7 @@ int main(int argc, char **argv)
     }
     if (argc == 3 && !strcmp(argv[1], "--sounds")) { /* every feeling's sounds to <dir>/<key>.raw (16 kHz mono), and "mood key key..." lines */
         voice_init(16000);
-        voice_levels(VOICE_STEPS, VOICE_STEPS);
+        voice_levels(VOICE_STEPS, VOICE_STEPS, VOICE_STEPS);
         lv_init();
         lv_display_t *d0 = lv_display_create(S, S); /* pip_create wants a screen (it makes the feelings' values) */
         lv_display_set_color_format(d0, LV_COLOR_FORMAT_RGB565_SWAPPED);
@@ -437,10 +437,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d sound=%d,%d,%d %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }

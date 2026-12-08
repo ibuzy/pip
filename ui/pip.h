@@ -51,7 +51,9 @@ enum { PIP_F_SHAKE, PIP_F_BLOW, PIP_F_FACEDOWN, PIP_F_VOICE, PIP_F_BATTERY, PIP_
        PIP_F_TUMBLE, /* turned over and over: the tumbling mood (the panel's "Перевороты") */
        PIP_F_SNEEZE, PIP_F_BURP, PIP_F_TOOT, /* his body's noises (the panel's "Чихает", "Рыгает", "Пукает" under Болтливость) */
        PIP_F_HOLIDAY, /* he keeps the holidays, the New Year's too (the panel's "Праздники"; the owner's birthday is its own) */
-       PIP_F_COUNT }; /* <= 16: NVS "featoff", a u16 of the ones switched off (a new one comes on). PIP_F_WAKE: picked up or
+       PIP_F_HICCUP, /* hiccups (the panel's "Икает" with the body's noises) */
+       PIP_F_JEALOUS, /* jealous of the phone: its notifications and music sulk him (the panel's "Ревнует к телефону") */
+       PIP_F_COUNT }; /* <= 32: NVS "featoff", a u32 of the ones switched off (a new one comes on). PIP_F_WAKE: picked up or
                         shaken, a dark (dozed) screen lights up; off, in the dark motion stirs nothing, not a sound */
 void pip_feature(int f, bool on);
 bool pip_feature_on(int f);

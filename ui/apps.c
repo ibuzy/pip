@@ -228,7 +228,7 @@ static void alert_again(lv_timer_t *t)
 {
     (void)t;
     pip_wake(); /* no dimming while it rings */
-    if (!shell_in_setup()) voice_say(VOICE_ALARM); /* under the setup screen nothing can put it away: it rings after */
+    if (!shell_in_setup()) voice_app(VOICE_ALARM); /* under the setup screen nothing can put it away: it rings after */
 }
 static void alert_tap(lv_event_t *e) { (void)e; apps_alert_close(); }
 
@@ -882,7 +882,7 @@ static void mz_tick(lv_timer_t *t)
     mz_place(mz.ball, mz.m.x, mz.m.y);
     if (maze_done(&mz.m)) {
         mz.solved++, mz.won = true, mz.next_in = 0.8f;
-        voice_say(VOICE_HAPPY);
+        voice_app(VOICE_HAPPY);
     }
 }
 
@@ -1190,25 +1190,26 @@ static void nz_open(lv_obj_t *scr)
     nz_update(NULL);
 }
 
-/* ================= sounds: how loud his voice is and the interface's, VOICE_STEPS segments a row, set by a tap ================= */
-/* A tap on a row sets its level to the segment under the finger (the first one when it is already the level turns it
-   off); a taste of the sound plays at the new level. */
+/* ================= sounds: his voice, the apps' and the menu's, VOICE_STEPS segments a row, set by a tap ================= */
+/* A row each for VOICE_PIP, VOICE_APP, VOICE_MENU (in that order, the apps' in the middle). A tap on a row sets its level to
+   the segment under the finger (the first one when it is already the level turns it off); a taste of the sound plays at the
+   new level. */
 #define SND_X 73
 #define SND_W 320
-#define SND_H 96
+#define SND_H 80
+#define SND_GAP 10
+#define SND_Y 120
 #define SND_SEG_W 52
 #define SND_SEG_GAP 8
 #define SND_SEG_X ((SND_W - VOICE_STEPS * SND_SEG_W - (VOICE_STEPS - 1) * SND_SEG_GAP) / 2)
 
-static struct { lv_obj_t *rows[2], *values[2], *segs[2][VOICE_STEPS]; } snd;
-
-static int snd_level(int i) { return i ? voice_ui_level() : voice_pip_level(); }
+static struct { lv_obj_t *values[VOICE_LEVELS], *segs[VOICE_LEVELS][VOICE_STEPS]; } snd;
 
 static void snd_show(void)
 {
     uint32_t on = TH_TERMINAL ? th->text : th->accent;
-    for (int i = 0; i < 2; i++) {
-        int l = snd_level(i);
+    for (int i = 0; i < VOICE_LEVELS; i++) {
+        int l = voice_level(i);
         char b[16];
         if (l) snprintf(b, sizeof b, "%d%%", l * 100 / VOICE_STEPS);
         lv_label_set_text(snd.values[i], l ? b : th_label("выкл"));
@@ -1219,31 +1220,33 @@ static void snd_show(void)
 
 static void snd_tap(lv_event_t *e)
 {
-    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    static const int16_t taste[VOICE_LEVELS] = {VOICE_HAPPY, VOICE_POINT, VOICE_TICK};
+    int i = (int)(intptr_t)lv_event_get_user_data(e), lv[VOICE_LEVELS];
     lv_point_t pt;
     lv_indev_get_point(lv_indev_active(), &pt);
     int x = pt.x - SND_X - SND_SEG_X, seg = x < 0 ? 0 : x / (SND_SEG_W + SND_SEG_GAP);
     seg = seg >= VOICE_STEPS ? VOICE_STEPS - 1 : seg;
-    int l = seg == 0 && snd_level(i) == 1 ? 0 : seg + 1; /* the first segment when it is the level: off */
-    voice_levels(i ? voice_pip_level() : l, i ? l : voice_ui_level());
+    for (int k = 0; k < VOICE_LEVELS; k++) lv[k] = voice_level(k);
+    lv[i] = seg == 0 && lv[i] == 1 ? 0 : seg + 1; /* the first segment when it is the level: off */
+    voice_levels(lv[VOICE_PIP], lv[VOICE_APP], lv[VOICE_MENU]);
     snd_show();
-    voice_say(i ? VOICE_TICK : VOICE_HAPPY); /* a taste of it, as loud as it now is (nothing when off) */
+    voice_say_in(taste[i], i); /* a taste of it, as loud as it now is (nothing when off) */
 }
 
 static void snd_open(lv_obj_t *scr)
 {
-    static const char *const names[2] = {"Звуки Пипа", "Звуки меню"};
+    static const char *const names[VOICE_LEVELS] = {"Звуки Пипа", "Звуки приложений", "Звуки меню"};
     th_header(scr, shell_title("sound"), 40);
-    for (int i = 0; i < 2; i++) {
-        lv_obj_t *r = snd.rows[i] = th_box(scr, SND_X, 136 + i * (SND_H + 14), SND_W, SND_H, th->radius ? 16 : 0, th->panel);
+    for (int i = 0; i < VOICE_LEVELS; i++) {
+        lv_obj_t *r = th_box(scr, SND_X, SND_Y + i * (SND_H + SND_GAP), SND_W, SND_H, th->radius ? 16 : 0, th->panel);
         lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(r, snd_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-        lv_obj_align(th_text(r, th->small, th->text, names[i]), LV_ALIGN_TOP_LEFT, SND_SEG_X, 12);
+        lv_obj_align(th_text(r, th->small, th->text, names[i]), LV_ALIGN_TOP_LEFT, SND_SEG_X, 9);
         snd.values[i] = th_text(r, th->small, th->accent, "");
-        lv_obj_align(snd.values[i], LV_ALIGN_TOP_RIGHT, -SND_SEG_X, 12);
+        lv_obj_align(snd.values[i], LV_ALIGN_TOP_RIGHT, -SND_SEG_X, 9);
         for (int k = 0; k < VOICE_STEPS; k++) {
-            lv_obj_t *g = snd.segs[i][k] = th_box(r, SND_SEG_X + k * (SND_SEG_W + SND_SEG_GAP), SND_H - 20 - 18, SND_SEG_W, 18,
-                                                   th->radius ? 9 : 0, th->faint);
+            lv_obj_t *g = snd.segs[i][k] = th_box(r, SND_SEG_X + k * (SND_SEG_W + SND_SEG_GAP), SND_H - 16 - 14, SND_SEG_W, 16,
+                                                   th->radius ? 8 : 0, th->faint);
             lv_obj_remove_flag(g, LV_OBJ_FLAG_CLICKABLE);
         }
     }
@@ -1282,7 +1285,7 @@ static void br_tap(lv_event_t *e)
     seg = seg >= BR_STEPS ? BR_STEPS - 1 : seg;
     shell_brightness((seg + 1) * 10);
     br_show();
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
 }
 
 static void br_open(lv_obj_t *scr)
@@ -1372,7 +1375,7 @@ static void eyes_layout(void) /* the rows where the wheel puts them; only the wi
         if (!out) lv_obj_set_y(ey.rows[i], (int32_t)lroundf(y));
     }
     int row = (int)lroundf(fmaxf(0, fminf(EYE_LAST, ey.pos)));
-    if (row != ey.tick_row) ey.tick_row = row, voice_say(VOICE_TICK); /* a detent, as the menu's wheel */
+    if (row != ey.tick_row) ey.tick_row = row, voice_app(VOICE_TICK); /* a detent, as the menu's wheel */
 }
 
 static void eyes_snap_exec(void *var, int32_t v)
@@ -1427,7 +1430,7 @@ static void eyes_input(lv_event_t *e)
             if (in && row >= 0 && row < ey.n && off < 60.0f / EYE_PITCH) {
                 pip_eyes(eyes_of(row)); /* the face takes them at once; main.c keeps them */
                 eyes_show();
-                voice_say(VOICE_TICK);
+                voice_app(VOICE_TICK);
             }
         } else {
             if (lv_tick_elaps(ey.last_tick) > 60) ey.vy = 0; /* held still before letting go: no throw */
@@ -1591,7 +1594,7 @@ static void xo_draw(void)
 static void xo_end(int p)
 {
     xo.won = p, xo.line = xo_line(&xo.st, p), xo.wins[xo.mode][p]++;
-    if (xo.mode) { voice_say(VOICE_HAPPY); return; }
+    if (xo.mode) { voice_app(VOICE_HAPPY); return; }
     pip_game(p ? PIP_GAME_WON : PIP_GAME_LOST); /* smug for a while, or pouting: either way it was playing with you */
     if (!pip_wants_play()) xo.tired = true; /* that was his last one for now: the next game is with a friend */
 }
@@ -1601,7 +1604,7 @@ static void xo_pip(lv_timer_t *t)
     (void)t;
     xo.think = NULL;
     xo_place(&xo.st, 1, xo_pick());
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
     if (xo_line(&xo.st, 1) >= 0) xo_end(1);
     else xo.turn = 0;
     xo_draw();
@@ -1628,7 +1631,7 @@ static void xo_tap(lv_event_t *e)
     if (xo.st.b[c]) return;
     int me = xo.mode ? xo.turn : 0;
     xo_place(&xo.st, me, c);
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
     if (!xo.mode) pip_play_move(); /* playing with him: fun for him, and it tires him a little */
     if (xo_line(&xo.st, me) >= 0) xo_end(me);
     else if (xo.mode) xo.turn = !xo.turn; /* hand it over */
@@ -1997,7 +2000,7 @@ static void toy_land(void)
     toy_show(ty.value);
     if (ty.kind == TOY_EIGHT) return; /* its answer is in the window (it clicked as it came up), no word under it */
     lv_label_set_text(ty.word, th_label(ty.kind == TOY_COIN ? (ty.value ? "Решка" : "Орёл") : die_words[ty.value]));
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
 }
 
 /* Every 20 ms while it plays, and only then. */
@@ -2040,7 +2043,7 @@ static void toy_step(lv_timer_t *t)
             lv_obj_set_style_translate_y(ty.eight, (int32_t)(30 * q * q), 0);
             lv_obj_set_style_text_opa(ty.eight, (lv_opa_t)(255 * (1 - q * q)), 0);
         } else {
-            if (ty.shown < 0) toy_show(ty.value), toy_move(0, 0, 1, 1), voice_say(VOICE_TICK); /* the answer comes up: a click */
+            if (ty.shown < 0) toy_show(ty.value), toy_move(0, 0, 1, 1), voice_app(VOICE_TICK); /* the answer comes up: a click */
             float q = ease_out((k - sink) / (1 - sink));
             lv_obj_set_style_translate_y(ty.says, (int32_t)(28 * (1 - q)), 0);
             lv_obj_set_style_text_opa(ty.says, (lv_opa_t)(255 * q), 0);
@@ -2186,7 +2189,7 @@ static void pg_point(int who) /* who: 0 you scored, 1 Pip did */
     pg.pts[who]++;
     pg_score();
     pip_play_move(); /* a little fun for him, a little energy spent */
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
     lv_obj_add_flag(pg.ball, LV_OBJ_FLAG_HIDDEN);
     if (pg.pts[who] >= PG_WIN) {
         pg.state = PG_OVER;
@@ -2226,12 +2229,12 @@ static void pg_tick(lv_timer_t *t)
             pg.vy = -sp, pg.vx = pg_clamp(pg.vx * 0.5f + (pg.bx - pg.mx) / (PG_PW / 2) * 220, -0.9f * sp, 0.9f * sp);
             pg.by = PG_BOT - r;
             pg_new_error();
-            voice_say(VOICE_TICK);
+            voice_app(VOICE_TICK);
         } else if (pg.vy < 0 && pg.by - r <= PG_TOP && pg.by - r > PG_TOP - PG_PH - 6 && fabsf(pg.bx - pg.hx) <= PG_PW / 2 + r) {
             float sp = fminf(540, fabsf(pg.vy) * 1.04f);
             pg.vy = sp, pg.vx = pg_clamp(pg.vx * 0.6f + (pg.bx - pg.hx) / (PG_PW / 2) * 160 + (lv_rand(0, 200) - 100.0f), -0.9f * sp, 0.9f * sp);
             pg.by = PG_TOP + r;
-            voice_say(VOICE_TICK);
+            voice_app(VOICE_TICK);
         } else if (pg.by > PG_BOT + 50) pg_point(1);
         else if (pg.by < PG_TOP - 50) pg_point(0);
     }
@@ -2425,7 +2428,7 @@ static void sn_step(lv_timer_t *t)
     sn.head = (sn.head + 1) % SN_CELLS, sn.ring[sn.head] = (uint8_t)nh, sn.occ[nh] = true;
     sn_paint(nh, SN_HEAD);
     if (!eat) return;
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
     sn_score();
     if (sn.ms > SN_MIN_MS) sn.ms -= SN_FASTER_MS, lv_timer_set_period(sn.timer, (uint32_t)sn.ms);
     if (sn.len >= SN_CELLS) { sn_over(true); return; }
@@ -2572,7 +2575,7 @@ static void rp_light(int dir, uint32_t ms) /* a pad lit, its note, his eyes that
     if (dir < 0) { rp_eyes(-1, 84); return; }
     lv_obj_set_style_bg_color(rp.pad[dir], lv_color_hex(th->accent), 0);
     rp.lit_until = lv_tick_get() + ms;
-    voice_say(VOICE_NOTE0 + dir);
+    voice_app(VOICE_NOTE0 + dir);
     rp_eyes(dir, 84);
 }
 
@@ -2843,7 +2846,7 @@ static void fl_crash(void)
 {
     fl.state = FL_OVER, fl.over_at = lv_tick_get();
     if (fl.points > fl_best) fl_best = fl.points;
-    voice_say(VOICE_TOCK);
+    voice_app(VOICE_TOCK);
     char t[64];
     snprintf(t, sizeof t, "Счёт %d\nРекорд %d", fl.points, fl_best);
     fl_msg(th_label(t));
@@ -2858,7 +2861,7 @@ static void fl_lift(void)
     if (fl.state == FL_READY) fl.state = FL_PLAY, fl_msg(NULL), fl.last = lv_tick_get();
     fl.vy = FL_LIFT, fl.squint = FL_SQUINT_S;
     /* "fwip" - but not over a point's "ding-ding" still ringing (one sound at a time: the newer would cut it off) */
-    if (lv_tick_elaps(fl.point_at) >= FL_POINT_MS) voice_say(VOICE_FLAP);
+    if (lv_tick_elaps(fl.point_at) >= FL_POINT_MS) voice_app(VOICE_FLAP);
 }
 /* the debug link's autopilot (`flauto 1`, for measuring the frame rate the same way in every theme): it flaps whenever it
    sinks under the middle of the next gap, and starts again after a crash */
@@ -2900,7 +2903,7 @@ static void fl_step(lv_timer_t *t)
             fl.counted[i] = true, fl.points++;
             fl.speed = fminf(FL_SPEED_MAX, FL_SPEED0 + 3.0f * fl.points);
             fl_score();
-            voice_say(VOICE_POINT), fl.point_at = lv_tick_get(); /* an achievement's "ding-ding!" */
+            voice_app(VOICE_POINT), fl.point_at = lv_tick_get(); /* an achievement's "ding-ding!" */
         }
         fl_place(i);
     }

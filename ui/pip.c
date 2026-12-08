@@ -3760,13 +3760,14 @@ static void burp_step(float dt, bool awake)
 static float hic_rand(float a, float b) { return xs_rand(&hic.rng, 0x41C0FFEEu, a, b); }
 static void pip_hiccups(float in)
 {
-    if (unmet() || s.pet.asleep || s.dark || hic.left > 0 || s.dead) return;
+    if (unmet() || !FEAT(PIP_F_HICCUP) || s.pet.asleep || s.dark || hic.left > 0 || s.dead) return;
     hic.left = (int)hic_rand(4, 9), hic.next = in, hic.cured_in = 0;
 }
 static void hic_step(float dt, bool awake)
 {
     if (hic.pop > 0) hic.pop = fmaxf(0, hic.pop - dt);
     if (hic.cured_in > 0 && (hic.cured_in -= dt) <= 0 && awake && !s.dark && !s.pet.asleep) react(PIP_RELIEVED, 1.6f, "hiccups gone");
+    if (!FEAT(PIP_F_HICCUP)) hic.left = 0; /* switched off on the panel mid-run: they stop */
     if (hic.left <= 0) return;
     if (!awake || s.dark || s.pet.asleep) { hic.left = 0; return; } /* slept or the screen went off: gone */
     if (s.sneeze_anim >= 0 || s.burp_anim >= 0 || toot.anim >= 0 || s.washing || (hic.next -= dt) > 0) return;
@@ -3946,6 +3947,7 @@ static void chase_step(float dt, float speed)
 static void jealous_step(float dt)
 {
     const pet_tune_t *k = &pet_tune;
+    if (!FEAT(PIP_F_JEALOUS)) { s.phone_s = 0; return; } /* switched off on the panel: the phone gets no looks from him */
     if (phone_playing() && !dn.on) s.phone_s += dt;
     if (s.phone_s < k->jealous_s || s.pet.asleep || unmet() || away) return; /* kept for when he is on screen again */
     s.phone_s = 0;
@@ -4947,7 +4949,7 @@ static void life_moment(void)
         [M_SCHEME] = v > 0.2f && f > 0.4f ? 1 : 0.15f, [M_DREAM] = night_now() ? 1.2f : 0.7f, [M_BLISS] = v > 0.5f && e > 0.3f ? 1.1f : 0.1f,
         [M_ADORE] = company && l > 0.6f && tr > 0.5f ? 1.6f : l > 0.7f ? 0.5f : 0.05f,
         [M_WAIT] = company && (f < 0.6f || l < 0.6f) ? 1.6f : 0.15f, [M_EYEROLL] = v < 0 || s.pet.annoy > 0.5f ? 1 : 0.2f,
-        [M_HIC] = pet_tune.vary > 0 ? 0.3f : 0, [M_TOOT] = pet_tune.vary > 0 && FEAT(PIP_F_TOOT) ? (s.pet.food > 0.6f ? 0.3f : 0.08f) : 0,
+        [M_HIC] = pet_tune.vary > 0 && FEAT(PIP_F_HICCUP) ? 0.3f : 0, [M_TOOT] = pet_tune.vary > 0 && FEAT(PIP_F_TOOT) ? (s.pet.food > 0.6f ? 0.3f : 0.08f) : 0,
         [M_STARS] = v > 0.6f ? 0.6f : 0.03f, [M_SING] = night_now() ? 0.1f : v > 0.2f ? 1 : 0.1f, [M_FLIRT] = l > 0.6f && v > 0.2f ? 0.7f : 0.05f,
         [M_RAINBOW] = bday_today() ? 2 : full && v > 0.4f ? 0.8f : 0, [M_HIDE] = tr > 0.4f && f > 0.3f ? 0.9f : 0.1f, [M_COOL] = v > 0.4f ? 0.8f : 0.05f,
         [M_PUPPY] = s.pet.food < 0.5f || l < 0.5f ? 1.2f : company ? 0.3f : 0.1f, [M_BUTTERFLY] = hour >= 8 && hour < 20 ? 0.8f : 0,

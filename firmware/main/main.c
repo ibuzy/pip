@@ -155,7 +155,7 @@ static void menu_load(void) /* before shell_create: the list is built in it */
     shell_menu_on_change(menu_save);
 }
 
-static int sound_saved = VOICE_STEPS | VOICE_UI_DEFAULT << 4; /* the Звуки app: his voice's level, the interface's << 4 */
+static int sound_saved = VOICE_STEPS | VOICE_STEPS << 4 | VOICE_MENU_DEFAULT << 8; /* the Звуки app: his voice, the apps' << 4, the menu's << 8 */
 static int eyes_saved; /* the eye colours last saved: the Глаза app changes them on the board too */
 
 /* The owner's settings, kept in NVS: what the panel changes */
@@ -198,10 +198,10 @@ void settings_save(void)
 {
     nvs_handle_t h;
     if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
-    uint16_t off = 0; /* the ones switched off: a feature added later comes on by itself */
-    for (int f = 0; f < PIP_F_COUNT && f < 16; f++) off |= (uint16_t)(!pip_feature_on(f) << f);
+    uint32_t off = 0; /* the ones switched off: a feature added later comes on by itself */
+    for (int f = 0; f < PIP_F_COUNT && f < 32; f++) off |= (uint32_t)!pip_feature_on(f) << f;
     nvs_set_i16(h, "power", (int16_t)pip_power_after());
-    nvs_set_u16(h, "featoff", off);
+    nvs_set_u32(h, "featoff", off);
     nvs_set_u8(h, "bright", (uint8_t)bright);
     nvs_set_u8(h, "eco", pip_eco_on());
     nvs_set_i8(h, "privacy", (int8_t)phone_privacy());
@@ -229,11 +229,11 @@ static void settings_load(void)
     nvs_handle_t h;
     if (nvs_open("keypet", NVS_READONLY, &h) == ESP_OK) {
         int16_t power;
-        uint16_t feat;
+        uint32_t feat;
         uint8_t b, eco, eyes, care;
         if (nvs_get_i16(h, "power", &power) == ESP_OK) pip_power(power);
-        if (nvs_get_u16(h, "featoff", &feat) == ESP_OK)
-            for (int f = 0; f < PIP_F_COUNT && f < 16; f++) pip_feature(f, !(feat >> f & 1));
+        if (nvs_get_u32(h, "featoff", &feat) == ESP_OK)
+            for (int f = 0; f < PIP_F_COUNT && f < 32; f++) pip_feature(f, !(feat >> f & 1));
         if (nvs_get_u8(h, "bright", &b) == ESP_OK) bright = b < 10 ? 10 : b > 100 ? 100 : b;
         shell_brightness(bright); /* the Яркость app shows it */
         bright_recalc = true; /* the saved level (and auto) now, not 15 s after power-on */
@@ -249,11 +249,12 @@ static void settings_load(void)
         if (nvs_get_u8(h, "mlock", &ml) == ESP_OK) shell_menu_lock(ml); /* none yet (after a clean flash): the menu opens */
         int16_t tz;
         if (nvs_get_i16(h, "tz", &tz) == ESP_OK) tz_min = tz_saved = tz; /* the last zone the phone or the panel told */
-        uint8_t ab, snd;
+        uint8_t ab;
+        uint16_t snd;
         if (nvs_get_u8(h, "abright", &ab) == ESP_OK) auto_bright = ab;
         uint8_t lg;
         if (nvs_get_u8(h, "logs", &lg) == ESP_OK) logs_on = lg & 3; /* none yet (after a flash): both off */
-        if (nvs_get_u8(h, "sounds", &snd) == ESP_OK) voice_levels(snd & 15, snd >> 4), sound_saved = snd; /* none yet: him full, the interface at 60% */
+        if (nvs_get_u16(h, "sounds", &snd) == ESP_OK) voice_levels(snd & 15, snd >> 4 & 15, snd >> 8 & 15), sound_saved = snd; /* none yet: him and the apps full, the menu at 60% */
         uint16_t bday;
         if (nvs_get_u16(h, "bday", &bday) == ESP_OK) pip_birthday(bday & 255, bday >> 8); /* none yet: off */
         nvs_close(h);
@@ -270,14 +271,14 @@ static void theme_keep(void)
     nvs_close(h);
 }
 
-/* the sound levels (the Звуки app, the panel's "sound p u"), kept across restarts */
+/* the sound levels (the Звуки app, the panel's "sound p a m"), kept across restarts */
 static void sound_keep(void)
 {
-    int v = voice_pip_level() | voice_ui_level() << 4;
+    int v = voice_level(VOICE_PIP) | voice_level(VOICE_APP) << 4 | voice_level(VOICE_MENU) << 8;
     if (v == sound_saved) return;
     nvs_handle_t h;
     if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
-    if (nvs_set_u8(h, "sounds", (uint8_t)v) == ESP_OK) nvs_commit(h), sound_saved = v;
+    if (nvs_set_u16(h, "sounds", (uint16_t)v) == ESP_OK) nvs_commit(h), sound_saved = v;
     nvs_close(h);
 }
 

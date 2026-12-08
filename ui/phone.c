@@ -376,7 +376,7 @@ static void call_spin(lv_timer_t *t) /* a light runs round the ring while it rin
 {
     (void)t;
     ph.call_phase++;
-    if (ph.call_phase % 65 == 0 && !pip_sleeping_face_down() && !shell_in_setup()) voice_say(VOICE_RING), pip_wake(); /* the ringtone again, about every 2.6 s; lit while it rings */
+    if (ph.call_phase % 65 == 0 && !pip_sleeping_face_down() && !shell_in_setup()) voice_app(VOICE_RING), pip_wake(); /* the ringtone again, about every 2.6 s; lit while it rings */
     if (ph.call_arc) { lv_arc_set_angles(ph.call_arc, ph.call_phase * 6 % 360, ph.call_phase * 6 % 360 + 48); return; }
     for (int i = 0; i < 60; i++) {
         int k = ((i - ph.call_phase) % 4 + 4) % 4;
@@ -400,7 +400,7 @@ static void call_show(void)
     th_button_at(o, 153, 306, 160, "отклонить", false, call_no);
     ph.call_t = lv_timer_create(call_spin, 40, NULL);
     ph.call_phase = 0;
-    if (!pip_sleeping_face_down() && !shell_in_setup()) voice_say(VOICE_RING); /* the setup screen or asleep face down: it rings on the phone, not on him */
+    if (!pip_sleeping_face_down() && !shell_in_setup()) voice_app(VOICE_RING); /* the setup screen or asleep face down: it rings on the phone, not on him */
 }
 
 void phone_call(uint32_t uid, const char *name, const char *kind)
@@ -479,7 +479,7 @@ static int note_find(uint32_t uid)
 static void nt_layout(void)
 {
     int mid = (int)fmaxf(0, fminf(ph.n - 1, roundf(nt.pos)));
-    if (mid != nt.tick) { nt.tick = mid; voice_say(VOICE_TICK); }
+    if (mid != nt.tick) { nt.tick = mid; voice_app(VOICE_TICK); }
     nt.focus = mid;
     for (int i = 0; i < ph.n; i++) {
         float d = i - nt.pos;
@@ -575,7 +575,7 @@ static void pick_cb(lv_event_t *e)
     else dir = p->x < SCR / 2 ? -1 : 1;                             /* a tap: the arrow on that half */
     p->step(dir);
     pv_show();
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
 }
 
 static void pick_make(lv_obj_t *scr, pick_t *p, int y, const char *caption, void (*step)(int))
@@ -845,7 +845,7 @@ static void mu_volume_step(bool up)
     send(up ? PHONE_VOL_UP : PHONE_VOL_DOWN, 0);
     ph.vol = fmaxf(0, fminf(1, ph.vol + (up ? 1 : -1) / 16.0f)); /* iOS moves in sixteenths */
     mu.vol_until = lv_tick_get() + 1500;
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
     lv_anim_t an; /* the fill glides to the new step */
     lv_anim_init(&an);
     lv_anim_set_var(&an, mu.vol_fill);
@@ -991,7 +991,7 @@ static void cam_shoot(void)
     /* one frame of ink over everything: the "flash" */
     lv_obj_t *f = th_box(cam.scr, 0, 0, SCR, SCR, 0, th->text);
     lv_obj_delete_delayed(f, 80);
-    voice_say(VOICE_TICK);
+    voice_app(VOICE_TICK);
 }
 
 static void cam_show_count(bool on)
@@ -1109,13 +1109,13 @@ static void loc_step(lv_timer_t *t)
     if (loc.band < 0) loc.band = b;
     else if (b > loc.band && loc.level >= loc_band[loc.band + 1].from + LOC_HYST) {
         loc.band++;
-        voice_say(VOICE_POINT); /* a step nearer: "ding-ding" */
+        voice_app(VOICE_POINT); /* a step nearer: "ding-ding" */
         loc.ping_t = 0.6f;      /* and the ping keeps out of its way */
     } else if (b < loc.band && loc.level < loc_band[loc.band].from - LOC_HYST) loc.band--;
     loc_show();
     if ((loc.ping_t -= dt) <= 0) { /* the radar's ping: the nearer, the quicker */
         loc.ping_t = loc_band[loc.band].ping_s;
-        voice_say(VOICE_TICK);
+        voice_app(VOICE_TICK);
     }
 }
 void phone_locate_close(void)

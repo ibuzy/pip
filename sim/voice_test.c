@@ -57,7 +57,7 @@ static float loudness(const int16_t *x, int n)
 int main(int argc, char **argv)
 {
     voice_init(RATE);
-    voice_levels(VOICE_STEPS, VOICE_STEPS); /* the sounds themselves, at full: the interface's default is 60% */
+    voice_levels(VOICE_STEPS, VOICE_STEPS, VOICE_STEPS); /* the sounds themselves, at full: the menu's default is 60% */
     float pitch[VOICE_COUNT], loud[VOICE_COUNT], lo = 1e9f, hi = 0;
     int total = 0;
     for (int s = 0; s < VOICE_COUNT; s++) {

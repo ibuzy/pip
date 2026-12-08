@@ -868,16 +868,27 @@ tap = loudness("0.1:H0 0.2:P 1.0:d233,233 1.05:u", 1.4, [(0.6, 0.95), (1.0, 1.15
 ok &= check("a tap on the menu's middle row clicks as it opens", tap[0] < 50 and tap[1] > 300, tap)
 curse = loudness("0:nswearing", 11, [(0, 0.5), (1.2, 4.8), (5.0, 5.5), (6.2, 9.8), (10.0, 10.5)])
 ok &= check("swearing: one curse and its beep every 5 s, quiet between", min(curse[0::2]) > 1000 and max(curse[1::2]) < 50, curse)
-# Звуки: a row's five segments (his voice at y 194..212, the menu's at y 304..322; the first segment x 87..139):
-# a tap picks a level, the first segment again when it is the level turns it off
-off2 = "0.5:d110,203 0.55:u 0.7:d110,203 0.75:u"
+# Звуки: three rows of five segments (his voice at y 170..186, the apps' 260..276, the menu's 350..366; the first segment
+# x 87..139): a tap picks a level, the first segment again when it is the level turns it off
+off2 = "0.5:d110,178 0.55:u 0.7:d110,178 0.75:u"
 muted = loudness(f"0.01:H0 0.2:osound {off2} 1:B 1.2:B 2:d233,400 2.05:u", 2.6, [(2.05, 2.4)])[0]
 ok &= check("Звуки Пипа at 0 mutes him", muted < 50, muted)
-low = loudness("0.01:H0 0.2:osound 0.5:d110,203 0.55:u 1:B 1.2:B 2:d233,400 2.05:u", 2.6, [(2.05, 2.4)])[0]
+low = loudness("0.01:H0 0.2:osound 0.5:d110,178 0.55:u 1:B 1.2:B 2:d233,400 2.05:u", 2.6, [(2.05, 2.4)])[0]
 full = loudness("0.01:H0 0.2:osound 1:B 1.2:B 2:d233,400 2.05:u", 2.6, [(2.05, 2.4)])[0]
 ok &= check("Звуки Пипа at 1 of 5: quieter, still heard", 50 < low < full * 0.45, (low, full))
-quiet = loudness("0.1:H1 0.2:osound 0.5:d110,313 0.55:u 0.7:d110,313 0.75:u 1:B 1.2:B 2.0:P 2.4:d233,330 2.43:m233,280 2.46:m233,230 2.49:m233,180 2.5:u", 3.4, [(2.4, 3.3)])[0]
+wheel = "2.0:P 2.4:d233,330 2.43:m233,280 2.46:m233,230 2.49:m233,180 2.5:u"
+quiet = loudness(f"0.1:H1 0.2:osound 0.5:d110,358 0.55:u 0.7:d110,358 0.75:u 1:B 1.2:B {wheel}", 3.4, [(2.4, 3.3)])[0]
 ok &= check("Звуки меню at 0: the wheel turns silently", quiet < 50, quiet)
+loud = loudness(f"0.1:H1 0.2:osound 0.5:d110,268 0.55:u 0.7:d110,268 0.75:u 1:B 1.2:B {wheel}", 3.4, [(2.4, 3.3)])[0]
+ok &= check("...the apps' sounds at 0 leave the menu's clicks", loud > 300, loud)
+flap = "2.0:oflight 2.4:d233,233 2.45:u"
+app_full = loudness(f"0.1:H0 {flap}", 2.9, [(2.4, 2.8)])[0]
+app_off = loudness(f"0.1:H0 0.2:osound 0.5:d110,268 0.55:u 0.7:d110,268 0.75:u 1:B 1.2:B {flap}", 2.9, [(2.4, 2.8)])[0]
+app_menu0 = loudness(f"0.1:H0 0.2:osound 0.5:d110,358 0.55:u 0.7:d110,358 0.75:u 1:B 1.2:B {flap}", 2.9, [(2.4, 2.8)])[0]
+ok &= check("Звуки приложений: a game's sounds full by default, silent at 0, the menu's level does not touch them",
+            app_full > 300 and app_off < 50 and app_menu0 > 300, (app_full, app_off, app_menu0))
+_, st = run("0.2:osound 0.5:d110,268 0.55:u", 0.8)
+ok &= check("Звуки: by default him and the apps full, the menu 60%; a tap on the apps' first segment: 20%", st["sound"] == "5,1,3", st)
 
 # eye colours (the panel's "eyes i"): Леди Баг paints the white red with a dark pupil; gloomy has no rain cloud any more
 def rgb_at(events, secs, pick):
@@ -1473,6 +1484,8 @@ _, st = run("0.1:H0 0.15:Kjealous_s=15 0.2:Kjealous_chance=1 0.25:f7,0 0.3:L2 0.
 ok &= check("jealous: the phone's music and no look for him, he sulks", st["mood"] == "pouty" and st["why"] == "3.14", st)
 _, st = run("0.1:H0 0.15:Kjealous_s=15 0.2:Kjealous_chance=1 0.25:f7,0 0.3:L2 0.4:M1 10:d233,233 10.1:u 20:d233,233 20.1:u", 25)
 ok &= check("...a touch now and then for him: no jealousy", st["why"] != "3.14", st)
+_, st = run("0.1:H0 0.12:f16,0 0.15:Kjealous_s=15 0.2:Kjealous_chance=1 0.25:f7,0 0.3:L2 0.4:M1", 25)
+ok &= check("...switched off (the panel's Ревнует к телефону): no jealousy", st["why"] != "3.14" and st["mood"] != "pouty", st)
 NIGHT = "0.1:H0 0.2:L2 0.3:T12 0.5:a0,0,-1 3:N 3.3:N 3.6:N 3.9:N 4.2:N 4.5:N 5:T8 6:a0,0,1"
 _, st = run(NIGHT, 8)
 ok &= check("a night of notifications: he wakes up angry", st["mood"] == "angry" and st["why"] == "3.15", st)
@@ -1703,6 +1716,8 @@ _, st = run("0.2:kh", 0.6)
 ok &= check("hiccups: 'hic!'", st["reaction"] == "hic", st)
 _, st = run("0.2:kh", 40)
 ok &= check("...and they pass", st["reaction"] != "hic", st)
+_, st = run("0.1:f15,0 0.2:kh", 0.6)
+ok &= check("hiccups switched off (the panel's Икает): none, not even by key", st["reaction"] != "hic", st)
 _, st = run("0.2:kt", 0.7)
 ok &= check("a toot: 'pfrrt'", st["reaction"] == "toot", st)
 _, st = run("0.2:kt", 2.8)
