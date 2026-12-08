@@ -2368,7 +2368,9 @@ let flashing = false; /* the flasher talks to the board itself: no update prompt
    foreign firmware is flashed from there), never while linking or flashing */
 function fwLock() { const off = !hasSerial || flashing || linking || !(port || ble);
   for (const id of ['flash', 'flashClean']) $(id).disabled = off;
-  const h = $('fwHelp'), hoff = off && !fwFailed; /* a flash that failed points to it: open until the next link */
+  /* the help opens with any Pip linked, the cable or not (a phone has none: it was dead there with a Pip on Bluetooth);
+     a flash that failed points to it: open until the next link */
+  const h = $('fwHelp'), hoff = (flashing || linking || !(port || ble)) && !fwFailed;
   h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false; }
 let fwFailed = false;
 const enc = new TextEncoder();
