@@ -182,7 +182,7 @@ body:not(.linked) .eyes i:after{opacity:0}
   transition:transform .42s cubic-bezier(.25,.9,.3,1),width .42s cubic-bezier(.25,.9,.3,1),height .42s cubic-bezier(.25,.9,.3,1),opacity .2s}
 .tabs.has-ind .ind{opacity:1}
 .tabs.has-ind button.on{background:transparent}
-body.flashing .tabs button:not([data-tab=flash]){opacity:.4;pointer-events:none}
+body.flashing .tabs button:not([data-tab=flash]),body.restarting .tabs button:not([data-tab=dev]){opacity:.4;pointer-events:none}
 body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-tab=lic]){opacity:.4;pointer-events:none}
 
 @media (min-width:1001px){
@@ -2405,10 +2405,13 @@ function fwLock() { const off = !hasSerial || flashing || linking || !(port || b
      a flash that failed points to it: open until the next link */
   const h = $('fwHelp'), hoff = (flashing || linking || !(port || ble)) && !fwFailed;
   h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false;
-  /* while flashing the page stays on the firmware tab: the other tabs dead */
-  document.body.classList.toggle('flashing', flashing);
-  for (const t of document.querySelectorAll('#tabs button:not([data-tab=flash])')) t.inert = flashing; }
-let fwFailed = false;
+  /* while flashing the page stays on the firmware tab, while the board restarts after an NVS upload on the advanced one:
+     the other tabs dead */
+  const hold = flashing ? 'flash' : restarting ? 'dev' : '';
+  document.body.classList.toggle('flashing', flashing); document.body.classList.toggle('restarting', !flashing && restarting);
+  for (const t of document.querySelectorAll('#tabs button')) t.inert = !!hold && t.dataset.tab !== hold; }
+let fwFailed = false, restarting = false, restartTimer = 0;
+function restartHold(on) { restarting = on; clearTimeout(restartTimer); if (on) restartTimer = setTimeout(() => restartHold(false), 90000); fwLock(); }
 const enc = new TextEncoder();
 async function send(c) {
   if (port && port.writable) { /* one writer at a time: a second getWriter() while a write holds the lock throws */
@@ -2560,6 +2563,7 @@ function lockInert() {
 }
 lockInert(); fwLock(); /* nothing linked yet */
 function state(text, on) {
+  if (on && restarting) restartHold(false); /* back after an NVS upload's restart */
   $('state').textContent = text; document.body.classList.toggle('linked', on); document.body.classList.remove('connecting'); linking = false; lockInert(); if (!on && typeof devShow === 'function') devShow(); /* unlinked: nothing known of the board's overlay */
   $('heroTitle').textContent = on ? 'Пип на связи' : 'Пип не подключён';
   if (!on) {
@@ -2766,6 +2770,7 @@ async function wifiRelink(dev) {
     if (bleDev || port) return;
     try { await bleSetup(dev); relinkNote = ''; if (wifiScanning) setTimeout(() => send('wifi list').catch(() => {}), 1500); return; } catch (e) { /* not back yet */ }
   }
+  if (restarting) restartHold(false);
   fail('Связь по Bluetooth не вернулась', relinkNote ? 'Пип не вернулся после перезапуска. Разбуди его экран и подключись снова' : 'После проверки Wi‑Fi Пип не вернулся. Разбуди его экран и подключись снова');
   relinkNote = '';
 }
@@ -3627,8 +3632,9 @@ $('bkGo').onclick = async () => {
 /* the copy is in: the board restarts to put it in place; the link comes back by itself */
 async function bkRestarted() {
   toast('Данные загружены. Пип перезапускается');
+  restartHold(true);
   if (ble) { relinkNote = 'Пип перезапускается, подключаюсь снова…'; wifiBleUntil = Date.now() + 8000; return; }
-  if (port) { const p = port; await new Promise(r => setTimeout(r, 600)); await closePort(); if (!await reconnectAfterFlash(p)) fail('Пип не вернулся после перезапуска', 'Отключи кабель, подключи снова и нажми «По кабелю»'); }
+  if (port) { const p = port; await new Promise(r => setTimeout(r, 600)); await closePort(); if (!await reconnectAfterFlash(p)) restartHold(false), fail('Пип не вернулся после перезапуска', 'Отключи кабель, подключи снова и нажми «По кабелю»'); }
 }
 
 /* ---------- the menu's layout (ui/shell.c shell_menu_set; debug.c "menu new / put / name / apply / reset") ---------- */
