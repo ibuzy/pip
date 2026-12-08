@@ -267,13 +267,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;background:rgba(25
 .page-in>.notice{margin-bottom:30px}
 @media (max-width:1000px){.page-in>.notice{margin-bottom:28px}}
 @media (max-width:380px){.page-in>.notice{margin-bottom:24px}}
-#outdatedBar .ob-s{display:none}
 /* a phone: the outdated bar's words beside the icon, the button under them across */
 @media (max-width:600px){
   #outdatedBar{flex-wrap:wrap;align-items:flex-start;row-gap:12px}
   #outdatedBar svg{margin-top:1px}
   #outdatedBar>div{flex:1 1 0;min-width:0;text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
-  #outdatedBar .ob-l{display:none}#outdatedBar .ob-s{display:inline}
   #outdatedBar b{display:block;margin-bottom:2px}
   #outdatedBar>button{flex:1 0 100%;height:40px!important}}
 .notice.warn{border-color:rgba(255,69,58,.4);background:linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));color:#ffc8c3}
@@ -1421,7 +1419,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
   <div class="notice mid" id="outdatedBar" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-    <div style="flex:1"><b>Прошивка устарела.</b> <span class="ob-l">Обнови её, чтобы открыть настройки. Питомец и настройки сохранятся</span><span class="ob-s">Обнови её — питомец и настройки сохранятся</span></div>
+    <div style="flex:1"><b>Прошивка устарела.</b> Обнови её, чтобы получить доступ к настройкам брелока. Все данные и настройки сохранятся</div>
     <button class="main" id="outdatedGo" style="height:36px">Обновить</button>
   </div>
 
