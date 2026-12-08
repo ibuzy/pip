@@ -112,7 +112,11 @@ b,strong{font-weight:650}
 /* ---------- the frame: the keychain's card and the sections across the top, the page under them ---------- */
 .app{min-height:100vh}
 .side{display:flex;flex-direction:column;gap:14px}
-.page{min-width:0;padding:30px 48px 40px} /* body.pending adds room for the apply bar */
+/* one vertical rhythm round a page's title: the tabs (or the keychain's card) to a bar or the title, a bar to the title,
+   the title to the cards - all --vgap; at the end the same to the page's foot (a phone: to the tab bar over it) */
+:root{--vgap:30px}
+@media (max-width:1000px){:root{--vgap:24px}}
+.page{min-width:0;padding:var(--vgap) 48px var(--vgap)} /* body.pending adds room for the apply bar */
 .page-in{max-width:1180px;margin:0 auto}
 
 .brand{display:flex;align-items:center;gap:12px;padding:0 6px}
@@ -225,7 +229,7 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
 .c-brown{background:linear-gradient(180deg,#cfa67a,#9a7a55)}
 
 /* ---------- the page ---------- */
-.page-h{margin:0 0 26px}
+.page-h{margin:0 0 var(--vgap)}
 .page-h h2{font:700 34px/1.1 var(--sans);letter-spacing:-.035em;margin:0 0 8px}
 .page-h p{margin:0;color:var(--dim);font-size:15px}
 .page-h:has(.ph-ic){display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
@@ -264,9 +268,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none;background:rgba(25
 .notice svg{width:20px;height:20px;flex:none;margin-top:1px;color:var(--acc2)}
 .notice.mid{align-items:center}.notice.mid svg{margin-top:0}
 /* the bars over a page (dead, outdated): as far from its title under them as from the tabs over them (the page's own top padding) */
-.page-in>.notice{margin-bottom:30px}
-@media (max-width:1000px){.page-in>.notice{margin-bottom:28px}}
-@media (max-width:380px){.page-in>.notice{margin-bottom:24px}}
+.page-in>.notice{margin-bottom:var(--vgap)}
 /* a phone: the outdated bar's words beside the icon, the button under them across */
 @media (max-width:600px){
   #outdatedBar{flex-wrap:wrap;align-items:flex-start;row-gap:12px}
@@ -993,7 +995,7 @@ dialog[open]::backdrop{opacity:1}
   :root{--side:0px}
   .app{display:block}
   .side{position:static;height:auto;overflow:visible;background:none;border:0;box-shadow:none;padding:16px 16px 0;max-width:720px;margin:0 auto;gap:14px}
-  .page{padding:28px 16px calc(92px + env(safe-area-inset-bottom))}
+  .page{padding:var(--vgap) 16px calc(70px + var(--vgap) + env(safe-area-inset-bottom))}
   .page-in{max-width:720px}
   /* the keychain's card across: the screen on the left */
   .hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;gap:12px 18px;padding:18px}
@@ -1039,7 +1041,6 @@ dialog[open]::backdrop{opacity:1}
 }
 @media (max-width:640px){
   body{font-size:14.5px}
-  .page-h{margin-bottom:20px}
   .page-h h2{font-size:28px}
   .page-h p{font-size:14px}
   .page-h:has(.ph-ic){column-gap:10px}.page-h .ph-ic{width:32px;height:32px;border-radius:10px}.page-h .ph-ic svg{width:18px;height:18px}
@@ -1082,7 +1083,7 @@ dialog[open]::backdrop{opacity:1}
   .needs{grid-template-columns:1fr}
 }
 @media (max-width:380px){
-  .side{padding:12px 12px 0}.page{padding:24px 12px calc(92px + env(safe-area-inset-bottom))}
+  .side{padding:12px 12px 0}.page{padding:var(--vgap) 12px calc(70px + var(--vgap) + env(safe-area-inset-bottom))}
   .screen{width:88px}.eyes i{width:22px;height:30px}
   .connect button{font-size:13px;gap:6px}
   .stat span{font-size:11px}
