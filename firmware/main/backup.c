@@ -7,13 +7,14 @@
                                                       a string without its 0)
                        @V end <count> <crc32 hex>     over the stream below, so the panel knows nothing was lost on the way
    In:   "nvs begin", then for each key "nvs key <key> <type> <len>" and "nvs data <hex>" lines (≤ 140 hex digits: a BLE line
-         is 160 bytes) until it is whole, then "nvs end <count> <crc32 hex>". Every key must be one of ours with its own type
-         and size (the pet's save also its PET_VERSION: one of another firmware would be dropped at boot, a new pet born),
-         and the count and crc must match. Then the stream is kept as one blob ("piprest" "restore") and the board restarts:
+         is 160 bytes) until it is whole, then "nvs end <count> <crc32 hex>". Only damage is refused: every key one of ours
+         with its own type and size, the count and crc matching. The values are the owner's (the advanced tab: whatever is
+         poured in, the board lives by it; a pet save of another PET_VERSION is simply not read at boot, a new one born). Then the stream is kept as one blob ("piprest" "restore") and the board restarts:
          backup_boot() puts it into "keypet" before anything reads it, so no task saving the pet or a setting meanwhile
          can write over it. Answers: @V ok (restarting), @V err <word>.
+   The file may be edited by hand: the crc is the link's (the panel makes it as it sends).
    The stream (what the crc covers, the blob kept): for each key its name, a 0, the NVS type byte, the length (2 bytes,
-   little-endian) and the bytes. The panel's file keeps the same keys in the same order with the same crc. */
+   little-endian) and the bytes. The panel's file keeps the same keys in the same order. */
 #include "board.h"
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
@@ -24,7 +25,6 @@
 #include "nvs_flash.h"
 #include "pet.h"
 #include "shell.h"
-#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -146,7 +146,7 @@ static void fail_(const char *why)
 
 static int hexval(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 
-/* checks the whole stream: every key ours, once, of its type and size; the pet's save of this firmware */
+/* checks the whole stream for damage: every key ours, once, of its type and size; the values are not judged */
 static const char *stream_ok(const uint8_t *b, int len, int *count)
 {
     bool seen[NKEYS] = {0};
@@ -166,12 +166,6 @@ static const char *stream_ok(const uint8_t *b, int len, int *count)
         if (type != (int)k->type) return "type";
         if (at + vl > len) return "format";
         if (int_size(k->type) ? vl != int_size(k->type) : vl > k->max) return "size";
-        if (!strcmp(k->key, "pet")) {
-            uint32_t ver; /* not a whole pet_t on the debug task's 4 KB stack */
-            if (vl != (int)sizeof(pet_t)) return "pet";
-            memcpy(&ver, b + at + offsetof(pet_t, version), sizeof ver);
-            if (ver != PET_VERSION) return "pet";
-        }
         if (k->type == NVS_TYPE_STR && memchr(b + at, 0, (size_t)vl)) return "format";
         at += vl, n++;
     }

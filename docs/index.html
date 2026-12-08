@@ -793,11 +793,6 @@ section[data-tab=dev] .card:not(.wide):not(.logTile) .row{margin-top:auto}
 /* the three switches of the developer's tools in one row (one under another on a phone) */
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media (max-width:1000px){.tiles3{grid-template-columns:minmax(0,1fr)}}
-/* the backup's warning: a pill line, the amber of a caution */
-.bk-note{display:flex;align-items:center;gap:9px;margin:0;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:550;line-height:1.35;
-  color:#ffd9a0;background:var(--tint-sheen),rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.28);box-shadow:var(--lg-edge)}
-.bk-note svg{width:16px;height:16px;flex:none;color:#ffb340}
-dialog .bk-note{margin:0 0 14px;text-align:left}
 .logTile{flex-direction:row;align-items:center;gap:14px;padding:16px 18px}
 .logTile>div:not(.ic){flex:1;min-width:0}
 .logTile b{display:block;font-weight:600;font-size:15px}
@@ -1464,7 +1459,6 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     <h2 id="bkTitle">Загрузить NVS?</h2>
     <p>Питомец, настройки и меню на брелоке заменятся данными из файла. Отменить это нельзя</p>
     <div class="vers"><span id="bkMade">—</span></div>
-    <p class="bk-note" id="bkWarn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="bkWarnText"></span></p>
     <p>Брелок перезапустится и через несколько секунд снова подключится</p>
     <div class="acts"><button class="main" id="bkGo">Загрузить</button><button class="ghost" id="bkNo">Отмена</button></div>
   </dialog>
@@ -1723,7 +1717,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         <div class="card" id="bk">
           <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></div>
             <div><h2><span class="tx-pc">Редактирование Non-Volatile Storage</span><span class="tx-ph">Редактирование NVS</span></h2><p>Просмотр и изменение данных брелока</p></div></div>
-          <p class="muted">Скачай память брелока в файл и загрузи её обратно: питомец, настройки и меню. Wi‑Fi и сопряжение с телефоном в файл не входят</p>
+          <p class="muted">Скачай память брелока в файл и загрузи её обратно: питомец, настройки и меню. Wi‑Fi и сопряжение с телефоном в файл не входят. После загрузки отката нет: меняй данные на своё усмотрение</p>
           <div class="row needs-link"><button id="bkGet">Скачать NVS</button><button id="bkPut">Загрузить NVS</button><span class="saved" id="bkState"></span></div>
           <input type="file" id="bkFile" accept=".pip" hidden>
         </div>
@@ -2309,7 +2303,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               Стереть всё может только «Прошить начисто».</p></details>
             <details><summary>Как сохранить Пипа перед прошивкой начисто?</summary><p>В «Продвинутых настройках» есть «Редактирование NVS»:
               скачай NVS в файл, прошей брелок начисто и загрузи файл обратно. Вернутся сам Пип, настройки и меню. Wi‑Fi и телефон
-              придётся подключить заново. Файл не меняй: изменённый брелок не примет.</p></details>
+              придётся подключить заново.</p></details>
             <details><summary>Пип умер. Его можно вернуть?</summary><p>Этого Пипа — нет. Но «Прошить начисто» подарит тебе нового.</p></details>
           </article>
         </div>
@@ -3473,16 +3467,17 @@ $('batClear').onclick = () => {
 /* ---------- the backup (firmware backup.c): the keychain's data ("keypet" in NVS: the pet, settings, the menu) as a .pip
    file and back. Out: "nvs dump" -> @V begin <ver>, @V <key> <type> <hex> a key, @V end <count> <crc>. In: "nvs begin",
    "nvs key <key> <type> <len>" + "nvs data <hex>" lines, "nvs end <count> <crc>" -> @V ok (it restarts and puts the copy
-   in at boot) or @V err <word>. The crc (zlib's CRC-32) covers each key's name, a 0, its NVS type byte, its length (2 bytes,
-   little-endian) and its bytes: the board checks it, and so does the page when a file comes in, so a file edited or
-   broken never reaches the keychain. Every key is checked against BK_KEYS (type, size, sane values) on both sides ---------- */
+   in at boot) or @V err <word>. The file is meant to be read and edited: it has no crc of its own, it is checked for damage
+   (bkCheck: JSON, every key known with its type and size; the values are the owner's) and the crc is the link's, made
+   when it is sent, so a line lost on the way is caught. The crc (zlib's CRC-32) covers each key's name, a 0, its NVS type byte, its length (2 bytes,
+   little-endian) and its bytes. Every key is checked against BK_KEYS (type, size, sane values) on both sides ---------- */
 const BK_TYPES = {u8: 0x01, i8: 0x11, u16: 0x02, i16: 0x12, u64: 0x08, str: 0x21, blob: 0x42};
-/* key: [type, most bytes (ints: exactly their size), [least, most] of the value or null] */
-const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], menu: ['str', 2047], dead: ['i16', 2, [0, 32767]], power: ['i16', 2, [0, 32767]],
-  tz: ['i16', 2, [-720, 840]], privacy: ['i8', 1, [0, 2]], theme: ['i8', 1, [0, 2]], bday: ['u16', 2], featoff: ['u16', 2],
-  eyeown: ['u64', 8], abright: ['u8', 1, [0, 1]], bright: ['u8', 1, [10, 100]], btlock: ['u8', 1, [0, 1]], calls: ['u8', 1, [0, 1]],
-  care: ['u8', 1, [0, 2]], chat: ['u8', 1, [0, 2]], eco: ['u8', 1, [0, 1]], eyes: ['u8', 1, [0, 11]], logs: ['u8', 1, [0, 3]],
-  mlock: ['u8', 1, [0, 1]], sounds: ['u8', 1, [0, 0x55]]};
+/* key: [type, most bytes (ints: exactly their size)]: only whether a file is whole is checked, never its values (the owner's rule) */
+const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
+  tz: ['i16', 2], privacy: ['i8', 1], theme: ['i8', 1], bday: ['u16', 2], featoff: ['u16', 2],
+  eyeown: ['u64', 8], abright: ['u8', 1], bright: ['u8', 1], btlock: ['u8', 1], calls: ['u8', 1],
+  care: ['u8', 1], chat: ['u8', 1], eco: ['u8', 1], eyes: ['u8', 1], logs: ['u8', 1],
+  mlock: ['u8', 1], sounds: ['u8', 1]};
 const BK_FORMAT = 1, BK_MAX = 48 * 1024; /* a copy is ~1..6 KB: the menu's text is the most of it */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(bytes) { let c = ~0; for (const b of bytes) c = CRC_T[(c ^ b) & 255] ^ c >>> 8; return (~c >>> 0).toString(16).padStart(8, '0'); }
@@ -3501,8 +3496,6 @@ function bkRowOk([k, t, h], seen) {
   const n = h.length / 2;
   if (t === 'str' || t === 'blob' ? n > d[1] : n !== d[1]) return false;
   if (t === 'str') { const v = hexBytes(h); if (v.includes(0)) return false; try { new TextDecoder('utf-8', {fatal: true}).decode(v); } catch (e) { return false; } }
-  if (k === 'sounds') { const v = bkNum(t, h); return (v & 15) <= 5 && v >> 4 <= 5; }
-  if (d[2]) { const v = bkNum(t, h); return v >= d[2][0] && v <= d[2][1]; }
   return true;
 }
 let bk = null; /* a dump coming in: {rows, ver, timer} */
@@ -3516,7 +3509,7 @@ $('bkGet').onclick = () => {
   bk = {rows: [], ver: null, out: true, timer: setTimeout(() => bkDone('Пип не прислал данные. Попробуй ещё раз', true), 15000)};
   send('nvs dump').catch(() => bkDone('Не получилось попросить у Пипа данные', true));
 };
-const BK_ERR = {pet: 'Файл от другой версии прошивки: питомец в нём не подходит к этой', crc: 'Данные дошли с ошибкой. Попробуй ещё раз',
+const BK_ERR = { crc: 'Данные дошли с ошибкой. Попробуй ещё раз',
   count: 'Данные дошли не полностью. Попробуй ещё раз', short: 'Данные дошли не полностью. Попробуй ещё раз', data: 'Данные дошли с ошибкой. Попробуй ещё раз',
   memory: 'Брелоку не хватило памяти. Перезапусти его и попробуй снова', write: 'Брелок не смог записать данные. Попробуй ещё раз'};
 function bkLine(l) {
@@ -3530,15 +3523,14 @@ function bkLine(l) {
     const rows = bk.rows, ver = bk.ver;
     if (+w[1] !== rows.length || crc32(bkStream(rows)) !== w[2]) { bkDone('Данные дошли с ошибкой. Попробуй ещё раз', true); return; }
     bkDone();
-    bkSave(rows, ver, w[2]);
+    bkSave(rows, ver);
     return;
   }
   if (w.length === 3 && BK_KEYS[w[0]]) bk.rows.push([w[0], w[1], w[2]]);
 }
-function bkSave(rows, ver, crc) {
+function bkSave(rows, ver) {
   const now = new Date(), d = now.toISOString().slice(0, 10);
-  const file = {pip: 'Данные брелока Пип (NVS)', warning: 'Не меняй этот файл: панель и брелок проверяют его и не примут изменённый',
-    format: BK_FORMAT, firmware: ver, made: now.toISOString(), keys: rows, crc};
+  const file = {pip: 'Данные брелока Пип (NVS)', format: BK_FORMAT, firmware: ver, made: now.toISOString(), keys: rows};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], {type: 'application/octet-stream'}));
   a.download = `pip-nvs-${d}.pip`;
@@ -3554,13 +3546,19 @@ function bkCheck(f, text) {
   if (f.size > BK_MAX) bad('Файл слишком большой для NVS Пипа');
   let o;
   try { o = JSON.parse(text); } catch (e) { bad('Файл повреждён: его не получается прочитать'); }
-  if (!o || typeof o !== 'object' || !Array.isArray(o.keys) || typeof o.crc !== 'string' || typeof o.format !== 'number') bad('Это не файл NVS Пипа');
+  if (!o || typeof o !== 'object' || !Array.isArray(o.keys) || typeof o.format !== 'number') bad('Это не файл NVS Пипа');
   if (o.format > BK_FORMAT) bad('Файл сделан более новой панелью. Обнови страницу');
   if (o.format !== BK_FORMAT) bad('Это не файл NVS Пипа');
+  /* made by the latest firmware, the one the panel has (a board on another is locked as outdated anyway): any other is damage */
+  if (typeof o.firmware !== 'string' || !fw || o.firmware !== fw.version)
+    bad(`Файл повреждён: версия прошивки в нём не совпадает с последней (${fw ? fw.version : '—'})`);
   if (!o.keys.length) bad('В файле нет данных');
   const seen = new Set();
-  for (const r of o.keys) if (!Array.isArray(r) || r.length !== 3 || !bkRowOk(r, seen)) bad('Файл изменён или повреждён: брелок его не примет');
-  if (crc32(bkStream(o.keys)) !== o.crc.toLowerCase()) bad('Файл изменён или повреждён: брелок его не примет');
+  for (const r of o.keys) {
+    if (!Array.isArray(r) || r.length !== 3 || typeof r[2] !== 'string') bad('Файл повреждён: брелок его не примет');
+    r[2] = r[2].toLowerCase();
+    if (!bkRowOk(r, seen)) bad(`Файл повреждён: ключ ${String(r[0]).slice(0, 16)} не подходит брелоку`);
+  }
   return o;
 }
 $('bkPut').onclick = () => {
@@ -3577,10 +3575,7 @@ $('bkFile').onchange = async e => {
   bkFileData = o;
   const made = new Date(o.made);
   $('bkMade').textContent = (isNaN(made) ? 'Файл' : 'Файл от ' + made.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, ''))
-    + (o.firmware ? ', прошивка ' + o.firmware : '');
-  const other = o.firmware && cfg && cfg.ver && o.firmware !== cfg.ver;
-  $('bkWarn').hidden = !other;
-  if (other) $('bkWarnText').textContent = `На брелоке прошивка ${cfg.ver}. Если питомец в файле от другой версии, брелок файл не примет`;
+    + ', прошивка ' + o.firmware;
   $('bkDlg').showModal();
 };
 $('bkNo').onclick = () => { $('bkDlg').close(); bkFileData = null; };
@@ -3597,7 +3592,7 @@ $('bkGo').onclick = async () => {
       lines.push(`nvs key ${k} ${t} ${h.length / 2}`);
       for (let i = 0; i < h.length; i += 140) lines.push('nvs data ' + h.slice(i, i + 140));
     }
-    lines.push(`nvs end ${o.keys.length} ${o.crc.toLowerCase()}`);
+    lines.push(`nvs end ${o.keys.length} ${crc32(bkStream(o.keys))}`); /* the link's check, made here */
     for (let i = 0; i < lines.length; i++) {
       await send(lines[i]);
       if (i % 12 === 11) await new Promise(r => setTimeout(r, 120)); /* the board's queue holds 32 lines */

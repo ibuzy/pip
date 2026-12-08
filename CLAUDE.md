@@ -103,10 +103,11 @@ it opens localhost:8466), "Список эмоций" (`openList`: `list/`), deb
 `firmware`, `made`, `keys` [[key, type, hex]...], `crc`) and back; never the Wi-Fi network (wssid/wpass/wlast), the
 Bluetooth bonds or the one-shot marks (drained, gatt). `nvs dump` answers `@V begin <ver>`, `@V <key> <type> <hex>` a key,
 `@V end <count> <crc>`; in, `nvs begin`, `nvs key <key> <type> <len>` + `nvs data <hex>` (≤140 digits), `nvs end <count>
-<crc>` -> `@V ok` or `@V err <word>` (pet: another PET_VERSION). The CRC-32 (zlib's) covers each key's name, a 0, its NVS
-type byte, its length (2 bytes LE) and its bytes; both the page (`bkCheck`: the extension, size ≤ 48 KB, JSON, format,
-every key in `BK_KEYS` with its type, size and sane range, the crc) and the board (backup.c `keys[]`, `stream_ok`) check a
-copy. The board keeps it as one blob (NVS "piprest" "restore") and restarts; `backup_boot()` in app_main puts it into
+<crc>` -> `@V ok` or `@V err <word>`. The file is the owner's to read and edit (the owner's rule: whatever NVS is poured in,
+the board lives by it): no crc or "do not edit" in it, values never judged, only damage refused - the page (`bkCheck`:
+the extension, size ≤ 48 KB, JSON, format, `firmware` exactly the panel's latest (`fw.version`), every key in `BK_KEYS` with its type and size, hex, a string's UTF-8) and the
+board (backup.c `keys[]`, `stream_ok`). A pet save of another PET_VERSION is simply not read at boot: a new pet. The CRC-32 (zlib's) is the link's, made by the page as it sends: each key's name, a
+0, its NVS type byte, its length (2 bytes LE) and its bytes. The board keeps it as one blob (NVS "piprest" "restore") and restarts; `backup_boot()` in app_main puts it into
 "keypet" (everything there erased first but the kept keys) before anything reads it, so no task saving the pet meanwhile
 writes over it. A key added to NVS goes into backup.c `keys[]` and the panel's `BK_KEYS`. Every control
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
