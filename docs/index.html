@@ -1663,10 +1663,10 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           </div>
           <div id="flashProg" hidden><div class="bar"><i id="prog"></i></div><p id="flashState" class="muted" style="margin-top:8px"></p></div>
           <details class="muted" id="fwHelp"><summary>Не получается?</summary>
-            <p>Прошивка идёт только по кабелю USB-C с компьютера: по Bluetooth и с телефона обновить брелок нельзя</p>
-            <p>Брелока нет в списке — попробуй другой кабель или USB-порт. В Linux один раз выполни команду
+            <p>Прошивка идёт только по кабелю USB-C с компьютера: по Bluetooth и с телефона прошить брелок нельзя</p>
+            <p class="pconly">Брелока нет в списке — попробуй другой кабель или USB-порт. В Linux один раз выполни команду
               и войди в систему заново: <code>sudo usermod -aG dialout $USER</code></p>
-            <p>Прошивка не начинается — зажми нижнюю кнопку, коротко нажми верхнюю и отпусти нижнюю. Брелок перейдёт
+            <p class="pconly">Прошивка не начинается — зажми нижнюю кнопку, коротко нажми верхнюю и отпусти нижнюю. Брелок перейдёт
               в режим прошивки, нажми «Обновить» ещё раз</p></details>
         </div>
       </div>
@@ -2346,6 +2346,7 @@ if (!hasSerial) for (const id of ['flash', 'flashClean']) noWay($(id), hasBle ? 
 /* on a phone a dead button goes altogether (the room is short); on a computer it stays in sight, dead */
 if (!hasSerial) noWay($('usb'), 'В этом браузере нет кабеля для сайтов. Подключайся по Bluetooth');
 if (!hasBle) noWay($('ble'), 'В этом браузере нет Bluetooth для сайтов. Подключайся кабелем');
+if (isPhone) document.querySelectorAll('.pconly').forEach(e => e.remove()); /* the cable's troubles: a phone has no cable */
 if (isPhone) for (const id of ['usb', 'ble']) if ($(id).disabled) $(id).classList.add('nope');
 if (!hasSerial && !hasBle) {
   $('usb').classList.add('nope'), $('ble').classList.add('nope');
