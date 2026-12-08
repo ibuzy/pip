@@ -2341,10 +2341,10 @@ if (!hasSerial && !hasBle) {
   $('usb').classList.add('nope'), $('ble').classList.add('nope');
   document.body.classList.add('noapi');
   $('nolink').hidden = false;
-  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не подключается к брелоку. Открой панель в <b>Chrome</b>'
-    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не подключаются к брелоку. Открой панель в <b>Chrome</b> на компьютере'
-    : isAndroid ? 'Этот браузер не подключается к брелоку. Открой панель в <b>Chrome</b>'
-    : 'Этот браузер не подключается к брелоку. Открой панель в <b>Chrome</b> или <b>Edge</b>';
+  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не работает с брелоком. Открой панель в <b>Chrome</b>'
+    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не работают с брелоком. Открой панель в <b>Chrome</b> или <b>Edge</b> на компьютере'
+    : isAndroid ? 'Этот браузер не работает с брелоком. Открой панель в <b>Chrome</b>'
+    : 'Этот браузер не работает с брелоком. Открой панель в <b>Chrome</b> или <b>Edge</b>';
 }
 /* the page carries only what the firmware is (version.js: version, date, size); the image itself (firmware.js,
    ~2.5 MB) is fetched when "Обновить" or "Прошить начисто" is pressed (loadFirmware), so a slow link (GitHub Pages)

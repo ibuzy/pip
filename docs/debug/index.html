@@ -472,10 +472,10 @@ if (isPhone) for (const id of ['usb', 'bt']) if ($(id).disabled) $(id).classList
 if (!hasSerial && !hasBle) {
   $('usb').classList.add('nope'), $('bt').classList.add('nope');
   $('nolink').hidden = false;
-  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не подключается к брелоку. Открой страницу в <b>Chrome</b>'
-    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не подключаются к брелоку. Открой страницу в <b>Chrome</b> на компьютере'
-    : isAndroid ? 'Этот браузер не подключается к брелоку. Открой страницу в <b>Chrome</b>'
-    : 'Этот браузер не подключается к брелоку. Открой страницу в <b>Chrome</b> или <b>Edge</b>';
+  $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не работает с брелоком. Открой страницу в <b>Chrome</b>'
+    : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не работают с брелоком. Открой страницу в <b>Chrome</b> или <b>Edge</b> на компьютере'
+    : isAndroid ? 'Этот браузер не работает с брелоком. Открой страницу в <b>Chrome</b>'
+    : 'Этот браузер не работает с брелоком. Открой страницу в <b>Chrome</b> или <b>Edge</b>';
 }
 /* the cable: picked by the button, or taken over at once from the panel (its "Открыть отладку" lets the port go first):
    a port this site was given before opens again with no picker (the panel and this page share the site) */
