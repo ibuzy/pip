@@ -2180,6 +2180,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M10 2h4M19 6l1-1"/></svg></span><div><b>Секундомер</b><span>Верхняя кнопка — старт и круг, касание — пауза, нижняя — сброс.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg></span><div><b>Шумомер</b><span>Покажет, насколько вокруг шумно.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 2h6l-1 7h-4zM10 9h4v13h-4z"/></svg></span><div><b>Фонарик</b><span>Проведи пальцем вбок, чтобы сменить яркость.</span></div></div>
+              <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M11 8l4 3-4 3z"/></svg></span><div><b>Презентер</b><span>Мышь и пульт для слайдов на компьютере по Bluetooth.</span></div></div>
             </div>
 
             <h3>Телефон</h3>
@@ -3684,7 +3685,7 @@ async function bkRestarted() {
 /* the default one, as apps[] in ui/apps.c: [id, name] or [id, name, [apps…]] for a block */
 const MENU_DEFAULT = [['care', 'Пип'],
   ['games', 'Игры', [['xo', 'Крестики-нолики'], ['pong', 'Пинг-понг'], ['snake', 'Змейка'], ['flight', 'Flappy Pip'], ['repeat', 'Повтори за мной'], ['reaction', 'Реакция'], ['ball', 'Шарик'], ['maze', 'Лабиринт'], ['eight', 'Шар предсказаний'], ['coin', 'Монетка'], ['dice', 'Кубик']]],
-  ['tools', 'Утилиты', [['clock', 'Часы'], ['timer', 'Таймер'], ['stopwatch', 'Секундомер'], ['noise', 'Шумомер'], ['torch', 'Фонарик']]],
+  ['tools', 'Утилиты', [['clock', 'Часы'], ['timer', 'Таймер'], ['stopwatch', 'Секундомер'], ['noise', 'Шумомер'], ['torch', 'Фонарик'], ['presenter', 'Презентер']]],
   ['phone', 'Телефон', [['notify', 'Уведомления'], ['music', 'Музыка'], ['camera', 'Камера'], ['locate', 'Локатор']]],
   ['settings', 'Настройки', [['sound', 'Звуки'], ['style', 'Темы'], ['bright', 'Яркость'], ['eyes', 'Глаза'], ['privacy', 'Приватность'], ['bt', 'Bluetooth']]]];
 const NAME_MAX = 16; /* what fits a row of the keychain's menu in every theme */

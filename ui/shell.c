@@ -610,6 +610,7 @@ static void menu_relayout(void)
 /* A thin, faint bar at the right edge says the back gesture is there (edge_input): one small object on the top layer,
    never moved or animated, shown off his face only, in the theme's ink at a third */
 static lv_obj_t *edge_hint;
+static bool remote_app(void);
 static void edge_hint_show(bool on)
 {
     if (!edge_hint) return;
@@ -619,10 +620,18 @@ static void edge_hint_show(bool on)
     lv_obj_remove_flag(edge_hint, LV_OBJ_FLAG_HIDDEN);
 }
 
+void shell_edge_sign(void) /* the pairing card has the bar (its "no"); else as the screen wants */
+{
+    lv_obj_t *scr = lv_screen_active();
+    bool pair = phone_where() && !strcmp(phone_where(), "pair");
+    edge_hint_show(pair || (scr != sh.pip_scr && !(scr == sh.app_scr && remote_app())));
+    if (pair && edge_hint) lv_obj_move_foreground(edge_hint);
+}
+
 static void go(lv_obj_t *scr, lv_screen_load_anim_t anim, uint32_t ms, bool delete_old)
 {
     pip_away(scr != sh.pip_scr); /* off his face he is switched off: the menu and the apps alone answer */
-    edge_hint_show(scr != sh.pip_scr);
+    edge_hint_show(scr != sh.pip_scr && !(scr == sh.app_scr && remote_app())); /* a remote: no gesture, no sign of it */
     if (!TH_TERMINAL) { lv_screen_load_anim(scr, anim, ms, 0, delete_old); return; }
     lv_obj_t *old = lv_screen_active();
     th_wipe(scr, lv_color_to_u32(lv_obj_get_style_bg_color(scr, 0)) & 0xFFFFFF);
@@ -685,7 +694,7 @@ static void open_app(int i)
         return;
     }
     pip_away(true);
-    edge_hint_show(true);
+    edge_hint_show(!remote_app());
     lv_screen_load_anim(sh.app_scr, LV_SCREEN_LOAD_ANIM_FADE_IN, 200, 0, old != NULL); /* the replaced app goes after */
 }
 
@@ -873,9 +882,11 @@ void shell_button(int id)
 #define EDGE_W 36    /* px from the right edge where it starts */
 #define EDGE_DX 70   /* px drawn left, more across than up or down */
 static struct { lv_point_t at; bool on, swallow; } edge;
+static bool in_remote(void);
 
 static void edge_back(void)
 {
+    if (phone_where() && !strcmp(phone_where(), "pair")) { phone_pair_decline(); return; } /* over the pairing card: no */
     if (sh.setup || sh.updating || pip_dead() || pip_unmet() || phone_where()) return;
     if (apps_alert_on()) { apps_alert_close(); return; }
     lv_obj_t *now = lv_screen_active();
@@ -896,7 +907,7 @@ static void edge_input(lv_event_t *e)
     if (!in) return;
     lv_point_t p;
     lv_indev_get_point(in, &p);
-    if (code == LV_EVENT_PRESSED) edge.at = p, edge.on = p.x >= SCR - EDGE_W, edge.swallow = false;
+    if (code == LV_EVENT_PRESSED) edge.at = p, edge.on = p.x >= SCR - EDGE_W && (!in_remote() || phone_where()), edge.swallow = false; /* a remote: the finger is its mouse */
     else if (code == LV_EVENT_RELEASED && edge.on) {
         int dx = p.x - edge.at.x, dy = p.y - edge.at.y;
         edge.on = false;
@@ -938,6 +949,12 @@ void shell_button_up(int id)
    pressed is play; left lying still and untouched for PLAY_STILL_MS the sleep timer runs as ever (a game left on the
    table does not drain the battery). */
 static bool in_game(void) { return sh.open >= 0 && apps[sh.open].group && !strcmp(apps[sh.open].group, "games"); }
+static bool remote_app(void) { return sh.open >= 0 && !sh.gated && apps[sh.open].remote && phone_presenter_live(); } /* the presenter, linked */
+static bool in_remote(void) { return remote_app() && lv_screen_active() != sh.menu_scr; }
+static float gyro[3];
+void shell_gyro(float gx, float gy, float gz) { gyro[0] = gx, gyro[1] = gy, gyro[2] = gz; }
+const float *shell_gyro_now(void) { return gyro; }
+void shell_used(void) { play.at = lv_tick_get(); }
 static bool playing(float ax, float ay, float az)
 {
     if (!in_game()) return false;
@@ -950,6 +967,10 @@ static bool playing(float ax, float ay, float az)
 void shell_imu(float ax, float ay, float az, float dt)
 {
     bool game = playing(ax, ay, az), awake = game && CUR->imu;
+    if (in_remote()) { /* moved (shell_used) or touched within PLAY_STILL_MS: lit, as a game being played */
+        lv_display_t *d = lv_display_get_default();
+        awake = lv_tick_elaps(play.at) < PLAY_STILL_MS || (d && lv_display_get_inactive_time(d) < PLAY_STILL_MS);
+    }
     pip_hold_awake(awake || sh.updating || sh.setup);
     /* attention (pet_attention): you busy with the keychain off his face - a game being played, or the menu or an app
        touched or a key pressed within ATTN_IDLE_MS (an app left lying open counts for nothing) */

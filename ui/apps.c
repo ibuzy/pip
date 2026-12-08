@@ -3138,6 +3138,8 @@ const app_t apps[] = {
     {.id = "stopwatch", .name = "Секундомер", .open = sw_open, .close = sw_close, .button = sw_button, .group = "tools"},
     {.id = "noise", .name = "Шумомер", .open = nz_open, .close = nz_close, .group = "tools"},
     {.id = "torch", .name = "Фонарик", .open = torch_open, .group = "tools"},
+    {.id = "presenter", .name = "Презентер", .open = phone_presenter_open, .close = phone_presenter_close,
+     .imu = phone_presenter_imu, .button = phone_presenter_button, .group = "tools", .remote = true},
     {.id = "xo", .name = "Крестики-нолики", .open = xo_open, .close = xo_close, .group = "games"},
     {.id = "pong", .name = "Пинг-понг", .open = pg_open, .close = pg_close, .group = "games", .with_pip = true},
     {.id = "snake", .name = "Змейка", .open = sn_open, .close = sn_close, .button = sn_button, .group = "games"},

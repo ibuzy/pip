@@ -83,6 +83,8 @@ static void not_ours(uint16_t conn);
 static uint16_t pair_conn = BLE_HS_CONN_HANDLE_NONE; /* the connection the numeric comparison is for */
 static volatile bool up; /* the host runs (false before ble_start and while stopped for a Wi-Fi sync: ble_stop) */
 static bool quiet;        /* asleep in energy saving: off the air */
+static uint16_t pc_conn = BLE_HS_CONN_HANDLE_NONE, pc_pairing = BLE_HS_CONN_HANDLE_NONE; /* the presenter's computer (below) */
+static bool presenting;   /* the presenter is open */
 
 static void ui(void (*fn)(void *), void *arg) /* run UI code under the LVGL lock */
 {
@@ -478,7 +480,25 @@ static const uint8_t report_map[] = {
     0x95, 0x06, 0x81, 0x03, /* padding to a byte */
     0xC0,
 };
-static uint16_t report_handle, battery_handle;
+/* A computer's (the presenter, presenter.c) is the phone's and a mouse and two arrow keys: a phone is never given them
+   (a keyboard there hides its on-screen one, iOS and Android alike; a mouse brings up a pointer) */
+static const uint8_t report_map_pc[] = {
+    0x05, 0x0C, 0x09, 0x01, 0xA1, 0x01, 0x85, 0x01, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x02,
+    0x09, 0xE9, 0x09, 0xEA, 0x81, 0x02, 0x95, 0x06, 0x81, 0x03, 0xC0, /* report 1: the phone's two keys */
+    0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, 0x02, /* report 2: a mouse */
+    0x09, 0x01, 0xA1, 0x00,                         /*   pointer */
+    0x05, 0x09, 0x19, 0x01, 0x29, 0x03, 0x15, 0x00, 0x25, 0x01, 0x95, 0x03, 0x75, 0x01, 0x81, 0x02, /* 3 buttons */
+    0x95, 0x01, 0x75, 0x05, 0x81, 0x03,             /*   padding */
+    0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x03, 0x81, 0x06, /* x, y, wheel: relative */
+    0xC0, 0xC0,
+    0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, 0x03, /* report 3: a keyboard of one key at a time */
+    0x05, 0x07, 0x19, 0x00, 0x29, 0x65, 0x15, 0x00, 0x25, 0x65, 0x75, 0x08, 0x95, 0x01, 0x81, 0x00,
+    0xC0,
+};
+static uint16_t report_handle, battery_handle, mouse_handle, keys_handle;
+static bool computer(uint16_t c); /* below: a computer, not a phone */
+
+static const uint8_t MOUSE_REF[3] = {2, 1, 4}, KEYS_REF[3] = {3, 1, 1}; /* report id, input; and the report's size */
 
 static int read_flat(struct ble_gatt_access_ctxt *ctxt, const void *v, int n)
 {
@@ -493,10 +513,13 @@ static int hid_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt 
     if (ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR || ctxt->op == BLE_GATT_ACCESS_OP_WRITE_DSC) return 0; /* control point */
     switch (id) {
     case 0x2A4A: return read_flat(ctxt, info, 4);                            /* HID information */
-    case 0x2A4B:                                                             /* report map */
-        return read_flat(ctxt, report_map, sizeof report_map);
-    case 0x2A4D: return read_flat(ctxt, &zero, 1);                            /* the report: nothing pressed */
-    case 0x2908: return read_flat(ctxt, ref, 2);                              /* report reference: id, input */
+    case 0x2A4B:                                                             /* report map: the computer's has a mouse */
+        return computer(conn) ? read_flat(ctxt, report_map_pc, sizeof report_map_pc) : read_flat(ctxt, report_map, sizeof report_map);
+    case 0x2A4D: {                                                            /* a report: nothing pressed, nothing moved */
+        static const uint8_t none[4];
+        return read_flat(ctxt, none, arg ? ((const uint8_t *)arg)[2] : 1);
+    }
+    case 0x2908: return read_flat(ctxt, arg ? arg : ref, 2);                  /* report reference: id, input */
     case 0x2A4E: return read_flat(ctxt, &protocol, 1);                        /* protocol mode: report */
     case 0x2A50: return read_flat(ctxt, pnp, 7);                              /* PnP id */
     case 0x2A29: return read_flat(ctxt, "KeyPet", 6);                         /* manufacturer */
@@ -522,6 +545,14 @@ static const struct ble_gatt_svc_def services[] = {
           .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_READ_ENC,
           .descriptors = (struct ble_gatt_dsc_def[]){{.uuid = BLE_UUID16_DECLARE(0x2908), .att_flags = BLE_ATT_F_READ | BLE_ATT_F_READ_ENC,
                                                       .access_cb = hid_access}, {0}}},
+         {.uuid = BLE_UUID16_DECLARE(0x2A4D), .access_cb = hid_access, .arg = (void *)MOUSE_REF, .val_handle = &mouse_handle,
+          .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_READ_ENC,
+          .descriptors = (struct ble_gatt_dsc_def[]){{.uuid = BLE_UUID16_DECLARE(0x2908), .att_flags = BLE_ATT_F_READ | BLE_ATT_F_READ_ENC,
+                                                      .access_cb = hid_access, .arg = (void *)MOUSE_REF}, {0}}},
+         {.uuid = BLE_UUID16_DECLARE(0x2A4D), .access_cb = hid_access, .arg = (void *)KEYS_REF, .val_handle = &keys_handle,
+          .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY | BLE_GATT_CHR_F_READ_ENC,
+          .descriptors = (struct ble_gatt_dsc_def[]){{.uuid = BLE_UUID16_DECLARE(0x2908), .att_flags = BLE_ATT_F_READ | BLE_ATT_F_READ_ENC,
+                                                      .access_cb = hid_access, .arg = (void *)KEYS_REF}, {0}}},
          {.uuid = BLE_UUID16_DECLARE(0x2A4C), .access_cb = hid_access, .flags = BLE_GATT_CHR_F_WRITE_NO_RSP},
          {.uuid = BLE_UUID16_DECLARE(0x2A4E), .access_cb = hid_access, .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE_NO_RSP},
          {0}}},
@@ -618,7 +649,7 @@ static void sweep_now(struct ble_npl_event *ev)
             ble_gap_terminate(h, BLE_ERR_REM_USER_CONN_TERM);
             continue;
         }
-        if (h == b.conn || h == dbg_conn || h == pending) continue;
+        if (h == b.conn || h == dbg_conn || h == pending || h == pc_conn || h == pc_pairing) continue;
         if (now - since[h] < (h == pending2 ? PENDING2_S : FOREIGN_S) * 1000000LL) { more = true; continue; }
         ESP_LOGI(TAG, "neither the phone nor the panel: let go");
         ble_gap_terminate(h, BLE_ERR_REM_USER_CONN_TERM);
@@ -755,6 +786,100 @@ static void link_pace(uint16_t conn, bool easy)
     ESP_LOGI(TAG, "link pace %s: %d", easy ? pace == 2 ? "face down" : pace ? "dark" : "easy" : "quick", rc);
 }
 
+/* ---------- the presenter (presenter.c): a computer's mouse and slide keys ----------
+   A computer is told from a phone as everywhere here: it says so (Appearance), or it connects from its public address
+   (a phone hides behind a private one). It may pair only while the presenter is open (its own code on the presenter's
+   screen, the top key confirms); bonded, it is kept whenever it comes - at an easy pace, quick while the presenter is
+   open - and nothing goes to it but what the presenter sends. A phone never gets the mouse's report map at all. */
+static bool computer(uint16_t c)
+{
+    if (c == pc_conn) return true;
+    int k = kind_of(c);
+    return k > 1 || (k != 1 && !private_addr(c));
+}
+static bool bonded_peer(uint16_t c) /* we keep its keys: it may encrypt at once */
+{
+    struct ble_gap_conn_desc d;
+    if (ble_gap_conn_find(c, &d)) return false;
+    struct ble_store_key_sec k = {.peer_addr = d.peer_id_addr};
+    struct ble_store_value_sec v;
+    return ble_store_read_peer_sec(&k, &v) == 0;
+}
+static struct ble_npl_callout pc_again;
+static void pc_check(void);
+static void pc_pace(void)
+{
+    if (pc_conn == BLE_HS_CONN_HANDLE_NONE) return;
+    static const struct ble_gap_upd_params quick = {.itvl_min = 6, .itvl_max = 12, .supervision_timeout = 400}; /* 7.5..15 ms */
+    struct ble_gap_upd_params easy = {.itvl_min = 24, .itvl_max = 48, .latency = 4, .supervision_timeout = 500};
+    int rc = ble_gap_update_params(pc_conn, presenting ? &quick : &easy);
+    ESP_LOGI(TAG, "computer's link pace %s: %d", presenting ? "quick" : "easy", rc);
+    if (rc) ble_npl_callout_reset(&pc_again, ble_npl_time_ms_to_ticks32(1000)); /* a procedure under way (the computer's own): later */
+}
+/* A computer often sets its own parameters right after linking or encrypting, and ours is refused meanwhile: with the
+   presenter open the link was left at the easy pace (latency 4: a move or a click ~300 ms late). Checked after every
+   update, asked again up to PC_TRIES times. */
+#define PC_TRIES 6
+static int pc_tries;
+static void pc_check(void)
+{
+    struct ble_gap_conn_desc d;
+    if (pc_conn == BLE_HS_CONN_HANDLE_NONE || ble_gap_conn_find(pc_conn, &d)) return;
+    bool slow = presenting && (d.conn_itvl > 12 || d.conn_latency > 0);
+    if (!slow) { pc_tries = 0; return; }
+    if (pc_tries++ < PC_TRIES) ble_npl_callout_reset(&pc_again, ble_npl_time_ms_to_ticks32(600));
+}
+static void pc_again_now(struct ble_npl_event *ev) { (void)ev; pc_pace(); }
+static int pc_link_state = PHONE_PC_OFF;
+static uint32_t pc_code;
+static void ui_pc(void *a) { (void)a; phone_pc_link(pc_link_state, pc_code); }
+static void pc_show(int state, uint32_t code) { pc_link_state = state, pc_code = code; ui(ui_pc, NULL); }
+static void pc_claim(uint16_t c) /* this link is the computer's, whatever it was taken for */
+{
+    if (c == pending) ble_npl_callout_stop(&claim), pending = BLE_HS_CONN_HANDLE_NONE;
+    if (c == pending2) pending2 = BLE_HS_CONN_HANDLE_NONE;
+    if (c == b.conn) b = (typeof(b)){.own_addr = b.own_addr, .conn = BLE_HS_CONN_HANDLE_NONE}, ui(ui_link_off, NULL);
+    pc_conn = c;
+}
+static void pc_gone(void)
+{
+    pc_conn = pc_pairing = BLE_HS_CONN_HANDLE_NONE;
+    pc_show(PHONE_PC_OFF, 0);
+}
+static void pc_mouse(int buttons, int dx, int dy)
+{
+    uint16_t c = pc_conn;
+    if (!up || c == BLE_HS_CONN_HANDLE_NONE || pc_link_state != PHONE_PC_ON || !mouse_handle) return;
+    uint8_t r[4] = {(uint8_t)buttons, (uint8_t)(int8_t)dx, (uint8_t)(int8_t)dy, 0};
+    struct os_mbuf *om = ble_hs_mbuf_from_flat(r, sizeof r);
+    if (om) ble_gatts_notify_custom(c, mouse_handle, om); /* the buffers full: this one is lost, the next carries on */
+}
+static void pc_key(int usage)
+{
+    uint16_t c = pc_conn;
+    if (!up || c == BLE_HS_CONN_HANDLE_NONE || pc_link_state != PHONE_PC_ON || !keys_handle) return;
+    uint8_t k = (uint8_t)usage, none = 0;
+    ble_gatts_notify_custom(c, keys_handle, ble_hs_mbuf_from_flat(&k, 1));
+    ble_gatts_notify_custom(c, keys_handle, ble_hs_mbuf_from_flat(&none, 1));
+}
+static void pc_active(bool on)
+{
+    presenting = on, pc_tries = 0;
+    if (!up) return;
+    if (!on && pc_pairing != BLE_HS_CONN_HANDLE_NONE) { /* left mid-pairing: no */
+        ble_sm_inject_io(pc_pairing, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
+        ble_gap_terminate(pc_pairing, BLE_ERR_REM_USER_CONN_TERM);
+    }
+    pc_pace();
+}
+static void pc_pair_answer(bool ok)
+{
+    if (!up || pc_pairing == BLE_HS_CONN_HANDLE_NONE) return;
+    ble_sm_inject_io(pc_pairing, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = ok});
+    if (!ok) ble_gap_terminate(pc_pairing, BLE_ERR_REM_USER_CONN_TERM);
+}
+static const phone_pc_t pc_host = {pc_mouse, pc_key, pc_active, pc_pair_answer};
+
 /* ---------- GAP ---------- */
 static int gap_event(struct ble_gap_event *e, void *arg)
 {
@@ -764,6 +889,8 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         if (e->connect.conn_handle < 8) since[e->connect.conn_handle] = esp_timer_get_time(), kind[e->connect.conn_handle] = 0;
         ble_gattc_read_by_uuid(e->connect.conn_handle, 1, 0xFFFF, BLE_UUID16_DECLARE(0x2A01), on_who_early, NULL);
         ble_npl_callout_reset(&sweep, ble_npl_time_ms_to_ticks32(2000)); /* whoever it turns out to be */
+        if (computer(e->connect.conn_handle) && bonded_peer(e->connect.conn_handle))
+            ble_gap_security_initiate(e->connect.conn_handle); /* the presenter's computer back: encrypted at once, kept */
         if (b.connected || pending != BLE_HS_CONN_HANDLE_NONE) { /* the panel (it writes to us), or nothing of ours */
             pending2 = e->connect.conn_handle;
             advertise();
@@ -774,6 +901,12 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         advertise();
         break;
     case BLE_GAP_EVENT_DISCONNECT:
+        if (e->disconnect.conn.conn_handle == pc_conn) {
+            ESP_LOGI(TAG, "computer left (%d)", e->disconnect.reason);
+            pc_gone();
+            advertise();
+            break;
+        }
         if (e->disconnect.conn.conn_handle == dbg_conn) {
             dbg_conn = BLE_HS_CONN_HANDLE_NONE;
             settings_panel(false); /* the panel over Bluetooth went: Pip is his own again at once */
@@ -799,7 +932,20 @@ static int gap_event(struct ble_gap_event *e, void *arg)
             ble_gap_terminate(pc, BLE_ERR_REM_USER_CONN_TERM);
             break;
         }
-        if (pc == pending2 || kind_of(pc) > 1 || (pc != pending && pc != b.conn)) { /* not the phone: no pairing with us */
+        if (computer(pc) && (pc_conn == BLE_HS_CONN_HANDLE_NONE || pc_conn == pc)) { /* a computer: the presenter's mouse */
+            pc_claim(pc);
+            pc_pairing = pc;
+            uint32_t code = e->passkey.params.numcmp;
+            if (e->passkey.params.action == BLE_SM_IOACT_DISP) { /* it asks to type ours */
+                struct ble_sm_io io = {.action = BLE_SM_IOACT_DISP, .passkey = esp_random() % 1000000};
+                ble_sm_inject_io(pc, &io);
+                code = io.passkey;
+            } else if (e->passkey.params.action != BLE_SM_IOACT_NUMCMP) break;
+            ESP_LOGI(TAG, "a computer pairs for the presenter");
+            pc_show(PHONE_PC_PAIRING, code);
+            break;
+        }
+        if (pc == pending2 || computer(pc) || (pc != pending && pc != b.conn)) { /* not the phone (a computer outside the presenter): no pairing */
             if (e->passkey.params.action == BLE_SM_IOACT_NUMCMP)
                 ble_sm_inject_io(pc, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
             break;
@@ -820,6 +966,12 @@ static int gap_event(struct ble_gap_event *e, void *arg)
     }
     case BLE_GAP_EVENT_ENC_CHANGE: {
         uint16_t c = e->enc_change.conn_handle;
+        if (e->enc_change.status && c == pc_conn) { /* the computer's pairing refused or its keys gone */
+            ESP_LOGI(TAG, "computer: encryption failed");
+            ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM);
+            pc_gone();
+            break;
+        }
         if (e->enc_change.status) {
             ESP_LOGI(TAG, "encryption failed");
             /* its keys are gone here (forgotten): drop it rather than hang "connecting"; it pairs anew next time */
@@ -830,6 +982,15 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         if (newcomer(c) && (esp_timer_get_time() - refused_at < 3000000 || !trusted(c))) { /* paired without a screen (Just Works): not kept */
             ESP_LOGI(TAG, "closed: a new device, let go");
             ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM);
+            break;
+        }
+        if (c == pc_conn || (computer(c) && trusted(c) && pc_conn == BLE_HS_CONN_HANDLE_NONE)) { /* the presenter's computer */
+            pc_claim(c);
+            pc_pairing = BLE_HS_CONN_HANDLE_NONE;
+            ESP_LOGI(TAG, "computer linked: the presenter's mouse");
+            pc_show(PHONE_PC_ON, 0);
+            pc_pace();
+            advertise();
             break;
         }
         if (c == pending) phone_take(pending); /* the debug page never asks for encryption */
@@ -843,6 +1004,7 @@ static int gap_event(struct ble_gap_event *e, void *arg)
         struct ble_gap_conn_desc d;
         if (!e->conn_update.status && !ble_gap_conn_find(e->conn_update.conn_handle, &d))
             ESP_LOGI(TAG, "link: %d.%02d ms, latency %d, timeout %d ms", d.conn_itvl * 125 / 100, d.conn_itvl * 125 % 100, d.conn_latency, d.supervision_timeout * 10);
+        if (e->conn_update.conn_handle == pc_conn) pc_check(); /* the presenter open and the link still slow: ask again */
         break;
     }
     case BLE_GAP_EVENT_REPEAT_PAIRING: { /* the phone forgot us: forget it too and pair again */
@@ -902,6 +1064,7 @@ static void bt_query(phone_bt_t *s)
     bt_peer(s, dbg_conn, PEER_DEBUG); /* may be the phone's own link: Chrome on that phone */
     bt_peer(s, pending, PEER_UNKNOWN);
     bt_peer(s, pending2, PEER_UNKNOWN);
+    bt_peer(s, pc_conn, PEER_PC);
     s->advertising = ble_gap_adv_active();
     ble_store_util_count(BLE_STORE_OBJ_TYPE_OUR_SEC, &s->bonds);
 }
@@ -929,7 +1092,7 @@ static void bt_act(int what)
     forgetting = true;
     ble_gap_adv_stop();
     ble_npl_callout_reset(&unforget, ble_npl_time_ms_to_ticks32(FORGET_QUIET_MS));
-    const uint16_t cs[] = {b.conn, dbg_conn, pending, pending2};
+    const uint16_t cs[] = {b.conn, dbg_conn, pending, pending2, pc_conn};
     for (unsigned i = 0; i < sizeof cs / sizeof cs[0]; i++)
         if (cs[i] != BLE_HS_CONN_HANDLE_NONE) ble_gap_terminate(cs[i], BLE_ERR_REM_USER_CONN_TERM);
     ble_store_clear();
@@ -943,7 +1106,7 @@ void ble_quiet(bool q)
     if (!up) return;
     if (!q) { advertise(); ESP_LOGI(TAG, "awake: advertising again"); return; }
     ble_gap_adv_stop();
-    const uint16_t cs[] = {b.conn, dbg_conn, pending, pending2}; /* the iPhone reconnects by itself when we are back */
+    const uint16_t cs[] = {b.conn, dbg_conn, pending, pending2, pc_conn}; /* the iPhone reconnects by itself when we are back */
     for (unsigned i = 0; i < sizeof cs / sizeof cs[0]; i++)
         if (cs[i] != BLE_HS_CONN_HANDLE_NONE) ble_gap_terminate(cs[i], BLE_ERR_REM_USER_CONN_TERM);
     ESP_LOGI(TAG, "asleep: Bluetooth off the air");
@@ -961,6 +1124,13 @@ void ble_pace(int level)
 static void advertise(void)
 {
     if (quiet || forgetting) return; /* a link that just went down would call us back on air */
+    /* one device at a time: a phone or a computer (or the panel). Anyone on a link, and nobody else can see or reach
+       us; off the air until the last one goes (every disconnect calls back here) */
+    if (b.connected || b.conn != BLE_HS_CONN_HANDLE_NONE || dbg_conn != BLE_HS_CONN_HANDLE_NONE || pending != BLE_HS_CONN_HANDLE_NONE ||
+        pending2 != BLE_HS_CONN_HANDLE_NONE || pc_conn != BLE_HS_CONN_HANDLE_NONE) {
+        if (ble_gap_adv_active()) ble_gap_adv_stop();
+        return;
+    }
     static const uint8_t adv[] = {2, 0x01, 0x06,          /* flags: general discoverable, LE only */
                                   3, 0x03, 0x12, 0x18,    /* services: HID */
                                   3, 0x19, 0xC1, 0x03,    /* appearance: keyboard */
@@ -984,7 +1154,7 @@ static void advertise(void)
 
 /* Bump when the services table changes: phones and computers bonded to the old one are told once (Service Changed, on
    their next connection) to look at our services again instead of trusting the handles they cached. */
-#define GATT_LAYOUT 4 /* 4: no computer's service (3 had media keys for one) */
+#define GATT_LAYOUT 5 /* 5: the presenter's mouse and keys reports (4: none; 3 had media keys for a computer) */
 
 static void gatt_layout_check(void)
 {
@@ -1032,6 +1202,7 @@ bool ble_start(void)
     ble_npl_callout_init(&claim, nimble_port_get_dflt_eventq(), claim_phone, NULL);
     ble_npl_callout_init(&sweep, nimble_port_get_dflt_eventq(), sweep_now, NULL);
     ble_npl_callout_init(&unforget, nimble_port_get_dflt_eventq(), forget_over, NULL);
+    ble_npl_callout_init(&pc_again, nimble_port_get_dflt_eventq(), pc_again_now, NULL);
     ble_hs_cfg.sync_cb = on_sync;
     ble_hs_cfg.store_status_cb = ble_store_util_status_rr;
     ble_hs_cfg.sm_io_cap = BLE_HS_IO_DISPLAY_YESNO; /* numeric comparison: secure, and one button press */
@@ -1050,6 +1221,7 @@ bool ble_start(void)
     phone_on_command(command);
     phone_on_bt(bt_query, bt_act);
     phone_on_rssi(rssi_read, rssi_active);
+    phone_on_pc(&pc_host);
     nimble_port_freertos_init(host_task);
     up = true;
     return true;
@@ -1059,7 +1231,7 @@ bool ble_start(void)
 bool ble_idle(void)
 {
     return up && !b.connected && b.conn == BLE_HS_CONN_HANDLE_NONE && dbg_conn == BLE_HS_CONN_HANDLE_NONE &&
-           pending == BLE_HS_CONN_HANDLE_NONE && pending2 == BLE_HS_CONN_HANDLE_NONE;
+           pending == BLE_HS_CONN_HANDLE_NONE && pending2 == BLE_HS_CONN_HANDLE_NONE && pc_conn == BLE_HS_CONN_HANDLE_NONE;
 }
 bool ble_ready(void) { return up && ble_hs_synced(); } /* the host and the controller are talking: on_sync came */
 
@@ -1072,11 +1244,12 @@ void ble_stop(void)
     vTaskDelay(pdMS_TO_TICKS(100)); /* a notification the debug task is sending (it checks up) finishes */
     ble_gap_adv_stop();
     if (nimble_port_stop() != 0) ESP_LOGW(TAG, "NimBLE did not stop"); /* the host task leaves nimble_port_run */
-    struct ble_npl_callout *co[] = {&again, &resync, &claim, &sweep, &unforget};
+    struct ble_npl_callout *co[] = {&again, &resync, &claim, &sweep, &unforget, &pc_again};
     for (unsigned i = 0; i < sizeof co / sizeof co[0]; i++) ble_npl_callout_deinit(co[i]);
     nimble_port_deinit();
     b.connected = false, b.ready = false, b.conn = BLE_HS_CONN_HANDLE_NONE;
-    dbg_conn = pending = pending2 = BLE_HS_CONN_HANDLE_NONE;
+    dbg_conn = pending = pending2 = pc_conn = pc_pairing = BLE_HS_CONN_HANDLE_NONE;
+    pc_link_state = PHONE_PC_OFF;
     forgetting = false, locating = false;
     ESP_LOGI(TAG, "stopped");
 }

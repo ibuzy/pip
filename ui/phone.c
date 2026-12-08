@@ -132,11 +132,14 @@ static void reopen_app(void) /* the link came or went: build the open phone app 
 static void pair_hide(void)
 {
     if (ph.pair_o) lv_obj_delete(ph.pair_o), ph.pair_o = NULL;
+    shell_edge_sign(); /* the back gesture's bar: as the screen under it wants */
 }
 
+static bool pair_pc; /* the card is for a computer (presenter.c) */
 static void pair_answer(bool ok)
 {
     pair_hide();
+    if (pair_pc) { pair_pc = false; phone_presenter_pair(ok); if (ok) pip_phone(PIP_PAIRED); return; }
     send(ok ? PHONE_PAIR_OK : PHONE_PAIR_CANCEL, 0);
     if (ok) pip_phone(PIP_PAIRED); /* a nod */
 }
@@ -161,12 +164,20 @@ static void pair_show(void)
         lv_obj_set_style_line_rounded(ln, true, 0);
         lv_obj_set_pos(ln, SCR / 2 - 17, 92);
     }
-    th_text_at(o, th->tiny, th->dim, "сопряжение с телефоном", -1, 177);
+    th_text_at(o, th->tiny, th->dim, pair_pc ? "сопряжение с компьютером" : "сопряжение с телефоном", -1, 177);
     char code[16];
     snprintf(code, sizeof code, "%03u %03u", (unsigned)(ph.code / 1000 % 1000), (unsigned)(ph.code % 1000));
     th_plate(o, 118, 204, 230, 52, th->body, code, false, NULL);
-    th_text_at(o, th->tiny, th_mute(), "сверьте код на телефоне", -1, 273);
+    th_text_at(o, th->tiny, th_mute(), pair_pc ? "сверьте код на компьютере" : "сверьте код на телефоне", -1, 273);
     th_button_at(o, 128, 306, 210, "подтвердить", true, pair_ok_cb);
+    shell_edge_sign(); /* "no" by the back gesture too: its bar over the card */
+}
+
+void phone_pair_decline(void) { if (ph.pair_o) pair_answer(false); }
+void phone_pair_pc(bool on, uint32_t code)
+{
+    if (on) pair_pc = true, ph.code = code, pair_show();
+    else if (pair_pc) pair_pc = false, pair_hide();
 }
 
 static bool bt_closed;
@@ -180,7 +191,7 @@ void phone_link(int state, uint32_t code)
         ph.n = 0, ph.tr.has = false;
         if (ph.call.on) phone_call(0, NULL, NULL);
     }
-    if (was != state) reopen_app();
+    if (was != state) reopen_app(), phone_presenter_relink(); /* the presenter says whether a phone is here */
 }
 
 /* ================= the banner over whatever is on screen ================= */
@@ -426,7 +437,7 @@ void phone_call(uint32_t uid, const char *name, const char *kind)
 bool phone_button(int id)
 {
     bool top = id == PIP_BTN_PWR;
-    if (ph.pair_o) pair_answer(top);
+    if (ph.pair_o) { if (!top) pair_answer(false); } /* the code: agreed only by a tap on "подтвердить"; the bottom key says no, the top one nothing */
     else if (ph.call_o) call_answer(top);
     else if (ph.banner) top ? banner_open() : banner_hide();
     else return false;
@@ -442,7 +453,7 @@ static void offline(lv_obj_t *scr, const char *name) /* the same words in every 
     th_header(scr, name, 40);
     bool pairing = ph.link == PHONE_PAIRING;
     th_text_at(scr, th->body, th->text, pairing ? "Сверьте код" : "Нет связи", -1, 176);
-    lv_obj_t *l = th_text_at(scr, th->small, th->dim, pairing ? "на телефоне и подтвердите\nверхней кнопкой"
+    lv_obj_t *l = th_text_at(scr, th->small, th->dim, pairing ? "на телефоне и нажмите\n«подтвердить»"
                                  : bt_closed ? "Скрыт от новых телефонов\nв Настройки > Приватность" /* how to pair a new one while it is hidden */
                                              : "Нужно Bluetooth подключение", -1, 226);
     lv_obj_set_style_text_line_space(l, 6, 0);
@@ -935,6 +946,7 @@ bool phone_music_button(int id)
 }
 
 bool phone_playing(void) { return ph.link == PHONE_ON && ph.tr.has && ph.tr.playing; }
+bool phone_linked(void) { return ph.link == PHONE_ON; }
 
 void phone_track(const char *title, const char *artist, int dur_s, float pos_s, bool playing)
 {
@@ -1271,7 +1283,8 @@ bool phone_camera_button(int id)
 
 /* ================= Bluetooth: who is connected and how, a reconnect, forgetting everyone ================= */
 
-#define BT_ROWS 2 /* the phone, the panel: PEER_PHONE, PEER_DEBUG */
+#define BT_ROWS 3 /* the phone, the computer, the panel */
+static const int bt_role[BT_ROWS] = {PEER_PHONE, PEER_PC, PEER_DEBUG};
 static struct {
     void (*query)(phone_bt_t *);
     void (*act)(int);
@@ -1293,15 +1306,16 @@ static void bt_update(lv_timer_t *t)
     (void)t;
     phone_bt_t s = {0};
     if (bt.query) bt.query(&s);
-    const char *who[BT_ROWS] = {"Телефон", "Панель управления"}; /* the panel (or the debug page): the data service */
+    const char *who[BT_ROWS] = {"Телефон", "Компьютер", "Панель управления"}; /* the panel (or the debug page): the data service */
     int h = 0; /* the block's height, for centring it */
     for (int r = 0; r < BT_ROWS; r++) {
         const phone_peer_t *p = NULL;
+        int role = bt_role[r];
         for (int i = 0; i < s.n; i++)
-            if (s.peer[i].role == r) p = &s.peer[i];
-        if (r == PEER_PHONE && p) who[0] = p->android ? "Android" : "iPhone";
-        bool good = p && (r == PEER_DEBUG || (p->encrypted && (r != PEER_PHONE || p->ready)));
-        const char *off = r == PEER_DEBUG ? "не подключена" : "не подключён", *on = r == PEER_DEBUG ? "подключена" : "подключён";
+            if (s.peer[i].role == role) p = &s.peer[i];
+        if (role == PEER_PHONE && p) who[0] = p->android ? "Android" : "iPhone";
+        bool good = p && (role == PEER_DEBUG || (p->encrypted && (role != PEER_PHONE || p->ready)));
+        const char *off = role == PEER_DEBUG ? "не подключена" : "не подключён", *on = role == PEER_DEBUG ? "подключена" : "подключён";
         char d[64];
         if (!p) snprintf(d, sizeof d, "%s", off);
         else if (!good) snprintf(d, sizeof d, "подключается");

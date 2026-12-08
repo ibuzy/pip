@@ -32,6 +32,7 @@ void phone_note(uint32_t uid, const char *app, const char *title, const char *te
 void phone_note_gone(uint32_t uid);
 void phone_call(uint32_t uid, const char *name, const char *kind);             /* name NULL: the call is over */
 void phone_track(const char *title, const char *artist, int dur_s, float pos_s, bool playing); /* title NULL: nothing */
+bool phone_linked(void);  /* a phone (not a computer) is linked and set up */
 bool phone_playing(void); /* the linked phone is playing music (AMS): he may dance to it though he cannot hear it */
 void phone_volume(float v);                                                     /* 0..1 */
 
@@ -41,6 +42,7 @@ const char *phone_command_name(int cmd);
 
 /* ---------- for the shell and the app list ---------- */
 bool phone_button(int id);      /* the pairing, call and banner overlays take the side buttons first */
+void phone_pair_decline(void);  /* the back gesture over the pairing card: no */
 const char *phone_where(void);  /* "pair", "call" or "banner" while one is up, else NULL */
 void phone_notify_open(lv_obj_t *scr);
 void phone_notify_close(void);
@@ -65,7 +67,7 @@ bool phone_camera_button(int id);
 enum { PHONE_PRIV_OPEN, PHONE_PRIV_HIDE, PHONE_PRIV_OFF, PHONE_PRIV_COUNT };
 
 /* The Bluetooth page: what the host knows about each link, and what it can do about them */
-enum { PEER_PHONE, PEER_DEBUG, PEER_UNKNOWN }; /* PEER_DEBUG: the panel (or the debug page) */
+enum { PEER_PHONE, PEER_DEBUG, PEER_UNKNOWN, PEER_PC }; /* PEER_DEBUG: the panel (or the debug page); PEER_PC: the computer (the presenter's mouse) */
 typedef struct {
     int role, rssi, secs;               /* rssi in dBm (0: unknown), how long it has been connected */
     bool encrypted, bonded, ready, ancs, ams, cts; /* ready..cts: the phone's services */
@@ -90,3 +92,25 @@ void phone_on_calls(void (*cb)(bool on));
 void phone_set_bt_closed(bool closed);
 bool phone_bt_closed(void);
 void phone_on_bt_closed(void (*cb)(bool closed));
+
+/* Утилиты > Презентер (presenter.c): the keychain as a computer's mouse and slide clicker. Only a computer is ever
+   that mouse (the host tells it from a phone); the UI moves it and the host sends it. Nothing goes while it is shut. */
+enum { PHONE_PC_OFF, PHONE_PC_PAIRING, PHONE_PC_ON };
+typedef struct {
+    void (*mouse)(int buttons, int dx, int dy); /* buttons: bit 0 the left, bit 1 the right; dx, dy -127..127 */
+    void (*key)(int usage);                     /* a keyboard key pressed and let go (HID usage: 0x4F right arrow, 0x50 left) */
+    void (*active)(bool on);                    /* the presenter open: a computer may pair, its link goes quick */
+    void (*pair)(bool ok);                      /* the computer's pairing code matches (or not) */
+} phone_pc_t;
+void phone_on_pc(const phone_pc_t *host);
+void phone_pc_link(int state, uint32_t code); /* host -> UI: PHONE_PC_PAIRING with the 6-digit code */
+bool phone_presenter_live(void);              /* a computer linked: the glass is its mouse (no back gesture) */
+const char *phone_presenter_trace(char *out, int n); /* debug "prtrace": up, the gyro less its offset, yaw, pitch */
+void phone_presenter_relink(void);            /* phone.c: the phone came or went (the presenter, open, says so anew) */
+void phone_presenter_pair(bool ok);           /* phone.c's pairing card, for a computer: its code matches (or not) */
+void phone_pair_pc(bool on, uint32_t code);   /* presenter.c: a computer pairs - the pairing card over everything, its words */
+void phone_presenter_open(lv_obj_t *scr);
+void phone_presenter_close(void);
+bool phone_presenter_button(int id);
+void phone_presenter_imu(float ax, float ay, float az, float dt);
+const char *phone_presenter_status(void); /* pipsim: the link (0 off, 1 pairing, 2 on) while it is open, else "-" */

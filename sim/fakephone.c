@@ -67,10 +67,12 @@ static void on_command(int cmd, uint32_t uid)
     }
 }
 
+static bool fake_pc_on(void);
 static void bt_query(phone_bt_t *s) /* the Bluetooth page: the pretend phone */
 {
     s->n = 0, s->bonds = 2, s->advertising = true;
     if (fp.link == PHONE_ON) s->peer[s->n++] = (phone_peer_t){.role = PEER_PHONE, .rssi = fp.rssi, .secs = 754, .encrypted = true, .bonded = true, .ready = true, .ancs = !fp.android, .ams = !fp.android, .cts = !fp.android, .android = fp.android};
+    if (fake_pc_on()) s->peer[s->n++] = (phone_peer_t){.role = PEER_PC, .rssi = -60, .secs = 95, .encrypted = true, .bonded = true};
 }
 static void bt_act(int what)
 {
@@ -81,7 +83,8 @@ static void bt_act(int what)
 static int rssi_read(void) { return fp.link == PHONE_ON ? fp.rssi : 0; }
 static void rssi_active(bool on) { (void)on; } /* no link pace to quicken here */
 void fake_phone_rssi(int dbm) { fp.rssi = dbm; }
-void fake_phone_init(void) { phone_on_command(on_command), phone_on_bt(bt_query, bt_act), phone_on_rssi(rssi_read, rssi_active); }
+static void fake_pc_init(void);
+void fake_phone_init(void) { phone_on_command(on_command), phone_on_bt(bt_query, bt_act), phone_on_rssi(rssi_read, rssi_active), fake_pc_init(); }
 
 const char *fake_link_report(void) { return fp.link != PHONE_ON ? "link=off" : fp.android ? "link=android" : "link=iphone"; }
 const char *fake_phone_last(void) { return fp.last; }
@@ -111,3 +114,30 @@ void fake_phone(char kind, int arg)
         send_track();
     }
 }
+
+/* A pretend computer for the presenter: it counts the clicks and adds up how far the cursor went */
+static struct { int link, left, right, dx, dy, buttons; const char *key; bool active; } pc = {.key = "-"};
+static void pc_mouse(int buttons, int dx, int dy)
+{
+    if ((buttons & 1) && !(pc.buttons & 1)) pc.left++;
+    if ((buttons & 2) && !(pc.buttons & 2)) pc.right++;
+    pc.buttons = buttons, pc.dx += dx, pc.dy += dy;
+}
+static void pc_key(int usage) { pc.key = usage == 0x4F ? "right" : usage == 0x50 ? "left" : "?"; }
+static void pc_active(bool on) { pc.active = on; }
+static void pc_pair(bool ok) { pc.link = ok ? PHONE_PC_ON : PHONE_PC_OFF; phone_pc_link(pc.link, 0); }
+static const phone_pc_t pc_host = {pc_mouse, pc_key, pc_active, pc_pair};
+static void fake_pc_init(void) { phone_on_pc(&pc_host); }
+void fake_pc(int state) /* 0 gone, 1 pairing (only while the presenter is open, as ble.c), 2 linked */
+{
+
+    pc.link = state == 1 ? PHONE_PC_PAIRING : state == 2 ? PHONE_PC_ON : PHONE_PC_OFF;
+    phone_pc_link(pc.link, 482913);
+}
+const char *fake_pc_status(void) /* "link,left,right,dx,dy,key" */
+{
+    static char b[64];
+    snprintf(b, sizeof b, "%d,%d,%d,%d,%d,%s", pc.link, pc.left, pc.right, pc.dx, pc.dy, pc.key);
+    return b;
+}
+static bool fake_pc_on(void) { return pc.link == PHONE_PC_ON; }

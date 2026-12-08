@@ -20,7 +20,7 @@ endif()
 
 file(GLOB THEME_FONTS ../ui/fonts/font_*_*.c)
 set(UI ../ui/face.c ../ui/imu.c ../ui/pip.c ../ui/pet.c ../ui/shell.c ../ui/apps.c ../ui/voice.c
-       ../ui/theme.c ../ui/phone.c ../ui/mic.c ../ui/maze.c ../ui/grime.c ../ui/sprite.c ../ui/cosmos.c ../ui/sprite_art.c ${THEME_FONTS})
+       ../ui/theme.c ../ui/phone.c ../ui/presenter.c ../ui/mic.c ../ui/maze.c ../ui/grime.c ../ui/sprite.c ../ui/cosmos.c ../ui/sprite_art.c ${THEME_FONTS})
 
 if(EMSCRIPTEN)
     # emcmake cmake -S sim -B build-web && cmake --build build-web  ->  sim/web/pip.js + pip.wasm

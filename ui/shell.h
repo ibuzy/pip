@@ -8,6 +8,10 @@
 void shell_create(void);
 void shell_time(int64_t unix_s, int tz_min);            /* wall clock for Pip and the apps */
 void shell_imu(float ax, float ay, float az, float dt); /* accelerometer in g, device axes */
+void shell_gyro(float gx, float gy, float gz);           /* the gyro in deg/s, device axes (x right, y up, z out of the glass): before shell_imu */
+const float *shell_gyro_now(void);                      /* the last of it (zeros where there is no gyro) */
+void shell_edge_sign(void);                             /* phone.c: the pairing card came or went (the back gesture's bar over it) */
+void shell_used(void);                                  /* an app being used without a touch (the presenter moved): the screen stays lit */
 void shell_button(int id);                              /* top PIP_BTN_PWR = menu / open, bottom PIP_BTN_BOOT = back / meet */
 void shell_button_up(int id);                           /* a key let go (only the bottom one tells: the top is the PMU's) */
 int shell_mic(void);                                     /* the microphone: 0 off, 1 the level alone (the noise meter), 2 all (Pip listens) */
@@ -27,6 +31,7 @@ typedef struct {
     bool (*button)(int id);                               /* may be NULL; true = the app used the side button */
     const char *group;                                    /* NULL: in the menu; else the id of the app that lists it (back goes there) */
     bool with_pip;                                        /* a game with him: while he does not want to play, app_tired opens instead */
+    bool remote;                                          /* a remote (the presenter): lit while used, no back gesture (the finger is a mouse) */
 } app_t;
 
 extern const app_t apps[];

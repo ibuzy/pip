@@ -84,6 +84,7 @@ static uint8_t rgb[S * S * 3];
 static struct { bool down; int x, y; } ptr;
 static struct { int n; int16_t x[5], y[5]; bool palm; } fing; /* h: every finger (pip_fingers each frame) */
 static float acc[3] = {0, 1, 0}; /* held upright, screen facing you */
+static float gyr[3]; /* the gyro, deg/s (device axes), held until changed: event *<gx>,<gy>,<gz> */
 static float boot_hold; /* s until the held bottom key is let go */
 static bool shaking, walking, shake_y;
 static float shake_g = 2.5f; /* S<g>[y]: how hard, and along y (up and down) rather than x */
@@ -268,6 +269,8 @@ static void run_event(const char *ev)
         else fprintf(stderr, "no knob %s\n", name);
     }
     else if (ev[0] == 'a' && sscanf(ev + 1, "%f,%f,%f", &acc[0], &acc[1], &acc[2]) == 3) {}
+    else if (ev[0] == '*' && sscanf(ev + 1, "%f,%f,%f", &gyr[0], &gyr[1], &gyr[2]) == 3) {}
+    else if (ev[0] == '~') fake_pc(atoi(ev + 1)); /* the pretend computer: 0 gone, 1 pairing, 2 linked */
     else if (ev[0] == 'f' && sscanf(ev + 1, "%d,%d", &x, &y) == 2) pip_feature(x, y != 0);
     else if ((ev[0] == 'd' || ev[0] == 'm') && sscanf(ev + 1, "%d,%d", &x, &y) == 2) {
         ptr.x = x;
@@ -379,6 +382,7 @@ int main(int argc, char **argv)
         float sh = shaking ? shake_g * sinf(ts * 2 * 3.14159f * 7) : 0, sx = shake_y ? 0 : sh;
         float wy = walking ? (walk_g ? walk_g : 0.35f) * sinf(ts * 2 * 3.14159f * 1.8f) : 0; /* along gravity: held upright */
         pip_fingers(fing.palm ? 0 : fing.n, fing.x, fing.y, fing.palm);
+        shell_gyro(gyr[0], gyr[1], gyr[2]);
         shell_imu(acc[0] + sx, acc[1] + wy + (shake_y ? sh : 0), acc[2], dt > 0 ? dt : 1.0f / fps);
         if (boot_hold > 0 && (boot_hold -= dt) <= 0) shell_button_up(PIP_BTN_BOOT);
         fake_mic(dt);
@@ -437,10 +441,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d sound=%d,%d,%d %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), phone_presenter_status(), fake_pc_status(), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }

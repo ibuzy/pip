@@ -819,7 +819,7 @@ static void sensors_task(void *arg)
         if (tz_min != tz_saved) settings_save(); /* the iPhone told another zone: keep it for the next power-on */
         shell_clock_known(real_time); /* until then the clock app asks for a phone or the panel */
         shell_setup(esp_timer_get_time() < panel_until); /* the panel linked: "РЕЖИМ НАСТРОЙКИ", no input */
-        if (have_a) shell_imu(a[0], a[1], a[2], dt);
+        if (have_a) shell_gyro(g[0], g[1], g[2]), shell_imu(a[0], a[1], a[2], dt);
         if (mic_db() > mic_peak) mic_peak = mic_db();
         shell_time(pet_clock(), tz_min);
         if (now - last_save > SAVE_EVERY_S * 1000000LL || pip_pet_changed()) last_save = now, pet_save();

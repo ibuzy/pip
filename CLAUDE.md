@@ -658,7 +658,7 @@ opens with the top button only (no swipe on the face; a flick there does nothing
 ends (open or not) it goes home and lays a "Время вышло" card over everything (in Ретро the utilities show no
 "пип-01 // …" header) (`apps_alert_*`, shell_where `timer_done`). `apps[]` in
 `ui/apps.c` (the default layout; the panel may reorder, move and rename them: shell.c `mn`, rows by `mn.slot`, never by app index): the apps with no `.group` are the menu (Пип, Игры, Утилиты, Телефон, Настройки; the group owners have no `.open`); apps
-with `.group` follow, each group in one run: "tools" (clock, timer, stopwatch, noise, torch), "games" (xo, pong, snake, flight, repeat, reaction, ball, maze, eight, coin, dice), "phone" (notify,
+with `.group` follow, each group in one run: "tools" (clock, timer, stopwatch, noise, torch, presenter), "games" (xo, pong, snake, flight, repeat, reaction, ball, maze, eight, coin, dice), "phone" (notify,
 music, camera, locate), "settings" (sound = "Звуки", style = "Темы", bright = "Яркость" (`shell_brightness`: main.c reads it back each loop and saves it as the panel's `bright`; the web sim dims its screen by it), eyes = "Глаза", privacy = "Приватность" (phone.c, what a
 notification shows; the panel's "privacy i"), bt). Themes are set in Темы (a tap on a row) or on the panel. The list menu turns into a group when its owner row is opened (`group_enter`; back and a theme
 change land on the app's row, `group_return`).
@@ -722,6 +722,29 @@ Two roles: the phone and the panel (or the debug page: whoever writes the data s
 address) is left alone, `not_ours`: no pairing, no services (there is no computer link any more; GATT_LAYOUT 4), and ble.c `sweep_now` lets go of any link that is neither the phone nor the panel `FOREIGN_S` (10 s) after it came (`pending2`, still unsure, `PENDING2_S` 30 s): it held a slot and woke the radio. The
 bottom key's release is `shell_button_up` (it decides meet or feed on Pip). `B<s>` in pipsim holds the bottom key; the
 status ends with `link=iphone|android|off`.
+**The presenter** (Утилиты > Презентер, ui/presenter.c, `.remote`: lit while moved or touched; with a computer linked
+no back gesture and no edge bar, `phone_presenter_live`; "Нет связи" leaves by it as any app): the keychain as a computer's mouse and slide clicker. The gyro (main.c `shell_gyro` before `shell_imu`, device
+axes x right, y up, z out of the glass; `shell_gyro_now`) turns the cursor whichever way he is held (yaw about the
+accelerometer's up, pitch about the level axis across where he points: his top edge or the back of the glass, the one
+nearer level), `PR_GAIN` px a degree with a speed boost, `PR_DEAD` deg/s dead zone; rocked about his own length (the
+way he points) is no move: that turn taken out, and while it is most of the turning the cursor stays (`quiet`); the
+gyro's offset (this board's ~6 deg/s on y) learnt when its reading strays under `PR_STILL` from its own mean for
+`PR_STILL_S` (by its size alone it never was); a finger on the glass and `PR_HUSH_MS` after it the gyro moves nothing (a
+tap jolts him: a double click's two clicks landed apart); debug `prtrace 1` (`@G`: up, the turn, yaw, pitch, offset);
+a finger drawn moves it `PR_TOUCH` x; a tap (< `PR_TAP_PX`, < `PR_TAP_MS`) on the left half the left button, the right
+half the right one; top = the right arrow, bottom = the left arrow held `PR_BACK_MS` so two quick presses (the shell's
+way home) send nothing. Reports every `PR_SEND_MS`. ble.c: a computer (Appearance says so, or a public address) may pair
+any time (phone.c's pairing card, "сопряжение с компьютером", `phone_pair_pc`), bonded it is kept as `pc_conn` (a row
+"Компьютер" on Настройки > Bluetooth, `PEER_PC`; easy pace; 7.5..15 ms while open, `pc_pace`, asked again after every
+update while slower, `pc_check`: a computer sets its own parameters after linking and refused ours, ~300 ms late); its report map (`report_map_pc`) adds a mouse (id 2) and a
+one-key keyboard (id 3) - a phone is never given them (a keyboard hides the phone's on-screen one); outside the
+One device at a time: while anyone is linked (the phone,
+the computer, the panel, a link not yet told apart) Pip does not advertise (ble.c `advertise`). The pairing card (a
+phone's or a computer's) is agreed only by a tap on "подтвердить"; the bottom key or the back gesture says no, the top
+key does nothing (`phone_pair_decline`, `shell_edge_sign` lays the edge bar over the card). GATT_LAYOUT 5. phone.h `phone_pc_t`, `phone_pc_link`; screens:
+"Нет связи / Нужно Bluetooth подключение" as every app, with a phone linked "Не работает с телефоном / Нужно подключение
+к компьютеру", then the two halves and "Дважды нижняя — выход". pipsim `~0|1|2` the fake computer
+(gone, pairing, linked), `*gx,gy,gz` the gyro (deg/s), status `presenter=` and `pc=link,left,right,dx,dy,key`.
 **Android** (no app): no ANCS/AMS/CTS. ble.c keeps it in the phone's place when it has none of Apple's services and either
 says it is a phone (Appearance) or connects from a resolvable private address (computers use their public one: `private_addr`);
 `phone_kind(PHONE_ANDROID)`: Уведомления and Музыка say "не поддерживается / на android",

@@ -92,6 +92,7 @@ static int64_t demo_next;
 
 static bool mic_tracing; /* "mictrace 1": @A lines */
 static bool imu_tracing; /* "imutrace 1": @I lines, ~20 a second - how hard a hand shakes him */
+static bool pr_tracing; /* "prtrace 1": @G lines, the presenter's gyro as it reads it */
 static bool touch_tracing; /* "touchtrace 1": @F lines, ~20 a second - the finger as touch_cb sees it (tickling) */
 static QueueHandle_t ble_lines; /* commands from the BLE link, run here rather than in the BLE host task */
 
@@ -432,6 +433,7 @@ static void command(char *line)
     else if (!strcmp(c, "wake")) pet_event(p, PET_WAKE);
     else if (!strcmp(c, "mictrace")) mic_tracing = n < 2 || a1 != 0; /* @A: the mic's blocks every second (tuning breath) */
     else if (!strcmp(c, "touchtrace")) touch_tracing = n < 2 || a1 != 0;
+    else if (!strcmp(c, "prtrace")) pr_tracing = n < 2 || a1 != 0;
     else if (!strcmp(c, "touchraw")) { extern bool touch_raw_trace; touch_raw_trace = n < 2 || a1 != 0; } /* @R: the panel's whole report, hex, when it changes */
     else if (!strcmp(c, "imutrace")) imu_tracing = n < 2 || a1 != 0; /* @I: energy, its peak, the peak |a|, shake s, shaking */
     ui_unlock();
@@ -466,6 +468,12 @@ static void debug_task(void *arg)
         if (!usb && xQueueReceive(ble_lines, bl, pdMS_TO_TICKS(wait))) command(bl);
         while (xQueueReceive(ble_lines, bl, 0)) command(bl);
         int64_t now = esp_timer_get_time();
+        if (pr_tracing && usb) {
+            static char gt[128], gl[160];
+            ui_lock(), phone_presenter_trace(gt, sizeof gt), ui_unlock();
+            snprintf(gl, sizeof gl, "@G %lld %s\n", (long long)(now / 1000), gt);
+            fputs(gl, stdout), fflush(stdout);
+        }
         if (touch_tracing && usb) {
             static char ft[96], fm[40], fl[176]; /* static: the task's stack is tight */
             extern uint8_t touch_raw5; /* main.c: the panel's count byte, bit 7 its own flag */

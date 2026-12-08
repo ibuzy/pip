@@ -9,3 +9,5 @@ const char *fake_phone_last(void); /* the last command the keychain sent, "" if 
 int fake_phone_shots(void);
 void fake_phone_rssi(int dbm);     /* the link's signal the locator reads, dBm (0: none) */        /* photos taken with the shutter */
 const char *fake_link_report(void); /* "link=iphone|android|off": which phone is linked */
+void fake_pc(int state);            /* the pretend computer for the presenter: 0 gone, 1 pairing, 2 linked */
+const char *fake_pc_status(void);   /* "link,left,right,dx,dy,key": what it got from the presenter */
