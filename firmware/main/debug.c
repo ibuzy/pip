@@ -6,7 +6,7 @@
      @K name value min max   one knob of the mood tree (pet_knobs[]), a line each, then
      @T {json}          the urges [need, line, mood, other face]
      @L [[ssid, rssi, open], ...]   the Wi-Fi networks round it ("wifi scan", strongest first)
-     @V ...             the keychain's data for the panel's «Резервная копия» (backup.c: "nvs dump" / "nvs begin|key|data|end")
+     @V ...             the keychain's data for the panel's «Редактирование NVS» (backup.c: "nvs dump" / "nvs begin|key|data|end")
      @W {json}          the Wi-Fi clock: ssid, last (unix s of the last good sync), res (wifi.c WT_*), busy, least (KB)
      @A db/low/zc/floor/on ...   with "mictrace 1": every mic block (25 ms) of the last second, USB only: dBFS, % low,
                         zero crossings a second / 40, the room's level, 1 heard as breath + 2 blowing (tuning breath)
@@ -352,7 +352,7 @@ static void command(char *line)
     if (!strcmp(c, "names")) { names(); return; }
     if (!strcmp(c, "tune")) { tune(); return; }
     if (!strcmp(c, "config")) { config(); return; }
-    if (!strcmp(c, "nvs")) { backup_cmd(n, arg, put); return; } /* the panel's «Резервная копия»: backup.c */
+    if (!strcmp(c, "nvs")) { backup_cmd(n, arg, put); return; } /* the panel's «Редактирование NVS»: backup.c */
     if (!strcmp(c, "wifi")) { wifi_cmd(n, arg); return; } /* the Wi-Fi clock: ssid <hex>, pass <hex|->, forget, sync; @W */
     if (!strcmp(c, "pm")) { esp_pm_dump_locks(stdout); return; } /* who keeps the chip awake */
     if (!strcmp(c, "perf")) { /* the benchmark (tools/bench.py): times since the last perf, outside the UI lock; "perf lit" keeps the screen on */

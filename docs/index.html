@@ -1717,9 +1717,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
         </div>
         <div class="card" id="bk">
           <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg></div>
-            <div><h2>Резервная копия</h2><p>Питомец и настройки в одном файле</p></div></div>
+            <div><h2>Редактирование NVS</h2><p>Питомец и настройки в одном файле</p></div></div>
           <p class="muted">Сохрани Пипа в файл перед прошивкой начисто и верни, когда понадобится. Wi‑Fi и сопряжение с телефоном в копию не входят</p>
-          <p class="bk-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Не меняй файл: изменённый брелок не примет</span></p>
           <div class="row needs-link"><button id="bkGet">Скачать копию</button><button id="bkPut">Загрузить копию</button><span class="saved" id="bkState"></span></div>
           <input type="file" id="bkFile" accept=".pip" hidden>
         </div>
@@ -2303,7 +2302,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <details><summary>Как выключить брелок?</summary><p>Подержи верхнюю кнопку несколько секунд.</p></details>
             <details><summary>Что сохранится после обновления?</summary><p>Всё: сам Пип, настройки, меню и связь с телефоном.
               Стереть всё может только «Прошить начисто».</p></details>
-            <details><summary>Как сохранить Пипа перед прошивкой начисто?</summary><p>В «Продвинутых настройках» есть «Резервная копия»:
+            <details><summary>Как сохранить Пипа перед прошивкой начисто?</summary><p>В «Продвинутых настройках» есть «Редактирование NVS»:
               скачай файл, прошей брелок начисто и загрузи файл обратно. Вернутся сам Пип, настройки и меню. Wi‑Fi и телефон
               придётся подключить заново. Файл не меняй: изменённый брелок не примет.</p></details>
             <details><summary>Пип умер. Его можно вернуть?</summary><p>Этого Пипа — нет. Но «Прошить начисто» подарит тебе нового.</p></details>
@@ -3533,7 +3532,7 @@ function bkLine(l) {
 }
 function bkSave(rows, ver, crc) {
   const now = new Date(), d = now.toISOString().slice(0, 10);
-  const file = {pip: 'Резервная копия брелока Пип', warning: 'Не меняй этот файл: панель и брелок проверяют его и не примут изменённый',
+  const file = {pip: 'Данные брелока Пип (NVS)', warning: 'Не меняй этот файл: панель и брелок проверяют его и не примут изменённый',
     format: BK_FORMAT, firmware: ver, made: now.toISOString(), keys: rows, crc};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], {type: 'application/octet-stream'}));

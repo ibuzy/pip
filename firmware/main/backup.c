@@ -1,4 +1,4 @@
-/* The keychain's data as a file (the panel's «Резервная копия»): the "keypet" NVS namespace - the pet, his New Year marks,
+/* The keychain's data as a file (the panel's «Редактирование NVS»): the "keypet" NVS namespace - the pet, his New Year marks,
    the menu, every setting - out to the panel and back. Never the Wi-Fi network and its password (wssid, wpass, wlast),
    the Bluetooth bonds (NimBLE's own namespace) or the one-shot marks (drained, gatt).
 
