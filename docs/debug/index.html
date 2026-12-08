@@ -474,7 +474,7 @@ if (!hasSerial && !hasBle) {
   $('nolink').hidden = false;
   $('nolinkText').innerHTML = /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не работают с брелоком. Открой страницу на компьютере'
     : isAndroid ? 'Этот браузер не работает с брелоком. Открой страницу в браузере <b>Chrome</b>'
-    : 'Этот браузер не работает с брелоком. Открой страницу в <b>Chrome</b> или <b>Edge</b>';
+    : 'Этот браузер не работает с брелоком. Открой страницу в браузере <b>Chrome</b> или <b>Edge</b>';
 }
 /* the cable: picked by the button, or taken over at once from the panel (its "Открыть отладку" lets the port go first):
    a port this site was given before opens again with no picker (the panel and this page share the site) */
