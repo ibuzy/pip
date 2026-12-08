@@ -697,6 +697,8 @@ enum { TW_NONE, TW_CHEEK, TW_CHIN }; /* where a tickle is, as the plain laugh sh
 #define SWING_TILT 0.35f    /* swinging: the tilt past this either side ... */
 #define SWING_GAP_S 1.3f    /* ... and back within this, four times running */
 #define SWING_MIN_S 0.22f   /* but not sooner: side to side faster than this is jiggling him (a shake), not a swing */
+#define SWING_AMP 0.8f      /* and wide: every half reaching this far (a hand swinging him hits 1.0, the clamp; rocking him
+                               stays under 0.6 at the same pace - measured on the owner's hand, Dec 2026) */
 const char *pip_mood_name(int mood) { return moods[mood].name; }
 
 int pip_find_mood(const char *name)
@@ -2142,6 +2144,7 @@ static int answer(const answer_t *a, int n, int *last)
 }
 static bool rocking(void);
 static void rock_feel(void);
+static void rock_trace(char *out, int n);
 static bool life_tap(float x, float y);
 static void life_press(float x, float y);
 static void life_swipe(uint32_t ms);
@@ -2438,14 +2441,16 @@ void pip_key(char k)
 }
 
 /* swung side to side, about a second a swing (the tilt crossing over and back four times running): "wheee!" */
-static struct { int side, flips; float last, jig_from; bool jig_told, jig_glad; } sw;
+static struct { int side, flips; float last, jig_from, peak; bool jig_told, jig_glad; } sw;
 static void swing_step(void)
 {
     float tx = s.imu.tilt_x;
     int side = tx > SWING_TILT ? 1 : tx < -SWING_TILT ? -1 : 0;
+    sw.peak = fmaxf(sw.peak, fabsf(tx));
     if (s.t - sw.last > SWING_GAP_S) sw.flips = 0, sw.jig_from = 0, sw.jig_told = sw.jig_glad = false;
     if (!side || side == sw.side) return;
-    float half = s.t - sw.last;
+    float half = s.t - sw.last, peak = sw.peak;
+    sw.peak = 0;
     if (sw.side && half < SWING_MIN_S) { /* jiggled side to side, too fast for a swing: a shake - by how hard and how long */
         sw.side = side, sw.last = s.t, sw.flips = 0;
         if (!sw.jig_from) sw.jig_from = s.t;
@@ -2469,7 +2474,7 @@ static void swing_step(void)
         return;
     }
     sw.jig_from = 0;
-    sw.flips = sw.side && half < SWING_GAP_S ? sw.flips + 1 : 0;
+    sw.flips = sw.side && half < SWING_GAP_S && peak >= SWING_AMP ? sw.flips + 1 : 0; /* a gentle half is rocking (rock_feel) */
     sw.side = side, sw.last = s.t;
     if (sw.flips < 4 || rocking() || s.pet.asleep || s.imu.shaking || s.imu.face_down || s.no_shakes || !FEAT(PIP_F_SHAKE)) return;
     sw.flips = 0;
@@ -2521,7 +2526,9 @@ const char *pip_imu_trace(float *energy, float *emax, float *amax, float *shake_
 {
     *energy = s.imu.energy, *emax = tr_emax, *amax = tr_amax, *shake_t = s.imu.shaking ? s.imu.shake_t : 0, *shaking = s.imu.shaking;
     tr_emax = tr_amax = 0;
-    return s.react_mood >= 0 && s.react_name ? s.react_name : "-";
+    static char out[80];
+    rock_trace(out, sizeof out); /* the tilt, the swing's and the rock's counts, how lulled, his energy */
+    return out;
 }
 void pip_imu(float ax, float ay, float az, float dt)
 {
@@ -4238,15 +4245,15 @@ static void blow_step(float dt, bool on)
     react(s.blow_mood, 0.6f, s.blow_name);
 }
 
-/* Rocked: tilted gently from side to side, slowly (half a swing 0.7..3 s, no jolts) - a lullaby, and he grows drowsy:
-   the more worn out (and at night) the sooner he is off, in about rock_s for a tired one. Not tired, it does not
-   work: comfy a while, then bored of it, or he turns it into a game, or tells you he is not sleepy. Faster swinging
-   (under 0.9 s a side) is the "whee" (swing_step). */
+/* Rocked: tilted gently from side to side (each half under ROCK_AMP, no jolts), at any pace from ROCK_MIN to 3 s a side -
+   a lullaby, and he grows drowsy: the more worn out (and at night) the sooner he is off, in about rock_s for a tired one.
+   Not tired, it does not work: comfy a while, then bored of it, or he turns it into a game, or tells you he is not sleepy.
+   Wide swinging (SWING_AMP) is the "whee" (swing_step), whatever its pace: on the owner's hand (Dec 2026, @I) both ran at
+   0.4..1.5 s a side - rocking leaned him 0.4..0.6, swinging to the clamp, 1.0. */
 #define ROCK_TILT 0.12f
-#define ROCK_MIN 0.7f        /* s a side: quicker is a swing ... */
-#define ROCK_MIN_TIRED 0.4f  /* ... for a tired one only quicker than this */
-#define ROCK_TIRED 0.5f
-static struct { int side, halves; float last; bool on; } rk;
+#define ROCK_MIN 0.35f       /* s a side at the least: quicker is jiggling */
+#define ROCK_AMP SWING_AMP   /* the tilt a half stays under to be rocking (the sim's rocking reaches 0.76) */
+static struct { int side, halves; float last, peak; bool on; } rk;
 static bool rocking(void) { return rk.halves >= 2; }
 static void rock_feel(void)
 {
@@ -4254,16 +4261,20 @@ static void rock_feel(void)
     int side = tx > ROCK_TILT ? 1 : tx < -ROCK_TILT ? -1 : 0;
     bool smooth = s.imu.energy < 0.3f && !s.imu.shaking && !s.imu.face_down;
     if (!smooth) rk.halves = 0, rk.on = false;
+    rk.peak = fmaxf(rk.peak, fabsf(tx));
     if (side && side != rk.side) {
         float half = s.t - rk.last;
-        /* a hand rocks at about half a second a side (measured): for a tired one that is a lullaby already, if it is smooth;
-           a lively one takes it for a swing. Once it is a lullaby, a quicker half does not end it */
-        float least = s.pet.energy < ROCK_TIRED ? ROCK_MIN_TIRED : rk.on ? 0.55f : ROCK_MIN;
-        rk.halves = rk.side && smooth && half >= least && half <= 3.0f ? rk.halves + 1 : 0;
-        rk.side = side, rk.last = s.t;
+        bool gentle = rk.peak < (rk.on ? 0.9f : ROCK_AMP); /* once it is a lullaby, one wider half does not end it */
+        rk.halves = rk.side && smooth && gentle && half >= ROCK_MIN && half <= 3.0f ? rk.halves + 1 : 0;
+        rk.side = side, rk.last = s.t, rk.peak = 0;
         if (rk.halves >= 3) rk.on = true;
     }
     if (rk.on && s.t - rk.last > 3.2f) rk.on = false, rk.halves = 0; /* stopped */
+}
+static void rock_trace(char *out, int n)
+{
+    snprintf(out, n, "tx=%.2f sw=%d rk=%d%s lull=%.2f en=%.2f %s", s.imu.tilt_x, sw.flips, rk.halves, rk.on ? "+" : "", s.lull,
+             s.pet.energy, s.react_mood >= 0 && s.react_name ? s.react_name : "-");
 }
 static void rock_step(float dt)
 {

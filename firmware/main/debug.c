@@ -476,7 +476,7 @@ static void debug_task(void *arg)
         if (imu_tracing && usb) {
             float e, em, am, st;
             int sh;
-            static char rn[24], t[96]; /* static: the task's 4 KB stack has ~600 B to spare */
+            static char rn[80], t[160]; /* static: the task's 4 KB stack has ~600 B to spare */
             ui_lock(), snprintf(rn, sizeof rn, "%s", pip_imu_trace(&e, &em, &am, &st, &sh)), ui_unlock();
             snprintf(t, sizeof t, "@I %lld %.2f %.2f %.2f %.2f %d %s\n", (long long)(now / 1000), e, em, am, st, sh, rn);
             fputs(t, stdout), fflush(stdout);

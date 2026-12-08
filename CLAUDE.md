@@ -366,7 +366,7 @@ pupils ride round where the finger is on its loop, `spiral_gaze` from the headin
 with each half turn. Let go after `on_halves` >= 2 (`spiral_release`): mostly `PIP_WOOZY` ("spun": the gaze goes on round
 by itself at the finger's speed, slowing, `wz_phase`/`wz_w`, eyes out of step through the dizzy spring), or spellbound,
 dizzy, again, phew, enough. Debug `@S` `sp`: the last touch's samples, start-overs, most half turns, sharpest turn, on,
-loop sizes. Rocked gently (`rock_feel`: half swings 0.7..3 s, for a tired one (energy < `ROCK_TIRED`) from 0.4: a hand's own pace is ~0.5; no jolts; lulled he sleeps
+loop sizes. Rocked gently (`rock_feel`: each half's tilt under `ROCK_AMP` (= `SWING_AMP`, 0.8), 0.35..3 s a side, no jolts; told from the swing by width alone: on the owner's hand (Dec 2026) both ran 0.4..1.5 s a side, rocking leaned him 0.4..0.6, swinging to the clamp 1.0, so `swing_step` counts only halves reaching `SWING_AMP`; lulled he sleeps
 at least pet.c `LULL_S` (20 min); faster is the
 swing's "whee") he hums `VOICE_LULLABY` and a tired one falls asleep in ~`rock_s`; rested, he gets bored of it. After a
 bath he is wet (`s.wet`, dries in `dry_s`, or blown dry in `DRY_BLOW_S` 1.5 s of breath, pauses to breathe in counting half;
@@ -520,7 +520,7 @@ How hard a shake (pip.c `pip_imu`): energy over `SHAKE_HARD_G` (1.2) or kept up 
 hard" - dizzy, never glad (`s.shake_hard`, once a bout); a light short one keeps its varied answers. Jiggled side to
 side faster than `SWING_MIN_S` (0.22 s a half) is no swing (it was "whee" over and over); kept up, dizzy too. pipsim
 `S<g>[y]` (how hard, along y), check.py "shaken hard". Measured on the owner's hand (debug `imutrace 1`: `@I ms energy
-peak-energy peak-|a| shake-s shaking reaction` ~20 a second; Nov 2026): light 0.25..0.35, middling 0.3..0.6, hard 1.7..2
+peak-energy peak-|a| shake-s shaking tx= sw= rk=[+] lull= en= reaction`: the tilt, the swing's flips, the rock's halves (+ a lullaby on), how lulled, his energy ~20 a second; Nov 2026): light 0.25..0.35, middling 0.3..0.6, hard 1.7..2
 (peaks 4-5 g), wild ~4.5 (the ±4 g sensor saturated). A light jiggle (fast side to side, under `SHAKE_G`) is glad once a
 bout ("shaken: light"/whee/giggle); kept up past `SHAKE_LONG_S` at over 0.7 `SHAKE_G`, or `SHAKE_LIGHT_LONG_S` (4 s) light,
 dizzy. Shaken at all (`SHAKE_G_ANY`, 0.25) and a second after (`s.shook_at`), the mic's breath and bangs are ignored: the
