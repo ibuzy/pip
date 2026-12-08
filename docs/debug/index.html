@@ -21,6 +21,7 @@
 body:not(.offline) .linkbar button{display:none}
 /* a browser that cannot reach the keychain (the panel's rule): the buttons it lacks hidden, with neither a red note there */
 .linkbar button.nope{display:none}
+.linkbar button:disabled{pointer-events:none}
 .nolink{display:flex;align-items:center;gap:10px;margin:0;padding:9px 16px;border-radius:22px;text-align:left;font-size:13px;line-height:1.4;font-weight:550;
   color:#ffc8c3;border:1px solid rgba(255,69,58,.4);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.16),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));box-shadow:var(--lg-edge)}
 .nolink[hidden],body:not(.offline) .nolink{display:none}
@@ -465,9 +466,10 @@ const isPhone = isAndroid || /iPhone|iPad|iPod/.test(UA) || (navigator.userAgent
 const yaStub = isAndroid && /YaBrowser|YaApp_Android|YaSearchBrowser/.test(UA);
 const hasSerial = !isPhone && !yaStub && !!(navigator.serial && typeof navigator.serial.requestPort === 'function');
 const hasBle = !yaStub && !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
-if (!hasSerial) $('usb').classList.add('nope');
-if (!hasBle) $('bt').classList.add('nope');
+if (!hasSerial) $('usb').disabled = true;
+if (!hasBle) $('bt').disabled = true;
 if (!hasSerial && !hasBle) {
+  $('usb').classList.add('nope'), $('bt').classList.add('nope');
   $('nolink').hidden = false;
   $('nolinkText').innerHTML = yaStub ? 'Яндекс Браузер не подключается к брелоку. Открой страницу в <b>Chrome</b>'
     : /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не подключаются к брелоку. Открой страницу в <b>Chrome</b> на компьютере'
