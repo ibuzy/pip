@@ -2343,7 +2343,7 @@ if (!hasSerial && !hasBle) {
   document.body.classList.add('noapi');
   $('nolink').hidden = false;
   $('nolinkText').innerHTML = /iPhone|iPad|iPod/.test(UA) ? 'На iPhone браузеры не работают с брелоком. Открой панель на компьютере'
-    : isAndroid ? 'Этот браузер не работает с брелоком. Открой панель в <b>Chrome</b>'
+    : isAndroid ? 'Этот браузер не работает с брелоком. Открой панель в браузере <b>Chrome</b>'
     : 'Этот браузер не работает с брелоком. Открой панель в <b>Chrome</b> или <b>Edge</b>';
 }
 /* the page carries only what the firmware is (version.js: version, date, size); the image itself (firmware.js,
