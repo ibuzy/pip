@@ -184,9 +184,19 @@ static void new_day(pet_t *p, int32_t day)
    day at most; how likely, and which, comes from the season, the hour and his day: grubby eyes catch pinkeye, a long
    walk in spring brings hay fever, a winter morning freezes him, a summer noon out walking cooks him, a lot of
    cuddles leave him smitten, a lot of shaking hypnotised, biscuit after biscuit hyper, a broken night a zombie, and
-   a lazy evening on the charger... stoned. With nothing pointing anywhere, about one in ten days. ---------- */
-const signed char pet_rare_cards[PET_RARE_N] = {PIP_STONED, PIP_PINKEYE, PIP_ALLERGIC, PIP_FROZEN, PIP_OVERHEATED,
-                                                PIP_SMITTEN, PIP_HYPNOTIZED, PIP_HYPER, PIP_ZOMBIE};
+   a lazy evening on the charger... stoned. A full moon of an evening leaves him moonstruck, hours left alone with
+   nothing to do turn him to stone (bored stiff), and autumn walks bring the falling leaves home with him. With nothing
+   pointing anywhere, about one in ten days. ---------- */
+const uint8_t pet_rare_cards[PET_RARE_N] = {PIP_STONED, PIP_PINKEYE, PIP_ALLERGIC, PIP_FROZEN, PIP_OVERHEATED,
+                                            PIP_SMITTEN, PIP_HYPNOTIZED, PIP_HYPER, PIP_ZOMBIE,
+                                            PIP_MOONSTRUCK, PIP_STATUE, PIP_LEAFFALL};
+
+float pet_moon(int64_t now) /* 2000-01-06 18:14 UTC was a new moon; a synodic month is 29.530589 days on average (±0.3) */
+{
+    double age = fmod((double)(now - 947182440) / 86400.0, 29.530589);
+    if (age < 0) age += 29.530589;
+    return (float)(0.5 - 0.5 * cos(age / 29.530589 * 6.283185307));
+}
 
 void pet_date(int64_t now, int tz_min, int *year, int *month, int *day) /* Howard Hinnant's days_from_civil, backwards */
 {
@@ -215,6 +225,10 @@ void pet_rare_weights(const pet_t *p, int tz_min, float w[PET_RARE_N])
     w[6] = 0.1f + fminf(3, p->shakes_today / 6.0f);                                                  /* hypnotized */
     w[7] = 0.1f + fminf(4, 1.2f * fmaxf(0, p->feeds_today - 2));                                     /* hyper */
     w[8] = 0.1f + (p->energy < 0.35f ? 1.5f : 0) + fminf(3, (float)p->wakes_today);                  /* zombie */
+    float full = fmaxf(0, (pet_moon(p->last) - 0.9f) / 0.1f);  /* the three or so nights round the full moon */
+    w[9] = full * (hour >= 18 ? 6 : 0.1f);                                                           /* moonstruck */
+    w[10] = p->unseen > 1 ? fminf(3, 1.2f * (p->unseen - 1)) * (p->fun < 0.4f ? 1.5f : 1) : 0.02f;  /* statue */
+    w[11] = mon >= 9 && mon <= 11 ? 0.05f + 0.9f * walked + (hour >= 12 && hour < 18 ? 0.15f : 0) : 0; /* leaf fall */
 }
 
 static int rare_pick(pet_t *p, const float *w)
@@ -241,8 +255,9 @@ static void rare_roll(pet_t *p, int64_t t, int tz_min) /* on the hour */
     now.last = t; /* weighed at this hour, not the start of the step */
     pet_rare_weights(&now, tz_min, w);
     for (int i = 0; i < PET_RARE_N; i++) total += w[i];
-    /* ~1.7 is what an ordinary autumn day weighs: then about rare_chance a day; strong pointers make it likelier */
-    float chance = fminf(0.35f, pet_tune.rare_chance / 13 * total / 1.7f);
+    /* ~2.3 is what an ordinary autumn day weighs (1.7 before the falling leaves): then about rare_chance a day; strong
+       pointers make it likelier */
+    float chance = fminf(0.35f, pet_tune.rare_chance / 13 * total / 2.3f);
     if (rnd(&p->rng, 0, 1) < chance) rare_deal(p, rare_pick(p, w), t, tz_min);
 }
 
@@ -777,7 +792,7 @@ bool pet_mood_sour(int mood)
     case PIP_ANNOYED: case PIP_FURIOUS: case PIP_RAGE: case PIP_SWEARING: case PIP_BERSERK: case PIP_INDIGNANT: case PIP_BELLIGERENT: case PIP_HURT:
     case PIP_DISGUSTED: case PIP_SUSPICIOUS: case PIP_CYNICAL: case PIP_AFRAID: case PIP_NERVOUS: case PIP_DESPONDENT:
     case PIP_LONELY: case PIP_GLOOMY: case PIP_DULL: case PIP_SHOCKED: case PIP_DISMAYED: case PIP_NO:
-    case PIP_ALLERGIC: case PIP_FROZEN: case PIP_OVERHEATED: case PIP_ZOMBIE: case PIP_POUTY: case PIP_EYEROLL: return true;
+    case PIP_ALLERGIC: case PIP_FROZEN: case PIP_OVERHEATED: case PIP_ZOMBIE: case PIP_POUTY: case PIP_EYEROLL: case PIP_STATUE: return true;
     default: return false;
     }
 }

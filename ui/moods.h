@@ -214,5 +214,9 @@ enum {
     PIP_THUNDER,    /* a zigzag going down is lightning: a cloud, the bolt flashes, he jumps, eyes wide, smoking */
     PIP_SAILING,    /* slow across low down: waves under him, he rocks on them like a little boat */
     PIP_MIMIC,      /* slow across his eyes: a copycat, his head going "no-no-no" after the finger, then a giggle */
+    /* rare cards of the day (Dec 2026, pet.c pet_rare_cards): scenes on springs, tints and sprites */
+    PIP_MOONSTRUCK, /* a full moon of an evening: silver eyes on the moon over him, stars winking, and now and then "a-woo-oo" */
+    PIP_STATUE,     /* left alone for hours, bored stiff: grey stone with specks, still; tries to move - a crack, pebbles, one eye blinks */
+    PIP_LEAFFALL,   /* autumn, back from walks: leaves drifting down past him, one lands on his eye, "ffu!" - blown off, a giggle */
     PIP_MOOD_COUNT
 };

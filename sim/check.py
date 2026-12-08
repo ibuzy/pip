@@ -1000,10 +1000,34 @@ ok &= check("a notification -> the banner", st["screen"] == "banner", st)
 _, st = run("0.3:N", 3.2)
 ok &= check("the banner slides away by itself after ~2 s", st["screen"] == "pip", st)
 _, st = run(" ".join(f"{0.3 + 0.1 * k:.1f}:N" for k in range(5)), 1.0)
-ok &= check("notifications in a row: one banner, the newest", st["screen"] == "banner", st)# rare cards: each shows as the base mood; hay fever sneezes now and then
+ok &= check("notifications in a row: one banner, the newest", st["screen"] == "banner", st)
+# rare cards: each shows as the base mood; hay fever sneezes now and then
 for card, i in (("allergic", 2), ("frozen", 3), ("smitten", 5), ("zombie", 8)):
     _, st = run(f"0.1:R{card}", 0.6)
     ok &= check(f"rare card {card} shows (why 1.{i})", st["base"] == card and st["why"] == f"1.{i}", st)
+# the rare cards of Dec 2026, scenes: the moon over him, grey stone, autumn leaves falling past him
+def rgb_of(name): return Image.open(os.path.join(tmp, name + ".png")).convert("RGB")
+for card, i in (("moonstruck", 9), ("statue", 10), ("leaffall", 11)):
+    _, st = run(f"0.1:R{card}", 2.0, card)
+    ok &= check(f"rare card {card} shows (why 1.{i})", st["base"] == card and st["why"] == f"1.{i}" and st["mood"] == card, st)
+im = rgb_of("moonstruck")
+moon = sum(1 for p in pixels(im.crop((255, 30, 335, 100))) if p[0] > 220 and p[1] > 200 and 130 < p[2] < 230)
+ok &= check("moonstruck: a full moon above him", moon > 2500, moon)
+im = rgb_of("statue")
+stone = [p for p in pixels(im.crop((60, 180, 406, 300))) if 120 < p[0] < 200]
+grey = sum(1 for p in stone if abs(p[0] - p[1]) < 14 and abs(p[1] - p[2]) < 20)
+ok &= check("statue: his eyes turned to grey stone", len(stone) > 4000 and grey > 0.9 * len(stone), (len(stone), grey))
+im = rgb_of("leaffall")
+leaves = sum(1 for p in pixels(im.crop((40, 0, 426, 233))) if p[0] > 160 and 60 < p[1] < 220 and p[2] < 110)
+ok &= check("leaffall: autumn leaves falling past him", leaves > 1200, leaves)
+_, st = run("0.1:Rleaffall", 4.0, "leaffall_eye")
+im = rgb_of("leaffall_eye")
+red = sum(1 for p in pixels(im.crop((280, 110, 420, 220))) if p[0] > 190 and 60 < p[1] < 120 and p[2] < 80)
+ok &= check("leaffall: a big leaf lands on his eye", red > 400, red)
+_, st = run("0.1:Rstatue", 4.2, "statue_try")
+im = rgb_of("statue_try")
+falling = sum(1 for p in pixels(im.crop((40, 300, 426, 466))) if 110 < p[0] < 170 and abs(p[0] - p[2]) < 25)
+ok &= check("statue: trying to move, pebbles fall off him", falling > 100, falling)
 # a sneeze: on its own now and then, likelier with pokes; the face goes through it in ~1.4 s with the "a-a-a-CHOO"
 _, st = run("0.3:kz", 0.9)
 ok &= check("sneeze: the reaction and the build-up (wide eyes)", st["reaction"] == "sneeze", st)

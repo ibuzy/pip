@@ -310,6 +310,32 @@ int main(void)
     q = fresh(), q.feeds_today = 6;
     pet_rare_weights(&q, 0, rw);
     CHECK(rw[7] > 4, "biscuit after biscuit: hyper");
+    /* the rare cards of Dec 2026: the full moon of an evening, hours alone, autumn walks */
+    const int64_t FULL_EVENING = 1792958400, NEW_EVENING = FULL_EVENING - 15 * 86400; /* 2026-10-25 20:00 UTC: full on the 26th */
+    CHECK(pet_moon(FULL_EVENING) > 0.97f && pet_moon(NEW_EVENING) < 0.05f && pet_moon(1767434400) > 0.97f, "the moon: full on 25 Oct 2026 and 3 Jan 2026, new on 10 Oct");
+    q = fresh(), q.last = FULL_EVENING;
+    pet_rare_weights(&q, 0, rw);
+    most = 0, top = 0;
+    for (int i = 0; i < PET_RARE_N; i++) if (rw[i] > most) most = rw[i], top = i;
+    CHECK(pet_rare_cards[top] == PIP_MOONSTRUCK && rw[9] > 5, "a full moon of an evening: moonstruck is the likeliest");
+    q.last = FULL_EVENING - 9 * 3600; /* its morning */
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[9] < 0.2f, "by day the moon hardly counts");
+    q.last = NEW_EVENING;
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[9] == 0, "no moon, no moonstruck");
+    q = fresh(), q.unseen = 4, q.fun = 0.2f;
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[10] > 3, "hours alone with nothing to do: bored stiff");
+    q.unseen = 0;
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[10] < 0.05f, "kept company: no statue");
+    q = fresh(), q.steps_today = pet_walk_goal();
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[11] > 0.9f, "an autumn afternoon after a walk: leaves");
+    q.last = JULY_NOON;
+    pet_rare_weights(&q, 0, rw);
+    CHECK(rw[11] == 0, "no falling leaves in July");
     q = fresh();
     pet_rare_now(&q, 0, PIP_SMITTEN);
     CHECK(pet_mood(&q, 0) == PIP_SMITTEN, "a card on request (the debug page)");

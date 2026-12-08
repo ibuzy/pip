@@ -393,6 +393,13 @@ enum {
     VOICE_YAWNSIGH,  /* face down, falling asleep: a yawn opening up and sinking into a long soft breath out */
     VOICE_MMDOWN,    /* face down, falling asleep: "mm... mm..." two hums, each lower and fainter */
     VOICE_SNOOZE,    /* face down, falling asleep: slow soft breaths in and out, each quieter, sleep coming on */
+    /* the rare cards of Dec 2026 */
+    VOICE_AWOO,      /* moonstruck: a little howl at the moon, "a-woo-oo", up and trembling down */
+    VOICE_MOONHUM,   /* moonstruck: a dreamy three-note hum, soft as moonlight */
+    VOICE_GRIND,     /* statue: stone grinding, a low rough "khrrr-rk", tones only */
+    VOICE_PEBBLES,   /* statue: little pebbles clicking down, "tik-tak-tok", each lower and fainter */
+    VOICE_LEAFHUM,   /* leaf fall: a wistful hum drifting down in sways, like a leaf */
+    VOICE_FFU,       /* leaf fall: a soft breath "ffu!" blowing a leaf off his eye, and a pleased "hi!" */
     VOICE_BABBLE,  /* his talk: a phrase made to order by voice_babble() - how he feels, how worked up, what kind */
     VOICE_COUNT
 };

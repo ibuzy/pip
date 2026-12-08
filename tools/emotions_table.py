@@ -255,6 +255,9 @@ HOW = {
     "thunder": ("Молния", "Нарисовать зигзаг сверху вниз: туча, молния сверкает дважды, подпрыгивает с круглыми глазами и дымится, потом смеётся."),
     "sailing": ("Плывёт по волнам", "Медленно водить пальцем туда-сюда внизу экрана: под ним волны, качается на них, как кораблик."),
     "mimic": ("Повторюшка", "Медленно водить пальцем туда-сюда посередине: мотает головой следом, а отпустить: хихикает и подмигивает."),
+    "moonstruck": ("Под луной", "Редкая карта дня: в полнолуние, вечером (с 18 ч). Над ним луна, глаза серебряные, вокруг мигают звёзды, а время от времени он задирает голову и тихонько воет «а-у-у»."),
+    "statue": ("Окаменел", "Редкая карта дня: когда его надолго оставили одного (больше часа никто не трогал), чаще если ему скучно. Серый камень в крапинку, не шевелится; пытается сдвинуться: трещина, сыплются камешки, медленно моргает одним глазом."),
+    "leaffall": ("Листопад", "Редкая карта дня осенью (сентябрь–ноябрь), чаще днём после прогулки. Мимо летят листья, один садится ему на глаз: «фу!» — сдувает и хихикает."),
 }
 
 
@@ -263,7 +266,7 @@ HOW = {
 # himself, the day's palette, a need or the body running low)
 # the holidays' scenes (ui/pip.c hols[], the New Year's ny_step): the "Праздничные" filter
 HOLIDAY = {"newtree", "wreath", "valentine", "cupid", "easteregg", "chick", "prank", "cosmonaut", "pumpkin", "pancakes", "bouquet", "salute", "school", "pipday"}
-RARE = {"stoned", "pinkeye", "allergic", "frozen", "overheated", "smitten", "hypnotized", "hyper", "zombie", "berserk"}
+RARE = {"stoned", "pinkeye", "allergic", "frozen", "overheated", "smitten", "hypnotized", "hyper", "zombie", "moonstruck", "statue", "leaffall", "berserk"}
 SELF = re.compile(r"Сам|Повседневное лицо|сам |[Пп]алитр|Редкая карта|засыпает сам|ниже \d|Голоден|Батарея|Энергия|Грязный|Давно не|Мало любви|Любовь ниже|Веселье ниже|Скучно")
 
 
@@ -297,7 +300,8 @@ WHEN = {"starstruck": 1.0, "singing": 2.2, "kiss": 1.2, "flirty": 1.15, "peeking
         "doorbell": 0.35, "piano": 1.0, "notlistening": 1.0, "headphones": 0.6, "beatbox": 0.45, "drummer": 0.45, "xylophone": 0.5,
         "apple": 0.7, "watermelon": 1.0, "noodles": 2.7, "donut": 1.0, "strawberry": 0.4,
         "lala": 1.2, "robodance": 1.5, "party": 2.3, "scrunch": 1.0, "wincelaugh": 1.0, "squirmy": 1.0, "itchy": 2.0, "ruffled": 1.0, "scratchy": 1.0, "oneeye": 2.0, "goosebumps": 1.0,
-        "wipers": 1.0, "erased": 2.0, "conductor": 1.5, "sawn": 1.5, "thunder": 1.2, "sailing": 2.0, "mimic": 1.0}
+        "wipers": 1.0, "erased": 2.0, "conductor": 1.5, "sawn": 1.5, "thunder": 1.2, "sailing": 2.0, "mimic": 1.0,
+        "moonstruck": 2.6, "statue": 4.0, "leaffall": 4.0}
 
 
 def shot(i, name):
@@ -328,7 +332,7 @@ LOOP = {"starstruck": 3.36, "singing": 4.48, "kiss": 2.8, "flirty": 2.0, "rainbo
         "doorbell": 2.6, "piano": 3.36, "notlistening": 3.2, "headphones": 2.08, "beatbox": 3.04, "drummer": 2.88,
         "apple": 4.6, "watermelon": 5.2, "noodles": 5.2, "donut": 4.8, "strawberry": 4.0,
         "party": 6.43, "scrunch": 3.0, "wincelaugh": 5.0, "squirmy": 3.0, "itchy": 5.0, "ruffled": 3.4, "oneeye": 6.0,
-        "erased": 3.6, "sawn": 3.6, "thunder": 4.0}
+        "erased": 3.6, "sawn": 3.6, "thunder": 4.0, "moonstruck": 6.0, "statue": 6.5, "leaffall": 6.0}
 FPS, SIDE = 25, 240
 
 

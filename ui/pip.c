@@ -517,7 +517,14 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .blush = .15f, .look_rate = .1f, .look_amp = .05f, .slow = .3f, .blink = .3f},
     [PIP_MIMIC]       = {"mimic", S(.w = 120, .h = 122, .taper = -.06f, .lid = .1f, .smile = .35f, .pw = .34f, .ph = .37f),
                          .look_rate = .05f, .look_amp = .02f, .blink = .15f},
-    [PIP_COVERUP]     = {"coverup", S(.w = 118, .h = 96, .roll = -.06f, .taper = .08f, .lid = .3f, .tilt = -.26f, .smile = .55f, .pw = .32f, .ph = .35f),
+    /* the rare cards of Dec 2026 (show_face draws the rest) */
+    [PIP_MOONSTRUCK]  = {"moonstruck", S(.w = 122, .h = 128, .taper = -.06f, .lid = .12f, .smile = .18f, .pw = .34f, .ph = .37f, .glint = .3f), .gy = -.7f,
+                         .tint = 0xDDE6FF, .blush = .1f, .look_rate = .05f, .look_amp = .02f, .slow = .5f, .blink = .4f},
+    [PIP_STATUE]      = {"statue", S(.w = 118, .h = 112, .taper = .04f, .lid = .32f, .pw = .3f, .ph = .32f),
+                         .tint = 0xA9A69C, .look_rate = .02f, .look_amp = .01f, .slow = 1, .blink = .02f},
+    [PIP_LEAFFALL]    = {"leaffall", S(.w = 120, .h = 118, .taper = -.06f, .lid = .18f, .smile = .25f, .pw = .34f, .ph = .37f), .gy = -.3f,
+                         .tint = 0xFFF2DE, .blush = .15f, .look_rate = .2f, .look_amp = .05f, .slow = .4f, .blink = .5f},
+    [PIP_COVERUP]    = {"coverup", S(.w = 118, .h = 96, .roll = -.06f, .taper = .08f, .lid = .3f, .tilt = -.26f, .smile = .55f, .pw = .32f, .ph = .35f),
                          .tremble = .8f, .look_rate = .05f, .look_amp = .03f, .blink = .02f},
 };
 #undef S
@@ -800,6 +807,7 @@ static int mood_voice(int mood)
     case PIP_ONEEYE: return VOICE_SLEEPYHM; case PIP_GOOSEBUMPS: return VOICE_SHIVERY; case PIP_WIPERS: return VOICE_SWISH;
     case PIP_ERASED: return VOICE_FADEOUT; case PIP_CONDUCTOR: return VOICE_LAHH; case PIP_SAWN: return VOICE_ZHIKZHIK;
     case PIP_THUNDER: return VOICE_KRAK; case PIP_SAILING: return VOICE_HEAVEHO; case PIP_MIMIC: return VOICE_NUHNUH;
+    case PIP_MOONSTRUCK: return VOICE_AWOO; case PIP_STATUE: return VOICE_GRIND; case PIP_LEAFFALL: return VOICE_LEAFHUM;
     case PIP_STARSTRUCK: return VOICE_WOW; case PIP_SINGING: return VOICE_LALA; case PIP_KISS: return VOICE_MWAH;
     case PIP_FLIRTY: return VOICE_HEYYOU; case PIP_RAINBOW: return VOICE_XYLO; case PIP_PEEKING: return VOICE_KNOCK;
     case PIP_ZEN: return VOICE_OM; case PIP_SWEETDREAM: return VOICE_SNORE; case PIP_MELTING: return VOICE_MELT;
@@ -926,6 +934,7 @@ static float mood_aro(int m)
     case PIP_ITCHY: case PIP_ERASED: case PIP_MIMIC: case PIP_CONDUCTOR: return 0.55f;
     case PIP_SCRATCHY: case PIP_SAILING: case PIP_GOOSEBUMPS: return 0.35f;
     case PIP_ONEEYE: return 0.15f;
+    case PIP_MOONSTRUCK: return 0.3f; case PIP_STATUE: return 0.05f; case PIP_LEAFFALL: return 0.2f;
     case PIP_STARSTRUCK: case PIP_APPLAUSE: case PIP_SILLY: case PIP_SNICKER: case PIP_ZAPPED: return 0.85f;
     case PIP_ZEN: case PIP_SWEETDREAM: case PIP_CAMPFIRE: case PIP_STARGAZING: return 0.12f;
     case PIP_MELTING: case PIP_KITTY: case PIP_BUTTERFLY: case PIP_SIPPING: return 0.3f;
@@ -1075,6 +1084,7 @@ static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of t
     case PIP_WIPERS: o[1] = VOICE_SQUEAKY, o[2] = VOICE_WIPEWIPE; break; case PIP_ERASED: o[1] = VOICE_POOF; break;
     case PIP_CONDUCTOR: o[1] = VOICE_OHHH, o[2] = VOICE_BRAVOLA; break; case PIP_SAWN: o[1] = VOICE_SNAPBACK; break;
     case PIP_THUNDER: o[1] = VOICE_YIKES, o[2] = VOICE_SIZZLE; break; case PIP_SAILING: o[1] = VOICE_SEAHUM; break;
+    case PIP_MOONSTRUCK: o[1] = VOICE_MOONHUM; break; case PIP_STATUE: o[1] = VOICE_PEBBLES; break; case PIP_LEAFFALL: o[1] = VOICE_FFU; break;
     case PIP_MIMIC: o[1] = VOICE_COPYCAT; break;
     /* the scenes with pictures: two of their own, as often as each other (mood_sound) */
     case PIP_STARSTRUCK: o[1] = VOICE_TWINKLE; break; case PIP_SINGING: o[1] = VOICE_ARIA; break; case PIP_KISS: o[1] = VOICE_SMOOCH; break;
@@ -1302,6 +1312,7 @@ static const struct { const char *name; float secs; } show_as[PIP_MOOD_COUNT - P
     {"side scratch", 3.0f}, {"eye stroke", 6.0f}, {"goosebumps", 3.0f},
     {"zigzag: wipers", 2.4f}, {"zigzag: eraser", 3.6f}, {"zigzag: conducts", 3.6f}, {"zigzag: saw", 3.6f}, {"zigzag: lightning", 4.0f},
     {"zigzag: waves", 4.0f}, {"zigzag: copies", 3.2f},
+    {"moonstruck", 6.0f}, {"bored stiff", 6.5f}, {"leaf fall", 6.0f},
 };
 static const char *show_name(int m) { return show_as[m - PIP_XD].name; }
 static void show_react(int m) { react(m, show_as[m - PIP_XD].secs, show_as[m - PIP_XD].name); }
@@ -2020,7 +2031,7 @@ static float dance_chance(void)
     case PIP_SAD: case PIP_ANGRY: case PIP_ASLEEP: case PIP_SLEEPY: case PIP_NAUSEOUS: case PIP_SICK: case PIP_TIRED:
     case PIP_EXHAUSTED: case PIP_ANNOYED: case PIP_FURIOUS: case PIP_RAGE: case PIP_SWEARING: case PIP_BERSERK: case PIP_INDIGNANT:
     case PIP_BELLIGERENT: case PIP_HURT: case PIP_DISGUSTED: case PIP_AFRAID: case PIP_NERVOUS: case PIP_DESPONDENT:
-    case PIP_GLOOMY: case PIP_DULL: case PIP_DISMAYED: case PIP_POUTY: case PIP_ZOMBIE: case PIP_FROZEN: case PIP_PINKEYE: return 0;
+    case PIP_GLOOMY: case PIP_DULL: case PIP_DISMAYED: case PIP_POUTY: case PIP_ZOMBIE: case PIP_FROZEN: case PIP_PINKEYE: case PIP_STATUE: return 0;
     default: return fmaxf(0, fminf(1, pet_tune.dance_will + pet_valence(&s.pet)));
     }
 }
@@ -3992,6 +4003,7 @@ static void mood_vals(void)
         {"lala", 85}, {"robodance", 70}, {"party", 92},
         {"scrunch", 75}, {"wincelaugh", 65}, {"squirmy", 75}, {"itchy", 50}, {"ruffled", 15}, {"scratchy", 85}, {"oneeye", 55},
         {"goosebumps", 70}, {"wipers", 55}, {"erased", 5}, {"conductor", 75}, {"sawn", -10}, {"thunder", -5}, {"sailing", 65}, {"mimic", 60},
+        {"moonstruck", 40}, {"statue", -35}, {"leaffall", 30},
     }; /* the rest (neutral, asleep, puzzled, hypnotized) sit at 0 */
     for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
         int m = pip_find_mood(t[i].name);
@@ -7981,6 +7993,88 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
             if (hits(a, dt, .3f)) s.wink_t = 0, s.squash.v -= 2;
         }
         if (live) scene_say(mood, -1, 1.8f);
+        break;
+    }
+    /* ---- the rare cards of Dec 2026 (pet.c pet_rare_cards): base moods for twenty minutes, so each loops quietly; its
+       own sounds only in its first two rounds ---- */
+    case PIP_MOONSTRUCK: { /* a full moon over him: silver eyes on it, stars winking round; now and then his head goes up, "a-woo-oo" */
+        float u = fmodf(t, 6.0f), mx = cx + 62, my = 64 + 3 * sinf(t * .5f);
+        o->sink = 52, o->scale = .9f; /* his look up lifts his head: down, out of the moon's way */
+        sprite_pin(0, SP_DOT, 4, mx, my, 0xFFF3C4);
+        sprite_pin(1, SP_DOT, 1, mx - 18, my - 12, 0xE9DAA2); /* its seas */
+        sprite_pin(2, SP_DOT, 0, mx + 21, my + 6, 0xE9DAA2);
+        sprite_pin(3, SP_DOT, 0, mx - 4, my + 24, 0xEFE2B0);
+        if (every(0, .3f, dt)) {
+            bool spark = frand(0, 1) < .5f;
+            float x = frand(70, SCR - 70), y = frand(46, 168);
+            if (fabsf(x - mx) > 60 || fabsf(y - my) > 60) sprite_go(spark ? SP_SPARK : SP_STAR, 0, x, y, 0, 0, frand(.6f, 1.1f), spark ? 0xFFFFFF : 0xCFE0FF);
+        }
+        show.gaze = true, show.gx = .3f, show.gy = -.55f;
+        f->head_roll = .05f * sinf(t * .9f), f->s.glint = .3f + .08f * sinf(t * 2.1f);
+        if (u > 3.0f && u < 4.6f) { /* the howl: head up, eyes half shut, trembling with it; rings of it rising to the moon */
+            float k = ease(3.0f, 3.35f, u) * (1 - ease(4.25f, 4.6f, u));
+            o->sink = 52 - 22 * k, f->s.h = 128 + 10 * k, f->s.lid = .12f + .3f * k, f->s.smile = .18f * (1 - k), f->tremble = .8f * k;
+            show.gy = -.55f - .2f * k;
+            if (u > 3.3f && u < 4.3f && every(1, .3f, dt)) sprite_go(SP_RING, 0, cx + 10, 150, 60, -80, .9f, 0xCFE0FF);
+            if (t < 12 && hits(u, dt, 3.1f)) scene_say(mood, VOICE_AWOO, 4);
+        } else if (u > 4.6f) {
+            f->s.smile = .3f, f->blush = .2f;
+            if (hits(u, dt, 4.8f)) blink();
+            if (t < 12 && hits(u, dt, 5.0f)) scene_say(mood, VOICE_MOONHUM, 4);
+        }
+        break;
+    }
+    case PIP_STATUE: { /* bored stiff: grey stone with specks, quite still; now and then he tries to move - a tremble, a crack,
+                          pebbles and dust, the cracked eye blinks slowly at you with a grind - and it sets again */
+        static const int8_t gx[4] = {-36, 20, -6, 40}, gy[4] = {16, 30, 50, 2};
+        float u = fmodf(t, 6.5f);
+        o->stiff = 400;
+        show.gaze = true, show.gx = .05f, show.gy = .15f;
+        float shut = u > 4.4f && u < 5.6f ? .5f * sinf((u - 4.4f) / 1.2f * 3.1416f) : 0; /* the cracked eye's slow blink */
+        for (int i = 0; i < 2 - (shut > .15f); i++) /* granite: a few grains on each eye's lower half, where the lid never comes */
+            for (int k = 0; k < 4; k++) sprite_bar(2 + i * 4 + k, eye_cx(i) + (i ? -gx[k] : gx[k]), eye_cy(i) + gy[k], 6, 5, k & 1 ? 0x6E6B63 : 0x848076);
+        if (u > 3.4f && u < 4.4f) { /* he tries */
+            f->tremble = 1.6f;
+            if (every(0, .14f, dt)) {
+                int e = frand(0, 1) < .5f;
+                if ((p = sprite_go(SP_DOT, 0, eye_cx(e) + frand(-50, 50), eye_cy(e) + 70, frand(-30, 30), frand(20, 60), .9f, 0x8C887E))) p->ay = 600;
+            }
+        }
+        if (hits(u, dt, 3.5f)) s.squash.v += 2.5f;
+        if (u > 3.6f && shut < .3f) sprite_pin(0, SP_CRACK, SP_OWN, eye_cx(1) + 6, eye_cy(1) + 36, 0x4F4C46);
+        if (hits(u, dt, 3.7f))
+            for (int i = 0; i < 3; i++) if ((p = sprite_go(SP_PUFF, 1, eye_cx(1) + frand(-40, 40), eye_cy(1) - 50, frand(-30, 30), -40, .9f, 0xB5B1A6))) p->sway = 10;
+        if (shut > 0) f->lid_asym = shut, show.gx = 0, show.gy = 0; /* ...and looks at you */
+        if (t < 13 && hits(u, dt, 3.45f)) scene_say(mood, VOICE_GRIND, 4);
+        if (t < 13 && hits(u, dt, 4.3f)) scene_say(mood, VOICE_PEBBLES, .5f);
+        break;
+    }
+    case PIP_LEAFFALL: { /* autumn: leaves drift down past him, swaying; a big one lands on his eye - he
+                            squints up at it, cheeks puffed, "ffu!" - blows it off and giggles */
+        static const uint32_t lc[4] = {0xE8A33D, 0xD9552B, 0xF2C94C, 0xB5651D};
+        float u = fmodf(t, 6.0f), ex = eye_cx(1) - 6, ey = eye_cy(1) - 4;
+        o->sink = -10;
+        if (every(0, .45f, dt)) {
+            int k = (int)frand(0, 3.99f);
+            if ((p = sprite_go(k & 1 ? SP_LEAFL : SP_LEAFR, 1 + (k >> 1), frand(50, SCR - 130), -20, frand(15, 45), frand(45, 80), 5.5f, lc[k]))) p->sway = 30;
+        }
+        if (u < 1.8f) show.gaze = true, show.gx = .4f * sinf(t * .7f), show.gy = .1f + .4f * sinf(t * .45f); /* watching them fall */
+        else if (u < 3.2f) { /* the big one, down onto his eye; he watches it come */
+            float k = ease(1.8f, 3.2f, u);
+            sprite_pin(0, SP_LEAFR, 3, ex + 50 * (1 - k) * sinf(u * 4), -40 + (ey + 40) * k, 0xD9552B);
+            show.gaze = true, show.gx = .2f * (1 - k), show.gy = -.7f + .25f * k;
+        } else if (u < 4.5f) { /* on it: that eye screwed up, the other crossed up at it, cheeks filling */
+            sprite_pin(0, SP_LEAFR, 3, ex + 4, ey, 0xD9552B);
+            f->lid_asym = .22f, f->cross = .3f, f->s.smile = 0, show.gaze = true, show.gx = .05f, show.gy = -.45f;
+            if (u > 4.1f) o->scale = 1.04f, f->blush = .3f;
+        } else if (u > 4.7f) f->s.smile = .55f, f->blush = .25f, f->gy = -.2f;
+        if (hits(u, dt, 4.5f)) { /* ffu! */
+            if ((p = sprite_go(SP_LEAFR, 3, ex + 4, ey, 140, -160, 1.2f, 0xD9552B))) p->ay = 120, p->sway = 40;
+            for (int i = 0; i < 3; i++) sprite_go(SP_PUFF, 1, cx + 30 + i * 16, eye_cy(1) + 60, 60 + i * 30, -90, .6f, 0xEDE6DA);
+            s.squash.v -= 3;
+            if (t < 12) scene_say(mood, VOICE_FFU, 4);
+        }
+        if (t < 12 && hits(u, dt, .4f)) scene_say(mood, VOICE_LEAFHUM, 4);
         break;
     }
     }

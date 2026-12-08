@@ -17,7 +17,7 @@
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-AMOLED_1.75%22-e7352c">
   <img alt="ESP-IDF 5.5" src="https://img.shields.io/badge/ESP--IDF-5.5-blue">
   <img alt="LVGL 9.5" src="https://img.shields.io/badge/LVGL-9.5-1f6feb">
-  <img alt="Эмоций" src="https://img.shields.io/badge/эмоций-190%2B-ff6a2b">
+  <img alt="Эмоций" src="https://img.shields.io/badge/эмоций-230%2B-ff6a2b">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 

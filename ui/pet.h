@@ -130,8 +130,9 @@ bool pet_refuses_wash(const pet_t *p);
 int pet_wash_refused(pet_t *p);
 float pet_dust(const pet_t *p); /* how much dust shows on the glass, 0 (none, until clean drops under dust_line) .. 1 */
 /* Rare cards: what each would weigh if dealt now (the season, the hour, the state and what today has been like) */
-#define PET_RARE_N 9
-extern const signed char pet_rare_cards[PET_RARE_N];
+#define PET_RARE_N 12
+extern const uint8_t pet_rare_cards[PET_RARE_N];
+float pet_moon(int64_t now); /* how full the moon is, 0 new .. 1 full (the mean synodic month from a known new moon) */
 void pet_rare_weights(const pet_t *p, int tz_min, float w[PET_RARE_N]);
 int pet_month(int64_t now, int tz_min); /* 1..12 */
 void pet_date(int64_t now, int tz_min, int *year, int *month, int *day); /* the local civil date */

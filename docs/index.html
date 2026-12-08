@@ -2452,7 +2452,7 @@ function onLine(l) { try { lineIn(l); } catch (e) { /* a garbled line: the next 
     gotS = true;
     /* its clock is not the computer's (never set since power-on, a reset mid-link, a drift): set it, at most every 10 s */
     if (cfg && !flashing && s.t && Math.abs(s.t - Date.now() / 1000) > 30 && Date.now() - timeSent > 10000) { sendTime(); send('config').catch(() => {}); } /* a reset: what it had (the developer overlay) asked anew */
-    if (s.dev !== undefined && linked() && !!s.dev !== devIs) devShow(s.dev); /* 1.8.1+: the overlay every second (a reset turns it off, the debug page switches it) */
+    if (s.dev !== undefined && linked() && !!s.dev !== devIs) devBoard(s.dev); /* 1.8.1+: the overlay every second (a reset turns it off, the debug page switches it) */
     $('age').textContent = ageText(s.age);
     $('bat').textContent = s.bat >= 0 ? `${s.bat}%${s.ch ? ' · заряжается' : ''}` : '—';
     linkReady();
@@ -2460,7 +2460,7 @@ function onLine(l) { try { lineIn(l); } catch (e) { /* a garbled line: the next 
     const first = !cfg;
     cfg = JSON.parse(l.slice(3));
     if (connecting()) { cfgAt = Date.now(); linkReady(); } else fill(); /* still linking: filled once it is all in */
-    devShow(cfg.dev); logsBoard(cfg.logs);
+    devBoard(cfg.dev); logsBoard(cfg.logs);
     if (first || cfg.clk === 0) { sendTime(); send('panel 1').catch(() => {}); } /* every link sets the clock, whatever it was */
     if (first && !document.querySelector('section[data-tab=dev]').hidden) batFetch(); /* linked with the log in view */
   }
@@ -2801,7 +2801,7 @@ function baseFrom(c) {
   const b = v => (v ? 1 : 0);
   for (const cmd of [`power ${c.power}`, `bright ${c.bright}`, `eco ${b(c.eco)}`, `abright ${b(c.abright)}`, `theme ${c.theme}`,
     `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
-    `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`,
+    `sound ${(c.sound || [5, 5])[0]} ${(c.sound || [5, 5])[1]}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`, `dev ${b(devIs ?? c.dev)}`,
     Array.isArray(c.eyeown) ? `eyes own ${c.eyeown[0]} ${c.eyeown[1]}` : 'eyes own -', /* "-": none (an own pair deleted here) */
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
   for (const [k, cmd] of staged) if (base.get(k) === cmd) staged.delete(k); /* the board has it already */
@@ -2843,6 +2843,7 @@ $('applyGo').onclick = async () => {
 $('applyUndo').onclick = () => { /* everything back as the board has it */
   staged.clear();
   showSettings(cfg || DEFAULT_CFG);
+  devShow(devIs === null ? undefined : devIs);
   if (menuDirty()) menu = JSON.parse(JSON.stringify(menuBoard)), menuRender();
   menuChanged(); applyBar();
 };
@@ -3321,16 +3322,24 @@ function mlockShow(locked) {
   $('mlockTag').hidden = !locked;
 }
 $('mlockOn').onchange = e => { mlockShow(!e.target.checked); set('mlock ' + (e.target.checked ? 0 : 1)); };
-/* the developer overlay: a switch that acts at once ("dev 1|0", a tool, not a setting). The board says what it is in @C
-   and every second in @S ("dev": a reset turns it off); the switch shows that, never a guess */
+/* the developer overlay ("dev 1|0"): staged like the log switches beside it, so it waits for "Применить изменения" too.
+   The board says what it is in @C and every second in @S ("dev": a reset turns it off, the debug page switches it);
+   devIs is that, the switch shows what is staged, if anything is */
 var devIs = null; /* var: state() may ask before this line has run */
 function devShow(on) {
   devIs = on === undefined ? null : !!on;
-  $('devTog').checked = !!devIs && linked();
+  $('devTog').checked = linked() && (staged.has('dev') ? staged.get('dev') === 'dev 1' : !!devIs);
+}
+function devBoard(on) { /* the board's word: the base follows it, a staged change it already has drops out */
+  devShow(on);
+  base.set('dev', 'dev ' + (devIs ? 1 : 0));
+  if (staged.get('dev') === base.get('dev')) staged.delete('dev');
+  applyBar();
 }
 $('devTog').onchange = e => {
   if (!linked()) { offline(); e.target.checked = false; return; }
-  setNow('dev ' + (e.target.checked ? 1 : 0)); /* its @C answer puts the switch where the board is */
+  set('dev ' + (e.target.checked ? 1 : 0));
+  devShow(devIs === null ? undefined : devIs); /* outdated: set refused it, the switch goes back */
 };
 /* the logs in flash (main.c settings_logs: 1 the battery's, 2 the moods' history): off after a flash; staged like the
    settings, so they wait for "Применить изменения" too. logsIs: what the board writes now (its @C); the switches show
