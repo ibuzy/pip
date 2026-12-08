@@ -182,6 +182,7 @@ body:not(.linked) .eyes i:after{opacity:0}
   transition:transform .42s cubic-bezier(.25,.9,.3,1),width .42s cubic-bezier(.25,.9,.3,1),height .42s cubic-bezier(.25,.9,.3,1),opacity .2s}
 .tabs.has-ind .ind{opacity:1}
 .tabs.has-ind button.on{background:transparent}
+body.flashing .tabs button:not([data-tab=flash]){opacity:.4;pointer-events:none}
 body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-tab=lic]){opacity:.4;pointer-events:none}
 
 @media (min-width:1001px){
@@ -2375,7 +2376,10 @@ function fwLock() { const off = !hasSerial || flashing || linking || !(port || b
   /* the help opens with any Pip linked, the cable or not (a phone has none: it was dead there with a Pip on Bluetooth);
      a flash that failed points to it: open until the next link */
   const h = $('fwHelp'), hoff = (flashing || linking || !(port || ble)) && !fwFailed;
-  h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false; }
+  h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false;
+  /* while flashing the page stays on the firmware tab: the other tabs dead */
+  document.body.classList.toggle('flashing', flashing);
+  for (const t of document.querySelectorAll('#tabs button:not([data-tab=flash])')) t.inert = flashing; }
 let fwFailed = false;
 const enc = new TextEncoder();
 async function send(c) {
