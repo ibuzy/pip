@@ -1456,7 +1456,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
   <dialog id="bkDlg" aria-labelledby="bkTitle">
     <div class="ic big c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
-    <h2 id="bkTitle">Загрузить копию?</h2>
+    <h2 id="bkTitle">Загрузить NVS?</h2>
     <p>Питомец, настройки и меню на брелоке заменятся данными из файла. Отменить это нельзя</p>
     <div class="vers"><span id="bkMade">—</span></div>
     <p class="bk-note" id="bkWarn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="bkWarnText"></span></p>
@@ -1716,10 +1716,10 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <div class="row"><button id="openDebug">Открыть отладку</button></div>
         </div>
         <div class="card" id="bk">
-          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg></div>
-            <div><h2>Редактирование NVS</h2><p>Питомец и настройки в одном файле</p></div></div>
-          <p class="muted">Сохрани Пипа в файл перед прошивкой начисто и верни, когда понадобится. Wi‑Fi и сопряжение с телефоном в копию не входят</p>
-          <div class="row needs-link"><button id="bkGet">Скачать копию</button><button id="bkPut">Загрузить копию</button><span class="saved" id="bkState"></span></div>
+          <div class="card-h"><div class="ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></div>
+            <div><h2>Редактирование NVS</h2><p>Память брелока в одном файле</p></div></div>
+          <p class="muted">Скачай память брелока в файл и загрузи её обратно: питомец, настройки и меню. Wi‑Fi и сопряжение с телефоном в файл не входят</p>
+          <div class="row needs-link"><button id="bkGet">Скачать NVS</button><button id="bkPut">Загрузить NVS</button><span class="saved" id="bkState"></span></div>
           <input type="file" id="bkFile" accept=".pip" hidden>
         </div>
         <div class="tiles3 wide">
@@ -2303,7 +2303,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <details><summary>Что сохранится после обновления?</summary><p>Всё: сам Пип, настройки, меню и связь с телефоном.
               Стереть всё может только «Прошить начисто».</p></details>
             <details><summary>Как сохранить Пипа перед прошивкой начисто?</summary><p>В «Продвинутых настройках» есть «Редактирование NVS»:
-              скачай файл, прошей брелок начисто и загрузи файл обратно. Вернутся сам Пип, настройки и меню. Wi‑Fi и телефон
+              скачай NVS в файл, прошей брелок начисто и загрузи файл обратно. Вернутся сам Пип, настройки и меню. Wi‑Fi и телефон
               придётся подключить заново. Файл не меняй: изменённый брелок не примет.</p></details>
             <details><summary>Пип умер. Его можно вернуть?</summary><p>Этого Пипа — нет. Но «Прошить начисто» подарит тебе нового.</p></details>
           </article>
@@ -3511,14 +3511,14 @@ $('bkGet').onclick = () => {
   bk = {rows: [], ver: null, out: true, timer: setTimeout(() => bkDone('Пип не прислал данные. Попробуй ещё раз', true), 15000)};
   send('nvs dump').catch(() => bkDone('Не получилось попросить у Пипа данные', true));
 };
-const BK_ERR = {pet: 'Копия от другой версии прошивки: питомец в ней не подходит к этой', crc: 'Данные дошли с ошибкой. Попробуй ещё раз',
+const BK_ERR = {pet: 'Файл от другой версии прошивки: питомец в нём не подходит к этой', crc: 'Данные дошли с ошибкой. Попробуй ещё раз',
   count: 'Данные дошли не полностью. Попробуй ещё раз', short: 'Данные дошли не полностью. Попробуй ещё раз', data: 'Данные дошли с ошибкой. Попробуй ещё раз',
-  memory: 'Брелоку не хватило памяти. Перезапусти его и попробуй снова', write: 'Брелок не смог записать копию. Попробуй ещё раз'};
+  memory: 'Брелоку не хватило памяти. Перезапусти его и попробуй снова', write: 'Брелок не смог записать данные. Попробуй ещё раз'};
 function bkLine(l) {
   if (!bk) return;
   const w = l.split(' ');
   if (w[0] === 'ok' && bk.in) { bkDone(); bkRestarted(); return; }
-  if (w[0] === 'err') { bkDone(BK_ERR[w[1]] || 'Брелок не принял копию: файл не подходит', true); return; }
+  if (w[0] === 'err') { bkDone(BK_ERR[w[1]] || 'Брелок не принял файл: он не подходит', true); return; }
   if (!bk.out) return;
   if (w[0] === 'begin') { bk.ver = w[1] || ''; bk.rows = []; return; }
   if (w[0] === 'end') {
@@ -3536,23 +3536,23 @@ function bkSave(rows, ver, crc) {
     format: BK_FORMAT, firmware: ver, made: now.toISOString(), keys: rows, crc};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], {type: 'application/octet-stream'}));
-  a.download = `pip-${d}.pip`;
+  a.download = `pip-nvs-${d}.pip`;
   document.body.appendChild(a), a.click(), a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast('Копия сохранена в файл ' + a.download);
+  toast('Файл сохранён: ' + a.download);
 }
 /* a file picked: every check before anything is sent, in plain words for what is wrong */
 function bkCheck(f, text) {
   const bad = m => { throw new Error(m); };
-  if (!/\.pip$/i.test(f.name)) bad('Это не резервная копия Пипа: нужен файл .pip');
+  if (!/\.pip$/i.test(f.name)) bad('Это не файл NVS Пипа: нужен файл .pip');
   if (!f.size) bad('Файл пустой');
-  if (f.size > BK_MAX) bad('Файл слишком большой для копии Пипа');
+  if (f.size > BK_MAX) bad('Файл слишком большой для NVS Пипа');
   let o;
   try { o = JSON.parse(text); } catch (e) { bad('Файл повреждён: его не получается прочитать'); }
-  if (!o || typeof o !== 'object' || !Array.isArray(o.keys) || typeof o.crc !== 'string' || typeof o.format !== 'number') bad('Это не резервная копия Пипа');
-  if (o.format > BK_FORMAT) bad('Копия сделана более новой панелью. Обнови страницу');
-  if (o.format !== BK_FORMAT) bad('Это не резервная копия Пипа');
-  if (!o.keys.length) bad('В копии нет данных');
+  if (!o || typeof o !== 'object' || !Array.isArray(o.keys) || typeof o.crc !== 'string' || typeof o.format !== 'number') bad('Это не файл NVS Пипа');
+  if (o.format > BK_FORMAT) bad('Файл сделан более новой панелью. Обнови страницу');
+  if (o.format !== BK_FORMAT) bad('Это не файл NVS Пипа');
+  if (!o.keys.length) bad('В файле нет данных');
   const seen = new Set();
   for (const r of o.keys) if (!Array.isArray(r) || r.length !== 3 || !bkRowOk(r, seen)) bad('Файл изменён или повреждён: брелок его не примет');
   if (crc32(bkStream(o.keys)) !== o.crc.toLowerCase()) bad('Файл изменён или повреждён: брелок его не примет');
@@ -3571,11 +3571,11 @@ $('bkFile').onchange = async e => {
   try { o = bkCheck(f, f.size && f.size <= BK_MAX ? await f.text() : ''); } catch (err) { toast(err.message, true); return; }
   bkFileData = o;
   const made = new Date(o.made);
-  $('bkMade').textContent = (isNaN(made) ? 'Копия' : 'Копия от ' + made.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, ''))
+  $('bkMade').textContent = (isNaN(made) ? 'Файл' : 'Файл от ' + made.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'}).replace(/\s*г\.$/, ''))
     + (o.firmware ? ', прошивка ' + o.firmware : '');
   const other = o.firmware && cfg && cfg.ver && o.firmware !== cfg.ver;
   $('bkWarn').hidden = !other;
-  if (other) $('bkWarnText').textContent = `На брелоке прошивка ${cfg.ver}. Если питомец в копии от другой версии, брелок её не примет`;
+  if (other) $('bkWarnText').textContent = `На брелоке прошивка ${cfg.ver}. Если питомец в файле от другой версии, брелок файл не примет`;
   $('bkDlg').showModal();
 };
 $('bkNo').onclick = () => { $('bkDlg').close(); bkFileData = null; };
@@ -3597,11 +3597,11 @@ $('bkGo').onclick = async () => {
       await send(lines[i]);
       if (i % 12 === 11) await new Promise(r => setTimeout(r, 120)); /* the board's queue holds 32 lines */
     }
-  } catch (err) { bkDone('Не получилось отправить копию. Попробуй ещё раз', true); }
+  } catch (err) { bkDone('Не получилось отправить файл. Попробуй ещё раз', true); }
 };
 /* the copy is in: the board restarts to put it in place; the link comes back by itself */
 async function bkRestarted() {
-  toast('Копия загружена. Пип перезапускается');
+  toast('Данные загружены. Пип перезапускается');
   if (ble) { relinkNote = 'Пип перезапускается, подключаюсь снова…'; wifiBleUntil = Date.now() + 8000; return; }
   if (port) { const p = port; await new Promise(r => setTimeout(r, 600)); await closePort(); if (!await reconnectAfterFlash(p)) fail('Пип не вернулся после перезапуска', 'Отключи кабель, подключи снова и нажми «По кабелю»'); }
 }
