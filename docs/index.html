@@ -158,6 +158,7 @@ body:not(.linked) .eyes i:after{opacity:0}
 .nolink{display:flex;align-items:center;gap:10px;margin:0;padding:11px 16px;border-radius:22px;text-align:left;font-size:13px;line-height:1.4;font-weight:550;
   color:#ffc8c3;border:1px solid rgba(255,69,58,.4);background:radial-gradient(120% 100% at 50% -25%,rgba(255,180,170,.16),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,69,58,.16),rgba(255,69,58,.08));box-shadow:var(--lg-edge)}
 .nolink[hidden]{display:none}
+.hero .nolink{text-align:left;text-align-last:auto;hyphens:manual} /* not justified as the hints under the title are */
 .nolink svg{width:18px;height:18px;flex:none;color:#ff8a82}
 .nolink b{color:#fff;font-weight:650}
 .stats{width:100%;display:flex;flex-direction:column;border-radius:var(--r3);background:rgba(0,0,0,.18);border:1px solid var(--line)}
@@ -213,6 +214,14 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
   .connect{grid-column:3}
   body:not(.linked) .stats{grid-column:2/-1;grid-row:3;margin-top:8px}
   body:not(.linked) .screen{grid-row:1/4}
+}
+/* a computer whose browser cannot reach the keychain: the red note a pill across the whole card, under the facts */
+@media (min-width:1001px){
+  body.noapi .hero{grid-template-columns:auto minmax(0,1fr) minmax(280px,420px)}
+  body.noapi .stats{grid-column:3;grid-row:1/3;margin-top:0}
+  body.noapi .screen{grid-row:1/3}
+  body.noapi .connect{grid-column:1/-1;grid-row:3;margin-top:12px}
+  body.noapi .nolink{border-radius:999px;justify-content:center;padding:12px 20px}
 }
 
 /* the icons: a white glyph on a tile of colour, as a phone's settings */
