@@ -468,6 +468,7 @@ const hasSerial = !isPhone && !yaStub && !!(navigator.serial && typeof navigator
 const hasBle = !yaStub && !!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
 if (!hasSerial) $('usb').disabled = true;
 if (!hasBle) $('bt').disabled = true;
+if (isPhone) for (const id of ['usb', 'bt']) if ($(id).disabled) $(id).classList.add('nope'); /* a phone: no room for dead buttons */
 if (!hasSerial && !hasBle) {
   $('usb').classList.add('nope'), $('bt').classList.add('nope');
   $('nolink').hidden = false;

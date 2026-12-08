@@ -2322,8 +2322,10 @@ const hasBle = !yaStub && !!(navigator.bluetooth && typeof navigator.bluetooth.r
 const noWay = (b, why) => { b.disabled = true; b.title = why; b.setAttribute('aria-disabled', 'true'); };
 if (!hasSerial) for (const id of ['flash', 'flashClean']) noWay($(id), hasBle ? 'Прошивка — только кабелем, из Chrome или Edge на компьютере' : 'Браузер не умеет подключаться к брелоку');
 /* one way missing: its button stays in sight, dead (no hover, no press); neither: a short red line instead of both */
-if (!hasSerial) noWay($('usb'), isPhone ? 'С телефона брелок подключается только по Bluetooth' : 'В этом браузере нет кабеля для сайтов. Подключайся по Bluetooth');
+/* on a phone a dead button goes altogether (the room is short); on a computer it stays in sight, dead */
+if (!hasSerial) noWay($('usb'), 'В этом браузере нет кабеля для сайтов. Подключайся по Bluetooth');
 if (!hasBle) noWay($('ble'), 'В этом браузере нет Bluetooth для сайтов. Подключайся кабелем');
+if (isPhone) for (const id of ['usb', 'ble']) if ($(id).disabled) $(id).classList.add('nope');
 if (!hasSerial && !hasBle) {
   $('usb').classList.add('nope'), $('ble').classList.add('nope');
   document.body.classList.add('noapi');
