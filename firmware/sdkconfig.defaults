@@ -130,3 +130,12 @@ CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=2560
 # CONFIG_LWIP_IPV6 is not set
 CONFIG_LWIP_SNTP_MAX_SERVERS=2
 # CONFIG_LWIP_SNTP_STARTUP_DELAY is not set
+
+# The update check (wifi.c update_check: the panel's version.js over HTTPS, once a day after the Wi-Fi sync):
+# every mbedTLS allocation in PSRAM (through malloc its many small ones stayed internal: the least free internal RAM fell
+# to ~450 B over a check, Dec 2026); the common CAs' bundle only (GitHub Pages' among them), not the full one
+# CONFIG_MBEDTLS_DEFAULT_MEM_ALLOC is not set
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC is not set
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+# CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL is not set

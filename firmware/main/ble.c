@@ -932,6 +932,13 @@ static int gap_event(struct ble_gap_event *e, void *arg)
             ble_gap_terminate(pc, BLE_ERR_REM_USER_CONN_TERM);
             break;
         }
+        if (computer(pc) && !phone_pc_allowed()) { /* computers switched off (the panel's pclink 0): no pairing, the link goes */
+            if (e->passkey.params.action == BLE_SM_IOACT_NUMCMP)
+                ble_sm_inject_io(pc, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
+            ESP_LOGI(TAG, "computer: not allowed, pairing refused");
+            ble_gap_terminate(pc, BLE_ERR_REM_USER_CONN_TERM);
+            break;
+        }
         if (computer(pc) && (pc_conn == BLE_HS_CONN_HANDLE_NONE || pc_conn == pc)) { /* a computer: the presenter's mouse */
             pc_claim(pc);
             pc_pairing = pc;
@@ -985,6 +992,12 @@ static int gap_event(struct ble_gap_event *e, void *arg)
             break;
         }
         if (c == pc_conn || (computer(c) && trusted(c) && pc_conn == BLE_HS_CONN_HANDLE_NONE)) { /* the presenter's computer */
+            if (!phone_pc_allowed()) { /* bonded, but computers are switched off: let go as it comes (its bond stays) */
+                ESP_LOGI(TAG, "computer: not allowed, let go");
+                ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM);
+                if (c == pc_conn) pc_gone();
+                break;
+            }
             pc_claim(c);
             pc_pairing = BLE_HS_CONN_HANDLE_NONE;
             ESP_LOGI(TAG, "computer linked: the presenter's mouse");
@@ -1082,6 +1095,14 @@ static void bt_act(int what)
     if (what == BT_LOCK_CHANGED) { /* hidden or shown: advertising anew; the links up now stay either way */
         closed_at = esp_timer_get_time();
         if (ble_gap_adv_active()) ble_gap_adv_stop(), advertise();
+        return;
+    }
+    if (what == BT_PC_CHANGED) { /* computers switched off: the one linked or pairing now goes (switched on: nothing to do) */
+        if (phone_pc_allowed()) return;
+        if (pc_pairing != BLE_HS_CONN_HANDLE_NONE)
+            ble_sm_inject_io(pc_pairing, &(struct ble_sm_io){.action = BLE_SM_IOACT_NUMCMP, .numcmp_accept = 0});
+        uint16_t c = pc_conn != BLE_HS_CONN_HANDLE_NONE ? pc_conn : pc_pairing;
+        if (c != BLE_HS_CONN_HANDLE_NONE) { ESP_LOGI(TAG, "computer: not allowed now, let go"); ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM); }
         return;
     }
     if (what == BT_RECONNECT_PHONE) { /* drop the phone's link: iOS comes straight back and everything is looked up anew */

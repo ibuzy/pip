@@ -4,6 +4,7 @@
 #include "theme.h"
 #include "voice.h"
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -20,6 +21,8 @@ static struct {
     lv_obj_t *setup;          /* shell_setup(): "РЕЖИМ НАСТРОЙКИ" on top while the panel is linked, NULL otherwise */
     bool gated;               /* the open game is one with him and he is worn out: app_tired is on screen */
     lv_obj_t *lens, *lens_rows[MAX_APPS], *lens_cursor, *chrome, *head, *scroll; /* the list's plate; the terminal's header and scroll cells */
+    lv_obj_t *foot;           /* the top list's foot: the version and the site, seen only scrolled to the very end */
+    lv_obj_t *about_scr;      /* "Информация о сборке", opened from the foot; NULL when not open */
     th_cell_t scroll_cells[MAX_APPS];
     int tick_row; /* tick_row: the wheel clicks each time a new row reaches the middle */
     int open; /* app index, -1 = none */
@@ -238,7 +241,8 @@ const char *shell_where(void)
     if (over) return over;
     if (apps_alert_on()) return "timer_done";
     lv_obj_t *a = lv_screen_active();
-    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.open >= 0 ? CUR->id : "?";
+    if (apps_notice_on()) return "update_note";
+    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.about_scr && a == sh.about_scr ? "about" : sh.open >= 0 ? CUR->id : "?";
 }
 
 static void open_app(int i);
@@ -393,6 +397,54 @@ static lv_draw_buf_t *row_at(int i, float ad)
     return row_mask[i][k];
 }
 
+/* The foot of the top list: "версия 1.8.6" over the site, small and fainter than any row, centred under the last row
+   (Настройки). It rides the wheel: seen only with the list scrolled to its end, it comes up with the last row and goes
+   down with it; a tap on it opens "Информация о сборке" (about_open). One label, moved, never redrawn otherwise. */
+#define FOOT_DY 96      /* px from the middle row's centre to the foot's, the wheel at its end */
+#define FOOT_OPA 140    /* the most it shows: under every row's ink */
+static char build_ver[24] = "—", build_date[40] = "";
+void shell_build_info(const char *version, const char *date)
+{
+    snprintf(build_ver, sizeof build_ver, "%s", version && *version ? version : "—");
+    static const char mon[] = "JanFebMarAprMayJunJulAugSepOctNovDec"; /* __DATE__'s "Dec  9 2026" -> 09.12.2026 */
+    int d = 0, y = 0;
+    char m[4] = {0};
+    const char *at = date ? strstr(mon, (memcpy(m, date, 3), m)) : NULL;
+    if (date && at && sscanf(date + 3, "%d %d", &d, &y) == 2) snprintf(build_date, sizeof build_date, "%02d.%02d.%04d", d, (int)(at - mon) / 3 + 1, y);
+    else build_date[0] = 0;
+}
+static float foot_shown(void) /* 0..1: how far it is in: the wheel within 0.7 of a row of its end */
+{
+    if (!sh.foot || sh.group || !sh.n) return 0;
+    return fminf(1, fmaxf(0, 1 - (sh.n - 1 - sh.pos) / 0.7f));
+}
+static void foot_layout(void)
+{
+    if (!sh.foot) return;
+    float f = foot_shown();
+    lv_obj_set_flag(sh.foot, LV_OBJ_FLAG_HIDDEN, f <= 0);
+    if (f <= 0) return;
+    lv_obj_set_style_opa(sh.foot, (lv_opa_t)(FOOT_OPA * f), 0);
+    lv_obj_align(sh.foot, LV_ALIGN_CENTER, 0, (int32_t)roundf((sh.n - 1 - sh.pos) * ROW + FOOT_DY));
+}
+static bool foot_hit(lv_point_t p) /* a tap on it, with a fingertip's slack round the words */
+{
+    if (foot_shown() < 0.9f) return false;
+    lv_area_t a;
+    lv_obj_get_coords(sh.foot, &a);
+    return p.x >= a.x1 - 24 && p.x <= a.x2 + 24 && p.y >= a.y1 - 16 && p.y <= a.y2 + 16;
+}
+static void foot_make(void)
+{
+    const lv_font_t *f = th->mini ? th->mini : th->small;
+    char t[64];
+    snprintf(t, sizeof t, "версия %s\nibuzy.github.io/pip", build_ver);
+    sh.foot = th_text(sh.chrome, f, TH_TERMINAL ? th->text : th->dim, t); /* lower case in every theme: a site's address */
+    lv_obj_set_style_text_align(sh.foot, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_line_space(sh.foot, 3, 0);
+    lv_obj_set_style_text_letter_space(sh.foot, 0, 0);
+}
+
 static void list_layout(void)
 {
     bool terminal = TH_TERMINAL;
@@ -416,6 +468,7 @@ static void list_layout(void)
         lv_obj_align(r, LV_ALIGN_LEFT_MID, LENS_X + 16, (int32_t)roundf(d * ROW));
         lv_obj_align(l, LV_ALIGN_LEFT_MID, 16, (int32_t)roundf(d * ROW));
     }
+    foot_layout();
     int mid = list_middle();
     if (mid != sh.tick_row) { /* a detent */
         sh.tick_row = mid;
@@ -493,6 +546,8 @@ static void head_show(void)
     else lv_label_set_text_fmt(hb.text, "%d%%", bat.pct);
 }
 
+static void about_open(void);
+static void about_drop(void);
 /* a picker wheel: drag it, flick it and it coasts, slowing down to land exactly on a row */
 static void list_input(lv_event_code_t code, lv_point_t p)
 {
@@ -519,6 +574,7 @@ static void list_input(lv_event_code_t code, lv_point_t p)
             return;
         }
         if (abs(dx) < 12 && abs(dy) < 12) {                                                  /* tap a row */
+            if (foot_hit(p)) { voice_say(VOICE_TICK), about_open(); return; }               /* or the foot */
             int row = (int)roundf(sh.pos + (p.y - SCR / 2) / ROW);
             if (row == list_middle() && fabsf(sh.pos - row) < 0.1f) voice_say(VOICE_TICK), open_app(mn.slot[sh.lo + row]); /* the click of it */
             else if (row >= 0 && row < sh.n) snap_to((float)row);
@@ -548,7 +604,8 @@ static void menu_input(lv_event_t *e)
 static void chrome_build(void) /* the terminal's header and scroll cells, for what the list shows */
 {
     lv_obj_clean(sh.chrome);
-    sh.head = NULL, hb.text = hb.fill = NULL;
+    sh.head = NULL, sh.foot = NULL, hb.text = hb.fill = NULL;
+    if (!sh.group) foot_make(); /* the top list only */
     if (sh.group) {
         sh.head = th_header(sh.chrome, "", 40);
         lv_obj_set_style_text_color(sh.head, lv_color_hex(TH_TERMINAL ? th->text : th->dim), 0);
@@ -631,12 +688,12 @@ static void edge_hint_show(bool on)
     lv_obj_remove_flag(edge_hint, LV_OBJ_FLAG_HIDDEN);
 }
 
-void shell_edge_sign(void) /* the pairing card has the bar (its "no"); else as the screen wants */
+void shell_edge_sign(void) /* the pairing card and the update note have the bar (the gesture puts them away); else as the screen wants */
 {
     lv_obj_t *scr = lv_screen_active();
-    bool pair = phone_where() && !strcmp(phone_where(), "pair");
-    edge_hint_show(pair || (scr != sh.pip_scr && !(scr == sh.app_scr && remote_app())));
-    if (pair && edge_hint) lv_obj_move_foreground(edge_hint);
+    bool card = (phone_where() && !strcmp(phone_where(), "pair")) || apps_notice_on();
+    edge_hint_show(card || (scr != sh.pip_scr && !(scr == sh.app_scr && remote_app())));
+    if (card && edge_hint) lv_obj_move_foreground(edge_hint);
 }
 
 static void go(lv_obj_t *scr, lv_screen_load_anim_t anim, uint32_t ms, bool delete_old)
@@ -690,6 +747,10 @@ static void open_app(int i)
         return;
     }
     lv_obj_t *old = sh.open >= 0 ? sh.app_scr : NULL; /* jumping from one app straight into another */
+    if (sh.about_scr) { /* or from "Информация о сборке" (a banner's notification) */
+        if (lv_screen_active() == sh.about_scr) old = sh.about_scr; else about_drop();
+        sh.about_scr = NULL;
+    }
     close_app();
     sh.open = i;
     play.at = lv_tick_get(); /* a game just opened counts as played */
@@ -730,6 +791,49 @@ static void back_to_menu(void)
     go(sh.menu_scr, LV_SCREEN_LOAD_ANIM_MOVE_BOTTOM, 250, true); /* the app's screen goes when the slide is done */
 }
 
+/* ---------- "Информация о сборке": from the menu's foot; any key or the back gesture goes back to the menu ---------- */
+static void about_line(lv_obj_t *scr, const lv_font_t *f, uint32_t ink, const char *text, int y)
+{
+    lv_obj_t *l = th_text_at(scr, f, ink, text, -1, y);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+}
+static void about_open(void)
+{
+    if (sh.about_scr) return;
+    lv_obj_t *s = sh.about_scr = lv_obj_create(NULL);
+    th_screen(s);
+    lv_obj_remove_flag(s, LV_OBJ_FLAG_SCROLLABLE);
+    th_header(s, "Информация о сборке", 56);
+    /* one block round the middle, spaced by the theme's own line heights: the version and its date, the author, the site */
+    const lv_font_t *big = th->title ? th->title : th->body;
+    int hb = lv_font_get_line_height(big), hl = lv_font_get_line_height(th->body), hs = lv_font_get_line_height(th->small);
+    int date = build_date[0] ? hs + 4 : 0;
+    int y = 256 - (hs + 4 + hb + 2 + date + 28 + hs + 4 + hl + 28 + hs) / 2;
+    about_line(s, th->small, th->dim, th_label("версия"), y);
+    y += hs + 4;
+    about_line(s, big, th->text, build_ver, y);
+    y += hb + 2;
+    char t[48];
+    if (build_date[0]) snprintf(t, sizeof t, "%s %s", th_label("от"), build_date), about_line(s, th->small, th->dim, t, y), y += date;
+    y += 28;
+    about_line(s, th->small, th->dim, th_label("автор"), y);
+    about_line(s, th->body, th->text, "t.me/ibuzy", y + hs + 4);
+    y += hs + 4 + hl + 28;
+    about_line(s, th->small, th->accent, "ibuzy.github.io/pip", y);
+    go(s, LV_SCREEN_LOAD_ANIM_FADE_IN, 200, false);
+}
+static void about_drop(void) /* its screen goes once it is off the glass */
+{
+    if (sh.about_scr) lv_obj_delete_async(sh.about_scr), sh.about_scr = NULL;
+}
+static void about_close(void)
+{
+    if (!sh.about_scr) return;
+    list_layout();
+    go(sh.menu_scr, LV_SCREEN_LOAD_ANIM_MOVE_BOTTOM, 250, true); /* deleted when the slide is done */
+    sh.about_scr = NULL;
+}
+
 /* ---------- navigation ---------- */
 
 bool shell_open(const char *id)
@@ -752,7 +856,9 @@ bool shell_open(const char *id)
 void shell_set_theme(int theme)
 {
     theme_select(theme);
-    lv_obj_t *app = sh.open >= 0 ? sh.app_scr : NULL;
+    lv_obj_t *app = sh.open >= 0 ? sh.app_scr : sh.about_scr && lv_screen_active() == sh.about_scr ? sh.about_scr : NULL;
+    if (sh.about_scr && app != sh.about_scr) about_drop();
+    sh.about_scr = NULL; /* "Информация о сборке" was in the old theme: the menu instead */
     int was = sh.open;
     close_app();
     restyle_menu();
@@ -812,8 +918,10 @@ void shell_home(void)
 {
     if (lv_screen_active() == sh.pip_scr) return;
     if (sh.group) group_leave(); /* the menu comes back as the menu */
-    bool app = sh.open >= 0;
+    bool app = sh.open >= 0 || (sh.about_scr && lv_screen_active() == sh.about_scr);
     close_app();
+    if (sh.about_scr && lv_screen_active() != sh.about_scr) about_drop(); /* left under something: just freed */
+    sh.about_scr = NULL;
     go(sh.pip_scr, LV_SCREEN_LOAD_ANIM_MOVE_BOTTOM, 250, app); /* an app screen is deleted after */
 }
 
@@ -858,6 +966,7 @@ void shell_button(int id)
     if (dark && !apps_alert_on() && !(phone_where() && !strcmp(phone_where(), "call"))) return;
     if (phone_button(id)) return; /* a call, the pairing or a banner answers first */
     if (apps_alert_on()) { apps_alert_close(); return; } /* "time's up" on top: any button puts it away */
+    if (apps_notice_on()) { apps_notice_close(); return; } /* "a new version": the same */
     lv_obj_t *now = lv_screen_active();
     bool twice = id == PIP_BTN_BOOT && back_armed && lv_tick_elaps(back_tick) < BACK_TWICE_MS;
     back_armed = false;
@@ -874,6 +983,9 @@ void shell_button(int id)
             boot_hold = lv_timer_create(boot_held, FEED_HOLD_MS, NULL);
             lv_timer_set_repeat_count(boot_hold, 1);
         }
+    } else if (sh.about_scr && now == sh.about_scr) {
+        about_close(); /* either key: back to the menu, on its last row */
+        back_armed = id == PIP_BTN_BOOT, back_tick = lv_tick_get();
     } else if (now == sh.menu_scr) {
         if (id == PIP_BTN_PWR) { if (sh.n) voice_say(VOICE_TICK), open_app(mn.slot[sh.lo + list_middle()]); }
         else if (twice) shell_home();                                  /* the second of two quick presses: home */
@@ -903,6 +1015,7 @@ static void edge_back(void)
     if (phone_where() && !strcmp(phone_where(), "pair")) { phone_pair_decline(); return; } /* over the pairing card: no */
     if (sh.setup || sh.updating || pip_dead() || pip_unmet() || phone_where()) return;
     if (apps_alert_on()) { apps_alert_close(); return; }
+    if (apps_notice_on()) { apps_notice_close(); return; }
     lv_obj_t *now = lv_screen_active();
     if (now == sh.pip_scr) return;
     if (now != sh.menu_scr && sh.open >= 0 && !strcmp(CUR->id, "stopwatch")) { /* bottom would reset it: just leave */

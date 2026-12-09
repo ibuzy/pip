@@ -74,7 +74,7 @@ typedef struct {
     bool android;                       /* the phone is an Android one */
 } phone_peer_t;
 typedef struct { int n, bonds; bool advertising; phone_peer_t peer[5]; } phone_bt_t;
-enum { BT_RECONNECT_PHONE, BT_FORGET_ALL, BT_LOCK_CHANGED }; /* BT_LOCK_CHANGED: phone_bt_closed() switched */
+enum { BT_RECONNECT_PHONE, BT_FORGET_ALL, BT_LOCK_CHANGED, BT_PC_CHANGED }; /* BT_LOCK_CHANGED: phone_bt_closed() switched; BT_PC_CHANGED: phone_pc_allowed() */
 void phone_on_bt(void (*query)(phone_bt_t *out), void (*act)(int what));
 void phone_bt_open(lv_obj_t *scr);
 /* Настройки > Приватность: how much of a notification the keychain shows (the panel's "privacy i") */
@@ -92,6 +92,10 @@ void phone_on_calls(void (*cb)(bool on));
 void phone_set_bt_closed(bool closed);
 bool phone_bt_closed(void);
 void phone_on_bt_closed(void (*cb)(bool closed));
+/* A computer may link at all (the panel's "pclink 0|1", set only there): off, a computer is refused any pairing and a
+   bonded one let go as it comes (Настройки > Bluetooth and the presenter say so); the phone and the panel as ever. On by default */
+void phone_set_pc_allowed(bool on);
+bool phone_pc_allowed(void);
 
 /* Утилиты > Презентер (presenter.c): the keychain as a computer's mouse and slide clicker. Only a computer is ever
    that mouse (the host tells it from a phone); the UI moves it and the host sends it. Nothing goes while it is shut. */

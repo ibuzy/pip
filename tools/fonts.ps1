@@ -47,8 +47,9 @@ function Digits($name, $size, $family, $weight) { # 0-9 and ':' only: every th->
     Conv '--size' $size '--font' "$F/$family-latin-$weight.woff" '-r' '0x30-0x3A' '--lv-font-name' $name '-o' "ui/fonts/$name.c"
 }
 
-function Mini($name, $family, $weight) { # 14 px digits, %, minus: the menu's battery
-    Conv '--size' 14 '--font' "$F/$family-latin-$weight.woff" '-r' '0x25,0x2D,0x2E,0x30-0x3A' '--lv-font-name' $name '-o' "ui/fonts/$name.c"
+function Mini($name, $family, $weight) { # 14 px: the menu's battery, and the version and the site at the menu's foot
+    Conv '--size' 14 '--font' "$F/$family-latin-$weight.woff" '-r' '0x20-0x7E' '--font' "$F/$family-cyrillic-$weight.woff" '-r' '0x401,0x410-0x44F,0x451' `
+        '--lv-font-name' $name '-o' "ui/fonts/$name.c"
 }
 
 Text   font_instr_20 20 jetbrains-mono 400 ibm-plex-mono 500

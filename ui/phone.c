@@ -264,6 +264,17 @@ void phone_set_bt_closed(bool closed)
     bt_kick(); /* hidden from new devices; links up now stay, a pairing under way ends as it would */
 }
 bool phone_bt_closed(void) { return bt_closed; }
+/* a computer allowed (the panel's "pclink 0|1", set there only): off, the host refuses a computer and lets go of the
+   one linked now; Настройки > Bluetooth says "запрещено" on its row, the presenter the same */
+static bool pc_ok = true;
+static void pc_kick(void);
+void phone_set_pc_allowed(bool on)
+{
+    bool was = pc_ok;
+    pc_ok = on;
+    if (was != on) pc_kick();
+}
+bool phone_pc_allowed(void) { return pc_ok; }
 
 static void lower(char *d, size_t n, const char *s) /* UTF-8 lower case for Latin and Russian, to search in */
 {
@@ -1295,6 +1306,7 @@ static struct {
 
 void phone_on_bt(void (*query)(phone_bt_t *), void (*act)(int)) { bt.query = query, bt.act = act; }
 static void bt_kick(void) { if (bt.act) bt.act(BT_LOCK_CHANGED); } /* the host lets go of links it no longer allows */
+static void pc_kick(void) { if (bt.act) bt.act(BT_PC_CHANGED); }   /* off: the computer linked now goes */
 
 #define BT_TOP 76     /* the rows sit centred between the header and the line over the buttons */
 #define BT_BOTTOM 322
@@ -1316,6 +1328,7 @@ static void bt_update(lv_timer_t *t)
         if (role == PEER_PHONE && p) who[0] = p->android ? "Android" : "iPhone";
         bool good = p && (role == PEER_DEBUG || (p->encrypted && (role != PEER_PHONE || p->ready)));
         const char *off = role == PEER_DEBUG ? "не подключена" : "не подключён", *on = role == PEER_DEBUG ? "подключена" : "подключён";
+        if (role == PEER_PC && !pc_ok) off = "запрещено"; /* switched off on the panel: no computer may link */
         char d[64];
         if (!p) snprintf(d, sizeof d, "%s", off);
         else if (!good) snprintf(d, sizeof d, "подключается");

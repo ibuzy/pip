@@ -38,9 +38,9 @@ static const bk_key_t keys[] = {
     {"dead", NVS_TYPE_I16, 2}, {"power", NVS_TYPE_I16, 2}, {"tz", NVS_TYPE_I16, 2},
     {"privacy", NVS_TYPE_I8, 1}, {"theme", NVS_TYPE_I8, 1},
     {"bday", NVS_TYPE_U16, 2}, {"featoff", NVS_TYPE_U32, 4}, {"eyeown", NVS_TYPE_U64, 8},
-    {"abright", NVS_TYPE_U8, 1}, {"bright", NVS_TYPE_U8, 1}, {"btlock", NVS_TYPE_U8, 1}, {"calls", NVS_TYPE_U8, 1},
+    {"abright", NVS_TYPE_U8, 1}, {"bright", NVS_TYPE_U8, 1}, {"btlock", NVS_TYPE_U8, 1}, {"calls", NVS_TYPE_U8, 1}, {"pclink", NVS_TYPE_U8, 1},
     {"care", NVS_TYPE_U8, 1}, {"chat", NVS_TYPE_U8, 1}, {"eco", NVS_TYPE_U8, 1}, {"eyes", NVS_TYPE_U8, 1},
-    {"logs", NVS_TYPE_U8, 1}, {"mlock", NVS_TYPE_U8, 1}, {"sounds", NVS_TYPE_U16, 2},
+    {"logs", NVS_TYPE_U8, 1}, {"mlock", NVS_TYPE_U8, 1}, {"sounds", NVS_TYPE_U16, 2}, {"updchk", NVS_TYPE_U8, 1},
 };
 #define NKEYS (int)(sizeof keys / sizeof keys[0])
 /* kept as they are when a copy comes in: the Wi-Fi network and Bluetooth's layout mark */

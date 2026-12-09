@@ -19,6 +19,7 @@ bool shell_in_setup(void);                               /* "РЕЖИМ НАСТ
 const char *shell_where(void);                          /* "pip", "menu" or the open app's id */
 void shell_set_theme(int theme);                        /* TH_* from theme.h: restyles the menu and the apps */
 bool shell_open(const char *id);                        /* jump straight into an app */
+void shell_build_info(const char *version, const char *date); /* the menu's foot and "Информация о сборке": "1.8.6", __DATE__'s "Dec  9 2026" */
 void shell_brightness(int pct);                         /* the screen's brightness, % (10..100): the host sets it from its */
 int shell_brightness_get(void);                         /* settings, the Яркость app changes it and the host follows */
 
@@ -45,6 +46,11 @@ void apps_autoplay(bool on);           /* debug `flauto 1`: Flappy Pip (a frame-
 const char *apps_flight(void);         /* pipsim's status: "points,state" while the flight game is open (0 ready 1 flying 2 over), else "-" */
 const char *apps_snake(void);          /* pipsim's status: "len,state" while the snake is open, else "-" */
 void apps_alert_close(void);
+/* A new firmware is out (main.c: the daily Wi-Fi sync read the panel's version.js): a card over everything, in the
+   theme, no buttons; a tap, either key or the back gesture puts it away (shell.c) */
+void apps_notice_show(const char *now, const char *fresh);
+bool apps_notice_on(void);
+void apps_notice_close(void);
 void shell_home(void);                 /* back to Pip */
 void shell_updating(void);             /* "Обновление" over everything, held lit: the panel is about to flash */
 void shell_setup(bool on);            /* "РЕЖИМ НАСТРОЙКИ" over everything while the panel is linked: no touch, keys or motion */

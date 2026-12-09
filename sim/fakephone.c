@@ -18,6 +18,8 @@ static const struct { const char *title, *artist; int dur; } tracks[] = {
     {"Nightcall", "Kavinsky", 258}, {"Midnight City", "M83", 244}, {"Resonance", "Home", 213}, {"Everything In Its Right Place", "Radiohead", 251},
 };
 
+/* A pretend computer for the presenter: it counts the clicks and adds up how far the cursor went */
+static struct { int link, left, right, dx, dy, buttons; const char *key; bool active; } pc = {.key = "-"};
 static struct {
     int link, note, track, shots;
     uint32_t uid;
@@ -76,6 +78,7 @@ static void bt_query(phone_bt_t *s) /* the Bluetooth page: the pretend phone */
 }
 static void bt_act(int what)
 {
+    if (what == BT_PC_CHANGED) { if (!phone_pc_allowed() && pc.link != PHONE_PC_OFF) pc.link = PHONE_PC_OFF, phone_pc_link(PHONE_PC_OFF, 0); return; } /* off: the computer goes */
     fp.last = what == BT_RECONNECT_PHONE ? "bt reconnect" : what == BT_LOCK_CHANGED ? "bt_lock" : "bt forget";
     if (what == BT_FORGET_ALL && fp.link != PHONE_OFF) fp.link = PHONE_OFF, fp.music = false, phone_link(PHONE_OFF, 0); /* forgotten: gone, as on the board */
 }
@@ -115,8 +118,7 @@ void fake_phone(char kind, int arg)
     }
 }
 
-/* A pretend computer for the presenter: it counts the clicks and adds up how far the cursor went */
-static struct { int link, left, right, dx, dy, buttons; const char *key; bool active; } pc = {.key = "-"};
+/* A pretend computer for the presenter (its state is above, with the phone's) */
 static void pc_mouse(int buttons, int dx, int dy)
 {
     if ((buttons & 1) && !(pc.buttons & 1)) pc.left++;
@@ -131,6 +133,7 @@ static void fake_pc_init(void) { phone_on_pc(&pc_host); }
 void fake_pc(int state) /* 0 gone, 1 pairing (only while the presenter is open, as ble.c), 2 linked */
 {
 
+    if (!phone_pc_allowed()) state = 0; /* computers switched off (the panel's pclink 0): refused, as ble.c */
     pc.link = state == 1 ? PHONE_PC_PAIRING : state == 2 ? PHONE_PC_ON : PHONE_PC_OFF;
     phone_pc_link(pc.link, 482913);
 }

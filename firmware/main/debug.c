@@ -13,7 +13,7 @@
    @S "bl": [loudest dBFS, its low share, share blowing, his go of breaths (s), its step, in a go, wet, quietest, room, spread, zcr]
    why = [kind, which, value]: the branch of the tree that picked the mood (ui/pet.h pet_mood_why).
    Commands in: mood <i> | auto | react <i> <s> | need <0-5> <v> | day <v> | annoy <v> | grudge <v> | urge <i> <line>
-                set <knob> <v> | time <unix> [tz min] | nvs <dump|begin|key|data|end> | wifi [ssid <hex> | pass <hex|-> | forget | sync | scan | list] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | btlock <0|1> | die | eco <0|1> | abright <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
+                set <knob> <v> | time <unix> [tz min] | nvs <dump|begin|key|data|end> | wifi [ssid <hex> | pass <hex|-> | forget | sync | scan | list] | bday <d> <m> | feat <f> <0|1> | calls <0|1> | pclink <0|1> | btlock <0|1> | die | eco <0|1> | abright <0|1> | upd <0|1> | bat [clear] | demo <s> [i ...] | hist | names | tune
                 open <app> | home | btn <0|1> | meet | feed | play | sleep | wake | mictrace <0|1> | rare [mood] | game <0 won|1 lost|2 record> */
 #include "board.h"
 #include "esp_pm.h"
@@ -288,15 +288,15 @@ static void wifi_cmd(int n, char **arg)
 
 static void config(void) /* @C: everything the settings page shows */
 {
-    static char b[600];
+    static char b[700]; /* ~520 with a long network name */
     int bd, bm;
     pip_birthday_get(&bd, &bm);
     uint32_t op, ow;
     char own[24] = "null"; /* «Своё сочетание»: ["rrggbb","rrggbb"] (pupil, white), null before one is made */
     if (pip_eyes_own_get(&op, &ow)) snprintf(own, sizeof own, "[\"%06lx\",\"%06lx\"]", (unsigned long)op, (unsigned long)ow);
-    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"eyes\":%d,\"eyeown\":%s,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"logs\":%d,\"sound\":[%d,%d,%d],\"feat\":[",
+    int n = snprintf(b, sizeof b, "@C {\"ver\":\"%s\",\"clk\":%d,\"bday\":[%d,%d],\"power\":%d,\"bright\":%d,\"eco\":%d,\"theme\":%d,\"privacy\":%d,\"calls\":%d,\"btlock\":%d,\"pclink\":%d,\"eyes\":%d,\"eyeown\":%s,\"care\":%d,\"chat\":%d,\"abright\":%d,\"dead\":%d,\"dev\":%d,\"mlock\":%d,\"logs\":%d,\"upd\":%d,\"sound\":[%d,%d,%d],\"feat\":[",
                      esp_app_get_description()->version, settings_clock_known(), bd, bm, pip_power_after(), settings_brightness(), pip_eco_on(), theme_index(),
-                     phone_privacy(), phone_calls(), phone_bt_closed(), pip_eyes_get(), own, pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), settings_logs(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU));
+                     phone_privacy(), phone_calls(), phone_bt_closed(), phone_pc_allowed(), pip_eyes_get(), own, pip_care_get(), pip_chat_level(), settings_auto_bright(), pip_dead_days(), pip_dev_on(), shell_menu_locked(), settings_logs(), wifi_update_check_on(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU));
     for (int f = 0; f < PIP_F_COUNT; f++) n += snprintf(b + n, sizeof b - n, "%s%d", f ? "," : "", pip_feature_on(f));
     n += snprintf(b + n, sizeof b - n, "],\"wifi\":");
     n += wifi_json(b + n, sizeof b - n - 4);
@@ -397,9 +397,11 @@ static void command(char *line)
     else if (!strcmp(c, "abright") && n > 1) settings_set_auto_bright(a1 != 0), settings_save(); /* by the battery */
     else if (!strcmp(c, "deep") && n > 1) board_deep(a1 != 0); /* the face-down deep sleep, forced (tried on the cable) */
     else if (!strcmp(c, "logs") && n > 1) settings_set_logs((int)a1), settings_save(); /* 1 the battery's, 2 the moods' history */
+    else if (!strcmp(c, "upd") && n > 1) wifi_update_check(a1 != 0), settings_save(); /* the panel's "Проверка обновлений" */
     else if (!strcmp(c, "privacy") && n > 1) phone_set_privacy((int)a1), settings_save();
     else if (!strcmp(c, "calls") && n > 1) phone_set_calls(a1 != 0), settings_save(); /* calls on the keychain or not */
     else if (!strcmp(c, "btlock") && n > 1) phone_set_bt_closed(a1 != 0), settings_save(); /* new devices refused (Приватность > Bluetooth) */
+    else if (!strcmp(c, "pclink") && n > 1) phone_set_pc_allowed(a1 != 0), settings_save(); /* a computer may link (the panel's "Подключение компьютера") */
     else if (!strcmp(c, "eyes") && n > 2 && !strcmp(arg[1], "own") && !strcmp(arg[2], "-")) pip_eyes_own_forget(), settings_save(); /* none again */
     else if (!strcmp(c, "eyes") && n > 3 && !strcmp(arg[1], "own")) /* «Своё сочетание»: eyes own RRGGBB RRGGBB (pupil, white), put on */
         pip_eyes_own(strtoul(arg[2], NULL, 16), strtoul(arg[3], NULL, 16), true), settings_save();

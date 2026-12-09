@@ -38,6 +38,7 @@ EMSCRIPTEN_KEEPALIVE void sim_init(unsigned seed)
     lv_indev_t *indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, read_cb);
+    shell_build_info(PIP_SIM_VERSION, __DATE__);
     shell_create();
     fake_phone_init();
     /* the battery comes from the page (its "Батарея" card, sim_battery), like the power chip's first reading */

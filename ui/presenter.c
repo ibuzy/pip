@@ -176,7 +176,8 @@ static void pr_build(void) /* the screen for the link's state: built anew when i
         /* the words of every app with no link (phone.c offline); a phone linked: it does not work with one */
         bool phone = phone_linked();
         lines(scr, th->body, th->text, phone ? "Не работает с телефоном" : "Нет связи", 176, 0);
-        lines(scr, th->small, th->dim, phone_bt_closed() ? "Скрыт от новых устройств\nв Настройки > Приватность"
+        lines(scr, th->small, th->dim, !phone_pc_allowed() ? "Подключение компьютера\nзапрещено на панели"
+                                       : phone_bt_closed() ?"Скрыт от новых устройств\nв Настройки > Приватность"
                                        : phone ? "Нужно подключение к компьютеру" : "Нужно Bluetooth подключение", 226, 6);
         return;
     }

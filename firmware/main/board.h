@@ -54,6 +54,10 @@ bool wifi_busy(void);
 int wifi_rounds(void);       /* tries finished since power-on */
 int wifi_least_kb(void);     /* the least internal RAM free during the last try, KB */
 void board_reboot(void);     /* main.c: the pet saved, then esp_restart */
+void wifi_update_check(bool on);    /* the panel's "Проверка обновлений" (NVS "updchk"): off, nothing is fetched */
+bool wifi_update_check_on(void);
+const char *wifi_update_new(void);  /* a newer version the last check found, not shown yet; NULL none */
+void wifi_update_shown(void);       /* main.c showed it: until the next day's check finds it again */
 
 /* backup.c: the keychain's data ("keypet" in NVS) as a file for the panel: "nvs dump" out (@V), "nvs begin/key/data/end" in */
 void backup_cmd(int n, char **arg, void (*out)(const char *));

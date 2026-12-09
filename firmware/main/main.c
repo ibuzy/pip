@@ -9,6 +9,7 @@
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "esp_log.h"
+#include "esp_app_desc.h"
 #include "esp_partition.h"
 #include "esp_random.h"
 #include "esp_timer.h"
@@ -126,6 +127,7 @@ static void privacy_load(void)
         if (nvs_get_i8(h, "privacy", &v) == ESP_OK) phone_set_privacy(v);
         if (nvs_get_u8(h, "calls", &c) == ESP_OK) phone_set_calls(c != 0); /* none yet: calls come */
         if (nvs_get_u8(h, "btlock", &c) == ESP_OK) phone_set_bt_closed(c != 0); /* none yet: open */
+        if (nvs_get_u8(h, "pclink", &c) == ESP_OK) phone_set_pc_allowed(c != 0); /* none yet: allowed */
         nvs_close(h);
     }
     phone_on_privacy(privacy_save);
@@ -207,6 +209,7 @@ void settings_save(void)
     nvs_set_i8(h, "privacy", (int8_t)phone_privacy());
     nvs_set_u8(h, "calls", phone_calls());
     nvs_set_u8(h, "btlock", phone_bt_closed());
+    nvs_set_u8(h, "pclink", phone_pc_allowed());
     nvs_set_u8(h, "eyes", (uint8_t)pip_eyes_get());
     uint32_t op, ow;
     if (pip_eyes_own_get(&op, &ow)) nvs_set_u64(h, "eyeown", (uint64_t)op << 24 | ow); /* «Своё сочетание»: pupil, white */
@@ -216,6 +219,7 @@ void settings_save(void)
     nvs_set_u8(h, "mlock", shell_menu_locked());
     nvs_set_u8(h, "abright", auto_bright);
     nvs_set_u8(h, "logs", (uint8_t)logs_on);
+    nvs_set_u8(h, "updchk", wifi_update_check_on());
     nvs_set_i16(h, "tz", (int16_t)tz_min), tz_saved = tz_min;
     int bd, bm;
     pip_birthday_get(&bd, &bm);
@@ -254,6 +258,8 @@ static void settings_load(void)
         if (nvs_get_u8(h, "abright", &ab) == ESP_OK) auto_bright = ab;
         uint8_t lg;
         if (nvs_get_u8(h, "logs", &lg) == ESP_OK) logs_on = lg & 3; /* none yet (after a flash): both off */
+        uint8_t uc;
+        if (nvs_get_u8(h, "updchk", &uc) == ESP_OK) wifi_update_check(uc); /* none yet: on */
         if (nvs_get_u16(h, "sounds", &snd) == ESP_OK) voice_levels(snd & 15, snd >> 4 & 15, snd >> 8 & 15), sound_saved = snd; /* none yet: him and the apps full, the menu at 60% */
         uint16_t bday;
         if (nvs_get_u16(h, "bday", &bday) == ESP_OK) pip_birthday(bday & 255, bday >> 8); /* none yet: off */
@@ -819,6 +825,11 @@ static void sensors_task(void *arg)
         if (tz_min != tz_saved) settings_save(); /* the iPhone told another zone: keep it for the next power-on */
         shell_clock_known(real_time); /* until then the clock app asks for a phone or the panel */
         shell_setup(esp_timer_get_time() < panel_until); /* the panel linked: "РЕЖИМ НАСТРОЙКИ", no input */
+        /* the day's Wi-Fi check found a newer firmware on the panel: said once, on the first lit screen after it, over
+           whatever is there - not over a call, the pairing, a banner, the timer's card, the setup screen, a dead or unborn Pip */
+        const char *upd = wifi_update_new();
+        if (upd && pip_display_on() && !shell_in_setup() && !pip_dead() && !pip_unmet() && !phone_where() && !apps_alert_on())
+            apps_notice_show(esp_app_get_description()->version, upd), wifi_update_shown();
         if (have_a) shell_gyro(g[0], g[1], g[2]), shell_imu(a[0], a[1], a[2], dt);
         if (mic_db() > mic_peak) mic_peak = mic_db();
         shell_time(pet_clock(), tz_min);
@@ -1743,6 +1754,7 @@ void app_main(void)
     lv_display_add_event_cb(disp, refr_cb, LV_EVENT_REFR_START, NULL);
     lv_display_add_event_cb(disp, refr_cb, LV_EVENT_REFR_READY, NULL);
     lv_display_add_event_cb(disp, refr_cb, LV_EVENT_RENDER_START, NULL);
+    shell_build_info(esp_app_get_description()->version, esp_app_get_description()->date);
     shell_create();
     pip_wake_up(); /* out of black, sleepy, a shake */
     pet_load();

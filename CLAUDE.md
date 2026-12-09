@@ -118,6 +118,26 @@ writes over it. A key added to NVS goes into backup.c `keys[]` and the panel's `
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
 own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
 board's `@C` and a `@S` are in (or 2.5 s after `@C`) the panel stays locked; no answer in 12 s: "Брелок не отвечает". The flash's own links (before it, and after it for the clock: `openPort(p, word)`) are quiet: no loader, the pill says "Прошивка…"/"Перезапуск…", and a flash's success is told at once (a toast and "Готово!") while the link back goes on behind it.
+The panel's "История версий" (the Прошивка tab, under the flashing card, `#hist`, `histShow`; folded like the menu editor,
+its title dead with no Pip linked, while linking or flashing: `fwLock`): `docs/firmware/history.js`
+(`PIP_HISTORY`: version, date, items - plain Russian bullets, no icons), loaded fresh like version.js; newest first, all folded, the newest marked "последняя",
+3 shown and the rest gliding open under "Показать все версии" (`slide`). Only a new PROJECT_VER gets an entry
+(panel-only fixes do not): add it with every `tools/release.ps1`.
+The update check ("Проверка обновлений" in "Экран и батарея", `upd 0|1`, NVS "updchk" u8, on by default, `@C` `upd`,
+backup.c / `BK_KEYS`): wifi.c `update_check` after a good SNTP sync, still online, reads
+https://ibuzy.github.io/pip/firmware/version.js (esp_http_client, the common CA bundle, `UPD_MS` 6 s a step; any failure is
+just no news) and a newer version than `esp_app_get_description()->version` waits in `wifi_update_new`; main.c shows it once
+on the next lit screen (`apps_notice_show`: "Новая версия", now and out, in the theme, no buttons; a tap, either key or the
+back gesture puts it away, the edge bar over it as over the pairing card (`shell_edge_sign`); shell_where `update_note`; not over a call, the pairing, a banner, the timer's card, setup, a
+dead or unborn Pip). Off: nothing fetched. It runs only with the Wi-Fi sync, so not on days the phone or the panel told the
+time. mbedTLS allocates all in PSRAM (`MBEDTLS_EXTERNAL_MEM_ALLOC`: through malloc its small blocks stayed internal and the
+least free internal RAM fell to ~450 B over a check), the sync task's stack is 8 KB with the check on. TLS and
+the HTTP client cost ~180 KB of the app slot (the image 3.98 MB, of 8 since Dec 2026). pipsim `!<ver>` shows the card.
+The menu's foot (shell.c `foot_*`): "версия X / ibuzy.github.io/pip" in the theme's 14 px `mini` font (now Latin and
+Cyrillic, tools/fonts.ps1 `Mini`), under the top list's last row (`FOOT_DY`), riding the wheel and seen only at its end
+(`foot_shown`), fainter than any row (`FOOT_OPA`); a tap opens "Информация о сборке" (`about_open`: the version, its date,
+the author, the site; either key or the back gesture goes back, shell_where `about`). The host tells the version:
+`shell_build_info(ver, __DATE__-style date)` (main.c from the app description, the sims from PROJECT_VER via CMake).
 The panel's "Лицензии" tab (the last one, open even when the board is outdated; "Шрифты" and "Библиотеки" fold like the menu editor: every `.card-h.fold` opens what its `aria-controls` names): the project (MIT, made from
 NovikovVisuals/Pip-KeyPet, a link to the licence, no text), the fonts (all SIL OFL 1.1) and the libraries that end up in the
 firmware, the panel or the simulator; a font or library added or dropped goes into it too.
@@ -761,6 +781,12 @@ No phone: Уведомления, Музыка, Камера and Локатор 
 Скрыто, Выключено), Звонки (Включены / Выключены), Bluetooth (Виден / Скрыт); a tap on a row's half steps that way, round
 and round, a swipe across (`PV_SWIPE`) turns it like a page (left: the next); only the label's text changes. pipsim taps
 `d110|356,149` / `,247` / `,345`, status `privacy= calls= btlock=`.
+A computer allowed (the panel's "Подключение компьютера" over "Скрытие от новых устройств", set there only, not on the
+board: `pclink 0|1`, NVS "pclink" u8, on by default, `@C` `pclink`, backup.c / `BK_KEYS`; phone.c `phone_set_pc_allowed`,
+`BT_PC_CHANGED`; pipsim `$0|1`, status `pclink=`): off, ble.c refuses a computer's pairing (PASSKEY_ACTION) and lets a bonded
+one go as it encrypts (its bond stays), the one linked or pairing goes at once; Настройки > Bluetooth's "Компьютер" row says
+"запрещено", the presenter "Подключение компьютера / запрещено на панели". The phone and the panel (in Chrome on a computer
+too: it never pairs) as ever.
 Hidden from new devices (`btlock 1`, ble.c `newcomer`, `trusted`): advertising without the discoverable flag or the name (a
 phone's search does not list Pip; a bonded one reconnects to the address it knows); a link that comes while hidden is
 refused any pairing before a screen (PASSKEY_ACTION) and let go, gets no new bond (`store_write` wraps the store: never
@@ -868,14 +894,14 @@ changed in pip.c/pet.c changes its line there too.
 
 ## Board constraints that bite
 
-- The app slot is the tight one, not the flash (Dec 2026): `firmware/partitions.csv` gives two 4 MB OTA slots and ~24 MB of
-  `storage` (only the battery log and the moods' history in it); the image is 3.76 MB, ~425 KB (~10%) left. What weighs:
-  `sprite_art.c` 1.2 MB, pip.c 0.3 MB, voice.c 0.17 MB, the theme fonts ~0.7 MB. A mood on springs alone costs ~2-5 KB with
-  its sounds (a hundred more fit), a scene with new pictures 20-60 KB (~10-15 more). `idf.py size` / `size-files` after
-  adding pictures. The way out, not done yet (the owner's call): 8 MB slots (`ota_0`/`ota_1` 8M, `storage` the rest, ~16 MB) -
-  a new partition table means a clean flash (Pip born anew), the panel's flashing (`docs/firmware/firmware.js` addresses,
-  `wipe`, `tools/pack_firmware.py`) moved with it and an update from the old layout to the new tried; or the pictures moved
-  out of the image into `storage`. RAM is not the limit for moods: pictures and frames live in the 8 MB PSRAM.
+- The app slots are 8 MB (Dec 2026; were 4 MB, filled to 95% by the update check's TLS): `firmware/partitions.csv` gives
+  `ota_0`/`ota_1` 8 MB each and ~16 MB of `storage` at 0x1020000 (only the battery log and the moods' history in it); the
+  image is 3.98 MB, ~4.2 MB (53%) left. What weighs: `sprite_art.c` 1.2 MB, TLS + HTTP ~180 KB, pip.c 0.3 MB, voice.c
+  0.17 MB, the theme fonts ~0.7 MB. NVS stays at 0x9000, so an update ("Обновить" writes the table at 0x8000 and otadata
+  with the app) went from the 4 MB layout to this one keeping the pet and settings (tried on the owner's board); only
+  `storage` moved, its logs started over. `tools/pack_firmware.py` reads the offsets from partitions.csv (`wipe`), so a
+  layout change follows into the panel by itself. `idf.py size` / `size-files` after adding pictures. RAM is not the limit
+  for moods: pictures and frames live in the 8 MB PSRAM.
 - Internal RAM is the scarce one (face.c's hot code in IRAM takes from the same SRAM); allocations ≥ 2 KB go to PSRAM automatically, smaller ones stay
   internal - except LVGL's: `firmware/main/lv_mem_psram.c` (CONFIG_LV_USE_CUSTOM_MALLOC, pulled in by `-u` in main's
   CMakeLists: lvgl links after main) gives every LVGL object, style and label PSRAM first, internal only when PSRAM is out.
@@ -937,4 +963,5 @@ Pip's frame rate: rules learned the hard way (Nov 2026: median 18.7 -> 26 fps, t
 
 - Verify visually with pipsim renders (contact sheets via PIL) and keep `sim/check.py` green; extend it when
   adding reactions/apps (`app_ids` list).
-- Commit messages in Russian, summary line + short bullet list.
+- Commit messages in Russian, summary line + short bullet list. No "Co-Authored-By: …" (or any other attribution)
+  line at the end of a commit message or a PR description (the owner's rule, Dec 2026), whatever a tool's default says.

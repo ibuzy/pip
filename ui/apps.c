@@ -252,6 +252,47 @@ static void alert_show(int minutes)
     alert_ring = lv_timer_create(alert_again, ALARM_EVERY_MS, NULL); /* the first time is his "time's up" */
 }
 
+/* A new firmware on the panel (main.c, after the day's Wi-Fi sync read it): a card over everything in the theme, no
+   buttons - a tap anywhere, either key or the back gesture puts it away (shell.c). Once: the next day's check may
+   bring it again */
+static lv_obj_t *notice;
+bool apps_notice_on(void) { return notice != NULL; }
+void apps_notice_close(void)
+{
+    if (!notice) return;
+    lv_obj_delete_async(notice), notice = NULL;
+    shell_edge_sign(); /* the bar as the screen under it wants */
+}
+static void notice_tap(lv_event_t *e) { (void)e; apps_notice_close(); }
+void apps_notice_show(const char *now, const char *fresh)
+{
+    apps_notice_close();
+    notice = lv_obj_create(lv_layer_top());
+    lv_obj_remove_style_all(notice);
+    lv_obj_set_size(notice, SCR, SCR);
+    th_screen(notice);
+    lv_obj_add_flag(notice, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(notice, notice_tap, LV_EVENT_CLICKED, NULL);
+    th_header(notice, "Обновление", 56);
+    /* the words as one block round the middle, spaced by the theme's own line heights (Барби's script runs tall) */
+    const lv_font_t *big = th->title ? th->title : th->body;
+    int hb = lv_font_get_line_height(big), hl = lv_font_get_line_height(th->body), hs = lv_font_get_line_height(th->small);
+    int y = 256 - (hb + 20 + hl + 4 + hl + 24 + hs + 2 + hs) / 2;
+    th_text_at(notice, big, th->text, th_label("Новая версия"), -1, y);
+    y += hb + 20;
+    char t[64];
+    snprintf(t, sizeof t, "%s %s", th_label("на брелоке"), now);
+    th_text_at(notice, th->body, th->dim, t, -1, y);
+    y += hl + 4;
+    snprintf(t, sizeof t, "%s %s", th_label("последняя"), fresh);
+    th_text_at(notice, th->body, th->accent, t, -1, y);
+    y += hl + 24;
+    th_text_at(notice, th->small, th->dim, th_label("обнови на панели"), -1, y);
+    th_text_at(notice, th->small, th->dim, "ibuzy.github.io/pip", -1, y + hs + 2); /* the theme's case, as every word here */
+    shell_edge_sign(); /* the back gesture's bar over it: the gesture puts it away */
+    voice_app(VOICE_POINT);
+}
+
 static void timer_watch(lv_timer_t *t) /* runs always: rings even when the app is closed */
 {
     (void)t;

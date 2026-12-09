@@ -19,6 +19,10 @@ if(WIN32 AND NOT MSVC)
 endif()
 
 file(GLOB THEME_FONTS ../ui/fonts/font_*_*.c)
+# the firmware's version (firmware/CMakeLists.txt PROJECT_VER): the menu's foot and "Информация о сборке" say it
+file(STRINGS ../firmware/CMakeLists.txt PIP_VER_LINE REGEX "PROJECT_VER")
+string(REGEX MATCH "\"[0-9.]+\"" PIP_SIM_VERSION "${PIP_VER_LINE}")
+add_compile_definitions(PIP_SIM_VERSION=${PIP_SIM_VERSION})
 set(UI ../ui/face.c ../ui/imu.c ../ui/pip.c ../ui/pet.c ../ui/shell.c ../ui/apps.c ../ui/voice.c
        ../ui/theme.c ../ui/phone.c ../ui/presenter.c ../ui/mic.c ../ui/maze.c ../ui/grime.c ../ui/sprite.c ../ui/cosmos.c ../ui/sprite_art.c ${THEME_FONTS})
 

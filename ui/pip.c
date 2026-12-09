@@ -314,8 +314,8 @@ static const mood_def_t moods[PIP_MOOD_COUNT] = {
                          .gy = .05f, .blush = .3f, .look_rate = .1f, .look_amp = .1f, .slow = .4f, .blink = .3f},
     [PIP_APPLAUSE]    = {"applause", S(.w = 108, .h = 126, .taper = -.06f, .smile = .48f, .pw = .34f, .ph = .38f),
                          .gy = -.3f, .look_rate = .1f, .look_amp = .1f, .blink = .2f},
-    [PIP_COOL]        = {"cool", S(.w = 134, .h = 132, .roll = -.1f, .taper = .06f, .lid = .4f, .tilt = -.1f, .pw = .1f, .ph = .2f, .square = .6f),
-                         .gx = -.35f, .gy = .1f, .tint = 0x2B3F9E, .look_rate = .02f, .look_amp = .01f, .blink = .01f},
+    [PIP_COOL]        = {"cool", S(.w = 134, .h = 120, .roll = -.06f, .taper = .1f, .lid = .26f, .tilt = -.06f, .pw = .7f, .ph = .56f, .square = .7f),
+                         .gy = .12f, .look_rate = .02f, .look_amp = .01f, .blink = .01f},
     [PIP_PUPPY]       = {"puppy", S(.w = 116, .h = 130, .roll = -.14f, .lid = .12f, .tilt = -.3f, .smile = .08f, .pw = .44f, .ph = .48f, .glint = .7f),
                          .gy = -.3f, .look_rate = .1f, .look_amp = .1f, .slow = .1f, .blink = .6f},
     [PIP_BUTTERFLY]   = {"butterfly", S(.w = 116, .h = 130, .taper = -.06f, .pw = .32f, .ph = .35f, .glint = .3f),
@@ -567,6 +567,7 @@ static struct {
     spring_t shape[2][SHAPE_N];
     spring_t open, squash, look_x, look_y, head_yaw, head_pitch, head_roll, dizzy;
     spring_t tint[3], blush, tremble, nod, wag;
+    spring_t shades; /* PIP_COOL's sunglasses, 0..1: the white a light frame, the pupil a graphite lens (eye_colors) */
     float squint_t[2]; /* s since that eye was poked (it screws up and opens again); < 0: not squinting */
     float squint[2];   /* how screwed up it is now, 0..1 */
     float finger_path;  /* px the finger moved lately (fading over a quarter second): its speed is this x 4 */
@@ -2790,8 +2791,14 @@ static void eye_colors(void)
     static const uint32_t hearts[] = {0xFF4479, 0xFFFFFF, 0xB0002A};
     static const uint32_t veins[] = {0xD8343A, 0x5A0A14, 0xFFB0B4};
     static const uint32_t water[] = {0xA8D8FF, 0xFFFFFF, 0x1E5AA8};
+    rgbf_t pupil = legible(rgbf(eyes_pupil()), white, ink, 2);
+    float sh = fminf(fmaxf(s.shades.x, 0), 1);
+    if (sh > 0.01f) { /* sunglasses on any set of eyes: a light frame round a graphite lens */
+        white = rgb_mix(white, rgbf(0xD9DEE6), sh);
+        pupil = rgb_mix(pupil, rgbf(0x23272F), sh);
+    }
     s.face.color = rgb565(white);
-    s.face.pupil_color = rgb565(legible(rgbf(eyes_pupil()), white, ink, 2));
+    s.face.pupil_color = rgb565(pupil);
     s.face.heart_color = rgb565(legible(rgbf(hearts[0]), white, hearts + 1, 2));
     s.face.vein_color = rgb565(legible(rgbf(veins[0]), white, veins + 1, 2));
     s.face.water_color = rgb565(legible(rgbf(water[0]), white, water + 1, 2));
@@ -3883,6 +3890,7 @@ static void step(float dt, const mood_def_t *m, bool dizzy)
     uint32_t tint = m->tint ? m->tint : 0xFFFFFF;
     for (int c = 0; c < 3; c++) spring(&s.tint[c], ((tint >> (16 - 8 * c)) & 255) / 255.0f, 20, 1.0f, dt);
     spring(&s.blush, m->blush, 20, 1.0f, dt);
+    spring(&s.shades, m->name == moods[PIP_COOL].name, 20, 1.0f, dt); /* a scene's copy of the entry keeps its name */
     spring(&s.tremble, m->tremble, 20, 1.0f, dt);
     spring(&s.nod, m->nod, 20, 1.0f, dt);
     spring(&s.wag, m->wag, 20, 1.0f, dt);
@@ -5492,17 +5500,21 @@ static void show_face(int mood, float t, float dt, mood_def_t *f, scene_out_t *o
         if (hits(u, dt, 2.45f) || hits(u, dt, 2.8f)) s.squash.v -= 4;
         break;
     }
-    case PIP_COOL: {
+    case PIP_COOL: { /* sunglasses: his eyes a light frame (the white) round graphite lenses (the pupils, eye_colors' s.shades),
+                        a bridge and the arms in the frame's colour; a nod to his own beat, a gleam running over the glass */
         float u = fmodf(t, 2.6f);
         f->head_roll = .03f * sinf(t * 4.833f), f->gx = 0;
-        show.gaze = true, show.gx = .1f * sinf(t * 2.417f), show.gy = 0;
+        show.gaze = true, show.gx = 0, show.gy = .12f; /* the lens stays in its frame: no glances */
         o->sink = 6 * sinf(t * 4.833f);
-        sprite_bar(0, (ex0 + ex1) / 2, (ey0 + ey1) / 2 - 22, 78, 12, 0xFFC53D);
-        sprite_bar(2, ex0 - s.face.eye[0].w * .5f - 8, ey0 - 14, 40, 12, 0xFFC53D);
-        sprite_bar(3, ex1 + s.face.eye[1].w * .5f + 8, ey1 - 14, 40, 12, 0xFFC53D);
-        if (u > 0.5f && u < 1.1f) {
-            float v = (u - .5f) / .6f;
-            sprite_pin(1, SP_SPARK, v < .2f ? 0 : v < .4f ? 1 : v < .65f ? 3 : v < .82f ? 1 : 0, ex1 + 62, ey1 - 30, 0xFFFFFF);
+        const float top = -.5f + f->s.lid; /* the frame's top edge, a fraction of the eye's height under its middle */
+        float by = (ey0 + ey1) / 2 + top * s.face.eye[0].h + 6;
+        sprite_bar(0, (ex0 + ex1) / 2, by, (int)fmaxf(8, ex1 - ex0 - s.face.eye[0].w * .92f), 10, 0xD9DEE6);
+        sprite_bar(2, ex0 - s.face.eye[0].w * .5f - 12, ey0 + top * s.face.eye[0].h + 8, 34, 10, 0xD9DEE6);
+        sprite_bar(3, ex1 + s.face.eye[1].w * .5f + 12, ey1 + top * s.face.eye[1].h + 8, 34, 10, 0xD9DEE6);
+        f->s.glint = 0; /* no gleam over the glass: catchlights on so big a pupil, or a streak sprite on each lens, took 31 -> 17 fps on the board */
+        if (u > 0.8f && u < 1.4f) {
+            float v = (u - .8f) / .6f;
+            sprite_pin(1, SP_SPARK, v < .2f ? 0 : v < .4f ? 1 : v < .65f ? 3 : v < .82f ? 1 : 0, ex1 + 48, ey1 - 22, 0xFFFFFF);
         }
         break;
     }

@@ -6,7 +6,10 @@
        stack stopped (it keeps ~47 KB of internal RAM even with no link: the two do not fit together), Wi-Fi up, SNTP,
        Wi-Fi down with everything it took, Bluetooth again; if it does not come back, a restart (the clock survives it).
    The zone is the one saved (NVS "tz"); the main loop sees the clock pass 2025 as it does for the phone's
-   (shell_clock_known, pip_time_synced). Networks with a login page (cafés, hotels) give no time: "no answer". */
+   (shell_clock_known, pip_time_synced). Networks with a login page (cafés, hotels) give no time: "no answer".
+   The update check (the panel's "Проверка обновлений", NVS "updchk", on by default): with the time in, while Wi-Fi is still
+   up, the panel's firmware/version.js is read (UPD_MS at most; any failure is simply no news) and a newer version than
+   this one is handed to main.c (wifi_update_new), which shows it once on the next lit screen. Off, nothing is fetched. */
 #include "board.h"
 #include "esp_event.h"
 #include "esp_heap_caps.h"
@@ -16,6 +19,9 @@
 #include "esp_pm.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
+#include "esp_http_client.h"
+#include "esp_crt_bundle.h"
+#include "esp_app_desc.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "freertos/task.h"
@@ -34,6 +40,8 @@ static const char *TAG = "wifi";
 #define WIFI_NTP_MS 10000    /* SNTP's answer */
 #define WIFI_BLE_BACK_MS 5000 /* Bluetooth back up (on_sync) or a restart */
 #define H_US (3600LL * 1000000LL)
+#define UPD_URL "https://ibuzy.github.io/pip/firmware/version.js" /* the panel's: {"version": "1.8.6", ...} */
+#define UPD_MS 6000          /* each step of the fetch (connect, the TLS handshake, a read); never an error, just no news */
 
 static char ssid[33], pass[65];
 static char prev_ssid[33], prev_pass[65]; /* the network before the panel's new one, until the new one's first try:
@@ -41,6 +49,12 @@ static char prev_ssid[33], prev_pass[65]; /* the network before the panel's new 
 static int64_t last_ok;     /* unix s of the last good sync, NVS "wlast" */
 static int last_res = -1;   /* WIFI_* of the last try (-1 none since power-on) */
 static int least_kb = -1;   /* the least internal RAM free during the last try, KB */
+static int internal_kb(void) { return (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024); }
+static void low_mark(void)
+{
+    int k = internal_kb();
+    if (least_kb < 0 || k < least_kb) least_kb = k;
+}
 static volatile bool busy;
 static volatile int rounds; /* a try finished: debug.c reports it */
 static int64_t told_us;     /* esp_timer: the last real time from anyone (0: none since power-on) */
@@ -52,6 +66,44 @@ static RTC_NOINIT_ATTR uint32_t ble_failed;
 #define BLE_FAILED 0x57494649
 
 void wifi_time_told(void) { told_us = esp_timer_get_time(); }
+static volatile bool upd_on = true, upd_due; /* the check is on; a newer version is waiting to be shown */
+static char upd_ver[16];
+void wifi_update_check(bool on) { upd_on = on; if (!on) upd_due = false; }
+bool wifi_update_check_on(void) { return upd_on; }
+const char *wifi_update_new(void) { return upd_due ? upd_ver : NULL; }
+void wifi_update_shown(void) { upd_due = false; }
+static long ver_num(const char *s) /* "1.8.6" -> 1008006; -1 unreadable */
+{
+    int a = 0, b = 0, c = 0;
+    return sscanf(s, "%d.%d.%d", &a, &b, &c) >= 2 ? a * 1000000L + b * 1000L + c : -1;
+}
+/* version.js over HTTPS (the common CAs' bundle); a few hundred bytes. Its "version" newer than ours: upd_due */
+static void update_check(void)
+{
+    char url[96], body[512];
+    snprintf(url, sizeof url, UPD_URL "?t=%lld", (long long)time(NULL)); /* past GitHub Pages' 10 min cache */
+    esp_http_client_config_t c = {.url = url, .timeout_ms = UPD_MS, .crt_bundle_attach = esp_crt_bundle_attach,
+                                  .buffer_size = 1024, .buffer_size_tx = 512, .keep_alive_enable = false};
+    esp_http_client_handle_t h = esp_http_client_init(&c);
+    if (!h) return;
+    int n = 0, status = -1;
+    if (esp_http_client_open(h, 0) == ESP_OK) {
+        esp_http_client_fetch_headers(h);
+        status = esp_http_client_get_status_code(h);
+        for (int r; status == 200 && n < (int)sizeof body - 1 && (r = esp_http_client_read(h, body + n, sizeof body - 1 - n)) > 0;) n += r;
+    }
+    body[n] = 0;
+    esp_http_client_close(h);
+    esp_http_client_cleanup(h);
+    low_mark();
+    const char *v = strstr(body, "\"version\"");
+    char got[16] = "";
+    if (v && (v = strchr(v + 9, '"'))) sscanf(v + 1, "%15[0-9.]", got);
+    const char *mine = esp_app_get_description()->version;
+    bool newer = got[0] && ver_num(got) > ver_num(mine);
+    ESP_LOGI(TAG, "update check: HTTP %d, %d bytes, panel %s, here %s%s", status, n, got[0] ? got : "?", mine, newer ? ": newer" : "");
+    if (newer) snprintf(upd_ver, sizeof upd_ver, "%s", got), upd_due = true;
+}
 bool wifi_saved(void) { return ssid[0] != 0; }
 const char *wifi_ssid(void) { return ssid; }
 int wifi_result(void) { return last_res; }
@@ -124,12 +176,6 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     }
 }
 
-static int internal_kb(void) { return (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024); }
-static void low_mark(void)
-{
-    int k = internal_kb();
-    if (least_kb < 0 || k < least_kb) least_kb = k;
-}
 
 /* The networks round us (the panel's "Найти сети"): "@L [[ssid, rssi, open], ...]" strongest first, one entry a name,
    2.4 GHz only (all this chip hears); kept for "wifi list" (over Bluetooth the panel asks again once it is back) */
@@ -216,6 +262,7 @@ static int sync_once(bool scan)
                     low_mark();
                     esp_netif_sntp_deinit();
                 }
+                if (res == WT_OK && upd_on) update_check(); /* the time is in: the panel's version while still online */
             } else if (got & EV_FAIL)
                 res = why(reason);
             else res = reason ? why(reason) : WT_NO_IP; /* out of time: dropped on the way (its reason), or joined and no address */
@@ -285,7 +332,9 @@ static bool run(int how)
     if (busy) return false;
     busy = true;
     /* the stack is internal and goes with the task; made while Bluetooth still holds its RAM (or before it starts) */
-    if (xTaskCreatePinnedToCore(sync_task, "wifi", 4096, (void *)(intptr_t)how, 5, NULL, 1) != pdPASS) {
+    /* TLS for the update check wants a bigger stack (the handshake, the certificate bundle) */
+    int stack = how != RUN_SCAN && upd_on ? 8192 : 4096;
+    if (xTaskCreatePinnedToCore(sync_task, "wifi", stack, (void *)(intptr_t)how, 5, NULL, 1) != pdPASS) {
         busy = false;
         return false;
     }

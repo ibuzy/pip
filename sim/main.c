@@ -33,11 +33,13 @@
                                 zombie; without a name picked by the day's weights)
                  L<0|1|2> N C<0|1> M<0|1>  the fake iPhone: link off/pairing/on, a notification (connected or not), a call, music
                  l<0|1|2>       the fake Android phone instead: link off/pairing/on (notifications and music: not supported)
+                 $<0|1>         the panel's pclink: $0 a computer refused (~1/~2 come to nothing, a linked one goes), $1 allowed
                  r<0|1>         Приватность > Bluetooth: r1 closed (a new phone is refused, L1 shows no pairing), r0 open
                  i<dBm>         the phone link's signal the locator reads (the Bluetooth page too), e.g. i-75; i0 none
                  b<d>,<m>       the owner's birthday (the panel's "Дни рождения"; b0,0 off): runs start 10 October
                  t<0|1>         t0: the clock was never set since power-on (the clock app says so), t1 set
                  Z              "Обновление" on top: the panel is about to flash
+                 !<ver>         "Вышла новая версия" over everything (the board's Wi-Fi check found <ver> on the panel)
                  x<0|1>         the autopilot (debug `flauto`): Flappy Pip and "Повтори за мной" play themselves
                  z              the battery ran flat and he is switched on again (board: under 3.3 V for 30 s, no cable):
                                 food and energy lost, the power-on intro, then angry ("drained")
@@ -230,6 +232,7 @@ static void run_event(const char *ev)
     else if (ev[0] == 'v') ((pet_t *)pip_pet())->love = (float)atof(ev + 1); /* love, 0 lonely .. 1 */
     else if (ev[0] == 'e') ((pet_t *)pip_pet())->grudge = (float)atof(ev + 1); /* what is left of his anger, 0 .. 1 */
     else if (ev[0] == 'Z') shell_updating();
+    else if (ev[0] == '!') apps_notice_show(PIP_SIM_VERSION, ev + 1); /* !1.9.0: a new firmware out (the board's day-start check) */
     else if (ev[0] == 'X') shell_setup(ev[1] != '0');
     else if (ev[0] == 'x') apps_autoplay(ev[1] != '0');
     else if (ev[0] == 'z') pip_drained(), pip_drained_wake(), pip_wake_up(); /* ran flat, then switched on again */
@@ -249,6 +252,7 @@ static void run_event(const char *ev)
     }
     else if (ev[0] == 'L' || ev[0] == 'N' || ev[0] == 'C' || ev[0] == 'M') fake_phone(ev[0], atoi(ev + 1)); /* the fake iPhone */
     else if (ev[0] == 'l') fake_phone('A', atoi(ev + 1)); /* the fake Android phone */
+    else if (ev[0] == '$') phone_set_pc_allowed(atoi(ev + 1) != 0); /* the panel's pclink: $0 a computer refused, $1 allowed */
     else if (ev[0] == 'r') phone_set_bt_closed(atoi(ev + 1) != 0); /* Приватность > Bluetooth: r1 closed to new devices */
     else if (ev[0] == 'i') fake_phone_rssi(atoi(ev + 1)); /* the phone's signal, dBm, as the locator reads it */
     else if (ev[0] == '&') shell_menu_lock(atoi(ev + 1) != 0); /* &1: the menu locked (the top key opens nothing) */
@@ -313,7 +317,7 @@ int main(int argc, char **argv)
         lv_display_set_color_format(d0, LV_COLOR_FORMAT_RGB565_SWAPPED);
         lv_display_set_buffers(d0, fb, NULL, sizeof fb, LV_DISPLAY_RENDER_MODE_DIRECT);
         lv_display_set_flush_cb(d0, flush_cb);
-        shell_create();
+        shell_build_info(PIP_SIM_VERSION, __DATE__), shell_create();
         static int16_t pcm[16000 * 6];
         for (int i = 0; i < PIP_MOOD_COUNT; i++) {
             printf("%s", pip_mood_name(i));
@@ -349,6 +353,7 @@ int main(int argc, char **argv)
     lv_indev_t *indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, read_cb);
+    shell_build_info(PIP_SIM_VERSION, __DATE__);
     shell_create();
     fake_phone_init();
     shell_battery(82, false); /* a pretend battery */
@@ -441,10 +446,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d pclink=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), phone_presenter_status(), fake_pc_status(), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), phone_pc_allowed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), phone_presenter_status(), fake_pc_status(), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }

@@ -311,6 +311,7 @@ section[data-tab=settings] .cards{grid-template-columns:minmax(0,1fr)}
 /* the docs keep a line one can read; the flashing page two columns of its own */
 .wide{grid-column:1/-1}
 .card{position:relative;background:var(--glass);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card.spread{justify-content:space-between} /* shorter than its neighbour in a row: the spare height spread over its gaps, no void at the bottom */
 .card-h{display:flex;align-items:center;gap:13px}
 .card-h>div:not(.ic){min-width:0}
 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px -6px rgba(0,0,0,.7)}
@@ -1318,6 +1319,33 @@ dialog .vers span{border-radius:999px;background:var(--lg-sheen),linear-gradient
 dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
 .opt.on:after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat,
   radial-gradient(120% 100% at 50% -25%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px -2px rgba(255,255,255,.4)}
+/* «История версий»: a version a glass pill (the questions' details); open, a capsule with its changes under the row.
+   The row: a coloured icon chip by what the release is about, the version, "на брелоке" on the one he runs, the date */
+.vh{display:flex;flex-direction:column;gap:8px}
+.vh details{background:var(--cell);border:1px solid var(--line)}
+.vh summary{justify-content:flex-start;gap:12px;min-height:54px}
+.vh .vv{font:650 15.5px var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.vh .vt{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;
+  color:var(--good);background:var(--tint-sheen),rgba(48,209,88,.12);box-shadow:var(--lg-edge)}
+.vh .vd{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;color:var(--dim);font-size:12.5px;font-weight:500;
+  font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--lg-sheen),rgba(255,255,255,.04);box-shadow:var(--lg-edge)}
+.vh .vd svg{width:14px;height:14px;opacity:.8}
+.vh ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px}
+.vh li{position:relative;padding-left:16px;font-size:13.5px;color:var(--body);line-height:1.45}
+.vh li:before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--accline);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+.vh-more{align-self:center}
+#vhRest{margin-top:-8px} /* the folded rest goes on the list's own 8 px step: the stack's gap is taken back */
+/* no Pip linked, or flashing: the history stays folded and its header does not answer, as the cards' controls */
+/* a folded card that needs a Pip (the history, the menu editor): with none linked it stays folded, its title dead */
+.card.off>.card-h.fold{pointer-events:none}
+.card.off>.card-h.fold .chev{opacity:.4;filter:saturate(.3);transition:opacity .3s,filter .3s}
+@media (max-width:600px){
+  .vh details{padding:0 14px}
+  .vh summary{gap:10px}
+  .vh .vd{padding:0 9px;font-size:12px}.vh .vd svg{display:none}
+  .vh ul{padding-left:0}
+}
+@media (max-width:380px){.vh .vt{display:none}}
 /* questions (details): a pill of glass closed, a capsule with a big radius open (28 px: a one-line row is a full pill);
    no ▶, a chevron in a small glass disc on the right that turns over as it opens */
 details{border-radius:28px;padding:0 20px;transition:background .25s,border-color .25s}
@@ -1562,10 +1590,12 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <label class="switch"><input type="checkbox" id="abright" autocomplete="off" aria-label="Автояркость"><span></span></label></div>
             <div class="toggle"><div><b>Энергосбережение</b><small><span class="lg">ограниченный FPS, микрофон отключен</span><span class="sh">меньше FPS, без микрофона</span></small></div>
               <label class="switch"><input type="checkbox" id="eco" autocomplete="off" aria-label="Энергосбережение"><span></span></label></div>
+            <div class="toggle"><div><b>Проверка обновлений</b><small><span class="lg">проверка версии в начале дня по Wi‑Fi</span><span class="sh">в начале дня по Wi‑Fi</span></small></div>
+              <label class="switch"><input type="checkbox" id="upd" autocomplete="off" aria-label="Проверка обновлений"><span></span></label></div>
           </div>
         </div>
 
-        <div class="card">
+        <div class="card spread">
           <div class="card-h"><div class="ic c-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6z" fill="currentColor" stroke="none"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg></div>
             <div><h2>Уведомления с телефона</h2><p>Что показывать на экране брелока</p></div></div>
           <div class="field needs-link"><div class="lbl">Уведомления</div>
@@ -1574,6 +1604,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <div class="toggles ico">
             <div class="toggle"><div><b>Звонки</b><small><span class="lg">входящие звонки появятся на брелоке</span><span class="sh">видны на брелоке</span></small></div>
               <label class="switch"><input type="checkbox" id="calls" autocomplete="off" aria-label="Звонки"><span></span></label></div>
+            <div class="toggle"><div><b><span class="lg">Подключение компьютера</span><span class="sh">Подключение ПК</span></b><small><span class="lg">разрешать компьютерам подключаться по Bluetooth</span><span class="sh">компьютеры видят</span></small></div>
+              <label class="switch"><input type="checkbox" id="pclink" autocomplete="off" aria-label="Подключение компьютера"><span></span></label></div>
             <div class="toggle"><div><b><span class="lg">Скрытие от новых устройств</span><span class="sh">Скрыть брелок</span></b><small><span class="lg">новые устройства не увидят брелок в Bluetooth</span><span class="sh">новые телефоны не видят</span></small></div>
               <label class="switch"><input type="checkbox" id="btlock" autocomplete="off" aria-label="Скрытие от новых устройств"><span></span></label></div>
           </div></div>
@@ -1717,6 +1749,16 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               и войди в систему заново: <code>sudo usermod -aG dialout $USER</code></p>
             <p class="pconly">Прошивка не начинается — зажми нижнюю кнопку, коротко нажми верхнюю и отпусти нижнюю. Брелок перейдёт
               в режим прошивки, нажми «Обновить» ещё раз</p></details>
+        </div>
+        <div class="card wide" id="hist">
+          <button class="card-h fold" id="histFold" aria-expanded="false" aria-controls="histBody"><div class="ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/></svg></div>
+            <div><h2>История версий</h2><p><span class="tx-pc">Что нового появлялось в каждой прошивке</span><span class="tx-ph">Что нового в каждой прошивке</span></p></div>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="fold-body stack" id="histBody" hidden>
+            <div class="vh" id="vh"></div>
+            <div class="vh" id="vhRest" hidden></div>
+            <button type="button" class="pill vh-more" id="vhMore" hidden></button>
+          </div>
         </div>
       </div>
     </section>
@@ -2272,6 +2314,9 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <p class="muted">Сеть Wi‑Fi задаётся на панели в «Настройках». Подходят только сети 2,4&nbsp;ГГц, без входа через страницу, как в кафе и отелях. Пока Пип
               ищет сети или узнаёт время, Bluetooth на брелоке выключается примерно на полминуты. Сеть хранится в брелоке,
               «Прошить начисто» её стирает.</p>
+            <p class="muted">Узнав время по Wi‑Fi, Пип заодно проверяет, не вышла ли новая прошивка. Если вышла, при следующем
+              включении экрана он покажет, какая версия стоит сейчас и какая вышла. Окно закрывается касанием, любой кнопкой
+              или жестом назад. Проверку можно выключить в «Экран и батарея».</p>
           </article>
 
           <article class="dsec" id="d-power">
@@ -2352,7 +2397,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
 
 <script>/* version.js fresh every time (GitHub Pages lets a browser keep a file 10 min: the page showed a new release's panel with
    the old version beside it); written in, not appended, so it runs before the module below, as a plain tag did */
-document.write('<script src="firmware/version.js?t=' + Date.now() + '"><\/script>');</script>
+document.write('<script src="firmware/version.js?t=' + Date.now() + '"><\/script>');
+document.write('<script src="firmware/history.js?t=' + Date.now() + '"><\/script>');</script>
 <script type="module">
 const $ = id => document.getElementById(id);
 /* pip_feature() switches: [index, name, note, needs the mic]. 3 (his voice) is not something he notices: how loud his
@@ -2390,7 +2436,9 @@ const FICON = {
   14: ['c-orange', '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor" stroke="none"/>'],
   bday: ['c-blue', '<path d="M4 20.5h16M5.5 20.5v-7h13v7M12 13.5V9.5"/><path d="M12 7.5c-1 0-1.6-.7-1.6-1.5 0-1.1 1.6-2.7 1.6-2.7s1.6 1.6 1.6 2.7c0 .8-.6 1.5-1.6 1.5z" fill="currentColor" stroke="none"/><path d="M5.5 17c2.2 1 4.3-1 6.5 0s4.3 1 6.5 0"/>'],
   abright: ['c-yellow', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/><path d="M12 8a4 4 0 0 1 0 8z" fill="currentColor" stroke="none"/>'],
+  upd: ['c-blue', '<path d="M12 3.5v10M7.5 9.5l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v2a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2"/>'],
   eco: ['c-green', '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19c3-4 6-7 9.5-9.5"/>'],
+  pclink: ['c-teal', '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>'],
   calls: ['c-blue', '<path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a10.5 10.5 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z" fill="currentColor" stroke="none"/>'],
   btlock: ['c-indigo', '<path d="M7 7.5l10 9-5 4v-17l5 4-10 9"/>'],
   soon: ['c-gray', '<circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="10" r="2.5"/><path d="M3 19.5c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7M14.5 15.2c.5-.3 1-.4 1.5-.4 2.3 0 4 1.5 4.5 4.2"/>'],
@@ -2435,6 +2483,27 @@ if (!hasSerial && !hasBle) {
    ~2.5 MB) is fetched when "Обновить" or "Прошить начисто" is pressed (loadFirmware), so a slow link (GitHub Pages)
    does not hold the page up */
 const fw = window.PIP_FIRMWARE_INFO || window.PIP_FIRMWARE;
+/* «История версий» (docs/firmware/history.js): a folded card (opened by its title, locked with no Pip linked or while
+   flashing: fwLock); every version folded, the newest marked «последняя», the first VH_SHOW listed, the rest unfold smoothly behind "Показать все версии" */
+const HIST = window.PIP_HISTORY || [], VH_SHOW = 3;
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+function vhRow(h, open) {
+  const d = h.date.split('-').reverse().join('.');
+  const tag = h === HIST[0] ? '<span class="vt">последняя</span>' : '';
+  return `<details data-v="${h.version}"${open ? ' open' : ''}><summary><span class="vv">Версия ${h.version}</span>${tag}<span class="vd">${CAL}${d}</span></summary>` +
+    `<ul>${h.items.map(i => `<li>${i}</li>`).join('')}</ul></details>`;
+}
+function histShow() {
+  const open = new Set([...document.querySelectorAll('#hist details[open]')].map(d => d.dataset.v));
+  $('vh').innerHTML = HIST.slice(0, VH_SHOW).map(h => vhRow(h, open.has(h.version))).join('') ||
+    '<p class="muted">История версий не найдена (docs/firmware/history.js)</p>';
+  $('vhRest').innerHTML = HIST.slice(VH_SHOW).map(h => vhRow(h, open.has(h.version))).join('');
+  $('vhMore').hidden = HIST.length <= VH_SHOW;
+  vhMoreText();
+}
+const vhMoreText = () => { $('vhMore').textContent = $('vhRest').hidden || $('vhRest').slideT ? `Показать все версии (${HIST.length})` : 'Свернуть'; };
+$('vhMore').onclick = () => { slide($('vhRest'), $('vhRest').hidden || !!$('vhRest').slideT); vhMoreText(); };
+histShow();
 $('fwinfo').textContent = fw ? `Версия в панели: ${fw.version} от ${fw.built.split('-').reverse().join('.')}` : 'Файл прошивки не найден (docs/firmware/version.js)';
 
 /* ---------- the link: a USB serial port (Web Serial) or Bluetooth ---------- */
@@ -2448,6 +2517,9 @@ function fwLock() { const off = !hasSerial || flashing || linking || !(port || b
      a flash that failed points to it: open until the next link */
   const h = $('fwHelp'), hoff = (flashing || linking || !(port || ble)) && !fwFailed;
   h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false;
+  /* «История версий» the same: no Pip linked, linking or flashing - folded and its title dead */
+  const hist = $('hist'), voff = flashing || linking || !(port || ble);
+  foldLock('histFold', voff);
   /* while flashing the page stays on the firmware tab, while the board restarts after an NVS upload on the advanced one:
      the other tabs dead */
   const hold = flashing ? 'flash' : restarting ? 'dev' : '';
@@ -2596,9 +2668,16 @@ async function closePort() {
   try { await p.close(); } catch (e) {}
   return p;
 }
+/* a folded card that needs a Pip: locked, it folds and its title answers nothing (.card.off) */
+function foldLock(id, off) {
+  const btn = $(id), card = btn.closest('.card');
+  card.classList.toggle('off', off); btn.tabIndex = off ? -1 : 0;
+  if (off && btn.getAttribute('aria-expanded') === 'true') btn.setAttribute('aria-expanded', 'false'), slide($(btn.getAttribute('aria-controls')), false);
+}
 /* locked controls (no Pip, or an outdated one) are out of reach of the keyboard too, not only of the pointer */
 function lockInert() {
   const b = document.body.classList, off = !b.contains('linked') || b.contains('outdated');
+  foldLock('menuFold', off); /* the menu editor opens only with a Pip linked */
   /* switched off, a setting's own controls stay locked with a Pip linked too: the menu's editor and reset, the birthday's date */
   const menuOff = $('menuBody').classList.contains('locked'), bdayOff = !$('bdayWrap').classList.contains('open');
   for (const el of document.querySelectorAll('.needs-link'))
@@ -2838,12 +2917,12 @@ function offline() { toast('Сначала подключи Пипа', true); }
    with nothing left to send the bar goes down again. base: what the board has (its @C, or the defaults it ships with). */
 const staged = new Map(), base = new Map();
 const keyOf = cmd => { const w = cmd.split(' '); return w[0] === 'feat' || (w[0] === 'eyes' && w[1] === 'own') ? w[0] + ' ' + w[1] : w[0]; };
-const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, theme: 0, privacy: 1, calls: 1, btlock: 0, eyes: 0, eyeown: null, care: 1, chat: 1, mlock: 0, logs: 0, sound: [5, 5, 3], bday: [0, 0], feat: []};
+const DEFAULT_CFG = {power: 30, bright: 60, eco: 0, abright: 0, upd: 1, theme: 0, privacy: 1, calls: 1, pclink: 1, btlock: 0, eyes: 0, eyeown: null, care: 1, chat: 1, mlock: 0, logs: 0, sound: [5, 5, 3], bday: [0, 0], feat: []};
 function baseFrom(c) {
   base.clear();
   const b = v => (v ? 1 : 0);
-  for (const cmd of [`power ${c.power}`, `bright ${c.bright}`, `eco ${b(c.eco)}`, `abright ${b(c.abright)}`, `theme ${c.theme}`,
-    `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
+  for (const cmd of [`power ${c.power}`, `bright ${c.bright}`, `eco ${b(c.eco)}`, `abright ${b(c.abright)}`, `upd ${b(c.upd ?? 1)}`, `theme ${c.theme}`,
+    `privacy ${c.privacy}`, `calls ${b(c.calls ?? 1)}`, `pclink ${b(c.pclink ?? 1)}`, `btlock ${b(c.btlock)}`, `mlock ${b(c.mlock)}`, `eyes ${c.eyes || 0}`, `care ${c.care ?? 1}`, `chat ${c.chat ?? 1}`,
     `sound ${(c.sound || [5, 5, 3]).join(' ')}`, `bday ${(c.bday || [0, 0])[0]} ${(c.bday || [0, 0])[1]}`, `logs ${c.logs | 0}`, `dev ${b(devIs ?? c.dev)}`,
     Array.isArray(c.eyeown) ? `eyes own ${c.eyeown[0]} ${c.eyeown[1]}` : 'eyes own -', /* "-": none (an own pair deleted here) */
     ...[...FEAT_IDS, 9].map(f => `feat ${f} ${b(c.feat[f] ?? 1)}`)]) base.set(keyOf(cmd), cmd);
@@ -2873,7 +2952,7 @@ $('applyGo').onclick = async () => {
   try {
     /* the own pair before "eyes 11" that puts it on */
     for (const cmd of [...staged.values()].sort((a, b) => b.startsWith('eyes own') - a.startsWith('eyes own'))) { await send(cmd); await new Promise(r => setTimeout(r, ble ? 70 : 15)); } /* the board's queue is short */
-    if (menuDirty()) { const done = sig(); await menuSend(); menuApplied = done; }
+    if (menuDirty()) { const done = sig(), sent = menuCopy(menu); await menuSend(); menuApplied = done, menuBoard = sent; }
     if (!linked()) throw new Error('нет связи'); /* the link went down on the way: nothing is known to have arrived */
     for (const [k, cmd] of staged) base.set(k, cmd);
     staged.clear();
@@ -2887,7 +2966,7 @@ $('applyUndo').onclick = () => { /* everything back as the board has it */
   staged.clear();
   showSettings(cfg || DEFAULT_CFG);
   devShow(devIs === null ? undefined : devIs);
-  if (menuDirty()) menu = JSON.parse(JSON.stringify(menuBoard)), menuRender();
+  if (menuDirty()) menu = menuCopy(menuBoard), menuRender();
   menuChanged(); applyBar();
 };
 /* a group of buttons that behaves as one radio: [value, html] items, the chosen one marked .on */
@@ -3133,7 +3212,7 @@ $('featsMore').insertAdjacentHTML('beforeend',
 for (const [f, name, note] of BODY) $('noises').insertAdjacentHTML('beforeend',
   `<div class="toggle">${ricon(f)}<div><b>${name}</b><small>${note}</small></div><label class="switch"><input type="checkbox" id="f${f}" aria-label="${name}"><span></span></label></div>`);
 /* the switches written in the page (the screen's, the phone's): their icons as the lists' */
-for (const k of ['abright', 'eco', 'calls', 'btlock']) $(k).closest('.toggle').insertAdjacentHTML('afterbegin', ricon(k));
+for (const k of ['abright', 'eco', 'upd', 'calls', 'pclink', 'btlock']) $(k).closest('.toggle').insertAdjacentHTML('afterbegin', ricon(k));
 $('noises').onchange = e => { if (e.target.id.startsWith('f')) featSet(e); };
 /* the last row, under "Праздники": the owner's birthday (its own command, off after a flash; the date under the list) */
 $('feats2').insertAdjacentHTML('beforeend',
@@ -3169,7 +3248,9 @@ const brightShow = v => { $('brightOut').textContent = v + '%'; $('bright').styl
 $('bright').oninput = e => brightShow(e.target.value);
 $('bright').onchange = e => set('bright ' + e.target.value);
 $('eco').onchange = e => { featsShow(); set('eco ' + (e.target.checked ? 1 : 0)); };
+$('upd').onchange = e => set('upd ' + (e.target.checked ? 1 : 0)); /* the board's Wi-Fi check of the panel's version (wifi.c) */
 $('calls').onchange = e => set('calls ' + (e.target.checked ? 1 : 0));
+$('pclink').onchange = e => set('pclink ' + (e.target.checked ? 1 : 0));
 $('btlock').onchange = e => set('btlock ' + (e.target.checked ? 1 : 0));
 $('abright').onchange = e => { abrightShow(e.target.checked); set('abright ' + (e.target.checked ? 1 : 0)); };
 const featSet = e => { const f = +e.target.id.slice(1); featOn[f] = e.target.checked; set(`feat ${f} ${e.target.checked ? 1 : 0}`); };
@@ -3238,7 +3319,7 @@ $('bdayD').onchange = $('bdayM').onchange = bdaySend;
 /* the browser puts a slider and switches back where they were before a reload; the panel shows the board's values
    (or these defaults) instead, so the fill, the thumb and the greyed-out states always agree */
 for (const i of document.querySelectorAll('input')) i.autocomplete = 'off';
-$('bright').value = 60; $('abright').checked = false; $('f9').checked = true; $('calls').checked = true; $('btlock').checked = false; $('eco').checked = false; for (const id of SND) volShow(id, 5);
+$('bright').value = 60; $('abright').checked = false; $('f9').checked = true; $('calls').checked = true; $('pclink').checked = true; $('btlock').checked = false; $('eco').checked = false; $('upd').checked = true; for (const id of SND) volShow(id, 5);
 showEyes(0, null); mark($('care'), 1); mark($('chat'), 1); themeShow(0); mark($('privacy'), 1); mark($('power'), 30); powerNote(30); brightShow(60);
 abrightShow(false); featsShow(); bdayShow(0, 0);
 
@@ -3249,9 +3330,11 @@ function showSettings(cfg) {
   mark($('power'), pw); powerNote(pw);
   $('bright').value = cfg.bright; brightShow(cfg.bright);
   $('eco').checked = !!cfg.eco;
+  $('upd').checked = cfg.upd === undefined ? true : !!cfg.upd;
   $('abright').checked = !!cfg.abright; abrightShow(!!cfg.abright);
   themeShow(cfg.theme); mark($('privacy'), cfg.privacy);
   $('calls').checked = cfg.calls === undefined ? true : !!cfg.calls;
+  $('pclink').checked = cfg.pclink === undefined ? true : !!cfg.pclink;
   $('btlock').checked = !!cfg.btlock;
   mark($('care'), cfg.care ?? 1);
   mark($('chat'), cfg.chat ?? 1);
@@ -3543,9 +3626,9 @@ const BK_TYPES = {u8: 0x01, i8: 0x11, u16: 0x02, i16: 0x12, u64: 0x08, str: 0x21
 /* key: [type, most bytes (ints: exactly their size)]: only whether a file is whole is checked, never its values (the owner's rule) */
 const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
   tz: ['i16', 2], privacy: ['i8', 1], theme: ['i8', 1], bday: ['u16', 2], featoff: ['u32', 4],
-  eyeown: ['u64', 8], abright: ['u8', 1], bright: ['u8', 1], btlock: ['u8', 1], calls: ['u8', 1],
+  eyeown: ['u64', 8], abright: ['u8', 1], bright: ['u8', 1], btlock: ['u8', 1], calls: ['u8', 1], pclink: ['u8', 1],
   care: ['u8', 1], chat: ['u8', 1], eco: ['u8', 1], eyes: ['u8', 1], logs: ['u8', 1],
-  mlock: ['u8', 1], sounds: ['u16', 2]};
+  mlock: ['u8', 1], sounds: ['u16', 2], updchk: ['u8', 1]};
 const BK_FORMAT = 1, BK_MAX = 48 * 1024; /* a copy is ~1..6 KB: the menu's text is the most of it */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(bytes) { let c = ~0; for (const b of bytes) c = CRC_T[(c ^ b) & 255] ^ c >>> 8; return (~c >>> 0).toString(16).padStart(8, '0'); }
@@ -3568,8 +3651,8 @@ function bkRowOk([k, t, h], seen) {
 }
 /* values Pip cannot read are garbage too (the owner's rule): a theme there is not, a brightness past 100... */
 const BK_RANGE = {dead: [0, 32767], power: [0, 3600], tz: [-720, 840], privacy: [0, 2], theme: [0, 2], featoff: [0, 2 ** 17 - 1],
-  eyeown: [0, 2 ** 48 - 1], abright: [0, 1], bright: [10, 100], btlock: [0, 1], calls: [0, 1], care: [0, 2], chat: [0, 2],
-  eco: [0, 1], eyes: [0, 11], logs: [0, 3], mlock: [0, 1]};
+  eyeown: [0, 2 ** 48 - 1], abright: [0, 1], bright: [10, 100], btlock: [0, 1], calls: [0, 1], pclink: [0, 1], care: [0, 2], chat: [0, 2],
+  eco: [0, 1], eyes: [0, 11], logs: [0, 3], mlock: [0, 1], updchk: [0, 1]};
 const PET_SIZE = 240, PET_VER = 14, MOODS = 233; /* ui/pet.h sizeof(pet_t), PET_VERSION; ui/moods.h PIP_MOOD_COUNT */
 function bkValOk(k, t, h) {
   const r = BK_RANGE[k];
@@ -3713,6 +3796,7 @@ const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6"
 const UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
 const EYE = '<svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1Q11.3 5 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+const menuCopy = m => JSON.parse(JSON.stringify(m));
 const menuOf = list => list.map(([id, def, kids]) => ({id, def, name: '', hid: false, kids: kids && menuOf(kids)}));
 let menu = menuOf(MENU_DEFAULT), drag = null;
 const menuItems = () => menu.flatMap(it => [it, ...(it.kids || [])]);
@@ -3815,7 +3899,8 @@ function menuFromBoard(list) {
   const board = conv(list), dirty = sig() !== menuApplied;
   menuApplied = sig(board), menuBoard = board;
   /* edits not applied yet, or a row under the user's hands: theirs stays on screen, only the board's is noted */
-  if (!dirty && !drag && !($('menuEd').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) menu = board, menuRender();
+  /* a copy: the editor's rows are changed in place (an eye, a name), and "Отменить" must still have the board's */
+  if (!dirty && !drag && !($('menuEd').contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) menu = menuCopy(board), menuRender();
   menuChanged();
 }
 function menuFromDom() {
@@ -3873,6 +3958,7 @@ function slide(el, open) {
 }
 /* every folded card: its title opens and folds what it controls (the menu editor, the fonts, the libraries) */
 document.querySelectorAll('.card-h.fold').forEach(b => b.onclick = () => {
+  if (b.closest('.card').classList.contains('off')) return; /* locked: no Pip linked */
   const body = $(b.getAttribute('aria-controls')), open = body.hidden;
   slide(body, open);
   b.setAttribute('aria-expanded', open);
@@ -4062,7 +4148,7 @@ document.addEventListener('click', e => {
 /* "clean" also writes erased flash (0xFF) over where the board keeps its data: NVS (the pet, settings, phone and
    computer bonds) and the start of "storage" (the mood history and the battery log). img.wipe comes from
    tools/pack_firmware.py (partitions.csv); older firmware.js files lack it, hence the same regions written out here. */
-const WIPE = [[0x9000, 0x6000], [0x820000, 0x20000]];
+const WIPE = [[0x9000, 0x6000], [0x1020000, 0x20000]]; /* partitions.csv: two 8 MB app slots, "storage" after them */
 $('flash').onclick = () => {
   /* the board is linked and already runs this version: there is nothing to update to */
   if (cfg && cfg.ver && fw && !newer(fw.version, cfg.ver)) {

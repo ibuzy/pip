@@ -417,6 +417,15 @@ _, st = run("0.2:opresenter", 0.6)
 ok &= check("presenter: opens with no computer", st["screen"] == "presenter" and st["presenter"] == "0", st)
 _, st = run("0.2:opresenter 0.4:~1", 0.8)
 ok &= check("presenter: a computer pairing shows its code", st["presenter"] == "1", st)
+# the panel's "Подключение компьютера" off ($0): a computer is refused (no pairing, no link), one linked now goes; the phone as ever
+_, st = run("0.1:$0 0.2:opresenter 0.4:~1", 0.8)
+ok &= check("computer not allowed: no pairing, the presenter says where to allow it", st["presenter"] == "0" and st["pc"].startswith("0,") and st["pclink"] == "0", st)
+_, st = run("0.1:$0 0.2:opresenter 0.4:~2", 0.8)
+ok &= check("computer not allowed: a bonded one is not linked either", st["presenter"] == "0", st)
+_, st = run("0.2:opresenter 0.4:~2 0.6:$0", 1.0)
+ok &= check("computer switched off while linked: it goes", st["presenter"] == "0" and st["pc"].startswith("0,"), st)
+_, st = run("0.1:$0 0.2:obt", 0.6)
+ok &= check("computer not allowed: Настройки > Bluetooth still opens (its row says so)", st["screen"] == "bt" and st["pclink"] == "0", st)
 _, st = run("0.2:opresenter 0.4:~1 0.6:d233,328 0.65:u", 1.0)
 ok &= check("presenter: the top key confirms the code: linked", st["presenter"] == "2", st)
 _, st = run("0.2:~1", 0.6)
@@ -1855,7 +1864,7 @@ def picture(name, secs):
     return Image.open(path).convert("RGB")
 def ink(img, test): return sum(1 for q in pixels(img.resize((233, 233))) if test(*q))
 gold, red, green = lambda r, g, b: r > 200 and 120 < g < 220 and b < 90, lambda r, g, b: r > 220 and g < 130 and 60 < b < 190, lambda r, g, b: g > 190 and r < 160 and b < 140
-for name, secs, test, least, what in (("starstruck", 2.0, gold, 300, "gold stars for pupils"), ("kiss", 1.6, red, 60, "a heart flies"), ("cool", 2.0, gold, 60, "a gold frame"),
+for name, secs, test, least, what in (("starstruck", 2.0, gold, 300, "gold stars for pupils"), ("kiss", 1.6, red, 60, "a heart flies"), ("cool", 2.0, lambda r, g, b: 25 < r < 50 and 30 < g < 55 and 35 < b < 65, 1500, "graphite lenses"),
                                       ("zapped", 0.65, gold, 60, "a bolt"), ("sipping", 3.2, green, 60, "drinking the charge, green"), ("butterfly", 3.6, gold, 40, "the butterfly sits down"),
                                       ("campfire", 2.0, gold, 40, "a fire burns")):
     n = ink(picture(name, secs), test)
@@ -2004,6 +2013,25 @@ def tall(img):
 flat, high = tall(picture("makefaces", 0.4)), tall(picture("makefaces", 0.85))
 ok &= check("makefaces: a flat face, then a tall one", high > flat * 1.6, (flat, high))
 # the menu locked (the panel's "Меню на брелоке" off): the top key on Pip opens nothing, he shakes his head; back from an app goes to him
+# the menu's foot (the version and the site, under the last row) opens "Информация о сборке"; either key, the back gesture back
+end = "0.3:P 0.8:d233,420 0.9:m233,330 1.0:m233,240 1.1:m233,150 1.2:m233,60 1.3:u"
+_, st = run(end + " 2.6:d233,329 2.65:u", 3.4)
+ok &= check("menu foot: a tap at the list's end opens the build info", st["screen"] == "about", st)
+_, st = run("0.3:P 0.8:d233,329 0.85:u", 1.6)
+ok &= check("menu foot: not there unless the list is at its end (a tap there is no build info)", st["screen"] != "about", st)
+for key in ("P", "B"):
+    _, st = run(end + f" 2.6:d233,329 2.65:u 3.4:{key}", 4.2)
+    ok &= check(f"build info: the {key} key goes back to the menu", st["screen"] == "menu", st)
+_, st = run(end + " 2.6:d233,329 2.65:u 3.4:d455,233 3.45:m400,233 3.5:m330,233 3.55:u", 4.3)
+ok &= check("build info: the back gesture goes back to the menu", st["screen"] == "menu", st)
+_, st = run(end + " 1.8:H2 2.6:d233,329 2.65:u 3.3:H1", 4.0)
+ok &= check("build info: a theme set meanwhile lands in the menu", st["screen"] == "menu" and st["theme"] == "1", st)
+# a new firmware found by the day's Wi-Fi check: a card over everything, put away by a tap, either key or the back gesture
+_, st = run("0.3:!9.9.9", 1.0)
+ok &= check("update note: shown over Pip", st["screen"] == "update_note", st)
+for how, ev in (("a tap", "1.0:d233,233 1.05:u"), ("the top key", "1.0:P"), ("the bottom key", "1.0:B"), ("the back gesture", "1.0:d455,233 1.05:m400,233 1.1:m330,233 1.15:u")):
+    _, st = run("0.3:!9.9.9 " + ev, 1.8)
+    ok &= check(f"update note: {how} puts it away, nothing else", st["screen"] == "pip", st)
 _, st = run("0.1:&1 0.3:P", 1.6)
 ok &= check("menu locked: the top key opens no menu, he shakes his head", st["screen"] == "pip" and st["reaction"] == "menu" and st["mlock"] == "1", st)
 _, st = run("0.3:P 0.9:&1", 1.6)
