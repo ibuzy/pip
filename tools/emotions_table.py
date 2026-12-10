@@ -9,7 +9,7 @@
 The film's loop: a scene's own period (LOOP), else the two moments of eight seconds that look most alike, 3 to 5 s apart.
 
 The order and the names come from ui/moods.h (PIP_*); a mood added there and missing from HOW fails loudly."""
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -304,6 +304,12 @@ WHEN = {"starstruck": 1.0, "singing": 2.2, "kiss": 1.2, "flirty": 1.15, "peeking
         "moonstruck": 2.6, "statue": 4.0, "leaffall": 4.0}
 
 
+def ver(rel):
+    """rel with ?v=<a hash of the file>: a picture or film made anew gets a new address, so no browser keeps the old one"""
+    with open(os.path.join(LIST, rel), "rb") as f:
+        return f"{rel}?v={hashlib.sha1(f.read()).hexdigest()[:8]}"
+
+
 def shot(i, name):
     """the mood pinned in pipsim (cached in build/moods), as a small WebP in docs/list/img"""
     path = os.path.join(SHOTS, f"{i:02d}_{name}.png")
@@ -313,7 +319,7 @@ def shot(i, name):
     im = Image.open(path).convert("RGB").resize((240, 240), Image.LANCZOS)
     os.makedirs(os.path.join(LIST, "img"), exist_ok=True)
     im.save(os.path.join(LIST, "img", name + ".webp"), "WEBP", quality=82, method=6)
-    return f"img/{name}.webp"
+    return ver(f"img/{name}.webp")
 
 
 # the scenes' own periods, s (ui/pip.c show_face); two of them are filmed
@@ -340,7 +346,7 @@ def film(i, name):
     """a short loop of the mood as a small muted MP4 in docs/list/film"""
     path, raw = os.path.join(LIST, "film", name + ".mp4"), os.path.join(SHOTS, f"{i:02d}_{name}.film.mp4")
     if os.path.exists(path) and os.path.exists(raw):
-        return f"film/{name}.mp4"
+        return ver(f"film/{name}.mp4")
     subprocess.run([SIM, "--out", raw, "--secs", "14", "--fps", str(FPS), "--events", f"0:Kvary=0 0:Klife_gap=0 0:s0 0.05:n{name}"], check=True, capture_output=True)
     px = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", raw, "-vf", "scale=48:48", "-f", "rawvideo", "-pix_fmt", "gray", "-"], check=True, capture_output=True).stdout
     f = np.frombuffer(px, np.uint8).reshape(-1, 48, 48).astype(np.int16)
@@ -358,7 +364,7 @@ def film(i, name):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{a / FPS:.3f}", "-t", f"{(b - a) / FPS:.3f}", "-i", raw, "-an", "-vf", f"scale={SIDE}:{SIDE}:flags=lanczos,format=yuv420p",
                     "-c:v", "libx264", "-profile:v", "main", "-crf", "25", "-preset", "veryslow", "-g", "250", "-movflags", "+faststart", path], check=True)
-    return f"film/{name}.mp4"
+    return ver(f"film/{name}.mp4")
 
 
 SILENT = ("dancing", "disco", "lala", "robodance", "party")
@@ -1120,7 +1126,7 @@ def main():
             count[t] += 1
         dots = "".join(f'<i class="{d}"></i>' for t, d in (("good", "g"), ("bad", "b"), ("self", "s"), ("rare", "r"), ("hol", "h")) if t in tags)
         rows.append(f'<article class="mood" tabindex="0" data-tags="{" ".join(tags)}" data-n="{i}" id="{n}"><span class="num">{i}</span><span class="tags">{dots}</span>'
-                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" decoding="async" width="148" height="148"><video data-src="film/{n}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
+                    f'<div class="face"><img src="{shot(i, n)}" alt="{esc(ru)}" decoding="async" width="148" height="148"><video data-src="{ver(f'film/{n}.mp4')}" muted loop playsinline preload="none" aria-hidden="true"></video></div>'
                     f'<div class="name"><b>{esc(ru)}</b><code>{n}</code></div>'
                     f'<p class="how">{hyph(esc(brief(how)))}</p><template>{hyph(esc(how))}</template>{play(snd.get(n, []))}</article>')
         js.append(f'  {n}: [{i}, {json.dumps(ru, ensure_ascii=False)}, {json.dumps(how, ensure_ascii=False)}]')
