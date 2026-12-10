@@ -3011,8 +3011,8 @@ static void hatch_fx(float t, float t0)
     static const float am[] = {220, 329.6f, 440, 523.3f}, f[] = {349.2f, 440, 523.3f, 659.3f}, g[] = {392, 523.3f, 587.3f, 784},
                        gup[] = {392, 493.9f, 587.3f, 784, 987.8f}, big[] = {261.6f, 392, 523.3f, 659.3f, 784}, soft[] = {349.2f, 440, 523.3f},
                        cm[] = {329.6f, 392, 523.3f};
-    if (AT(0.8f)) hatch_pad(am, 4, 0.16f, 3.5f); /* with the first stars (~0.8..1 s): earlier it was heard over a black screen */
-    if (AT(0.95f)) say(VOICE_SKYLIT);
+    if (AT(0.4f)) hatch_pad(am, 4, 0.16f, 3.5f);
+    if (AT(0.55f)) say(VOICE_SKYLIT);
     if (AT(COSMOS_STAR)) say(VOICE_SHOOTING);
     if (AT(COSMOS_SPARK)) say(VOICE_SPARK), hatch_pad(f, 4, 0.2f, 1.2f);
     for (int k = 0; k < COSMOS_BEATS; k++) if (AT(cosmos_beat[k] - 0.02f)) say(VOICE_HEART);
