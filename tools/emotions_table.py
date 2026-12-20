@@ -338,7 +338,8 @@ LOOP = {"starstruck": 3.36, "singing": 4.48, "kiss": 2.8, "flirty": 2.0, "rainbo
         "doorbell": 2.6, "piano": 3.36, "notlistening": 3.2, "headphones": 2.08, "beatbox": 3.04, "drummer": 2.88,
         "apple": 4.6, "watermelon": 5.2, "noodles": 5.2, "donut": 4.8, "strawberry": 4.0,
         "party": 6.43, "scrunch": 3.0, "wincelaugh": 5.0, "squirmy": 3.0, "itchy": 5.0, "ruffled": 3.4, "oneeye": 6.0,
-        "erased": 3.6, "sawn": 3.6, "thunder": 4.0, "moonstruck": 6.0, "statue": 6.5, "leaffall": 6.0}
+        "erased": 3.6, "sawn": 3.6, "thunder": 4.0, "moonstruck": 6.0, "statue": 6.5, "leaffall": 6.0,
+        "dancing": 8 * 60 / 112, "eyeroll": 3.0}  # these two are no scenes: pinned, dance_step's own beat / the roll again every 3 s
 FPS, SIDE = 25, 240
 
 

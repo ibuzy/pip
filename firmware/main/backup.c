@@ -34,7 +34,7 @@ static const char *TAG = "backup";
 typedef struct { const char *key; nvs_type_t type; uint16_t max; } bk_key_t;
 /* the keys a copy carries, their type and the most bytes they may hold (ints: exactly their size) */
 static const bk_key_t keys[] = {
-    {"pet", NVS_TYPE_BLOB, sizeof(pet_t)}, {"ny", NVS_TYPE_BLOB, 64}, {"menu", NVS_TYPE_STR, MENU_TEXT_MAX - 1},
+    {"pet", NVS_TYPE_BLOB, sizeof(pet_t)}, {"ny", NVS_TYPE_BLOB, 64}, {"ach", NVS_TYPE_BLOB, 32}, {"menu", NVS_TYPE_STR, MENU_TEXT_MAX - 1},
     {"dead", NVS_TYPE_I16, 2}, {"power", NVS_TYPE_I16, 2}, {"tz", NVS_TYPE_I16, 2},
     {"privacy", NVS_TYPE_I8, 1}, {"theme", NVS_TYPE_I8, 1},
     {"bday", NVS_TYPE_U16, 2}, {"featoff", NVS_TYPE_U32, 4}, {"eyeown", NVS_TYPE_U64, 8},

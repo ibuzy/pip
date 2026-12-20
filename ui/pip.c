@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "pet.h"
+#include "ach.h"
 
 LV_FONT_DECLARE(font_pip_48) /* the "!" and "?" over his eyes, the grawlix: nine glyphs (tools/fonts.ps1) */
 #include "voice.h"
@@ -582,7 +583,9 @@ static struct {
     float hatch;       /* seconds into his very first waking up (the first button after a clean flash); < 0: not now */
     int bat_pct;
     int tz;
-    float stroke_t, shakes, last_voice, greet_t, shook_at; /* shook_at: s.t when he was last shaken at all (SHAKE_G_ANY) */
+    float stroke_t, shakes, last_voice, greet_t, shook_at, emo_at; /* emo_at: s.t when a feeling (a reaction, a sound not his chat) last showed */
+    bool voice_talk; /* the sound playing is his chat or a tale (speak's class 0), not a feeling's */
+    /* shook_at: s.t when he was last shaken at all (SHAKE_G_ANY) */
     float dark_in;  /* > 0: the screen goes dark in this many seconds (lying face down) */
     bool dark;      /* the screen is off: nothing to draw */
     float room_db, mic_t, bang_wait, bang_db, last_bang; /* the room's level, and a bang waiting to be sure it is no breath */
@@ -964,7 +967,7 @@ static void say(int sound)
     if (sound < 0 || !FEAT(PIP_F_VOICE) || covered || away) return; /* under "РЕЖИМ НАСТРОЙКИ" or off his screen he keeps quiet */
     voice_tone(0, 1);
     voice_say(sound);
-    s.last_voice = s.t;
+    s.last_voice = s.t, s.voice_talk = false;
 }
 /* one of his own sounds, coloured by how he is; a babble in this feeling's tone (valence, how worked up) */
 static void say_as(int sound, int mood)
@@ -975,7 +978,7 @@ static void say_as(int sound, int mood)
         float v = snd.bset ? snd.bv : mood >= 0 ? 0.7f * mood_val[mood] + 0.3f * s.affect : s.affect;
         voice_babble(sound - VB_BASE, v, snd.bset ? snd.ba : mood >= 0 ? mood_aro(mood) : 0.5f);
     } else voice_say(sound);
-    s.last_voice = s.t;
+    s.last_voice = s.t, s.voice_talk = false;
 }
 /* the feeling's sounds: the usual one first (twice as likely), the rest its other ways of saying it */
 static int mood_sound_at(int mood, int *count, int at) /* at >= 0: that one of the feeling's sounds, in order; -1: the next */
@@ -1134,6 +1137,7 @@ const char *pip_mood_say(int mood, int k, bool *babble) /* says one of the feeli
     else voice_say(o);
     return *babble ? "babble" : voice_name(o);
 }
+#define TALK_AFTER_S 1.0f /* his chats and tales (not tied to a feeling) start no sooner than this after the last feeling's face and sound */
 /* speak if the budget allows (see above); true when something was heard */
 static bool speak(int sound, int cls, int mood)
 {
@@ -1148,10 +1152,12 @@ static bool speak(int sound, int cls, int mood)
     if (cls >= 3) cost = 0.5f;
     else if (cls == 2) { if (snd.tokens < -0.5f) play = snd.tokens >= -1.2f ? VB(BABBLE_INTERJ) : -1, cost = 0.3f; }
     else if (cls == 1) { if (snd.tokens < 1) play = snd.tokens >= 0.4f && dv >= 0.5f ? VB(BABBLE_INTERJ) : -1, cost = 0.4f; }
-    else if (snd.tokens < 1.3f || voice_busy() || s.t - s.last_voice < 1.2f) play = -1; /* talk: only into a quiet */
+    else if (snd.tokens < 1.3f || voice_busy() || s.t - s.last_voice < 1.2f || s.t - s.emo_at < TALK_AFTER_S) play = -1; /* talk: only into a quiet,
+                                                                                                                     TALK_AFTER_S after any feeling */
     if (play < 0) return false;
     snd.tokens = fmaxf(-1.5f, snd.tokens - cost), snd.at = s.t, snd.cls = cls, snd.mood = mood;
     say_as(play, mood);
+    s.voice_talk = cls == 0;
     return true;
 }
 
@@ -1222,6 +1228,7 @@ static float cross_m, cross_t = -100;
 static void react(int mood, float secs, const char *name)
 {
     if (unmet() || (s.hatch >= 0 && strcmp(name, "hello"))) return; /* asleep for good until a button, or waking */
+    ach_react(name); /* made up, four tumbles, the New Year's tree */
     if (hic.left > 0 && (mood == PIP_SHOCKED || mood == PIP_AFRAID || !strcmp(name, "boo"))) /* a fright cures hiccups */
         hic.left = 0, hic.cured_in = 2.4f;
     int cls = rq.force ? rq.cls : react_cls(mood, name);
@@ -1440,6 +1447,7 @@ void pip_drained(void)
 void pip_drained_wake(void) { woke_drained = !s.dead; }
 
 /* ---------- the first meeting: after a clean flash he lies dormant, eyes shut, deaf to the screen, until a button ---------- */
+bool pip_dormant(void) { return unmet() && !s.dead; } /* dead, the pet is wiped too: unmet, but its own dark screen */
 bool pip_unmet(void) { return unmet() || s.hatch >= 0; } /* dormant, or still waking for the first time */
 bool pip_pet_changed(void) { bool c = pet_dirty; pet_dirty = false; return c; }
 void pip_meet_quietly(void) { if (s.pet.version == PET_VERSION && !s.pet.met) s.pet.met = true, s.pet.born = s.pet.last; }
@@ -1457,6 +1465,7 @@ void pip_forget(void)
 static void die(void)
 {
     int days = pet_age_days(&s.pet, s.tz);
+    ach_reset(); /* his achievements go with him */
     pip_set_dead(days);
     pet_dirty = true; /* the board stores it at once */
 }
@@ -1600,6 +1609,7 @@ void pip_birth_show(float at) /* debug `birth [s]`, bench.py: his birth played a
 
 void pip_battery(int pct, bool charging)
 {
+    if (!unmet() && !s.dead) ach_battery(pct, charging, pet_age_days(&s.pet, s.tz)); /* a month never under 5% */
     if (FEAT(PIP_F_BATTERY) && !unmet() && !s.dead && s.bat_pct >= 0) {
         /* the cable: plugged in, the charging scene, every time but once in CHARGE_SHOW_GAP_S (in, out and in again at
            once: nothing); a dozed screen lights up for it and the nap ends (not face down, not his real sleep). From the
@@ -1677,6 +1687,7 @@ void pip_game(int result)
     s.input_at = s.t;
     static const struct { int ev; const char *name; } g[] = {{PET_WIN, "won"}, {PET_LOSE, "lost"}, {PET_RECORD, "record"}};
     int m = pet_event(&s.pet, g[result].ev);
+    if (result != PIP_GAME_RECORD) ach_game(result == PIP_GAME_WON);
     bool sore = result == PIP_GAME_LOST && s.pet.after_mood != PET_NO_MOOD && s.pet.after_why == PET_AFTER_SORE;
     if (!sore && m >= 0 && result == PIP_GAME_WON && mood_val[m] >= 0) m = vary_to(vary_to(vary_to(vary_to(vary_to(vary_to(m, PIP_COOL, 0.25f), PIP_TRIUMPHANT, 0.45f), PIP_MEDAL, 0.2f), PIP_KING, 0.2f), PIP_NYANYA, 0.18f), PIP_SNOOTY, 0.15f);  /* he beat you (and teases you for it) */
     if (!sore && m >= 0 && result == PIP_GAME_LOST && mood_val[m] <= 0 && mood_val[m] > -0.6f) { /* you beat him: let down - or, a good sport, he claps */
@@ -1769,6 +1780,7 @@ static void dead_lit(void) { pw.idle = 0, pw.dozed = pw.dim = false, s.dark = fa
 
 static void light_up_at(int line)
 {
+    if (unmet() && !s.dead) return; /* not born: the screen stays off until a button (pip_hatch meets him first) */
     lit_line = line;
     if (pw.dozed) pet_event(&s.pet, PET_UNDOZE); /* the screen comes on: a nap ends, calmly */
     pw.idle = 0, pw.dozed = pw.dim = false;
@@ -2038,6 +2050,16 @@ static float dance_chance(void)
 }
 static void dance_step(float dt)
 {
+    if (s.shown == PIP_DANCING && !(dn.on && s.react_mood == PIP_DANCING) && !s.dark) { /* shown with no song leading it (pinned: the
+        emotions list, debug): the same steps on his own beat, 112 a minute (dance_beat) */
+        float b0 = (s.t - dt) * 112 / 60, b1 = s.t * 112 / 60;
+        if (floorf(b1) != floorf(b0)) {
+            dn.side = -dn.side;
+            s.squash.v -= 3.2f, s.head_pitch.v += 2.6f;
+            s.tgx = 0.35f * dn.side, s.tgy = -0.05f, s.idle_roll = 0.12f * dn.side;
+            s.next_look = 60.0f / 112;
+        }
+    }
     bool heard = mic_on() && HEARS(PIP_F_MUSIC) && mic_music() > 0, played = HEARS(PIP_F_MUSIC) && phone_playing(); /* energy saving: no music at all */
     dn.own = fmodf(dn.own + dt * PHONE_BPM / 60, 1);
     float ph = heard ? mic_beat_phase() : dn.own, bpm = heard ? mic_bpm() : PHONE_BPM;
@@ -3366,6 +3388,7 @@ static void bday_step(float dt)
     if (s.pet.bday_greeted != pet_local_day(s.pet.last, s.tz)) { /* the first time today */
         s.pet.bday_greeted = pet_local_day(s.pet.last, s.tz), pet_dirty = true; /* once today, even across a restart */
         bday_sing(), bday_next(1);
+        ach_unlock(ACH_BDAY);
         return;
     }
     if (s.react_mood < 0 && (bd.next_s -= dt) <= 0) { /* now and then all day: a burst of it */
@@ -3392,6 +3415,7 @@ static bool feed_no;      /* this biscuit is turned away: it comes a little way 
 enum { FOOD_COOKIE, FOOD_ICECREAM, FOOD_APPLE, FOOD_MELON, FOOD_NOODLES, FOOD_DONUT, FOOD_BERRY, FOOD_PANCAKE, FOOD_N };
 static int food = FOOD_COOKIE, food_last = FOOD_COOKIE;
 static float fed_at = -100; /* when a food landed: its scene then starts with it in place, no falling in of its own */
+static int eat_mood = -1;   /* the food's scene being eaten (fed_at on): no other food falls in until it is over */
 static bool food_pins;      /* the falling food is pinned this frame (show_after keeps it) */
 static const float food_y[FOOD_N] = {MOUTH_Y, 388, 372, 380, 425, 372, 372, 432}; /* where its scene holds it */
 static const int food_mood[FOOD_N] = {-1, PIP_ICECREAM, PIP_APPLE, PIP_WATERMELON, PIP_NOODLES, PIP_DONUT, PIP_STRAWBERRY, PIP_PANCAKES};
@@ -3449,13 +3473,17 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
     lv_obj_add_flag(biscuit, LV_OBJ_FLAG_HIDDEN);
     int r = pet_event(&s.pet, PET_FEED);
     pet_rouse(&s.pet, s.tz, PET_SEEN);
-    if ((r == PIP_GRATEFUL || r == PIP_CONTENT) && pet_cold(&s.pet)) { /* still cross: he eats it, and no thank you */
+    bool cold = (r == PIP_GRATEFUL || r == PIP_CONTENT) && pet_cold(&s.pet);
+    if (food != FOOD_COOKIE && (cold || !(r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL)))
+        food = FOOD_COOKIE; /* not eaten in its own scene (pip_feed foresees most of these): munched as the biscuit is, crumbs and all */
+    ach_fed(food); /* eaten: counted, and the food tried */
+    if (cold) { /* still cross: he eats it, and no thank you */
         react(s.pet.grudge > 0.6f ? PIP_POUTY : PIP_SKEPTICAL, 2.4f, "sulky bite");
         s.squash.v -= 2.0f;
         return;
     }
     if (r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL) { /* eaten its own way: the food that fell (a biscuit: munching, a bounce) */
-        if (food != FOOD_COOKIE) r = food_mood[food], fed_at = s.t;
+        if (food != FOOD_COOKIE) r = food_mood[food], fed_at = s.t, eat_mood = r;
         else {
             r = vary_to(r, PIP_YUMMY, 0.45f);
             if (r == PIP_HAPPY) r = vary_to(r, PIP_BOUNCY, 0.35f);
@@ -3484,9 +3512,14 @@ void pip_feed(void)
     if (pip_unmet()) return;
     s.input_at = s.t;
     if (feed_t >= 0) return; /* one bite at a time */
+    if (eat_mood >= 0 && s.react_mood == eat_mood) return; /* a food's scene still being eaten: nothing more falls in till it is done */
+    eat_mood = -1;
     if (s.pet.asleep) { poke(); return; } /* food does not wake him gently: grumpy, and no snack */
     feed_t = 0;
-    food = food_pick(), food_last = food;
+    food = food_pick();
+    /* stuffed (he feels sick or says "enough") or still cross (a sulky bite): no scene of eating it with relish - the biscuit */
+    if (food != FOOD_COOKIE && (s.pet.food > pet_tune.full_line || pet_cold(&s.pet))) food = FOOD_COOKIE;
+    food_last = food;
     lv_obj_set_pos(biscuit, SCR / 2 - 17, -40);
     if (food == FOOD_COOKIE) lv_obj_remove_flag(biscuit, LV_OBJ_FLAG_HIDDEN);
     if ((feed_no = pet_refuses_food(&s.pet))) { /* full and he said so: "no", or angry by now; nothing is eaten */
@@ -3570,6 +3603,7 @@ void pip_wash(bool on)
     if (s.refusing) return; /* told already */
     bool clean_already = s.wash_from >= pet_tune.wash_clean || s.fuss_t > FUSS_SPOILS;
     int r = pet_washed(&s.pet, clean_already ? 1.0f : s.wash_from);
+    ach_washed();
     bool fresh = !clean_already && s.pet.clean >= 0.9f;
     if (!clean_already && pet_cold(&s.pet)) r = s.pet.grudge > 0.6f ? PIP_POUTY : PIP_SKEPTICAL; /* clean now, still sore */
     if (fresh) { /* squeaky clean, bubbles still about, an angel, the rain kept off him, a sprout watered */
@@ -3917,6 +3951,11 @@ static void power(float dt)
         if (!s.dark && (pw.idle += dt) > DEAD_DARK_S) s.dark = true;
         return;
     }
+    if (unmet()) { /* not born yet: the screen off (the board sleeps deep, main.c), nothing lights it but a button - pip_hatch.
+                      The panel's "РЕЖИМ НАСТРОЙКИ" is still shown while it is linked */
+        pw.idle = 0, pw.dim = pw.dozed = false, s.dark = !covered;
+        return;
+    }
     if (lv_display_get_inactive_time(NULL) < 300) { /* a finger on the glass */
         if (pw.dozed) light_up();
         pw.idle = 0;
@@ -4211,7 +4250,7 @@ static void blow_step(float dt, bool on)
     s.wind += (wind - s.wind) * fminf(1, dt / (wind > s.wind ? 0.05f : 0.3f));
     if (s.wind < 0.01f) s.wind = 0;
     if (on) s.input_at = s.t; /* a breath on him is you */
-    if (on && s.t - pipday.seen < 0.2f) { pipday.helped = true; return; } /* his birthday cake: you blow the candles out with him */
+    if (on && s.t - pipday.seen < 0.2f) { pipday.helped = true, ach_unlock(ACH_CANDLES); return; } /* his birthday cake: you blow the candles out with him */
     if (!on) {
         if (!s.blowing) { s.blow_t = fmaxf(0, s.blow_t - dt * 0.5f); return; }
         if ((s.blow_gap += dt) < BREATH_GAP) { /* drawing breath: the go goes on (it counts: he is still out in the
@@ -4374,6 +4413,7 @@ static void life_press(float x, float y)
     s.dodged = false;
     if (s.fake_on) {
         s.fake_on = false;
+        ach_unlock(ACH_FAKE); /* found out pretending to sleep */
         if (vary_to(0, 1, 0.35f)) show_react(PIP_MAGICIAN), pet_event(&s.pet, PET_TICKLE); /* ta-da: he was up to this all along */
         else react(PIP_PLAYFUL, 2.0f, "boo"), s.squash.v -= 6, pet_event(&s.pet, PET_TICKLE);
         return;
@@ -8321,7 +8361,7 @@ static void clock_rebase(void)
     s.t -= H;
     float *at[] = {&s.last_voice, &s.last_bang, &s.hi_at, &s.flinch_at, &s.upside_at, &s.jealous_at, &s.tease_t, &tp.last,
                    &tp.first, &sw.last, &peek_at, &chase_at, &spiral_at, &s.input_at, &s.react_at, &s.babble_at, &snd.at, &rq.at,
-                   &s.shook_at, &s.shown_at, &s.bridge_at, &s.last_sneeze, &s.boop_at, &s.tease_at, &s.zone_paid, &ninja_at,
+                   &s.shook_at, &s.emo_at, &s.shown_at, &s.bridge_at, &s.last_sneeze, &s.boop_at, &s.tease_at, &s.zone_paid, &ninja_at,
                    &strong_at, &mt.palm_at, &game_kept.at, &rk.last}; /* every moment on s.t's scale: one left out reads as "just now" for up to an hour */
     for (unsigned i = 0; i < sizeof at / sizeof *at; i++) *at[i] -= H;
     for (int i = 0; i < 8; i++) s.notes[i] -= H, cab.plugs[i] -= H; /* never set (0): still <= 0, still "none" */
@@ -8336,6 +8376,9 @@ static void update(float dt)
     if (s.hatch < 0 && birth && (s.dead || unmet())) cosmos_set(-1), voice_pad(NULL, 0, 0, 0.3f); /* cut short */
     birth = s.hatch >= 0;
     power(dt);
+    static float ach_t;
+    if (!unmet() && !s.dead && s.hatch < 0 && (ach_t += dt) >= 1) /* achievements: his days, steps, faces seen on his face */
+        ach_t = 0, ach_tick(s.pet.born, pet_age_days(&s.pet, s.tz), (int)s.pet.steps_today, away || s.dark ? -1 : s.shown, s.pet.rare_mood);
     if (s.phew_due && !away && !s.dark && !s.pet.asleep) s.phew_due = false, react(PIP_RELIEVED, 2.0f, "phew");
     jealous_step(dt);
     itch_step(dt);
@@ -8551,11 +8594,13 @@ static void update(float dt)
     if (s.tell_in > 0) { /* a tale due: once nothing else is going on (a few seconds at most, then it is forgotten) */
         s.tell_until -= dt;
         if ((s.tell_in -= dt) <= 0) {
-            bool open = s.react_mood < 0 && !s.touching && !away && !s.dark && !covered && !s.pet.asleep && !unmet() && !s.washing &&
+            bool open = s.react_mood < 0 && s.t - s.emo_at >= TALK_AFTER_S && !s.touching && !away && !s.dark && !covered && !s.pet.asleep && !unmet() && !s.washing &&
                         s.sneeze_anim < 0 && s.burp_anim < 0 && s.boop_anim < 0 && s.intro < 0 && s.hatch < 0 && tp.n == 0;
             s.tell_in = open ? (tell(s.tell_mem), 0) : s.tell_until > 0 ? 0.1f : 0;
         }
     }
+    /* a feeling showing (a reaction not his own chat, or a sound not his chat's): his chats wait TALK_AFTER_S after it */
+    if ((s.react_mood >= 0 && strcmp(s.react_name, "chats") && strcmp(s.react_name, "tells")) || (voice_busy() && !s.voice_talk)) s.emo_at = s.t;
     taps_step(dt);
     dance_step(dt);
     bday_step(dt);
@@ -8730,7 +8775,7 @@ static void update(float dt)
         s.tgy = (s.glance_y - SCR / 2) / 160.0f;
         if (s.glance_left <= 0) s.next_look = frand(0.3f, 0.8f);
     } else if (mood == PIP_EYEROLL && awake) { /* rolling his eyes: from one side up over the top and down the other, then aside */
-        float t = s.eyeroll_t;
+        float t = fmodf(s.eyeroll_t, 3.0f); /* held longer (pinned) he rolls them again every 3 s */
         if (t < 0.9f) {
             float a = 3.1416f * t / 0.9f;
             s.tgx = -cosf(a) * 0.95f * s.roll_dir, s.tgy = -sinf(a) * 0.95f - 0.05f;
@@ -9365,6 +9410,7 @@ void pip_pet_rebase(int64_t now)
                      &p->stuffed_at, &p->born, &p->nap_since, &p->perk_until, &p->lost_at, &p->washed_at,
                      &cab.plug_at, &cab.paid_at, &cab.fiddled_at};
     for (size_t i = 0; i < sizeof at / sizeof *at; i++) if (*at[i]) *at[i] += d; /* 0 is "never" */
+    ach_rebase(d); /* they know him by his birth time */
     p->last = now;
     int32_t today = pet_local_day(now, s.tz); /* back in time: today is still today, no new morning rolled */
     if (p->day > today) p->day = today;

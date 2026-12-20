@@ -119,10 +119,20 @@ that talks to the board stays locked until a Pip is linked (there is no unlockin
 own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
 board's `@C` and a `@S` are in (or 2.5 s after `@C`) the panel stays locked; no answer in 12 s: "Брелок не отвечает". The flash's own links (before it, and after it for the clock: `openPort(p, word)`) are quiet: no loader, the pill says "Прошивка…"/"Перезапуск…", and a flash's success is told at once (a toast and "Готово!") while the link back goes on behind it.
 The panel's "История версий" (the Прошивка tab, under the flashing card, `#hist`, `histShow`; folded like the menu editor,
-its title dead with no Pip linked, while linking or flashing: `fwLock`): `docs/firmware/history.js`
+open with a Pip linked or not): `docs/firmware/history.js`
 (`PIP_HISTORY`: version, date, items - plain Russian bullets, no icons), loaded fresh like version.js; newest first, all folded, the newest marked "последняя",
-3 shown and the rest gliding open under "Показать все версии" (`slide`). Only a new PROJECT_VER gets an entry
+3 shown and the rest gliding open under "Показать все версии" (`slide`: the height, and the margin from minus the parent's gap, so a flex card does not jump 16 px as a block is shown or hidden; folding is held shut by `fill` until it is hidden). Only a new PROJECT_VER gets an entry
 (panel-only fixes do not): add it with every `tools/release.ps1`.
+The Pip counter (Dec 2026): a Pip made is posted as `{kind: clean}` to `STATS_URL`, nothing else (no id, MAC, version or
+settings: the owner's rule; updates are not counted), always, no switch; one not sent waits in localStorage "pipStatsQ", and a
+failure is silent (the flash never waits for it). Made = a successful clean flash, or an update after which the board, linked
+back, reports `@S` `age` 0 (not born: there was no Pip that answered - broken, someone else's firmware, a clean flash cut short)
+when it was not known unborn before (`ageBefore`, `newPipAfter`). Shown (`statShow`, `.pips`) on a computer at the right of the flash card's header (`.pips-pc`):
+the count big, "Пипов родились на свет" beside it on the title's line, "Последний родился **…**" (the computer's own zone) on
+its subtitle's, right-aligned and starting level (`pipsFit` sizes the top line to the time's width, its line kept 21 px: the
+header no taller); on a phone (`.pips-ph`) one line of text under the tab's title, no time; hidden
+until the server answers. The server side is private (the repository is public): its code and notes are in `private/` (in
+.gitignore), never in git, CLAUDE.md or the site; write nothing about it here.
 The update check ("Проверка обновлений" in "Экран и батарея", `upd 0|1`, NVS "updchk" u8, on by default, `@C` `upd`,
 backup.c / `BK_KEYS`): wifi.c `update_check` after a good SNTP sync, still online, reads
 https://ibuzy.github.io/pip/firmware/version.js (esp_http_client, the common CA bundle, `UPD_MS` 6 s a step; any failure is
@@ -453,7 +463,8 @@ His voice (pip.c, the voice section before `react`): every reaction's sound goes
 answer to you (within 1.5 s of `s.input_at`: touch_cb, pip_seen, pip_tap/feed/wash/game/phone/note, a breath, the IMU
 handled); 1 his own feelings. Budget `snd.tokens` (+1 every `snd_refill` s, cap 2.5): class 3 always speaks, 2 while the
 budget is over -0.5 then a `BABBLE_INTERJ`, then silence, 1 only with a token (or an interjection for a big change of
-feeling), talk (0) needs 1.3 tokens and 1.2 s of quiet; a sound never cuts a more important one, and two answers within
+feeling), talk (0) needs 1.3 tokens and 1.2 s of quiet, and his chats and tales (`talk`, `tell`) come `TALK_AFTER_S` (1 s) after the last feeling at
+the earliest (`s.emo_at`: any reaction but "chats"/"tells", or a sound playing not his chat's, `s.voice_talk`); a sound never cuts a more important one, and two answers within
 0.35 s (a swing that is a shake) keep the first's sound. `mood_sound` gives each feeling several sounds (the classic
 `mood_voice` twice as likely, never the same twice running; `vrand`, the voice's own dice; vary 0: the classic only).
 A feeling of his own (class 1) does not replace a face showing under `pet_tune.hold` (0.6 s): it waits in `rq` (the
@@ -623,7 +634,9 @@ Every threshold is a knob in `pet_tune`, named in `pet_knobs[]` (debug `set`, pi
 `K<name>=<v>`). Reactions (`react()`) override it for seconds. Touch (a tap pokes; on an eye only that eye squints, `eye_at`; the finger's speed over the last quarter second picks petting, above `PET_FAST`, or just watching it, under `PET_SLOW`), IMU (`imu.c`: tilt, shake, face-down, peekaboo, upside
 down, free fall: dropped, or thrown when a shove over `THROW_G` came just before (`IMU_THROW`), steps), mic (`mic.c`: dB, blowing; a bang in `pip.c`), battery, the phone (`pip_phone`, `pip_note`),
 games (`pip_game`), `pip_seen()` and `pip_wake_up()` (power-on intro) feed it. After a clean flash (no saved pet) he is dormant (`pet_t.met` false: a black screen, nothing drawn, time and his age frozen,
-touch/IMU/reactions ignored) until any button (`pip_hatch`: his birth, ~32 s, once in his life; main.c saves him at once;
+touch/IMU/reactions ignored; the screen off, pip.c `power`/`light_up_at` light nothing; main.c `dormant` = `pip_dormant()`: the deep sleep
+as face down - Bluetooth off the air, the touch asleep, LVGL every 2 s - the accelerometer powered down (CTRL7 0), the sensors' task
+every `DORMANT_SENS_MS` (250) for the keys and the battery, no Wi-Fi; not while the panel is linked: its "РЕЖИМ НАСТРОЙКИ" shows) until any button (`pip_hatch`: his birth, ~32 s, once in his life; main.c saves him at once;
 the sleep timer holds). First the sky, `ui/cosmos.c` (times in cosmos.h `COSMOS_*`, s after the button): stars come out, one
 falls into the middle (the spark), it beats (`cosmos_beat`), a galaxy winds up and falls in, dark, the bang, two slits of
 gold - his eyes shut (`cosmos_eye`). Every frame is worked out from the time alone and covers the glass: soft light (glows,
@@ -649,6 +662,17 @@ card sets it and `PIP_F_WAKE`) the screen dims, then sleeps
 (and so does he, a nap, `PET_DOZE`, unless he is Требовательный; lit again he wakes calmly, `PET_UNDOZE`); no app holds it on, only a game played without touching (one with `.imu`: the ball, the maze, coin, 8 ball, die) while it is tilted or shaken. Face down for 2 s the screen sleeps (`pip_display_on()`: main.c turns the panel off, pip.c stops drawing, pipsim
 renders black and prints `display=0`); turning it over or any button wakes it (that press does nothing else).
 
+Achievements (`ui/ach.c`, Dec 2026): twenty-five in `list[]`, from the easiest to the hardest (the owner's rule: never shuffled), the last a secret (Лунатик: "???" and "Секретное достижение" until got, `ach_secret`),
+each a name and a short line; none announced (the owner's rule: no banner or card), they simply show in Пип > "Достижения" (a
+`th_button_at` under days and steps, which are one line each now outside Ретро; `care_show`: the list in place of the meters,
+either key or the back gesture back, `care_button`; shell_where `achievements`): a scrolling column, got ones on a plate
+with a dot, the rest grey (`ACH_GREY`) with a lock drawn of two boxes and "n/100" where it is counted. Kept in 20 bytes
+(`ach_keep_t`: got bits, foods tried, rare faces seen, meals/his wins/yours, the day of his life the battery was last under 5%,
+and `born`, whose they are) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
+(pip.c `die` -> `ach_reset`, main.c `pet_save`), and a Pip of another `born` starts with none. Hooks: pip.c react (made up,
+tumbling, new year tree/wreath), update (`ach_tick` once a second: his age, steps, berserk, his birthday scene, a rare card
+on his face), feed_bite, the bath, pip_game, bday_step, pip_battery; apps.c xo_end. pipsim `@1`/`@0`, status `ach=count,bits`;
+debug `ach 1|0`.
 **Shell** (`ui/shell.c`): Pip ⇄ menu ⇄ apps, side buttons (top = open, bottom = back/meet; on Pip a tap of the bottom one is `pip_tap` on release, held 0.6 s it feeds him: `pip_feed`, a biscuit drops in, pipsim `B1`;
 bottom twice within 0.45 s from an app or a group's list goes straight to Pip, `BACK_TWICE_MS`; a bottom press an app
 takes for itself, such as a notification's text back to its list, arms it too).
@@ -678,7 +702,9 @@ again - biscuit, ice cream, apple (autumn, mornings), watermelon (July..Septembe
 he is down), strawberry (June, July) and blini on Maslenitsa; welcomed (content/happy/grateful) each is eaten as its own
 scene (PIP_ICECREAM, PIP_APPLE, PIP_WATERMELON: round bites from the cut down with the rind, then the seeds spat;
 PIP_NOODLES, PIP_DONUT, PIP_STRAWBERRY, PIP_PANCAKES; reactions "eats: apple"..), eaten to the end before anything else;
-a biscuit as before (yummy/bouncy); vary 0 always the biscuit. Feeding and playing are not in the care app any more (it shows needs, days and steps; the Звуки app in Настройки sets how loud three things are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments - his voice (`VOICE_PIP`), the apps' and games' sounds in the middle (`VOICE_APP`: everything apps.c and phone.c say goes through `voice_app`, the ring too; the timer's song always full; a notification's "hm" is his) and the menu's clicks (`VOICE_MENU`: the wheel, an app opened, shell.c): `voice_levels(pip, app, menu)`, `voice_level`, `voice_say_in`; `voice_say` alone picks by the sound (a tick the menu's, ring/flap/point the apps', the rest his); NVS "sounds" u16 (pip | app << 4 | menu << 8; after a clean flash him and the apps 5, the menu `VOICE_MENU_DEFAULT` 3 = 60%), the panel's `sound p a m` with three sliders, `@C` `sound:[p,a,m]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
+a biscuit as before (yummy/bouncy); vary 0 always the biscuit. While a food's scene is eaten (`eat_mood`) a press drops
+nothing; full (food over `full_line`) or still cold (`pet_cold`) the biscuit falls, not a food (a food's scene is for relish:
+it fell and vanished with "too full"), and a food not eaten in its scene after all is munched as the biscuit (crumbs). Feeding and playing are not in the care app any more (it shows needs, days and steps; the Звуки app in Настройки sets how loud three things are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments - his voice (`VOICE_PIP`), the apps' and games' sounds in the middle (`VOICE_APP`: everything apps.c and phone.c say goes through `voice_app`, the ring too; the timer's song always full; a notification's "hm" is his) and the menu's clicks (`VOICE_MENU`: the wheel, an app opened, shell.c): `voice_levels(pip, app, menu)`, `voice_level`, `voice_say_in`; `voice_say` alone picks by the sound (a tick the menu's, ring/flap/point the apps', the rest his); NVS "sounds" u16 (pip | app << 4 | menu << 8; after a clean flash him and the apps 5, the menu `VOICE_MENU_DEFAULT` 3 = 60%), the panel's `sound p a m` with three sliders, `@C` `sound:[p,a,m]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
 opens with the top button only (no swipe on the face; a flick there does nothing). The way back from an app or the menu: either button (the top one too, unless the app gives it a job: stopwatch, maze, camera, music, the ball once over; no app swallows it doing nothing), or the back gesture: a finger put down within `EDGE_W` of the right edge and drawn `EDGE_DX` left (shell.c `edge_input`, watched on the touch input itself, PRESSED/RELEASED reach it before any widget; it acts as the bottom key, but leaves the stopwatch rather than resetting it, nothing on his face or under a call/banner/pairing; pipsim: `d455,233` then `m` left and `u`); its sign is `edge_hint`, a 4 x 44 px bar at the right edge in the theme's ink at 30% on the top layer, shown off his face only (`edge_hint_show` in `go`/`open_app`). The timer is worked by taps only; when it
 ends (open or not) it goes home and lays a "Время вышло" card over everything (in Ретро the utilities show no
 "пип-01 // …" header) (`apps_alert_*`, shell_where `timer_done`). `apps[]` in

@@ -455,6 +455,11 @@ lv_obj_t *th_button_at(lv_obj_t *scr, int x, int y, int w, const char *text, boo
     lv_obj_set_style_pad_all(b, 0, 0);
     lv_obj_set_size(b, w, 44);
     lv_obj_set_pos(b, x, y);
+    /* a finger is wide: its point lands on the frame or just past it, and slides a little as it lifts - the whole button
+       and a margin round it take the press, and it holds it till the finger lifts (else only a tap on the word worked) */
+    lv_obj_set_ext_click_area(b, 14);
+    lv_obj_add_flag(b, LV_OBJ_FLAG_PRESS_LOCK);
+    lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLL_ON_FOCUS | LV_OBJ_FLAG_GESTURE_BUBBLE);
     if (!primary) lv_obj_set_style_border_color(b, lv_color_hex(th->text), 0);
     /* a word too wide for its button (Барби's round letters, "переподключить"): the smaller face, so it keeps its margins */
     lv_obj_t *l = lv_obj_get_child(b, 0);

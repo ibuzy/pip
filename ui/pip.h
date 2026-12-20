@@ -75,6 +75,7 @@ bool pip_eco_on(void);
 bool pip_mic_wanted(void);                 /* Pip listens: the host may switch the microphone off when he does not */
 void pip_wake(void);                       /* something to look at: wake up */
 void pip_wake_up(void);                    /* power-on: eyes open out of black, sleepy, a shake, playful */
+bool pip_dormant(void);      /* not born yet (not waking either): the board sleeps deep, only a button counts */
 bool pip_unmet(void);        /* a clean flash: dormant until a button wakes him for the first time (or still waking) */
 void pip_hatch(void);        /* that first button: his birth, a little show; day 1 starts now */
 const char *pip_imu_trace(float *energy, float *emax, float *amax, float *shake_t, int *shaking); /* debug `imutrace`: peaks since

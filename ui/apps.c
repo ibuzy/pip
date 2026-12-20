@@ -3,6 +3,7 @@
 #include "maze.h"
 #include "mic.h"
 #include "pet.h"
+#include "ach.h"
 #include "phone.h"
 #include "pip.h"
 #include "shell.h"
@@ -491,7 +492,8 @@ static void meter_set(meter_t *m, float v)
 #define CARE_N 8 /* his mood on the whole first; food, energy, fun, love, walks, clean, and trust (no need: how sure of you he has grown) */
 static struct {
     meter_t m[CARE_N];
-    lv_obj_t *grid, *vals[CARE_N], *days, *days_l, *steps, *steps_l;
+    lv_obj_t *scr, *grid, *vals[CARE_N], *days, *days_l, *steps, *steps_l;
+    bool list; /* the achievements' list is up in place of the meters */
     th_cell_t tc[CARE_N * METER_MAX]; /* the meters' cells: the terminal's 12 each, the others' METER_MAX */
     int shown[CARE_N], want[CARE_N];
     lv_timer_t *timer, *fill;
@@ -544,8 +546,13 @@ static void care_tick(lv_timer_t *t)
     } else
         for (int i = 0; i < CARE_N; i++) meter_set(&care.m[i], v[i]);
     /* his age and today's walk: a big number each, the word under it */
+    if (!care.days_l) { /* one line each: "12 дней", "3456 шагов" */
+        lv_label_set_text_fmt(care.days, "%d %s", in.days, days_word(in.days));
+        lv_label_set_text_fmt(care.steps, "%d %s", in.steps, steps_word(in.steps));
+        return;
+    }
     lv_label_set_text_fmt(care.days, "%d", in.days);
-    lv_label_set_text(care.days_l, th_label(TH_TERMINAL ? (in.days == 1 ? "день" : days_word(in.days)) : days_word(in.days)));
+    lv_label_set_text(care.days_l, th_label(in.days == 1 ? "день" : days_word(in.days)));
     lv_label_set_text_fmt(care.steps, "%d", in.steps);
     lv_label_set_text(care.steps_l, th_label(steps_word(in.steps)));
 }
@@ -553,7 +560,7 @@ static void care_tick(lv_timer_t *t)
 /* a number over its word, centred on x */
 static int care_stat(lv_obj_t *scr, int x, int y, lv_obj_t **num, lv_obj_t **word) /* returns the y under it */
 {
-    const lv_font_t *big = !TH_TERMINAL && th->title && lv_font_get_line_height(th->title) <= 48 ? th->title : th->body;
+    const lv_font_t *big = th->body; /* not the title's face: room under it for "Достижения" */
     *num = th_text(scr, big, th->text, "0");
     lv_obj_set_width(*num, 150);
     lv_obj_align(*num, LV_ALIGN_TOP_MID, x - SCR / 2, y);
@@ -563,6 +570,10 @@ static int care_stat(lv_obj_t *scr, int x, int y, lv_obj_t **num, lv_obj_t **wor
     lv_obj_align(*word, LV_ALIGN_TOP_MID, x - SCR / 2, y + lv_font_get_line_height(big) + 2);
     return y + lv_font_get_line_height(big) + 2 + lv_font_get_line_height(small);
 }
+
+#define ACH_BTN_W 200
+#define ACH_BTN_Y 366 /* under days and steps; the glass is ~280 px wide at its foot */
+static void ach_open_cb(lv_event_t *e);
 
 static void care_open_term(lv_obj_t *scr, const char *const *names)
 {
@@ -576,14 +587,15 @@ static void care_open_term(lv_obj_t *scr, const char *const *names)
         for (int k = 0; k < 12; k++) care.tc[i * 12 + k] = (th_cell_t){(int16_t)(206 + k * 11), (int16_t)y, 9, 16, th->off};
         care.shown[i] = 0;
     }
-    care_stat(scr, SCR / 2 - 70, 326, &care.days, &care.days_l); /* level with the other themes' (their numbers are bigger) */
-    care_stat(scr, SCR / 2 + 70, 326, &care.steps, &care.steps_l);
-    th_box(scr, SCR / 2 - 1, 330, 2, 52, 0, th->faint); /* between the two */
+    int under = care_stat(scr, SCR / 2 - 70, 302, &care.days, &care.days_l);
+    care_stat(scr, SCR / 2 + 70, 302, &care.steps, &care.steps_l);
+    th_box(scr, SCR / 2 - 1, 306, 2, under - 310, 0, th->faint); /* between the two */
     care.grid = th_cells(scr, care.tc, CARE_N * 12);
     care.fill = lv_timer_create(care_fill, 40, NULL);
+    th_button_at(scr, (SCR - ACH_BTN_W) / 2, ACH_BTN_Y, ACH_BTN_W, "Достижения", false, ach_open_cb);
 }
 
-static void care_open(lv_obj_t *scr)
+static void care_build(lv_obj_t *scr)
 {
     static const char *const names[CARE_N] = {"Настрой", "Еда", "Энергия", "Веселье", "Внимание", "Прогулки", "Чистота", "Доверие"};
     if (TH_TERMINAL) {
@@ -604,18 +616,140 @@ static void care_open(lv_obj_t *scr)
     meter_grid = th_cells(scr, care.tc, CARE_N * METER_MAX);
     th_cells_round(meter_grid, th->meter == METER_DOTS ? LV_RADIUS_CIRCLE : 1);
     /* under the meters with the same gap as between them */
-    care_stat(scr, SCR / 2 - 80, 318, &care.days, &care.days_l);
-    int under = care_stat(scr, SCR / 2 + 80, 318, &care.steps, &care.steps_l);
-    th_box(scr, SCR / 2 - 1, 324, 2, under - 330, th->radius ? 1 : 0, th->faint); /* a hairline between them */
+    /* his age and today's steps, a line each side of a hairline: room under them for the button */
+    lv_obj_t **st[2] = {&care.days, &care.steps};
+    for (int k = 0; k < 2; k++) {
+        *st[k] = th_text(scr, th->body, th->text, "");
+        lv_obj_set_width(*st[k], 180), lv_obj_set_style_text_align(*st[k], LV_TEXT_ALIGN_CENTER, 0);
+        lv_label_set_long_mode(*st[k], LV_LABEL_LONG_DOT);
+        lv_obj_align(*st[k], LV_ALIGN_TOP_MID, k ? 92 : -92, 314);
+    }
+    care.days_l = care.steps_l = NULL;
+    th_box(scr, SCR / 2 - 1, 318, 2, lv_font_get_line_height(th->body) - 6, th->radius ? 1 : 0, th->faint); /* a hairline between them */
+    th_button_at(scr, (SCR - ACH_BTN_W) / 2, ACH_BTN_Y, ACH_BTN_W, "Достижения", false, ach_open_cb);
     care_tick(NULL);
     care.timer = lv_timer_create(care_tick, 500, NULL);
     care.fill = lv_timer_create(care_fill, 40, NULL); /* the meters fill up cell by cell */
 }
 
+static void care_timers_off(void)
+{
+    if (care.timer) lv_timer_delete(care.timer), care.timer = NULL;
+    if (care.fill) lv_timer_delete(care.fill), care.fill = NULL;
+}
+
+/* ---------- Пип > Достижения: twenty, from the easiest down; got ones in the theme's inks with a dot, the rest grey
+   with a lock drawn of two boxes (the fonts carry no icons). One scrolling column, built once, nothing per frame. ---------- */
+#define ACH_GREY 0x808080     /* a locked one's name and its lock (multiples of 8: no green tint in RGB565) */
+#define ACH_GREY_DIM 0x606060 /* its line */
+#define ACH_ROW_W 300
+
+static void ach_lock(lv_obj_t *row, int x, int y)
+{
+    lv_obj_t *arc = th_box(row, x + 2, y, 10, 10, TH_TERMINAL ? 0 : 5, ACH_GREY); /* the shackle: a ring, its foot under the body */
+    lv_obj_set_style_bg_opa(arc, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(arc, 2, 0);
+    lv_obj_set_style_border_color(arc, lv_color_hex(ACH_GREY), 0);
+    th_box(row, x, y + 6, 14, 11, TH_TERMINAL ? 0 : 2, ACH_GREY); /* the body */
+}
+
+static void ach_build(lv_obj_t *scr)
+{
+    const lv_font_t *f_name = th->small, *f_desc = th->tiny ? th->tiny : th->small;
+    char head[48];
+    int got = ach_count(), top;
+    if (TH_TERMINAL) {
+        snprintf(head, sizeof head, "Достижения %d/%d", got, ACH_N);
+        th_header(scr, head, 40);
+        top = 82;
+    } else {
+        lv_obj_t *title = th_text(scr, th->body, th->text, th_title("Достижения"));
+        lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 42);
+        snprintf(head, sizeof head, "%d из %d", got, ACH_N);
+        th_text_at(scr, f_desc, th->dim, head, -1, 42 + lv_font_get_line_height(th->body));
+        top = 42 + lv_font_get_line_height(th->body) + lv_font_get_line_height(f_desc) + 8;
+    }
+    lv_obj_t *win = lv_obj_create(scr); /* the column, scrolled by the finger; a thin bar shows where you are */
+    lv_obj_remove_style_all(win);
+    lv_obj_set_pos(win, (SCR - ACH_ROW_W) / 2, top);
+    lv_obj_set_size(win, ACH_ROW_W + 10, 414 - top);
+    lv_obj_set_flex_flow(win, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(win, 6, 0);
+    lv_obj_set_style_pad_bottom(win, 24, 0); /* the last one comes up off the round foot */
+    lv_obj_set_scroll_dir(win, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(win, LV_SCROLLBAR_MODE_ACTIVE);
+    lv_obj_set_style_width(win, 3, LV_PART_SCROLLBAR);
+    lv_obj_set_style_bg_opa(win, LV_OPA_COVER, LV_PART_SCROLLBAR);
+    lv_obj_set_style_bg_color(win, lv_color_hex(th->dim), LV_PART_SCROLLBAR);
+    lv_obj_set_style_radius(win, th->radius ? 2 : 0, LV_PART_SCROLLBAR);
+    lv_obj_remove_flag(win, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    for (int i = 0; i < ACH_N; i++) {
+        bool on = ach_got(i);
+        lv_obj_t *row = lv_obj_create(win);
+        lv_obj_remove_style_all(row);
+        lv_obj_set_size(row, ACH_ROW_W, LV_SIZE_CONTENT);
+        lv_obj_set_style_pad_ver(row, 8, 0);
+        lv_obj_remove_flag(row, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(row, LV_OBJ_FLAG_EVENT_BUBBLE);
+        if (on) { /* a plate under it: got */
+            lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+            lv_obj_set_style_bg_color(row, lv_color_hex(th->panel), 0);
+            lv_obj_set_style_radius(row, TH_TERMINAL ? 0 : 12, 0);
+            if (TH_TERMINAL) lv_obj_set_style_border_width(row, 2, 0), lv_obj_set_style_border_color(row, lv_color_hex(th->text), 0);
+        }
+        int nh = lv_font_get_line_height(f_name);
+        if (on) th_box(row, 14, nh / 2 - 5, 10, 10, TH_TERMINAL ? 0 : LV_RADIUS_CIRCLE, TH_TERMINAL ? th->text : th->accent);
+        else ach_lock(row, 12, nh / 2 - 9);
+        int have, need;
+        ach_progress(i, &have, &need);
+        bool counted = !on && need > 0;
+        bool hid = !on && ach_secret(i); /* the secret one says nothing till it is got */
+        lv_obj_t *n = th_text_at(row, f_name, on ? th->text : ACH_GREY, hid ? "???" : ach_name(i), 38, 0);
+        lv_obj_set_width(n, counted ? 190 : 250), lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
+        if (counted) {
+            char t[16];
+            snprintf(t, sizeof t, "%d/%d", have, need);
+            lv_obj_t *c = th_text(row, f_desc, ACH_GREY, t);
+            lv_obj_set_width(c, 64), lv_obj_set_style_text_align(c, LV_TEXT_ALIGN_RIGHT, 0);
+            lv_obj_set_pos(c, ACH_ROW_W - 64 - 12, nh - lv_font_get_line_height(f_desc));
+        }
+        lv_obj_t *d = th_text_at(row, f_desc, on ? th->dim : ACH_GREY_DIM, hid ? "Секретное достижение" : ach_desc(i), 38, nh + 2);
+        lv_obj_set_width(d, ACH_ROW_W - 38 - 12), lv_label_set_long_mode(d, LV_LABEL_LONG_WRAP);
+    }
+}
+
+static void care_show(bool list)
+{
+    lv_obj_t *scr = care.scr;
+    care_timers_off();
+    lv_obj_clean(scr);
+    care.list = list;
+    if (list) ach_build(scr);
+    else care_build(scr);
+}
+
+static void ach_open_cb(lv_event_t *e) { (void)e; voice_app(VOICE_TICK); care_show(true); }
+
+static void care_open(lv_obj_t *scr)
+{
+    care.scr = scr, care.list = false;
+    care_build(scr);
+}
+
+static bool care_button(int id) /* in the list: either key (or the back gesture) is back to the meters */
+{
+    (void)id;
+    if (!care.list) return false;
+    care_show(false);
+    return true;
+}
+
+bool apps_care_list(void) { return care.scr && care.list; }
+
 static void care_close(void)
 {
-    lv_timer_delete(care.timer);
-    if (care.fill) lv_timer_delete(care.fill), care.fill = NULL;
+    care_timers_off();
+    care.scr = NULL, care.list = false;
 }
 
 /* ================= ball: roll onto the hearts before the ring runs out; touching the rim starts over ===== */
@@ -1636,6 +1770,7 @@ static void xo_end(int p)
 {
     xo.won = p, xo.line = xo_line(&xo.st, p), xo.wins[xo.mode][p]++;
     if (xo.mode) { voice_app(VOICE_HAPPY); return; }
+    if (!p) ach_xo_beaten(); /* you beat him */
     pip_game(p ? PIP_GAME_WON : PIP_GAME_LOST); /* smug for a while, or pouting: either way it was playing with you */
     if (!pip_wants_play()) xo.tired = true; /* that was his last one for now: the next game is with a friend */
 }
@@ -3168,7 +3303,7 @@ const char *apps_reaction(void) /* the sim's status: "last ms,state" while it is
 /* ================= the menu, in order; then the groups ================= */
 
 const app_t apps[] = {
-    {.id = "care", .name = "Пип", .open = care_open, .close = care_close},
+    {.id = "care", .name = "Пип", .open = care_open, .close = care_close, .button = care_button},
     {.id = "games", .name = "Игры"}, /* a group's owner: opening it turns the list into the group (shell.c) */
     {.id = "tools", .name = "Утилиты"},
     {.id = "phone", .name = "Телефон"},

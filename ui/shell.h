@@ -50,6 +50,7 @@ void apps_alert_close(void);
    theme, no buttons; a tap, either key or the back gesture puts it away (shell.c) */
 void apps_notice_show(const char *now, const char *fresh);
 bool apps_notice_on(void);
+bool apps_care_list(void); /* Пип > Достижения is up */
 void apps_notice_close(void);
 void shell_home(void);                 /* back to Pip */
 void shell_updating(void);             /* "Обновление" over everything, held lit: the panel is about to flash */

@@ -242,7 +242,7 @@ const char *shell_where(void)
     if (apps_alert_on()) return "timer_done";
     lv_obj_t *a = lv_screen_active();
     if (apps_notice_on()) return "update_note";
-    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.about_scr && a == sh.about_scr ? "about" : sh.open >= 0 ? CUR->id : "?";
+    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.about_scr && a == sh.about_scr ? "about" : sh.open >= 0 ? (apps_care_list() && !strcmp(CUR->id, "care") ? "achievements" : CUR->id) : "?";
 }
 
 static void open_app(int i);

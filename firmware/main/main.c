@@ -29,6 +29,7 @@
 #include <time.h>
 #include "board.h"
 #include "pet.h"
+#include "ach.h"
 #include "cosmos.h"
 #include "face.h"
 #include "pip.h"
@@ -72,6 +73,8 @@ static void pet_load(void)
     uint8_t ny[32] __attribute__((aligned(8))); /* New Year's marks, beside the pet (pip_ny_state) */
     size_t nn = sizeof ny;
     if (nvs_get_blob(h, "ny", ny, &nn) == ESP_OK) pip_ny_restore(ny, nn);
+    nn = sizeof ny; /* the achievements (20 bytes), beside the pet */
+    if (!dead_kept && nvs_get_blob(h, "ach", ny, &nn) == ESP_OK) ach_restore(ny, nn);
     uint8_t drained = 0;
     bool was_drained = nvs_get_u8(h, "drained", &drained) == ESP_OK && drained;
     nvs_close(h);
@@ -296,6 +299,7 @@ static void pet_save(void)
     if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
     if (pip_dead()) { /* gone: his data is erased for good, and the board remembers only that he lived so many days */
         nvs_erase_key(h, "pet");
+        nvs_erase_key(h, "ach"); /* his achievements go with him */
         if (nvs_set_i16(h, "dead", (int16_t)pip_dead_days()) == ESP_OK && nvs_commit(h) == ESP_OK) dead_kept = true;
         nvs_close(h);
         return;
@@ -313,6 +317,17 @@ void board_reboot(void) /* wifi.c: Bluetooth did not come back after a sync; the
     vTaskDelay(pdMS_TO_TICKS(100)); /* the log line out */
     esp_restart();
 }
+static void ach_save(void) /* the achievements, when one comes or a count moves (a meal, a game): 20 bytes */
+{
+    nvs_handle_t h;
+    size_t n;
+    if (dead_kept || pip_dead()) return; /* pet_save erases them */
+    if (nvs_open("keypet", NVS_READWRITE, &h) != ESP_OK) return;
+    const void *p = ach_state(&n);
+    if (nvs_set_blob(h, "ach", p, n) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+}
+
 static void ny_save(void) /* New Year's marks, when they change (a few times a year) */
 {
     nvs_handle_t h;
@@ -358,6 +373,7 @@ static volatile int64_t boost_until;                /* lit off his face: full cl
 static volatile uint32_t wk_touch, wk_press; /* touch interrupts, touch readings with a finger down: for perf and the log */
 #define DARK_POLL_MS 500  /* dark: LVGL's task, a wake each */
 #define DARK_SENS_MS 60   /* dark: the sensors' task (the accelerometer, the top key, the battery): ~17 a second (was 25) */
+#define DORMANT_SENS_MS 250 /* not born yet: only the keys (the top one latched by the AXP2101) and the battery, the accelerometer off */
 #define DOWN_SENS_MS 80   /* asleep face down: 12.5 a second - steps in a pocket and turning him over are still seen */
 /* Asleep face down for DEEP_AFTER_S (a glance under him is not it) the keychain sleeps deeper: Bluetooth off the air (the
    iPhone links again by itself when he is turned over; what came meanwhile it hands over as old notifications: into the
@@ -368,7 +384,7 @@ static volatile uint32_t wk_touch, wk_press; /* touch interrupts, touch readings
 #define DEEP_POLL_MS 2000
 #define DEEP_SENS_MS 200
 #define DEEP_MOVE_S 5
-static volatile bool face_down_asleep, deep, deep_force;
+static volatile bool face_down_asleep, deep, deep_force, dormant; /* dormant: pip_dormant, as the last round saw it */
 void board_deep(bool on) { deep_force = on; } /* debug "deep 1": as if asleep face down a minute (tried on the cable) */ /* pip_sleeping_face_down, as the last round saw it; deep: that, for DEEP_AFTER_S */
 static int ble_pace_at = -1;
 #define BOOST_MS 400      /* after a refresh or a touch off his face, the full clock stays this long */
@@ -792,10 +808,15 @@ static void sensors_task(void *arg)
     for (;;) {
         bool dark = !panel_want;
         int settle = 0; /* rounds of samples to drop: the sensor just switched */
-        if (imu && dark != dark_imu) dark_imu = dark, qmi_dark(dark), settle = 3; /* the gyro off and back: a few readings dropped */
+        static bool imu_off; /* not born: the sensor powered down (CTRL7 0), set up anew once he is */
+        if (imu && dormant != imu_off) {
+            if ((imu_off = dormant)) qmi_write(QMI_CTRL7, 0x00);
+            else dark_imu = !dark; /* set up below */
+        }
+        if (imu && !imu_off && dark != dark_imu) dark_imu = dark, qmi_dark(dark), settle = 3; /* the gyro off and back: a few readings dropped */
         if (dark) wake_arm(BOOT_GPIO, gpio_get_level(BOOT_GPIO)); /* the key's next change wakes us (pressed: low) */
         else wake_off(BOOT_GPIO);
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(!dark ? 20 : deep ? (now_moving ? DOWN_SENS_MS : DEEP_SENS_MS) : face_down_asleep ? DOWN_SENS_MS : DARK_SENS_MS)); /* or the key */
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(!dark ? 20 : dormant ? DORMANT_SENS_MS : deep ? (now_moving ? DOWN_SENS_MS : DEEP_SENS_MS) : face_down_asleep ? DOWN_SENS_MS : DARK_SENS_MS)); /* or the key */
         wk_sens++;
         int64_t now = esp_timer_get_time();
         float dt = (now - last) / 1e6f, a[3] = {0}, g[3] = {0};
@@ -803,7 +824,7 @@ static void sensors_task(void *arg)
         int boot = gpio_get_level(BOOT_GPIO);
         static int skip;
         if (settle) skip = settle;
-        bool have_a = imu && !skip && qmi_read(a, g);
+        bool have_a = imu && !imu_off && !skip && qmi_read(a, g);
         if (have_a && fabsf(sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) - 1) > 0.08f) moved_at = now; /* not lying still */
         now_moving = now - moved_at < DEEP_MOVE_S * 1000000LL;
         if (skip > 0) skip--; /* just switched: nothing of the start-up */
@@ -834,6 +855,7 @@ static void sensors_task(void *arg)
         if (mic_db() > mic_peak) mic_peak = mic_db();
         shell_time(pet_clock(), tz_min);
         if (now - last_save > SAVE_EVERY_S * 1000000LL || pip_pet_changed()) last_save = now, pet_save();
+        if (ach_changed()) ach_save();
         if (pip_ny_changed()) ny_save(); /* New Year's: greeted, a snowfall had - not again after a restart */
         /* the bottom key is GPIO 0; the top one reaches us as the AXP2101's short-press interrupt
            (a long press is the PMU's own power off) */
@@ -885,7 +907,9 @@ static void sensors_task(void *arg)
         bool quiet = (pip_eco_on() && !panel_want) || deep; /* saving energy: Bluetooth sleeps with the screen; asleep face down too */
         face_down_asleep = pip_sleeping_face_down();
         if (!face_down_asleep || panel_want) down_at = now;
-        deep = (deep_force && !panel_want) || (now - down_at > DEEP_AFTER_S * 1000000LL && now >= panel_until); /* not while the panel is linked */
+        dormant = pip_dormant();
+        deep = (deep_force && !panel_want) || (now - down_at > DEEP_AFTER_S * 1000000LL && now >= panel_until) || /* not while the panel is linked */
+               (dormant && !panel_want && now >= panel_until); /* not born: Bluetooth off the air, the touch asleep, LVGL every 2 s */
         int pace = panel_want ? 0 : face_down_asleep ? 2 : 1; /* the radio's pace: lit, dark, asleep face down */
         ui_unlock();
         if (pace != ble_pace_at) ble_pace_at = pace, ble_pace(pace);
@@ -893,7 +917,7 @@ static void sensors_task(void *arg)
         if (deep != deep_was && !(deep_was = deep) && lvgl_handle) xTaskNotifyGive(lvgl_handle); /* deep over: the touch woken now, not at LVGL's next 2 s */
         boot_prev = boot;
         if (quiet != ble_off) ble_off = quiet, ble_quiet(quiet);
-        wifi_tick(!panel_want); /* nobody told the time for a day: a sync over Wi-Fi when dark and nobody on Bluetooth */
+        wifi_tick(!panel_want && !dormant); /* nobody told the time for a day: a sync over Wi-Fi when dark and nobody on Bluetooth */
         if (lit_held != (panel_want > 0)) {
             lit_held = panel_want > 0, pm_lit(lit_held);
             if (lit_held) { /* what lit it: pip.c's line (light_up's caller), the touch interrupts and presses meanwhile */

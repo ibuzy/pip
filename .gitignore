@@ -12,3 +12,6 @@ pip video/
 firmware/build-release/
 build-pub/
 print/
+
+# private notes and code: kept only here, never in git
+private/

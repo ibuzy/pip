@@ -27,6 +27,7 @@
 #include "freertos/task.h"
 #include "mic.h"
 #include "pet.h"
+#include "ach.h"
 #include "pip.h"
 #include "phone.h"
 #include "shell.h"
@@ -389,6 +390,7 @@ static void command(char *line)
     else if (!strcmp(c, "set") && n > 2 && pet_knob(arg[1])) *pet_knob(arg[1]) = a2;
     else if (!strcmp(c, "rare")) pet_rare_now(p, tz_min, n > 1 ? pip_find_mood(arg[1]) : -1);
     else if (!strcmp(c, "game") && n > 1 && a1 >= 0 && a1 <= 2) pip_game((int)a1);
+    else if (!strcmp(c, "ach") && n > 1) ach_debug_all(a1 != 0); /* a test: every achievement got (1) or none (0) */
     else if (!strcmp(c, "die")) pip_die(); /* a test: he dies now, for good (only a clean flash brings another) */
     else if (!strcmp(c, "feat") && n > 2) pip_feature((int)a1, a2 != 0), settings_save();
     else if (!strcmp(c, "power") && n > 1) pip_power((int)a1), settings_save();      /* seconds to sleep, 0 never */

@@ -205,9 +205,12 @@ body.outdated .tabs button:not([data-tab=flash]):not([data-tab=docs]):not([data-
   .connect{grid-column:4;grid-row:1/3}
   .tabs{flex-direction:row;margin-top:14px;padding:5px;border-radius:999px;
     background:var(--glass),rgba(18,18,26,.4);border:1px solid var(--line);box-shadow:var(--rim)}
-  .tabs button{flex:1;justify-content:center;height:44px;gap:10px;padding:0 12px;white-space:nowrap}
+  .tabs button{flex:1;justify-content:center;height:44px;gap:10px;padding:0 20px 0 16px;white-space:nowrap} /* air round the icon and the word */
   .tabs .ni{width:24px;height:24px;border-radius:7px}.tabs .ni svg{width:15px;height:15px}
   .tabs button,.tabs .ind{border-radius:999px} /* pills, as the emotions list's bar */
+}
+@media (min-width:1001px) and (max-width:1180px){ /* too narrow for "Продвинутые настройки": its short word, the others keep their air */
+  .tabs button[data-tab=dev] .tl{display:none}.tabs button[data-tab=dev] .ts{display:block}
 }
 @media (min-width:1001px) and (max-width:1239px){
   .hero{grid-template-columns:auto minmax(0,1fr) 190px}
@@ -1334,6 +1337,23 @@ dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
 .vh li{position:relative;padding-left:16px;font-size:13.5px;color:var(--body);line-height:1.45}
 .vh li:before{content:"";position:absolute;left:1px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--accline);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
 .vh-more{align-self:center}
+/* how many Pips were made (statShow fills both): on a computer at the right of the flash card's header, its two lines level
+   with the title's, the header no taller than without it (the count big in a soft white-to-pink, no glow; when the last one was born, the time in bold); on a phone
+   one line of plain text under the tab's title */
+.pips{transition:opacity .3s;cursor:default}
+.pips.off{opacity:.55}
+.pips-pc{margin-left:auto;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;text-align:right;white-space:nowrap;padding-left:12px}
+.pips-pc .pips-t{display:flex;align-items:baseline;gap:7px;height:21px;font-size:16.5px;line-height:21px;font-weight:650;color:var(--text);letter-spacing:-.015em}
+.pips-pc .pips-t b{font:750 1.4em/21px var(--sans);letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff 20%,#ffb3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pips-pc small{font-size:13px;line-height:18px;color:var(--dim)}
+.pips-ph{display:none}
+@media (max-width:700px){
+  .pips-pc{display:none!important}
+  .page-h:has(.pips-ph:not([hidden])){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}
+  .page-h:has(.pips-ph:not([hidden])):after{content:"";flex-basis:100%;order:2}
+  .page-h .pips-ph{display:block;order:3;margin-top:8px}
+  .pips-ph .pips-t{font-size:13px;color:var(--dim);font-weight:550}.pips-ph .pips-t b{font-size:13.5px;color:var(--text);letter-spacing:-.01em}}
 #vhRest{margin-top:-8px} /* the folded rest goes on the list's own 8 px step: the stack's gap is taken back */
 /* no Pip linked, or flashing: the history stays folded and its header does not answer, as the cards' controls */
 /* a folded card that needs a Pip (the history, the menu editor): with none linked it stays folded, its title dead */
@@ -1716,11 +1736,13 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     </section>
 
     <section data-tab="flash" hidden>
-      <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p></header>
+      <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p>
+        <div class="pips pips-ph" hidden><span class="pips-t"><b class="pipsN"></b> <span class="pipsL"></span></span></div></header>
       <div class="cards">
         <div class="card wide">
           <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="7.6" y="8.2" width="3.3" height="6.4" rx="1.65" fill="currentColor" stroke="none"/><rect x="13.1" y="8.2" width="3.3" height="6.4" rx="1.65" fill="currentColor" stroke="none"/></svg></div>
-            <div><h2>Обновить или прошить Пипа</h2><p id="fwinfo"></p></div></div>
+            <div><h2>Обновить или прошить Пипа</h2><p id="fwinfo"></p></div>
+            <div class="pips pips-pc" aria-live="polite" hidden><span class="pips-t"><b class="pipsN"></b> <span class="pipsL"></span></span><small class="pipsA"></small></div></div>
           <ol class="steps">
             <li><b>Подключи кабель</b><span class="muted">USB-C с передачей данных</span></li>
             <li><b>Выбери действие</b><span class="muted">Нажми кнопку и выбери <b>USB JTAG/serial</b></span></li>
@@ -1857,15 +1879,15 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="fold-body stack" id="libsBody" hidden>
           <ul class="lic">
-            <li><div><a class="lic-n" href="https://github.com/lvgl/lvgl" target="_blank" rel="noopener">LVGL</a><span>Графика и интерфейс брелока, симулятора и веб-симулятора</span><small>© 2025 LVGL Kft</small></div><em>MIT</em></li>
+            <li><div><a class="lic-n" href="https://github.com/lvgl/lvgl" target="_blank" rel="noopener">LVGL</a><span>Графика и интерфейс брелока, симулятора и веб-симулятора</span><small>© 2025 LVGL Kft</small></div><em><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/espressif/esp-idf" target="_blank" rel="noopener">ESP-IDF и NimBLE</a><span>Система прошивки, Bluetooth, Wi‑Fi, сон и питание</span><small>© Espressif Systems, © The Apache Software Foundation</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
             <li><div><a class="lic-n" href="https://savannah.nongnu.org/projects/lwip/" target="_blank" rel="noopener">lwIP</a><span>Сеть для времени по Wi‑Fi (SNTP)</span><small>© Swedish Institute of Computer Science</small></div><em><a href="https://git.savannah.nongnu.org/cgit/lwip.git/tree/COPYING" target="_blank" rel="noopener">BSD 3-Clause</a></em></li>
             <li><div><a class="lic-n" href="https://components.espressif.com" target="_blank" rel="noopener">Компоненты Espressif</a><span>Дисплей, касания, кодеки звука, кнопки</span><small>© Espressif Systems</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/waveshareteam" target="_blank" rel="noopener">Waveshare BSP</a><span>Поддержка платы ESP32-S3-Touch-AMOLED-1.75C и сенсора CST9217</span><small>© Waveshare</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
             <li><div><a class="lic-n" href="http://www.libpng.org/pub/png/libpng.html" target="_blank" rel="noopener">libpng</a><span>Входит в прошивку через графические компоненты</span><small>© Contributing Authors and Group 42, Inc.</small></div><em><a href="http://www.libpng.org/pub/png/src/libpng-LICENSE.txt" target="_blank" rel="noopener">libpng</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/espressif/esptool-js" target="_blank" rel="noopener">esptool-js</a><span>Прошивка брелока прямо из браузера</span><small>© Espressif Systems</small></div><em><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a></em></li>
-            <li><div><a class="lic-n" href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js</a><span>3D-модель брелока в симуляторе</span><small>© 2010–2025 three.js authors</small></div><em>MIT</em></li>
-            <li><div><a class="lic-n" href="https://github.com/emscripten-core/emscripten" target="_blank" rel="noopener">Emscripten</a><span>Сборка кода брелока для браузера</span><small>© 2010–2014 Emscripten authors</small></div><em>MIT</em></li>
+            <li><div><a class="lic-n" href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js</a><span>3D-модель брелока в симуляторе</span><small>© 2010–2025 three.js authors</small></div><em><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT</a></em></li>
+            <li><div><a class="lic-n" href="https://github.com/emscripten-core/emscripten" target="_blank" rel="noopener">Emscripten</a><span>Сборка кода брелока для браузера</span><small>© 2010–2014 Emscripten authors</small></div><em><a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT</a></em></li>
           </ul>
           <p class="muted">Мелодия «Happy Birthday to You», которую Пип поёт в день рождения владельца, находится в общественном достоянии</p>
           </div>
@@ -2209,7 +2231,9 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <span class="kicker">Меню</span>
             <h2>Приложения</h2>
             <p class="lead">Меню — это колесо из слов: листай его пальцем и открывай строку посередине верхней кнопкой. Первая
-              строка, <b>Пип</b>, — его шкалы, возраст и шаги. Пока ты в меню или приложении, Пип отдыхает: молчит и не замечает тряски.</p>
+              строка, <b>Пип</b>, — его шкалы, возраст и шаги, а под ними кнопка <b>Достижения</b>: двадцать пять
+              наград от простых к трудным, полученные светятся, закрытые серые и с замочком, а одна — секретная. Они принадлежат этому Пипу и
+              уходят вместе с ним. Пока ты в меню или приложении, Пип отдыхает: молчит и не замечает тряски.</p>
 
 
             <h3>Игры</h3>
@@ -2483,8 +2507,7 @@ if (!hasSerial && !hasBle) {
    ~2.5 MB) is fetched when "Обновить" or "Прошить начисто" is pressed (loadFirmware), so a slow link (GitHub Pages)
    does not hold the page up */
 const fw = window.PIP_FIRMWARE_INFO || window.PIP_FIRMWARE;
-/* «История версий» (docs/firmware/history.js): a folded card (opened by its title, locked with no Pip linked or while
-   flashing: fwLock); every version folded, the newest marked «последняя», the first VH_SHOW listed, the rest unfold smoothly behind "Показать все версии" */
+/* «История версий» (docs/firmware/history.js): a folded card opened by its title, with a Pip linked or not; every version folded, the newest marked «последняя», the first VH_SHOW listed, the rest unfold smoothly behind "Показать все версии" */
 const HIST = window.PIP_HISTORY || [], VH_SHOW = 3;
 const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 function vhRow(h, open) {
@@ -2517,9 +2540,6 @@ function fwLock() { const off = !hasSerial || flashing || linking || !(port || b
      a flash that failed points to it: open until the next link */
   const h = $('fwHelp'), hoff = (flashing || linking || !(port || ble)) && !fwFailed;
   h.classList.toggle('off', hoff); h.inert = hoff; if (hoff) h.open = false;
-  /* «История версий» the same: no Pip linked, linking or flashing - folded and its title dead */
-  const hist = $('hist'), voff = flashing || linking || !(port || ble);
-  foldLock('histFold', voff);
   /* while flashing the page stays on the firmware tab, while the board restarts after an NVS upload on the advanced one:
      the other tabs dead */
   const hold = flashing ? 'flash' : restarting ? 'dev' : '';
@@ -2569,6 +2589,7 @@ function onLine(l) { try { lineIn(l); } catch (e) { /* a garbled line: the next 
     if (cfg && !flashing && s.t && Math.abs(s.t - Date.now() / 1000) > 30 && Date.now() - timeSent > 10000) { sendTime(); send('config').catch(() => {}); } /* a reset: what it had (the developer overlay) asked anew */
     if (s.dev !== undefined && linked() && !!s.dev !== devIs) devBoard(s.dev); /* 1.8.1+: the overlay every second (a reset turns it off, the debug page switches it) */
     $('age').textContent = ageText(s.age);
+    if (s.age !== undefined) pipAge = s.age, pipAgeAt = Date.now(); /* for the Pip counter: born or not, before and after a flash */
     $('bat').textContent = s.bat >= 0 ? `${s.bat}%${s.ch ? ' · заряжается' : ''}` : '—';
     linkReady();
   } else if (l.startsWith('@C ')) {
@@ -3624,7 +3645,7 @@ $('batClear').onclick = () => {
    little-endian) and its bytes. Every key is checked against BK_KEYS (type, size, sane values) on both sides ---------- */
 const BK_TYPES = {u8: 0x01, i8: 0x11, u16: 0x02, i16: 0x12, u64: 0x08, str: 0x21, blob: 0x42};
 /* key: [type, most bytes (ints: exactly their size)]: only whether a file is whole is checked, never its values (the owner's rule) */
-const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
+const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], ach: ['blob', 32], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
   tz: ['i16', 2], privacy: ['i8', 1], theme: ['i8', 1], bday: ['u16', 2], featoff: ['u32', 4],
   eyeown: ['u64', 8], abright: ['u8', 1], bright: ['u8', 1], btlock: ['u8', 1], calls: ['u8', 1], pclink: ['u8', 1],
   care: ['u8', 1], chat: ['u8', 1], eco: ['u8', 1], eyes: ['u8', 1], logs: ['u8', 1],
@@ -3946,14 +3967,18 @@ function slide(el, open) {
   el.getAnimations({subtree: true}).forEach(a => a.cancel());
   if (open) el.hidden = false;
   const h = el.scrollHeight;
-  const dur = Math.min(650, 320 + h / 6); /* a long block opens a little slower */
-  el.animate(open ? [{height: '0px', opacity: 0}, {height: h + 'px', opacity: 1}] : [{height: h + 'px', opacity: 1}, {height: '0px', opacity: 0}],
-             {duration: open ? dur : 300, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  /* the parent's gap before it comes and goes with it (it jumped 16 px as the block was shown or hidden), so the margin
+     glides from minus the gap to its own */
+  const pcs = el.parentElement && getComputedStyle(el.parentElement), m = parseFloat(getComputedStyle(el).marginTop) || 0;
+  const gap = el.previousElementSibling && pcs && /flex|grid/.test(pcs.display) ? parseFloat(pcs.rowGap) || 0 : 0;
+  const dur = Math.min(650, 320 + h / 6), back = Math.min(480, 260 + h / 9); /* a long block opens a little slower */
+  const shut = {height: '0px', marginTop: m - gap + 'px', opacity: 0}, full = {height: h + 'px', marginTop: m + 'px', opacity: 1};
+  const anim = el.animate(open ? [shut, full] : [full, shut], {duration: open ? dur : back, easing: 'cubic-bezier(.2,.8,.2,1)', fill: open ? 'none' : 'forwards'});
   /* each child rises to its own opacity: a locked one (no Pip linked: .4) stays dim all the way, not lit until the end */
   if (open) [...el.children].forEach((c, i) => c.animate([{opacity: 0, transform: 'translateY(18px)'}, {opacity: getComputedStyle(c).opacity, transform: 'none'}],
              {duration: 500, delay: 60 + i * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'}));
   /* folded: hidden at the end, by the clock too (a background tab may never finish the animation) */
-  if (!open) { const t = el.slideT = setTimeout(() => { if (el.slideT === t) el.hidden = true; }, 310); }
+  if (!open) { const t = el.slideT = setTimeout(() => { if (el.slideT === t) el.hidden = true, anim.cancel(); }, back); } /* held shut till then: no flash of it whole */
   else el.slideT = 0;
 }
 /* every folded card: its title opens and folds what it controls (the menu editor, the fonts, the libraries) */
@@ -4223,8 +4248,70 @@ function flashFail(e) {
     return 'Связь с брелоком оборвалась во время прошивки. Проверь кабель и нажми кнопку прошивки ещё раз: брелок запустится, как только прошивка дойдёт до конца';
   return `Не получилось прошить (${m}). Отключи и снова вставь кабель и попробуй ещё раз; если не помогает — смотри «Не получается?» ниже`;
 }
+/* the flash counter: after a successful clean flash one event, {kind: clean} (a Pip made;
+   updates are not counted), and nothing about the board, always. One that did not get through waits in localStorage "pipStatsQ" (20 at most) and goes
+   when the panel is opened next. .pips (the flash card's header; under the tab's title on a phone) say how many were made and when the last, from GET /stats */
+const STATS_URL = 'https://pip-stats.krispi-yt-love.workers.dev';
+const statQueue = () => { try { const q = JSON.parse(localStorage.getItem('pipStatsQ') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } };
+function statKeep(q) { try { if (q.length) localStorage.setItem('pipStatsQ', JSON.stringify(q.slice(-20))); else localStorage.removeItem('pipStatsQ'); } catch (e) {} } /* storage blocked: nothing kept, no error */
+async function statFlush() {
+  const left = [];
+  for (const ev of statQueue())
+    try {
+      const r = await fetch(STATS_URL + '/event', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(ev), keepalive: true});
+      if (r.status >= 500) left.push(ev); /* the server's trouble: again later; a refused one (400) is dropped */
+    } catch (e) { left.push(ev); } /* no internet, or the site unreachable */
+  statKeep(left);
+}
+function statWhen(t) {
+  if (!t) return 'ещё не было';
+  const d = new Date(t * 1000), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ago = Math.round((day(now) - day(d)) / 86400000), hm = d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+  return ago === 0 ? 'сегодня в ' + hm : ago === 1 ? 'вчера в ' + hm
+    : d.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric'});
+}
+const pips = n => n % 10 === 1 && n % 100 !== 11 ? 'Пип' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'Пипа' : 'Пипов';
+/* the card's two lines start level: the top one's size made so it is as wide as the time under it (its line stays 21 px:
+   the header no taller); on a phone the block is not shown, nothing to fit */
+function pipsFit() {
+  const pc = document.querySelector('.pips-pc'), t = pc && pc.querySelector('.pips-t'), w = pc && pc.querySelector('small');
+  if (!t || !w || !pc.offsetWidth || !w.offsetWidth) return;
+  t.style.fontSize = '16.5px';
+  const f = 16.5 * w.offsetWidth / t.offsetWidth;
+  t.style.fontSize = Math.min(19.5, Math.max(14, f)).toFixed(2) + 'px';
+}
+if (window.ResizeObserver) new ResizeObserver(pipsFit).observe(document.querySelector('.pips-pc small')); /* shown with its tab, or the text changed */
+document.fonts && document.fonts.ready.then(pipsFit);
+async function statShow() {
+  try {
+    const r = await fetch(STATS_URL + '/stats', {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    const n = (await r.json()).clean, k = n.n, one = k % 10 === 1 && k % 100 !== 11;
+    const each = (c, f) => document.querySelectorAll('.' + c).forEach(f);
+    each('pipsN', e => e.textContent = k ? k.toLocaleString('ru-RU') : '');
+    each('pipsL', e => e.textContent = k ? pips(k) + ' ' + (one ? 'родился' : 'родились') + ' на свет' : 'Первый Пип скоро родится');
+    each('pipsA', e => e.textContent = n.last ? 'Последний родился ' + statWhen(n.last) : '');
+    each('pips', e => { e.classList.remove('off'); e.hidden = false; });
+    pipsFit();
+  } catch (e) { document.querySelectorAll('.pips').forEach(e => e.classList.add('off')); } /* never loaded: stays hidden; loaded once: dims */
+}
+let pipAge = null, pipAgeAt = 0;
+async function newPipAfter(t0) {
+  for (let i = 0; i < 40 && pipAgeAt <= t0; i++) await new Promise(r => setTimeout(r, 250)); /* the first status after the flash */
+  if (pipAgeAt > t0 && pipAge === 0) statFlashed(true);
+}
+async function statFlashed(clean) {
+  if (!clean) return; /* only clean flashes are counted: each is a Pip made */
+  statKeep([...statQueue(), {kind: 'clean'}]);
+  await statFlush();
+  statShow();
+}
+statFlush().then(statShow);
 async function flashBoard(clean) {
   if (!fw) return;
+  /* what was on the board: a Pip living (age > 0), dead (-1), not born (0), or unknown (no answer: broken, someone else's
+     firmware, a clean flash cut short) */
+  const ageBefore = linked() && Date.now() - pipAgeAt < 10000 ? pipAge : null;
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   flashing = true; fwFailed = false; fwLock();
   $('outdatedBar').hidden = true; /* "Обновить сейчас" pressed: the bar has done its job */
@@ -4285,7 +4372,12 @@ async function flashBoard(clean) {
     const doneText = clean ? 'Готово! Пип прошит начисто — это новый питомец' : 'Готово! Пип обновлён, данные на месте';
     $('flashState').textContent = doneText + '. Пип перезапускается — сейчас подключусь к нему сам';
     toast(clean ? 'Пип прошит начисто. Всё прошло успешно' : 'Прошивка обновлена. Всё прошло успешно');
-    const back = await reconnectAfterFlash(p);
+    if (clean) statFlashed(true); /* counted: not awaited, the link back goes on */
+    const back = await reconnectAfterFlash(p), doneAt = Date.now();
+    /* an update that gave life to a new Pip (the board had none that answered: broken, another firmware, a clean flash cut
+       short and the NVS already wiped) counts as one made: linked back, he is not born. A board known unborn before is not
+       counted again */
+    if (!clean && back && ageBefore !== 0) newPipAfter(doneAt);
     if (!back) state('Не подключён', false);
     $('flashState').textContent = doneText + (back ? '. Время и дата переданы с компьютера' : '. Через несколько секунд подключи его снова');
   } catch (e) {
