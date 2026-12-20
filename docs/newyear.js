@@ -12,7 +12,7 @@
   document.documentElement.classList.add('ny');
 
   const css = `
-.ny-snow{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+.ny-snow{position:fixed;inset:0;width:100%;height:100%;min-height:0;max-height:none;flex:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;z-index:60;pointer-events:none}
 .ny .hero{position:relative}
 .ny-garland{position:absolute;left:22px;top:-1px;width:calc(100% - 44px);height:30px;pointer-events:none;z-index:2;overflow:visible}
 .ny-garland path{fill:none;stroke:rgba(255,255,255,.34);stroke-width:1.3}
