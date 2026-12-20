@@ -94,6 +94,7 @@ b,strong{font-weight:650}
 #linking{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;background:rgba(6,6,9,.45);
   -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .connecting #linking{opacity:1;visibility:visible;transition:opacity .3s}
+#linking{touch-action:none;overscroll-behavior:contain}
 #linking .box{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"eyes b" "eyes s" "eyes bar";align-items:center;column-gap:20px;row-gap:6px;padding:14px 36px 14px 14px;border-radius:999px;background:var(--glass),var(--float);
   border:1px solid var(--line2);box-shadow:var(--rim),0 40px 80px -30px #000;text-align:left;max-width:min(420px,calc(100vw - 32px));
   transform:translateY(12px) scale(.95);transition:transform .5s var(--spring)}
@@ -1347,13 +1348,7 @@ dialog .vers span.new{background:var(--tint-sheen),var(--accbg)}
 .pips-pc .pips-t b{font:750 1.4em/21px var(--sans);letter-spacing:-.035em;font-variant-numeric:tabular-nums;
   background:linear-gradient(180deg,#fff 20%,#ffb3c8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pips-pc small{font-size:13px;line-height:18px;color:var(--dim)}
-.pips-ph{display:none}
-@media (max-width:700px){
-  .pips-pc{display:none!important}
-  .page-h:has(.pips-ph:not([hidden])){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}
-  .page-h:has(.pips-ph:not([hidden])):after{content:"";flex-basis:100%;order:2}
-  .page-h .pips-ph{display:block;order:3;margin-top:8px}
-  .pips-ph .pips-t{font-size:13px;color:var(--dim);font-weight:550}.pips-ph .pips-t b{font-size:13.5px;color:var(--text);letter-spacing:-.01em}}
+@media (max-width:700px){.pips-pc{display:none!important}} /* the counter is the computer's only */
 #vhRest{margin-top:-8px} /* the folded rest goes on the list's own 8 px step: the stack's gap is taken back */
 /* no Pip linked, or flashing: the history stays folded and its header does not answer, as the cards' controls */
 /* a folded card that needs a Pip (the history, the menu editor): with none linked it stays folded, its title dead */
@@ -1736,8 +1731,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     </section>
 
     <section data-tab="flash" hidden>
-      <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p>
-        <div class="pips pips-ph" hidden><span class="pips-t"><b class="pipsN"></b> <span class="pipsL"></span></span></div></header>
+      <header class="page-h"><h2>Прошивка</h2><p>Обновление и восстановление брелока по кабелю</p></header>
       <div class="cards">
         <div class="card wide">
           <div class="card-h"><div class="ic c-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="7.6" y="8.2" width="3.3" height="6.4" rx="1.65" fill="currentColor" stroke="none"/><rect x="13.1" y="8.2" width="3.3" height="6.4" rx="1.65" fill="currentColor" stroke="none"/></svg></div>
@@ -4465,5 +4459,19 @@ async function flashBoard(clean) {
   apply();
 })();
 </script>
+<script>
+/* while it links ("Подключаюсь к Пипу…") the page does not scroll: no wheel, finger or scrolling key (the scrollbar stays,
+   so nothing shifts) */
+(() => {
+  const busy = () => document.body.classList.contains('connecting');
+  const stop = e => { if (busy()) e.preventDefault(); };
+  addEventListener('wheel', stop, {passive: false});
+  addEventListener('touchmove', stop, {passive: false});
+  addEventListener('keydown', e => {
+    if (busy() && [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault();
+  });
+})();
+</script>
+<script src="newyear.js" defer></script> <!-- the New Year's look: snow, a garland, a hat (15 Dec..14 Jan; ?ny=1 / ?ny=0) -->
 </body>
 </html>

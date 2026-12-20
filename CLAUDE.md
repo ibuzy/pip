@@ -116,13 +116,17 @@ board (backup.c `keys[]`, `stream_ok`). A pet save of another PET_VERSION is sim
 "keypet" (everything there erased first but the kept keys) before anything reads it, so no task saving the pet meanwhile
 writes over it. A key added to NVS goes into backup.c `keys[]` and the panel's `BK_KEYS`. Every control
 that talks to the board stays locked until a Pip is linked (there is no unlocking it any more). Linking is a stage of its
-own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle): from the button until the
+own (`linkStart` -> `linkReady`, body class `connecting`, the `#linking` loader in the middle; the page does not scroll meanwhile: wheel, touchmove and scrolling keys are cancelled, the scrollbar kept so nothing shifts): from the button until the
 board's `@C` and a `@S` are in (or 2.5 s after `@C`) the panel stays locked; no answer in 12 s: "Брелок не отвечает". The flash's own links (before it, and after it for the clock: `openPort(p, word)`) are quiet: no loader, the pill says "Прошивка…"/"Перезапуск…", and a flash's success is told at once (a toast and "Готово!") while the link back goes on behind it.
 The panel's "История версий" (the Прошивка tab, under the flashing card, `#hist`, `histShow`; folded like the menu editor,
 open with a Pip linked or not): `docs/firmware/history.js`
 (`PIP_HISTORY`: version, date, items - plain Russian bullets, no icons), loaded fresh like version.js; newest first, all folded, the newest marked "последняя",
 3 shown and the rest gliding open under "Показать все версии" (`slide`: the height, and the margin from minus the parent's gap, so a flex card does not jump 16 px as a block is shown or hidden; folding is held shut by `fill` until it is hidden). Only a new PROJECT_VER gets an entry
 (panel-only fixes do not): add it with every `tools/release.ps1`.
+The New Year's look (`docs/newyear.js`, a script tag at the end of the panel and the list, decoration only): snow on one
+canvas over everything (pointer-events none; under the glass it would redraw every pane's blur), a garland over the
+`.hero` card, a hat on Pip's screen and the logo, glass baubles in the side margins (only where there is room), drifts with a
+fir and a shovel at the page's foot (above the phone's tab bar); flakes over a pane (`BLOCKS`) are soft and faint; on 1 Dec..31 Jan by the computer's date, `?ny=1` / `?ny=0`.
 The Pip counter (Dec 2026): a Pip made is posted as `{kind: clean}` to `STATS_URL`, nothing else (no id, MAC, version or
 settings: the owner's rule; updates are not counted), always, no switch; one not sent waits in localStorage "pipStatsQ", and a
 failure is silent (the flash never waits for it). Made = a successful clean flash, or an update after which the board, linked
@@ -130,7 +134,7 @@ back, reports `@S` `age` 0 (not born: there was no Pip that answered - broken, s
 when it was not known unborn before (`ageBefore`, `newPipAfter`). Shown (`statShow`, `.pips`) on a computer at the right of the flash card's header (`.pips-pc`):
 the count big, "Пипов родились на свет" beside it on the title's line, "Последний родился **…**" (the computer's own zone) on
 its subtitle's, right-aligned and starting level (`pipsFit` sizes the top line to the time's width, its line kept 21 px: the
-header no taller); on a phone (`.pips-ph`) one line of text under the tab's title, no time; hidden
+header no taller); on a phone nothing at all (the owner's rule, Dec 2026); hidden
 until the server answers. The server side is private (the repository is public): its code and notes are in `private/` (in
 .gitignore), never in git, CLAUDE.md or the site; write nothing about it here.
 The update check ("Проверка обновлений" in "Экран и батарея", `upd 0|1`, NVS "updchk" u8, on by default, `@C` `upd`,
