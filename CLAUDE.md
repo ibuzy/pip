@@ -123,7 +123,7 @@ open with a Pip linked or not): `docs/firmware/history.js`
 (`PIP_HISTORY`: version, date, items - plain Russian bullets, no icons), loaded fresh like version.js; newest first, all folded, the newest marked "последняя",
 3 shown and the rest gliding open under "Показать все версии" (`slide`: the height, and the margin from minus the parent's gap, so a flex card does not jump 16 px as a block is shown or hidden; folding is held shut by `fill` until it is hidden). Only a new PROJECT_VER gets an entry
 (panel-only fixes do not): add it with every `tools/release.ps1`.
-The New Year's look (`docs/newyear.js`, a script tag at the end of the panel and the list, decoration only): snow on one
+The New Year's look (`docs/newyear.js`, a script tag at the end of the panel, the list and the debug page, decoration only): snow on one
 canvas over everything (pointer-events none; under the glass it would redraw every pane's blur), a garland over the
 `.hero` card, a hat on Pip's screen and the logo, glass baubles in the side margins (only where there is room), drifts with a
 fir and a shovel at the page's foot (above the phone's tab bar); flakes over a pane (`BLOCKS`) are soft and faint; on 1 Dec..31 Jan by the computer's date, `?ny=1` / `?ny=0`.

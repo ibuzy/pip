@@ -25,6 +25,7 @@
   filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
 .ny-hat-logo{width:30px;left:16px;top:-15px}
 .ny .logo{position:relative;overflow:visible}
+.ny-facewrap{position:relative;display:block;flex:none;align-self:center;line-height:0}
 .ny-balls{position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:1}
 .ny-ball{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:ny-swing var(--t,6s) ease-in-out infinite;animation-delay:var(--d,0s)}
 .ny-ball i{display:block;flex:none;width:1px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.32))}
@@ -288,6 +289,12 @@
     balls();
     document.querySelectorAll('.hero').forEach(garland);
     document.querySelectorAll('.hero .screen').forEach(s => hat(s));
+    /* the debug page's face clips what sticks out of it: the hat goes on a wrapper of the same size */
+    document.querySelectorAll('.hero > .face').forEach(f => {
+      const w = document.createElement('span');
+      w.className = 'ny-facewrap';
+      f.before(w), w.append(f), hat(w);
+    });
     document.querySelectorAll('.logo').forEach(l => hat(l, 'ny-hat-logo'));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
