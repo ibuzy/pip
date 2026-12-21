@@ -3304,7 +3304,7 @@ let updOn = true;
 function updShow() {
   const no = !!cfg && !wifiLast?.ssid, i = $('upd'), t = i.closest('.toggle');
   if (no && staged.has('upd')) { updOn = base.get('upd') !== 'upd 0'; set(base.get('upd')); } /* the network forgotten with a change waiting: no change */
-  i.checked = !no && updOn; i.disabled = no;
+  i.checked = !!cfg && !no && updOn; i.disabled = no; /* no Pip: off, as after a flash (no network yet) */
   t.classList.toggle('off', no);
   tip(t, no ? 'Нельзя изменить, потому что Wi‑Fi не подключён' : '');
 }
