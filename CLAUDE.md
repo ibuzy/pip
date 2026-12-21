@@ -15,7 +15,7 @@ over BLE. The owner speaks Russian: UI text, commit messages and replies are in 
 - **firmware** (firmware/main, ESP-IDF 5.5) — main.c is the board glue (display port, sensors, power, audio),
   ble.c the iPhone link, debug.c the debug link.
 
-When adding a `ui/*.c` file, add it to both `sim/CMakeLists.txt` (`set(UI ...)`) and
+When adding a `ui/*.c` file (generated ones too: `sprite_art.c`, `badge_art.c`), add it to both `sim/CMakeLists.txt` (`set(UI ...)`) and
 `firmware/main/CMakeLists.txt` (`SRCS`). Fonts in `ui/fonts/font_*_*.c` are globbed: after adding one, re-run cmake
 (`cmake build`, `cmake build-web`, `idf.py reconfigure`).
 
@@ -37,6 +37,7 @@ python tools\bench.py [--secs 3] [--tasks] [--only a,b] [--out x.csv]  # frame r
 python tools\face_diff.py [--ref]  # renderer refactors: every mood's frames vs a reference (build\face_ref), must stay identical
 python tools\app_sweep.py [--secs 3]  # every app in every theme on the board: resets, panics, the internal RAM left (IDF env)
 py tools\sprites.py              # ui/sprite_art.c: the little pictures round his eyes (A8 masks), after a shape or a size is added
+py tools\badges.py               # ui/badge_art.c: the achievements' icons, every theme's set (--sheet x.png: all of them on one picture)
 py tools\emotions_table.py       # docs/list: every mood (ui/moods.h) - number, a pipsim picture, how to get it (Russian), search + filters
 ```
 
@@ -101,7 +102,7 @@ The panel's "Документация" tab (to the right of the advanced one): t
 drawn icon tiles (`.tiles`, inline SVG) and CSS theme cards rather than screenshots; only a few of Pip's faces from
 `docs/guide/*.webp` (made by `py tools/guide_shots.py <pipsim> [names…]`). Keep it in step when mechanics change.
 "Обновить" refuses (a toast) when the linked board already runs firmware.js's version.
-Link and flashing errors are explained in plain Russian (`fail`: a short line in the pill, what to do in `needlink`; `usbFail`, `bleFail`, `flashFail` map the browser's and esptool's English), never the raw message alone. The board's log lines from other tasks can land inside a status line (a touch or a key logs at once): `onLine` wraps the handler (`lineIn`) in try/catch, a garbled line is dropped and the reading loop goes on (an exception there once ended it: "Пип перестал отвечать" after any press). The loading screen (`#loader`, also in the web sim) fades by one Web Animation and is then only hidden, never removed: a CSS transition plus `remove()` flashed it back after F5. Under "РЕЖИМ НАСТРОЙКИ" Pip is not drawn and says nothing (`pip_covered`: `say` is silent, the birthday song waits until the panel lets go). Brightness after a clean flash: 60%; the torch (Фонарик) lights the panel at 100% whatever it is (main.c `torch_on`) (main.c `bright`, the panel's `DEFAULT_CFG`).
+Link and flashing errors are explained in plain Russian (`fail`: a short line in the pill, what to do in `needlink`; `usbFail`, `bleFail`, `flashFail` map the browser's and esptool's English), never the raw message alone. An "are you sure?" is never the browser's confirm(): `ask({icon, title, text, go})` opens `#askDlg` (glass, an icon, the title, one plain line - never two, no pills - and "Отмена" | the red action side by side; Esc or the backdrop say no; the action's click is a fresh gesture, so `requestPort` still works after it); while any `dialog[open]` or `connecting` the page does not scroll under it (wheel, finger, scrolling keys; Space still presses a window's button). The panel's buttons dead (no Pip) all look alike, the main one too (`button.main:disabled`). The board's log lines from other tasks can land inside a status line (a touch or a key logs at once): `onLine` wraps the handler (`lineIn`) in try/catch, a garbled line is dropped and the reading loop goes on (an exception there once ended it: "Пип перестал отвечать" after any press). The loading screen (`#loader`, also in the web sim) fades by one Web Animation and is then only hidden, never removed: a CSS transition plus `remove()` flashed it back after F5. Under "РЕЖИМ НАСТРОЙКИ" Pip is not drawn and says nothing (`pip_covered`: `say` is silent, the birthday song waits until the panel lets go). Brightness after a clean flash: 60%; the torch (Фонарик) lights the panel at 100% whatever it is (main.c `torch_on`) (main.c `bright`, the panel's `DEFAULT_CFG`).
 The panel's "Продвинутые настройки" tab ("Эксперт" in the phone's tab bar): the simulator (`docs/sim`, copied by `tools\sim.ps1 web-build`; from a plain file
 it opens localhost:8466), "Список эмоций" (`openList`: `list/`), debug, «Редактирование NVS», the three switches, the battery log.
 «Редактирование NVS» (firmware/main/backup.c, panel `bk*`): the "keypet" NVS namespace as a `.pip` file (JSON: `format` 1,
@@ -124,9 +125,13 @@ open with a Pip linked or not): `docs/firmware/history.js`
 3 shown and the rest gliding open under "Показать все версии" (`slide`: the height, and the margin from minus the parent's gap, so a flex card does not jump 16 px as a block is shown or hidden; folding is held shut by `fill` until it is hidden). Only a new PROJECT_VER gets an entry
 (panel-only fixes do not): add it with every `tools/release.ps1`.
 The New Year's look (`docs/newyear.js`, a script tag at the end of the panel, the list and the debug page, decoration only): snow on one
-canvas over everything (pointer-events none; under the glass it would redraw every pane's blur), a garland over the
-`.hero` card, a hat on Pip's screen and the logo, glass baubles in the side margins (only where there is room), drifts with a
-fir and a shovel at the page's foot (above the phone's tab bar); flakes over a pane (`BLOCKS`) are soft and faint; on 1 Dec..31 Jan by the computer's date, `?ny=1` / `?ny=0`.
+canvas over everything (pointer-events none; under the glass it would redraw every pane's blur; ~30 fps, a phone ~24 and fewer
+flakes), a garland over the `.hero` card (its lit bulbs two layers fading in turn, classes `ny-la`/`ny-lb`: plain `a`/`b` took the list's red `.b` dot style, a red band: opacity only, nothing repainted), a hat on Pip's
+screen and the logo, glass baubles in the side margins (only where there is room), at the page's foot two drifts right under the last
+pane and a few things scattered over them unevenly, leaning and set into the snow (firs, a crooked fence, presents, a shovel; each
+foot under the front crest's lowest point beneath it, `crestAt`, so nothing stands on air; low ones under the content, tall ones only
+in a wide margin; the bottom right corner left to "наверх"; 3 on a phone); flakes over a pane (`BLOCKS`: every page's cards, the guide's `.dsec`/`.toc`, bars, dialogs) are soft and faint, a crystal
+out of focus but still six-armed (`hazy`); no SVG filters; on 1 Dec..31 Jan by the computer's date, `?ny=1` / `?ny=0`.
 The Pip counter (Dec 2026): a Pip made is posted as `{kind: clean}` to `STATS_URL`, nothing else (no id, MAC, version or
 settings: the owner's rule; updates are not counted), always, no switch; one not sent waits in localStorage "pipStatsQ", and a
 failure is silent (the flash never waits for it). Made = a successful clean flash, or an update after which the board, linked
@@ -135,7 +140,7 @@ when it was not known unborn before (`ageBefore`, `newPipAfter`). Shown (`statSh
 the count big, "Пипов родились на свет" beside it on the title's line, "Последний родился **…**" (the computer's own zone) on
 its subtitle's, right-aligned and starting level (`pipsFit` sizes the top line to the time's width, its line kept 21 px: the
 header no taller); on a phone nothing at all (the owner's rule, Dec 2026); hidden
-until the server answers. The server side is private (the repository is public): its code and notes are in `private/` (in
+until the server answers. Before a clean flash, when the counter does not answer (`statReach`, 2.5 s, asked while the "Прошить начисто?" window is up) and the computer's zone is one of Russia's (`statRussia`, `RU_TZ`), a second window "Открытая статистика" (`ask` with `main`: no red, "Я сменю регион" tinted as its icon, `short` the other's word on a phone) says this Pip will not be counted: "Продолжить без статистики" flashes and keeps nothing for later (`statSkip`), "Я сменю регион" goes back. No word of VPN on the page (the owner's rule). The server side is private (the repository is public): its code and notes are in `private/` (in
 .gitignore), never in git, CLAUDE.md or the site; write nothing about it here.
 The update check ("Проверка обновлений" in "Экран и батарея", `upd 0|1`, NVS "updchk" u8, on by default, `@C` `upd`,
 backup.c / `BK_KEYS`): wifi.c `update_check` after a good SNTP sync, still online, reads
@@ -146,7 +151,7 @@ back gesture puts it away, the edge bar over it as over the pairing card (`shell
 dead or unborn Pip). Off: nothing fetched. It runs only with the Wi-Fi sync, so not on days the phone or the panel told the
 time. mbedTLS allocates all in PSRAM (`MBEDTLS_EXTERNAL_MEM_ALLOC`: through malloc its small blocks stayed internal and the
 least free internal RAM fell to ~450 B over a check), the sync task's stack is 8 KB with the check on. TLS and
-the HTTP client cost ~180 KB of the app slot (the image 3.98 MB, of 8 since Dec 2026). pipsim `!<ver>` shows the card.
+the HTTP client cost ~180 KB of the app slot (the image 4.28 MB with the achievements' icons, of 8 since Dec 2026). pipsim `!<ver>` shows the card.
 The menu's foot (shell.c `foot_*`): "версия X / ibuzy.github.io/pip" in the theme's 14 px `mini` font (now Latin and
 Cyrillic, tools/fonts.ps1 `Mini`), under the top list's last row (`FOOT_DY`), riding the wheel and seen only at its end
 (`foot_shown`), fainter than any row (`FOOT_OPA`); a tap opens "Информация о сборке" (`about_open`: the version, its date,
@@ -666,17 +671,47 @@ card sets it and `PIP_F_WAKE`) the screen dims, then sleeps
 (and so does he, a nap, `PET_DOZE`, unless he is Требовательный; lit again he wakes calmly, `PET_UNDOZE`); no app holds it on, only a game played without touching (one with `.imu`: the ball, the maze, coin, 8 ball, die) while it is tilted or shaken. Face down for 2 s the screen sleeps (`pip_display_on()`: main.c turns the panel off, pip.c stops drawing, pipsim
 renders black and prints `display=0`); turning it over or any button wakes it (that press does nothing else).
 
-Achievements (`ui/ach.c`, Dec 2026): twenty-five in `list[]`, from the easiest to the hardest (the owner's rule: never shuffled), the last a secret (Лунатик: "???" and "Секретное достижение" until got, `ach_secret`),
-each a name and a short line; none announced (the owner's rule: no banner or card), they simply show in Пип > "Достижения" (a
-`th_button_at` under days and steps, which are one line each now outside Ретро; `care_show`: the list in place of the meters,
-either key or the back gesture back, `care_button`; shell_where `achievements`): a scrolling column, got ones on a plate
-with a dot, the rest grey (`ACH_GREY`) with a lock drawn of two boxes and "n/100" where it is counted. Kept in 20 bytes
+Achievements (`ui/ach.c`, Dec 2026): twenty-five in `list[]`, from the easiest to the hardest (the owner's rule: never shuffled; the screen lists the got ones first), the last a secret (Лунатик: "???" and "Секретное достижение" until got, `ach_secret`),
+each a name, a short line and an icon of its own (the owner asked for icons and a card, Dec 2026: the old rule "none
+announced, no icons" is gone). They show in Пип > "Достижения" (a
+`th_button_at` under the meters, beside "Статистика": `care_buttons`; `care_show(1)`: the list in place of the meters,
+either key or the back gesture back, `care_button`; shell_where `achievements`): a scrolling column, the got ones on top (each run in `list[]`'s order), each row its icon on the
+left, got ones on a plate, the rest grey (`ACH_GREY`), their icon in greys with a small padlock in its corner, and "n/100"
+where it is counted. The icons (`ui/ach_ui.c` `ach_badge`: one object drawing two A8 masks from flash in two inks, the
+plate and the picture; its state taken when the list is built) are `ui/badge_art.c`, made by `py tools/badges.py [--sheet
+x.png]` (a set a theme, two sizes each: Стандартная a medal, a disc and a fine ring, the picture smooth; Ретро a tile of
+15 x 15 cells, its corners cut, everything pixels; Барби a scalloped rosette, the pictures' corners rounded and strokes
+fatter; the secret one a "?" until got; ~0.5 MB). Got, one is announced (`ach_unlock` -> `ach_fresh`, not kept): ach_ui.c's
+timer pops a card down from the top (overshoot, `CARD_MS` 3.2 s, slides back up; a tap puts it away; `VOICE_POINT` at the
+interface's level): the icon big, "Достижение" and the name; several queue, `CARD_GAP_MS` apart, and `CARD_MANY` (3) or
+more at once are one card "Новые достижения: N" with their icons (the first boot of a long-met Pip on 1.9.x finds his age
+and the meeting at once). Only on a lit screen (a dark one is not lit for it: it waits), never over a call, the pairing, a
+banner, "Время вышло", "Новая версия", the setup or update screen (`shell_is_updating`), a dead or unborn Pip or his birth;
+one up when such a thing comes goes at once. `pip_meet_quietly` (pipsim) hushes the first tick's (`ach_hush`), so a run
+starts with no card. Kept in 20 bytes
 (`ach_keep_t`: got bits, foods tried, rare faces seen, meals/his wins/yours, the day of his life the battery was last under 5%,
 and `born`, whose they are) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
 (pip.c `die` -> `ach_reset`, main.c `pet_save`), and a Pip of another `born` starts with none. Hooks: pip.c react (made up,
 tumbling, new year tree/wreath), update (`ach_tick` once a second: his age, steps, berserk, his birthday scene, a rare card
-on his face), feed_bite, the bath, pip_game, bday_step, pip_battery; apps.c xo_end. pipsim `@1`/`@0`, status `ach=count,bits`;
+on his face), laugh_step (До слёз: the first tear of laughter, a tickle of ~2 s anywhere; rolling about, PIP_ROFL, came
+only now and then past 4 s and never on the cheeks or chin - the owner tickled him to tears and got nothing), feed_bite, the bath, pip_game, bday_step, pip_battery; apps.c xo_end. pipsim `@1`/`@0` (no card), `@+3,7` got now
+(their card; after the first second: before it the quiet start hushes them), status `ach=count,bits` and `achcard=` (`-`, the
+number, `+N`);
 debug `ach 1|0`.
+Statistics (`ui/stats.c`, Dec 2026, the owner's wish): Пип > "Статистика" (`care_show(2)`, shell_where `stats`; his age and
+steps moved there from under the meters, both buttons now side by side) - blocks Жизнь (age, steps today, steps over his life,
+the most in a day), Касания (taps on his face, key presses, strokes: a touch stroking past `STROKE_COUNT_S`, tickles),
+Забота (meals, baths, sleeps), Игры (with him, his wins, yours), Рекорды (the ball, the snake, "Повтори за мной", Flappy Pip,
+"Реакция" in ms; named as the menu names them, `shell_title`; "—" none yet): each a pane of rows, the word left, the figure
+right (thousands apart by a no-break space), one line each (the names must fit beside their figure: keep them short), no
+scroll bar; built once, a 1 s timer sets a figure only when it changed. The games' records are his life's now (`stats_best`/
+`stats_beat`, the games' "Рекорд N" too), no longer a power-on's. Kept in 68 bytes (`stats_keep_t`) in NVS "stats" (backup.c /
+`BK_KEYS` 96), saved with the pet in main.c `pet_save` (every `SAVE_EVERY_S` or when the pet changed: never on every tap),
+erased when he dies (`stats_reset`, main.c), from nothing for another `born`; the first tick of a Pip met before them takes
+his meals and games from the achievements' counters (`ach_counts`). Hooks: touch_cb's tap, shell_button, the stroke and
+tickle in update, feed_bite, the bath, pip_game, `stats_tick` (steps, a sleep as it starts) beside `ach_tick`. pipsim status
+`stats=` (every ST_* by commas) and `rec=ball,snake,repeat,flight,reaction`; the web sim keeps them in localStorage
+"keypet.stats".
 **Shell** (`ui/shell.c`): Pip ⇄ menu ⇄ apps, side buttons (top = open, bottom = back/meet; on Pip a tap of the bottom one is `pip_tap` on release, held 0.6 s it feeds him: `pip_feed`, a biscuit drops in, pipsim `B1`;
 bottom twice within 0.45 s from an app or a group's list goes straight to Pip, `BACK_TWICE_MS`; a bottom press an app
 takes for itself, such as a notification's text back to its list, arms it too).
@@ -708,7 +743,7 @@ scene (PIP_ICECREAM, PIP_APPLE, PIP_WATERMELON: round bites from the cut down wi
 PIP_NOODLES, PIP_DONUT, PIP_STRAWBERRY, PIP_PANCAKES; reactions "eats: apple"..), eaten to the end before anything else;
 a biscuit as before (yummy/bouncy); vary 0 always the biscuit. While a food's scene is eaten (`eat_mood`) a press drops
 nothing; full (food over `full_line`) or still cold (`pet_cold`) the biscuit falls, not a food (a food's scene is for relish:
-it fell and vanished with "too full"), and a food not eaten in its scene after all is munched as the biscuit (crumbs). Feeding and playing are not in the care app any more (it shows needs, days and steps; the Звуки app in Настройки sets how loud three things are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments - his voice (`VOICE_PIP`), the apps' and games' sounds in the middle (`VOICE_APP`: everything apps.c and phone.c say goes through `voice_app`, the ring too; the timer's song always full; a notification's "hm" is his) and the menu's clicks (`VOICE_MENU`: the wheel, an app opened, shell.c): `voice_levels(pip, app, menu)`, `voice_level`, `voice_say_in`; `voice_say` alone picks by the sound (a tick the menu's, ring/flap/point the apps', the rest his); NVS "sounds" u16 (pip | app << 4 | menu << 8; after a clean flash him and the apps 5, the menu `VOICE_MENU_DEFAULT` 3 = 60%), the panel's `sound p a m` with three sliders, `@C` `sound:[p,a,m]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
+it fell and vanished with "too full"), and a food not eaten in its scene after all is munched as the biscuit (crumbs). Feeding and playing are not in the care app any more (it shows needs, then Достижения and Статистика; the Звуки app in Настройки sets how loud three things are, apart, 0..`VOICE_STEPS` (5) by a tap on a row's segments - his voice (`VOICE_PIP`), the apps' and games' sounds in the middle (`VOICE_APP`: everything apps.c and phone.c say goes through `voice_app`, the ring too; the timer's song always full; a notification's "hm" is his) and the menu's clicks (`VOICE_MENU`: the wheel, an app opened, shell.c): `voice_levels(pip, app, menu)`, `voice_level`, `voice_say_in`; `voice_say` alone picks by the sound (a tick the menu's, ring/flap/point the apps', the rest his); NVS "sounds" u16 (pip | app << 4 | menu << 8; after a clean flash him and the apps 5, the menu `VOICE_MENU_DEFAULT` 3 = 60%), the panel's `sound p a m` with three sliders, `@C` `sound:[p,a,m]`); a move against him in noughts and crosses is `pip_play_move` (PET_MOVE). From Pip the menu
 opens with the top button only (no swipe on the face; a flick there does nothing). The way back from an app or the menu: either button (the top one too, unless the app gives it a job: stopwatch, maze, camera, music, the ball once over; no app swallows it doing nothing), or the back gesture: a finger put down within `EDGE_W` of the right edge and drawn `EDGE_DX` left (shell.c `edge_input`, watched on the touch input itself, PRESSED/RELEASED reach it before any widget; it acts as the bottom key, but leaves the stopwatch rather than resetting it, nothing on his face or under a call/banner/pairing; pipsim: `d455,233` then `m` left and `u`); its sign is `edge_hint`, a 4 x 44 px bar at the right edge in the theme's ink at 30% on the top layer, shown off his face only (`edge_hint_show` in `go`/`open_app`). The timer is worked by taps only; when it
 ends (open or not) it goes home and lays a "Время вышло" card over everything (in Ретро the utilities show no
 "пип-01 // …" header) (`apps_alert_*`, shell_where `timer_done`). `apps[]` in
@@ -734,7 +769,7 @@ its press or the top key flaps, `VOICE_FLAP` "fwip"; a point is `VOICE_POINT`, a
 fixed pitch, ~0.2 s, and a flap within `FL_POINT_MS` of it stays silent so it is not cut off; both at the interface's sound level, not his voice's; gravity and the columns' pace on real time between frames, so it plays the same at any
 frame rate); the eyes look up as they climb and down as they fall, screw up a moment at a flap, shut on a crash; drawn
 from plain rectangles only moved (no per-pixel work, no opacity: the trail's inks are mixed solid, `fl_mix`); a point a
-column, faster and narrower with each; after a crash taps wait `FL_AGAIN_MS`; best of this power-on kept. Not a game with
+column, faster and narrower with each; after a crash taps wait `FL_AGAIN_MS`; best of his life kept (stats.c). Not a game with
 him (no `.with_pip`) but in the games group, so his attention counts. On the board ~27-35 frames a second while flying
 (every frame streams all 466 rows: the columns are full height), render ~10 ms. pipsim status `flight=points,state`
 (0 ready 1 flying 2 over). An autopilot for benches (`apps_autoplay`, debug `flauto 1`, pipsim `x1`; "Повтори за мной" too: it answers right every time,
@@ -743,14 +778,14 @@ under the next gap's middle and starts again after a crash. Measured with it (No
 Барби 21.6 fps -> ~31 / ~30 / ~28 (the grid drawn by rows, `grid_draw`; the changed windows streamed alone and started
 by `scan_plan`, which also ended the columns tearing near the top; Барби's rounded ledges cost nothing measurable). Tried and dropped,
 slower: the columns as one object drawing all of them with only their edges' bands redrawn (thin full-height bands
-cost about what wide ones do, and every area drew every rectangle: Барби's render 19 -> 30 ms). The stopwatch stops at 99:59.99 (`SW_MAX`). "Повтори за мной" (`rp_*`, `.with_pip`): his eyes look each way in turn, that side's pad lights and he sings its note (`VOICE_NOTE0..3`, C E G C, fixed pitch), then you repeat by swipe or a tap on that side; right: a squint and one more, wrong or `RP_WAIT` s idle: over. A game for the record only, no win or loss against him (no `pip_game`): the top says "Раунд n", the end "Ошибка / Не успел" and "Рекорд N" or "Новый рекорд N" (best of this power-on); each round passed `pip_play_move`; shown faster as it grows and by `rp_pace`; pipsim status `repeat=len,state` (0 ready 1 showing 2 your turn 3 right 4 over). "Реакция" (`rx_*`, id reaction, games, not with him): a tap or the top key starts a round, the whole screen red
+cost about what wide ones do, and every area drew every rectangle: Барби's render 19 -> 30 ms). The stopwatch stops at 99:59.99 (`SW_MAX`). "Повтори за мной" (`rp_*`, `.with_pip`): his eyes look each way in turn, that side's pad lights and he sings its note (`VOICE_NOTE0..3`, C E G C, fixed pitch), then you repeat by swipe or a tap on that side; right: a squint and one more, wrong or `RP_WAIT` s idle: over. A game for the record only, no win or loss against him (no `pip_game`): the top says "Раунд n", the end "Ошибка / Не успел" and "Рекорд N" or "Новый рекорд N" (best of his life, stats.c); each round passed `pip_play_move`; shown faster as it grows and by `rp_pace`; pipsim status `repeat=len,state` (0 ready 1 showing 2 your turn 3 right 4 over). "Реакция" (`rx_*`, id reaction, games, not with him): a tap or the top key starts a round, the whole screen red
 (`RX_WAIT_C`) for `RX_WAIT_MIN`..`MAX` (1.5..4.5 s), then green (`RX_GO_C`): the time is from the first frame that showed it
 (the display's `LV_EVENT_REFR_READY`, `rx_drawn`) to the press (`LV_EVENT_PRESSED`, not the release); pressed while red
-"Рано", nothing for `RX_SLOW` (5 s) "Слишком долго"; the best of this power-on, `VOICE_POINT` on a record; one full-screen object
+"Рано", nothing for `RX_SLOW` (5 s) "Слишком долго"; the best of his life (stats.c), `VOICE_POINT` on a record; one full-screen object
 recoloured, nothing per frame; the autopilot presses `RX_AUTO_MS` after; pipsim status `rx=ms,state` (`reaction=` is his) (0 ready 1 wait 2 go
 3 done 4 early 5 too slow). `MAX_APPS` (shell.h, 40) is checked against `apps[]` when built.
 Attention (pet.c `attend`, units): a minute of an app or the menu is 1, of a game 2, of a game with him 3 (shell.c `shell_imu`: off his face, touched, a key or a tilt within `ATTN_IDLE_MS`, 20 s; an app left lying open counts for nothing), of stroking 6 (`PET_STROKE`); a biscuit 1, a bath 2, a whole game 3, catch 1.5, a tickle, peekaboo or a tumble 0.5, a made-up grudge 4. `attn_day` (12.5 / 30 / 55 by character: ~5, ~12, ~22 minutes in a mix) makes up a day's loss of love (16 h awake + 8 asleep) and, games being half of it, of fun; it is the only way love and fun rise. `newborn()`: love and fun run down x1.5 for his first 2 days, x1 by the 7th, none of it past trust 0.7. pipsim `v<love>`. How hard he is to beat follows his character (`pet_level`): `xo_skill` (look-ahead, slips) and `pg_skill` (aim spread, paddle speed).
-The menu is a list wheel in every theme, words only (no "01" numbers before the rows) (no icons anywhere in the UI, the fonts carry none); the battery over
+The menu is a list wheel in every theme, words only (no "01" numbers before the rows) (no icons in the UI but the achievements' (`ui/badge_art.c`), the fonts carry none); the battery over
 it is drawn in the theme's inks; on the charger (main.c: the cable in, `bat.usb`, not just the AXP2101 charging - full,
 it reads standby, and the pet's overcharge needs "charging" at >=99%) its fill turns a green of the theme's darkness
 (shell.c `bat_green`) and a bolt (one 4-point `lv_line`) stands before the figure, the battery the same size. A theme
@@ -763,7 +798,7 @@ text live, it costs ~45 ms a frame on the board.
 
 **Themes** (`ui/theme.c`): `th->…` colours/fonts; `TH_TERMINAL` (Ретро) draws with a cell kit
 (`th_cells`, `th_header` with its rule, `th_plate`; no theme shows the "пип-01 //" tag, and only the menu's plate cursor
-blinks; screen titles go through `th_title`: capitals, or a capital first letter, the same words in every theme), the other themes must not show those terminal elements. No theme shows button hints (no triangles, no footers): a button's word is the same everywhere. `th_button_at` fits its word: too wide for the button less 20 px, the theme's smaller face, or (Барби has none with letters) letters 1-2 px closer. The
+blinks; screen titles go through `th_title`: capitals, or a capital first letter, the same words in every theme), the other themes must not show those terminal elements. No theme shows button hints (no triangles, no footers): a button's word is the same everywhere. `th_button_at` fits its word: too wide for the button less 20 px, letters 1-2 px closer first (so it keeps the size of the button beside it), then the theme's smaller face. One size of small print in every theme (the owner's rule, Dec 2026: Ретро's compactness everywhere): `th->tiny` 16 px and `th->tiny_bold` 16 px for headers (`th_header`) in all three (Стандартная `font_instr_16`/`16b`, Барби `font_barbie_16`, its headers `font_barbie_18`: its small letters looked smaller than the others' capitals); Пип's meters, an achievement's line, the statistics' names and heads are all `tiny`/`tiny_bold`, titled by `th_header` as every app. The
 terminal's menu scroll cells sit left of the focus plate.
 Three themes: 0 Стандартная (default), 1 Ретро, 2 Барби. The chosen one persists in NVS (main.c `theme_load/theme_keep`)
 by index, the panel's `theme i`: add new themes at the end of `TH_*`.
@@ -926,7 +961,7 @@ changed in pip.c/pet.c changes its line there too.
 
 - The app slots are 8 MB (Dec 2026; were 4 MB, filled to 95% by the update check's TLS): `firmware/partitions.csv` gives
   `ota_0`/`ota_1` 8 MB each and ~16 MB of `storage` at 0x1020000 (only the battery log and the moods' history in it); the
-  image is 3.98 MB, ~4.2 MB (53%) left. What weighs: `sprite_art.c` 1.2 MB, TLS + HTTP ~180 KB, pip.c 0.3 MB, voice.c
+  image is 4.28 MB, ~3.7 MB (46%) left. What weighs: `sprite_art.c` 1.2 MB, `badge_art.c` 0.5 MB, TLS + HTTP ~180 KB, pip.c 0.3 MB, voice.c
   0.17 MB, the theme fonts ~0.7 MB. NVS stays at 0x9000, so an update ("Обновить" writes the table at 0x8000 and otadata
   with the app) went from the 4 MB layout to this one keeping the pet and settings (tried on the owner's board); only
   `storage` moved, its logs started over. `tools/pack_firmware.py` reads the offsets from partitions.csv (`wipe`), so a

@@ -15,7 +15,8 @@ void shell_used(void);                                  /* an app being used wit
 void shell_button(int id);                              /* top PIP_BTN_PWR = menu / open, bottom PIP_BTN_BOOT = back / meet */
 void shell_button_up(int id);                           /* a key let go (only the bottom one tells: the top is the PMU's) */
 int shell_mic(void);                                     /* the microphone: 0 off, 1 the level alone (the noise meter), 2 all (Pip listens) */
-bool shell_in_setup(void);                               /* "РЕЖИМ НАСТРОЙКИ" over everything: rings and bells wait */
+bool shell_in_setup(void);
+bool shell_is_updating(void);                            /* "Обновление" over everything (shell_updating) */                               /* "РЕЖИМ НАСТРОЙКИ" over everything: rings and bells wait */
 const char *shell_where(void);                          /* "pip", "menu" or the open app's id */
 void shell_set_theme(int theme);                        /* TH_* from theme.h: restyles the menu and the apps */
 bool shell_open(const char *id);                        /* jump straight into an app */
@@ -50,7 +51,7 @@ void apps_alert_close(void);
    theme, no buttons; a tap, either key or the back gesture puts it away (shell.c) */
 void apps_notice_show(const char *now, const char *fresh);
 bool apps_notice_on(void);
-bool apps_care_list(void); /* Пип > Достижения is up */
+int apps_care_list(void); /* in Пип: 1 Достижения is up, 2 Статистика, 0 neither */
 void apps_notice_close(void);
 void shell_home(void);                 /* back to Pip */
 void shell_updating(void);             /* "Обновление" over everything, held lit: the panel is about to flash */

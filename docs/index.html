@@ -774,6 +774,20 @@ dialog .vers{display:flex;align-items:center;justify-content:center;gap:10px;mar
 dialog .vers span{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text)}
 dialog .vers span.new{background:var(--accbg);border-color:var(--accline);color:var(--acc2)}
 dialog .acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+#askDlg p{margin-bottom:22px} /* ask(): one plain line, no pills (the owner's wish) */
+#askDlg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* nothing in it to select or copy */
+#askDlg .acts{flex-direction:row}
+#askDlg .acts button{flex:1 1 0;min-width:0}
+#askDlg.info{max-width:440px;padding:26px 24px}
+#askDlg.info h2{margin-top:14px}
+#askDlg.info p{line-height:1.5;margin-bottom:18px}
+#askDlg .acts button{white-space:nowrap;padding-inline:14px}
+#askDlg.info .acts button{flex:1 1 auto} /* as wide as their words: the long one gets the room */
+#askDlg .short{display:none}
+@media (max-width:480px){#askDlg .long{display:none}#askDlg .short{display:inline}} /* a phone: the short word, still side by side */
+button.tint{border-color:rgba(155,153,255,.42);color:#c4c3ff;box-shadow:var(--lg-edge),0 8px 18px -12px rgba(0,0,0,.75);
+  background:radial-gradient(120% 100% at 50% -25%,rgba(200,198,255,.2),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(88,86,224,.22),rgba(88,86,224,.09) 55%,rgba(88,86,224,.15))}
+button.tint:hover{border-color:rgba(175,173,255,.6);background:radial-gradient(120% 100% at 50% -25%,rgba(200,198,255,.26),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(88,86,224,.3),rgba(88,86,224,.13) 55%,rgba(88,86,224,.2))}
 
 /* ---------- flashing ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s;margin:0;padding:0;list-style:none;position:relative}
@@ -1416,6 +1430,8 @@ body:not(.linked) :is(.wside,.fold-body>.muted),body.outdated :is(.wside,.fold-b
 button.main{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 55%,rgba(255,255,255,.16));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 18px rgba(255,255,255,.08),0 10px 22px -12px rgba(0,0,0,.8)}
 button.main:hover{filter:none;background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.14) 55%,rgba(255,255,255,.2))}
+/* dead (no Pip linked): every button the same dim pane, the main one too (its glass above outranked button:disabled) */
+button.main:disabled,button.danger:disabled{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--faint);box-shadow:none;filter:none}
 .ld-bar:after,.applybar .adot{background:#fff}
 .connecting .dot{background:#fff}
 .bar i{background:linear-gradient(90deg,rgba(255,255,255,.55),#fff);box-shadow:0 0 14px rgba(255,255,255,.35)}
@@ -1527,6 +1543,14 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
     <div class="vers"><span id="bkMade">—</span></div>
     <p>Брелок перезапустится и через несколько секунд снова подключится</p>
     <div class="acts"><button class="main" id="bkGo">Загрузить</button><button class="ghost" id="bkNo">Отмена</button></div>
+  </dialog>
+
+  <!-- the page's own "are you sure?" (ask): never the browser's confirm() -->
+  <dialog id="askDlg" aria-labelledby="askTitle" aria-describedby="askText">
+    <div class="ic big c-red" id="askIc"></div>
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div class="acts"><button id="askNo">Отмена</button><button class="danger" id="askGo"></button></div>
   </dialog>
 
   <main>
@@ -2225,9 +2249,12 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <span class="kicker">Меню</span>
             <h2>Приложения</h2>
             <p class="lead">Меню — это колесо из слов: листай его пальцем и открывай строку посередине верхней кнопкой. Первая
-              строка, <b>Пип</b>, — его шкалы, возраст и шаги, а под ними кнопка <b>Достижения</b>: двадцать пять
-              наград от простых к трудным, полученные светятся, закрытые серые и с замочком, а одна — секретная. Они принадлежат этому Пипу и
-              уходят вместе с ним. Пока ты в меню или приложении, Пип отдыхает: молчит и не замечает тряски.</p>
+              строка, <b>Пип</b>, — его шкалы, а под ними две кнопки. <b>Достижения</b> — двадцать пять
+              наград от простых к трудным, у каждой своя картинка в духе выбранной темы. Полученные светятся и стоят сверху, закрытые серые и с замочком,
+              а одна — секретная, её картинка спрятана за знаком вопроса. Когда получаешь новую, сверху выезжает карточка с её картинкой
+              и названием; если брелок спал, она покажется, как только экран загорится. <b>Статистика</b> — сколько ему дней,
+              сколько вы прошли шагов сегодня и за всю жизнь, сколько раз ты его гладил, щекотал, кормил и купал, кто чаще выигрывает
+              и твои рекорды в играх. Достижения и статистика принадлежат этому Пипу и уходят вместе с ним. Пока ты в меню или приложении, Пип отдыхает: молчит и не замечает тряски.</p>
 
 
             <h3>Игры</h3>
@@ -2895,8 +2922,10 @@ $('wifiDocs').onclick = () => {
     scrollTo({top: Math.max(0, y - (parseFloat(getComputedStyle(t).scrollMarginTop) || 16)), behavior: 'smooth'});
   }, 60);
 };
-$('wifiForget').onclick = () => { if (!linked()) { offline(); return; }
-  if (!confirm('Забыть сеть Wi‑Fi?\n\nПип перестанет сверять по ней часы, а название и пароль сотрутся с брелока. Чтобы вернуть, введи их заново')) return;
+$('wifiForget').onclick = async () => { if (!linked()) { offline(); return; }
+  if (!await ask({icon: 'wifi', title: 'Забыть сеть Wi‑Fi?', go: 'Забыть сеть',
+    text: 'Название и пароль сотрутся с брелока'})) return;
+  if (!linked()) { offline(); return; }
   $('wifiSsid').value = ''; $('wifiPass').value = ''; send('wifi forget').catch(() => {}); };
 /* over Bluetooth the board stops it for the check (~20..40 s): the same device is linked again, no chooser */
 let relinkNote = ''; /* why Bluetooth went (a restart after a backup came in), when it is not Wi-Fi */
@@ -3121,8 +3150,10 @@ $('lkSave').onclick = () => { if (!lk.open) return;
   lkSwap(false);
 };
 /* «Удалить»: no own pair any more (staged as "eyes own -"; worn, the standard goes on) */
-$('lkDel').onclick = () => { if (!lk.open || !lk.own) return;
-  if (!confirm('Удалить своё сочетание?\n\nОно пропадёт из списка глаз, а если Пип его носит, вернутся стандартные глаза. С брелока оно сотрётся по кнопке «Применить изменения»')) return;
+$('lkDel').onclick = async () => { if (!lk.open || !lk.own) return;
+  if (!await ask({icon: 'trash', title: 'Удалить своё сочетание?', go: 'Удалить',
+    text: 'Оно пропадёт из списка глаз'})) return;
+  if (!lk.open || !lk.own) return;
   lk.own = null; eyesBuild(); set('eyes own -');
   if (lk.eyes === EYE_OWN) { lk.eyes = 0; set('eyes 0'); }
   lkSwap(false); showEyesKeep();
@@ -3385,9 +3416,9 @@ function newer(a, b) { /* is version a later than b ("1.2.0" against "1.1.0"); n
   for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
-/* the way up (the documentation and the settings): shown once the page is scrolled past a screen, eased by hand (the browser's smooth scroll can stop halfway) */
+/* the way up (every tab): shown once the page is scrolled past a screen, eased by hand (the browser's smooth scroll can stop halfway) */
 (() => {
-  const b = $('toTop'), pages = [...document.querySelectorAll('section[data-tab=docs], section[data-tab=settings]')];
+  const b = $('toTop'), pages = [...document.querySelectorAll('main > section[data-tab]')];
   let run = 0;
   const show = () => b.classList.toggle('show', pages.some(p => !p.hidden) && scrollY > innerHeight * .8);
   addEventListener('scroll', show, {passive: true});
@@ -3624,9 +3655,11 @@ function drawBat() {
 }
 new ResizeObserver(() => drawBat()).observe($('batChart'));
 $('batGet').onclick = () => { if (!linked()) { offline(); return; } batFetch('csv'); };
-$('batClear').onclick = () => {
+$('batClear').onclick = async () => {
   if (!linked()) { offline(); return; }
-  if (!confirm('Удалить лог батареи на брелоке?\n\nОтменить это нельзя')) return;
+  if (!await ask({icon: 'trash', title: 'Удалить лог батареи?', go: 'Удалить лог',
+    text: 'Записи о заряде сотрутся навсегда'})) return;
+  if (!linked()) { offline(); return; }
   batRows = [], batWant = null, send('bat clear').catch(() => { batRows = null; });
 };
 
@@ -3639,7 +3672,7 @@ $('batClear').onclick = () => {
    little-endian) and its bytes. Every key is checked against BK_KEYS (type, size, sane values) on both sides ---------- */
 const BK_TYPES = {u8: 0x01, i8: 0x11, u16: 0x02, i16: 0x12, u64: 0x08, str: 0x21, blob: 0x42};
 /* key: [type, most bytes (ints: exactly their size)]: only whether a file is whole is checked, never its values (the owner's rule) */
-const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], ach: ['blob', 32], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
+const BK_KEYS = {pet: ['blob', 2048], ny: ['blob', 64], ach: ['blob', 32], stats: ['blob', 96], menu: ['str', 2047], dead: ['i16', 2], power: ['i16', 2],
   tz: ['i16', 2], privacy: ['i8', 1], theme: ['i8', 1], bday: ['u16', 2], featoff: ['u32', 4],
   eyeown: ['u64', 8], abright: ['u8', 1], bright: ['u8', 1], btlock: ['u8', 1], calls: ['u8', 1], pclink: ['u8', 1],
   care: ['u8', 1], chat: ['u8', 1], eco: ['u8', 1], eyes: ['u8', 1], logs: ['u8', 1],
@@ -4176,9 +4209,51 @@ $('flash').onclick = () => {
   }
   flashBoard(false);
 };
-$('flashClean').onclick = () => {
-  if (confirm('Прошить начисто?\n\nСотрётся всё: питомец начнёт с первого дня, настройки и цвет глаз сбросятся, телефон придётся подключать заново, история и лог батареи удалятся.\n\nОтменить это нельзя')) flashBoard(true);
+$('flashClean').onclick = async () => {
+  statSkip = false;
+  const reach = statReach(); /* asked while the window is up: by its answer it is known */
+  if (!await ask({icon: 'reset', title: 'Прошить начисто?', go: 'Прошить начисто',
+    text: 'Всё сотрётся навсегда, родится новый Пип'})) return;
+  if (!await reach && statRussia()) { /* the counter cannot be reached from there: say so, and let the Pip be made anyway */
+    if (!await ask({icon: 'chart', color: 'c-indigo', title: 'Открытая статистика', no: 'Я сменю регион', go: 'Продолжить без статистики', short: 'Без статистики', main: true,
+      text: 'Мы открыто считаем, сколько Пипов родилось на\u00a0свет. Из\u00a0России рождение этого Пипа пока не попадёт в\u00a0счёт'})) return;
+    statSkip = true; /* "без статистики": this one is not kept for later either */
+  }
+  flashBoard(true);
 };
+/* ask(): the page's "are you sure?" in its own glass, never the browser's confirm(); true for the red button. Esc, the
+   backdrop or "Отмена" say no. The red button's click is a fresh user gesture, so a port can still be asked for after it */
+const ASK_IC = {
+  reset: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
+  chart: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
+};
+/* color: the icon's tile; no: the left button's word; main: not a warning - the right one plain glass ("go on"), the left
+   tinted as the icon; short: the right one's word on a phone */
+function ask({icon = 'trash', color = 'c-red', title, text, go = 'Да', short = '', no = 'Отмена', main = false}) {
+  const d = $('askDlg');
+  d.classList.toggle('info', main);
+  $('askIc').className = 'ic big ' + color;
+  $('askNo').textContent = no;
+  $('askGo').className = main ? '' : 'danger';
+  $('askNo').className = main ? 'tint' : '';
+  $('askIc').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ASK_IC[icon] || ASK_IC.trash) + '</svg>';
+  $('askTitle').textContent = title; $('askText').textContent = text;
+  const g = $('askGo'); g.textContent = '';
+  if (short) g.append(Object.assign(document.createElement('span'), {className: 'long', textContent: go}), Object.assign(document.createElement('span'), {className: 'short', textContent: short}));
+  else g.textContent = go;
+  return new Promise(done => {
+    const end = v => { d.onclose = null; if (d.open) d.close(); done(v); };
+    $('askGo').onclick = () => end(true);
+    $('askNo').onclick = () => end(false);
+    d.onclose = () => { if (!d.open) end(false); }; /* Esc; the close of a window just answered comes late, over the next one: let by */
+    d.onclick = e => { const r = d.getBoundingClientRect(); /* the backdrop: outside the pane (its padding is the dialog too) */
+      if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) end(false); };
+    d.oncopy = e => e.preventDefault(); /* no copying out of it either (Ctrl+C) */
+    d.showModal(); $('askNo').focus(); /* Enter is no, not the red button */
+  });
+}
 /* After the reset the chip comes back on USB (maybe as a new port object): open it again, and its first @C gets the
    clock (sendTime), so the date is right with no iPhone around. False when it did not answer within ~15 s. */
 async function reconnectAfterFlash(old) {
@@ -4246,6 +4321,18 @@ function flashFail(e) {
    updates are not counted), and nothing about the board, always. One that did not get through waits in localStorage "pipStatsQ" (20 at most) and goes
    when the panel is opened next. .pips (the flash card's header; under the tab's title on a phone) say how many were made and when the last, from GET /stats */
 const STATS_URL = 'https://pip-stats.krispi-yt-love.workers.dev';
+let statSkip = false; /* the owner of this flash said "без статистики" */
+/* whether the counter answers now (2.5 s at most), and whether the computer's clock is set to a zone of Russia, where it
+   cannot be reached: the two together make the "Открытая статистика" window before a clean flash */
+async function statReach() {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 2500);
+  try { return (await fetch(STATS_URL + '/stats', {cache: 'no-store', signal: c.signal})).ok; } catch (e) { return false; } finally { clearTimeout(t); }
+}
+const RU_TZ = ['Europe/Moscow', 'Europe/Kaliningrad', 'Europe/Samara', 'Europe/Volgograd', 'Europe/Saratov', 'Europe/Ulyanovsk',
+  'Europe/Astrakhan', 'Europe/Kirov', 'Asia/Yekaterinburg', 'Asia/Omsk', 'Asia/Novosibirsk', 'Asia/Barnaul', 'Asia/Tomsk',
+  'Asia/Novokuznetsk', 'Asia/Krasnoyarsk', 'Asia/Irkutsk', 'Asia/Chita', 'Asia/Yakutsk', 'Asia/Khandyga', 'Asia/Vladivostok',
+  'Asia/Ust-Nera', 'Asia/Magadan', 'Asia/Sakhalin', 'Asia/Srednekolymsk', 'Asia/Kamchatka', 'Asia/Anadyr'];
+function statRussia() { try { return RU_TZ.includes(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } }
 const statQueue = () => { try { const q = JSON.parse(localStorage.getItem('pipStatsQ') || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } };
 function statKeep(q) { try { if (q.length) localStorage.setItem('pipStatsQ', JSON.stringify(q.slice(-20))); else localStorage.removeItem('pipStatsQ'); } catch (e) {} } /* storage blocked: nothing kept, no error */
 async function statFlush() {
@@ -4296,6 +4383,7 @@ async function newPipAfter(t0) {
 }
 async function statFlashed(clean) {
   if (!clean) return; /* only clean flashes are counted: each is a Pip made */
+  if (statSkip) { statSkip = false; return; } /* "Продолжить без статистики" */
   statKeep([...statQueue(), {kind: 'clean'}]);
   await statFlush();
   statShow();
@@ -4460,15 +4548,19 @@ async function flashBoard(clean) {
 })();
 </script>
 <script>
-/* while it links ("Подключаюсь к Пипу…") the page does not scroll: no wheel, finger or scrolling key (the scrollbar stays,
-   so nothing shifts) */
+/* while it links ("Подключаюсь к Пипу…") or a window is open over it (ask(), the update's, the NVS upload's) the page does
+   not scroll: no wheel, finger or scrolling key (the scrollbar stays, so nothing shifts); a window's own buttons keep Space */
 (() => {
-  const busy = () => document.body.classList.contains('connecting');
+  const dlg = () => document.querySelector('dialog[open]');
+  const busy = () => document.body.classList.contains('connecting') || !!dlg();
   const stop = e => { if (busy()) e.preventDefault(); };
   addEventListener('wheel', stop, {passive: false});
   addEventListener('touchmove', stop, {passive: false});
   addEventListener('keydown', e => {
-    if (busy() && [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault();
+    if (!busy() || ![' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const d = dlg();
+    if (d && e.key === ' ' && d.contains(e.target) && e.target.closest('button')) return; /* Space presses a window's button */
+    e.preventDefault();
   });
 })();
 </script>

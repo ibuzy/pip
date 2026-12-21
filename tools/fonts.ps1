@@ -56,6 +56,8 @@ Text   font_instr_20 20 jetbrains-mono 400 ibm-plex-mono 500
 Text   font_instr_28 28 jetbrains-mono 700 ibm-plex-mono 600
 Digits font_instr_96 96 jetbrains-mono 700
 Title  font_instr_40 40 jetbrains-mono 700 ibm-plex-mono 600
+Text   font_instr_16 16 jetbrains-mono 400 ibm-plex-mono 500  # th->tiny: small print, 16 px in every theme
+Text   font_instr_16b 16 jetbrains-mono 700 ibm-plex-mono 600  # th->tiny_bold: headers
 Text   font_diag_16 16 ibm-plex-mono 500
 Text   font_diag_16b 16 ibm-plex-mono 600
 Text   font_diag_20 20 ibm-plex-mono 500
@@ -63,6 +65,8 @@ Text   font_diag_20b 20 ibm-plex-mono 600
 Text   font_diag_28 28 ibm-plex-mono 600
 Digits font_diag_96 96 ibm-plex-mono 600
 Title  font_diag_40 40 ibm-plex-mono 600
+Text   font_barbie_16 16 comfortaa 700
+Text   font_barbie_18 18 comfortaa 700  # Барби's headers (th->tiny_bold): its small letters look smaller than the others' capitals
 Text   font_barbie_20 20 comfortaa 700
 Text   font_barbie_28 28 comfortaa 700
 Digits font_barbie_96 96 pacifico 400

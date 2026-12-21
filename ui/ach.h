@@ -33,8 +33,12 @@ void ach_game(bool pip_won); /* a game with him ended: he won, or you did */
 void ach_xo_beaten(void);    /* you beat him at noughts and crosses */
 void ach_react(const char *name);
 void ach_unlock(int i);
+uint32_t ach_fresh(void);           /* got and not announced yet: a bit each (ach_ui.c's card) */
+void ach_fresh_clear(uint32_t bits); /* announced */
+void ach_hush(void);                /* pip_meet_quietly: what the first tick finds he has is no news */
 void ach_reset(void);        /* he died: nothing is kept */
 void ach_rebase(int64_t d);  /* pip_pet_rebase moved his time: `born` with it */
+bool ach_counts(uint32_t born, int *fed, int *pip_won, int *you_won); /* this Pip's meals and games (stats.c's start) */
 
 void ach_debug_all(bool on); /* debug/pipsim: every one got, or none */
 

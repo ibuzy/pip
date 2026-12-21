@@ -1,6 +1,8 @@
 /* Achievements: twenty-five, listed from the easiest to the hardest, each a name and a line on how it is got. They are this
    Pip's: when he dies they go with him (ach_reset), and a Pip with another birth time (a new one, a pet save not read)
-   starts with none; the last is a secret ("???" until got). No announcement: one got simply shows in the list (Пип > Достижения).
+   starts with none; the last is a secret ("???" until got). One got shows in the list (Пип > Достижения) with its icon, and
+   is announced: ach_unlock queues it (`fresh`, not kept: a power-off before it showed loses only the card) and ach_ui.c
+   pops a card up for it when the screen is lit and nothing more important is on top.
    What is kept is packed in 20 bytes (NVS "ach", ach_state): the ones got as bits, the foods tried and the rare faces
    seen as bits, three counters and the day of his life the battery last ran under ACH_LOW_PCT. */
 #include "ach.h"
@@ -20,7 +22,10 @@ _Static_assert(sizeof(ach_keep_t) == 20, "ach_keep_t is 20 bytes");
 _Static_assert(ACH_N <= 32 && PET_RARE_N <= 16 && ACH_FOODS_N <= 8, "the bits fit");
 
 static ach_keep_t k = {.ver = ACH_VER};
+#define ACH_ALL (ACH_N >= 32 ? 0xFFFFFFFFu : (1u << ACH_N) - 1) /* the bits of every achievement */
 static bool dirty;
+static uint32_t fresh; /* got and not announced yet (ach_ui.c takes them) */
+static bool hush;      /* pip_meet_quietly: the first tick's ones (he was met before the run) are not announced */
 
 static const struct { const char *name, *desc; } list[ACH_N] = {
     [ACH_MEET]    = {"Привет, Пип!",     "Пип родился и впервые увидел тебя"},
@@ -59,8 +64,12 @@ int ach_count(void) { return __builtin_popcount(k.got); }
 void ach_unlock(int i)
 {
     if (i < 0 || i >= ACH_N || ach_got(i)) return;
-    k.got |= 1u << i, dirty = true;
+    k.got |= 1u << i, fresh |= 1u << i, dirty = true;
 }
+
+uint32_t ach_fresh(void) { return fresh; }
+void ach_fresh_clear(uint32_t bits) { fresh &= ~bits; }
+void ach_hush(void) { hush = true; }
 
 static int bits(uint32_t v) { return __builtin_popcount(v); }
 
@@ -82,7 +91,7 @@ static void inc(uint16_t *c) { if (*c < 0xFFFF) (*c)++; dirty = true; }
 void ach_reset(void)
 {
     if (!k.got && !k.born && !k.fed && !k.foods && !k.rare && !k.pip_won && !k.you_won) return;
-    memset(&k, 0, sizeof k), k.ver = ACH_VER, dirty = true;
+    memset(&k, 0, sizeof k), k.ver = ACH_VER, dirty = true, fresh = 0;
 }
 
 void ach_tick(int64_t born, int age, int steps, int shown, int rare_mood)
@@ -90,9 +99,10 @@ void ach_tick(int64_t born, int age, int steps, int shown, int rare_mood)
     uint32_t b = (uint32_t)born;
     if (k.born != b) { /* another Pip than these were for: a fresh start (none claimed yet: what came before this tick
                           is his), the battery's month from today */
-        if (k.born) memset(&k, 0, sizeof k), k.ver = ACH_VER;
+        if (k.born) memset(&k, 0, sizeof k), k.ver = ACH_VER, fresh = 0;
         k.born = b, k.low_day = (uint16_t)(age > 0 ? age : 1), dirty = true;
     }
+    if (k.got == ACH_ALL) return; /* every one got: nothing left to look at (another Pip is still told apart above) */
     ach_unlock(ACH_MEET);
     if (age >= 7) ach_unlock(ACH_WEEK);
     if (age >= 30) ach_unlock(ACH_MONTH);
@@ -109,6 +119,7 @@ void ach_tick(int64_t born, int age, int steps, int shown, int rare_mood)
                 k.rare |= (uint16_t)(1u << i), dirty = true;
                 if (bits(k.rare) >= PET_RARE_N) ach_unlock(ACH_RARE);
             }
+    if (hush) hush = false, fresh = 0; /* met quietly (pipsim): what he had at the start is no news */
 }
 
 void ach_battery(int pct, bool charging, int age)
@@ -146,16 +157,23 @@ void ach_react(const char *name)
     else if (!strcmp(name, "new year tree") || !strcmp(name, "wreath")) ach_unlock(ACH_NEWYEAR);
 }
 
+bool ach_counts(uint32_t born, int *fed, int *pip_won, int *you_won)
+{
+    if (!born || k.born != born) return false;
+    *fed = k.fed, *pip_won = k.pip_won, *you_won = k.you_won;
+    return true;
+}
+
 void ach_rebase(int64_t d) { if (k.born) k.born = (uint32_t)((int64_t)k.born + d), dirty = true; }
 
-void ach_debug_all(bool on) { k.got = on ? (ACH_N >= 32 ? 0xFFFFFFFFu : (1u << ACH_N) - 1) : 0, dirty = true; }
+void ach_debug_all(bool on) { k.got = on ? ACH_ALL : 0, dirty = true; }
 
 const void *ach_state(size_t *size) { *size = sizeof k; return &k; }
 
 bool ach_restore(const void *data, size_t size)
 {
     if (size != sizeof k || ((const ach_keep_t *)data)->ver != ACH_VER) return false; /* another layout: none got */
-    memcpy(&k, data, sizeof k);
+    memcpy(&k, data, sizeof k), fresh = 0;
     if (k.got >> ACH_N) k.got &= (1u << ACH_N) - 1;
     return true;
 }

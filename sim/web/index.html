@@ -468,15 +468,19 @@ else if (saved) {
   if (!M._sim_pet_restore(bytes.length)) console.warn('saved pet is from another version, starting fresh');
   const ach = store.get('keypet.ach'); /* his achievements, beside him */
   if (ach) { const a = Uint8Array.from(atob(ach), c => c.charCodeAt(0)); M.HEAPU8.set(a, M._sim_pet_buf()); M._sim_ach_restore(a.length); }
+  const sts = store.get('keypet.stats'); /* and his statistics */
+  if (sts) { const a = Uint8Array.from(atob(sts), c => c.charCodeAt(0)); M.HEAPU8.set(a, M._sim_pet_buf()); M._sim_stats_restore(a.length); }
 }
 M._sim_time(simNow(), TZ); // catches up whatever happened while the tab was closed
 function savePet() {
   const dead = M._sim_dead_days();
-  if (dead > 0) { store.set('keypet.dead', String(dead)); store.del('keypet.pet'); store.del('keypet.ach'); return; }
+  if (dead > 0) { store.set('keypet.dead', String(dead)); store.del('keypet.pet'); store.del('keypet.ach'); store.del('keypet.stats'); return; }
   const n = M._sim_pet_save(), p = M._sim_pet_buf();
   store.set('keypet.pet', btoa(String.fromCharCode(...M.HEAPU8.subarray(p, p + n))));
   const na = M._sim_ach_save();
   store.set('keypet.ach', btoa(String.fromCharCode(...M.HEAPU8.subarray(p, p + na))));
+  const ns = M._sim_stats_save();
+  store.set('keypet.stats', btoa(String.fromCharCode(...M.HEAPU8.subarray(p, p + ns))));
   store.set('keypet.clockOffset', String(clockOffset));
 }
 setInterval(savePet, 3000);

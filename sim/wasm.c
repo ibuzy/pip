@@ -1,5 +1,6 @@
 /* WebAssembly host for the web simulator (sim/web/index.html): the page drives time, touch, IMU and buttons. */
 #include "ach.h"
+#include "stats.h"
 #include "fakephone.h"
 #include "lvgl.h"
 #include "mic.h"
@@ -93,6 +94,15 @@ EMSCRIPTEN_KEEPALIVE int sim_ach_save(void)
     return (int)n;
 }
 EMSCRIPTEN_KEEPALIVE int sim_ach_restore(int n) { return ach_restore(pet_buf, (size_t)n); }
+/* and the statistics (NVS "stats") */
+EMSCRIPTEN_KEEPALIVE int sim_stats_save(void)
+{
+    size_t n;
+    const void *p = stats_state(&n);
+    memcpy(pet_buf, p, n);
+    return (int)n;
+}
+EMSCRIPTEN_KEEPALIVE int sim_stats_restore(int n) { return stats_restore(pet_buf, (size_t)n); }
 /* dead: the page keeps the days he lived (as the board's NVS "dead"); only "Новый питомец" clears it */
 EMSCRIPTEN_KEEPALIVE int sim_dead_days(void) { return pip_dead_days(); }
 EMSCRIPTEN_KEEPALIVE void sim_set_dead(int days) { pip_set_dead(days); }

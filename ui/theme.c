@@ -13,11 +13,12 @@ LV_FONT_DECLARE(font_diag_16) LV_FONT_DECLARE(font_diag_16b) LV_FONT_DECLARE(fon
 LV_FONT_DECLARE(font_diag_28)
 LV_FONT_DECLARE(font_diag_96) LV_FONT_DECLARE(font_diag_40)
 LV_FONT_DECLARE(font_instr_14) LV_FONT_DECLARE(font_diag_14) LV_FONT_DECLARE(font_barbie_14)
+LV_FONT_DECLARE(font_instr_16) LV_FONT_DECLARE(font_instr_16b) LV_FONT_DECLARE(font_barbie_16) LV_FONT_DECLARE(font_barbie_18)
 LV_FONT_DECLARE(font_barbie_20) LV_FONT_DECLARE(font_barbie_28) LV_FONT_DECLARE(font_barbie_96) LV_FONT_DECLARE(font_barbie_40)
 
 const theme_t themes[TH_COUNT] = {
     [TH_INSTRUMENT] = {.name = "Стандартная", .bg = 0x000000, .text = 0xE8E6E1, .dim = 0xA3A09A, .faint = 0x2A2A2A, .panel = 0x202020, /* channels in multiples of 8: 0x1C1C1C shows as a green-grey in RGB565 */
-                       .accent = 0xFF5A1F, .good = 0xE8E6E1, .small = &font_instr_20, .tiny = &font_instr_20, .tiny_bold = &font_instr_20,
+                       .accent = 0xFF5A1F, .good = 0xE8E6E1, .small = &font_instr_20, .tiny = &font_instr_16, .tiny_bold = &font_instr_16b,
                        .body = &font_instr_28, .digits = &font_instr_96, .title = &font_instr_40, .mini = &font_instr_14, .caps = true,
                        .radius = 0 /* minimal: square corners everywhere */, .meter = METER_SEGMENTS},
     [TH_DIAG] = {.name = "Ретро", .bg = 0x3A1F1B, .text = 0xE6D8C3, .dim = 0xB9A592, .faint = 0x5A3530, .panel = 0x4A2A26,
@@ -27,8 +28,8 @@ const theme_t themes[TH_COUNT] = {
     /* Barbie: hot pink on a deep plum night, Pacifico script for the menu, the clock and titles, Comfortaa for the rest.
        Dark tones are multiples of 8 per channel, so RGB565 does not tint them green. */
     [TH_BARBIE] = {.name = "Барби", .bg = 0x200818, .text = 0xFFE0F0, .dim = 0xF098C8, .faint = 0x501838, .panel = 0x381028,
-                   .accent = 0xE82088, .good = 0xFF68B8, .grid = 0x381028, .small = &font_barbie_20, .tiny = &font_barbie_20,
-                   .tiny_bold = &font_barbie_20, .body = &font_barbie_28, .digits = &font_barbie_96, .title = &font_barbie_40,
+                   .accent = 0xE82088, .good = 0xFF68B8, .grid = 0x381028, .small = &font_barbie_20, .tiny = &font_barbie_16,
+                   .tiny_bold = &font_barbie_18, .body = &font_barbie_28, .digits = &font_barbie_96, .title = &font_barbie_40,
                    .mini = &font_barbie_14, .caps = false, .radius = LV_RADIUS_CIRCLE, .meter = METER_DOTS},
 };
 
@@ -461,18 +462,20 @@ lv_obj_t *th_button_at(lv_obj_t *scr, int x, int y, int w, const char *text, boo
     lv_obj_add_flag(b, LV_OBJ_FLAG_PRESS_LOCK);
     lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLL_ON_FOCUS | LV_OBJ_FLAG_GESTURE_BUBBLE);
     if (!primary) lv_obj_set_style_border_color(b, lv_color_hex(th->text), 0);
-    /* a word too wide for its button (Барби's round letters, "переподключить"): the smaller face, so it keeps its margins */
+    /* a word too wide for its button (Барби's round letters, "переподключить"): the letters a little closer first, so it
+       keeps the size of the button beside it; only if that is not enough, the smaller face */
     lv_obj_t *l = lv_obj_get_child(b, 0);
     const lv_font_t *small = th->tiny ? th->tiny : th->small;
     if (l && small) {
         lv_point_t sz;
-        lv_text_get_size(&sz, lv_label_get_text(l), lv_obj_get_style_text_font(l, 0), lv_obj_get_style_text_letter_space(l, 0), 0,
-                         LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-        if (sz.x > w - 20 && small != lv_obj_get_style_text_font(l, 0)) lv_obj_set_style_text_font(l, small, 0);
-        else for (int ls = -1; sz.x > w - 20 && ls >= -2; ls--) { /* no smaller face (Барби): the letters a little closer */
+        int ls0 = lv_obj_get_style_text_letter_space(l, 0);
+        lv_text_get_size(&sz, lv_label_get_text(l), lv_obj_get_style_text_font(l, 0), ls0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        for (int ls = ls0 - 1; sz.x > w - 20 && ls >= ls0 - 2; ls--) {
             lv_obj_set_style_text_letter_space(l, ls, 0);
             lv_text_get_size(&sz, lv_label_get_text(l), lv_obj_get_style_text_font(l, 0), ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
         }
+        if (sz.x > w - 20 && small != lv_obj_get_style_text_font(l, 0))
+            lv_obj_set_style_text_font(l, small, 0), lv_obj_set_style_text_letter_space(l, ls0, 0);
     }
     return b;
 }

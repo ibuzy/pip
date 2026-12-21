@@ -30,6 +30,7 @@
 #include "board.h"
 #include "pet.h"
 #include "ach.h"
+#include "stats.h"
 #include "cosmos.h"
 #include "face.h"
 #include "pip.h"
@@ -75,6 +76,9 @@ static void pet_load(void)
     if (nvs_get_blob(h, "ny", ny, &nn) == ESP_OK) pip_ny_restore(ny, nn);
     nn = sizeof ny; /* the achievements (20 bytes), beside the pet */
     if (!dead_kept && nvs_get_blob(h, "ach", ny, &nn) == ESP_OK) ach_restore(ny, nn);
+    uint8_t st[96] __attribute__((aligned(8))); /* the statistics (68 bytes), beside him too */
+    nn = sizeof st;
+    if (!dead_kept && nvs_get_blob(h, "stats", st, &nn) == ESP_OK) stats_restore(st, nn);
     uint8_t drained = 0;
     bool was_drained = nvs_get_u8(h, "drained", &drained) == ESP_OK && drained;
     nvs_close(h);
@@ -300,12 +304,17 @@ static void pet_save(void)
     if (pip_dead()) { /* gone: his data is erased for good, and the board remembers only that he lived so many days */
         nvs_erase_key(h, "pet");
         nvs_erase_key(h, "ach"); /* his achievements go with him */
+        nvs_erase_key(h, "stats"); /* and what he lived through */
         if (nvs_set_i16(h, "dead", (int16_t)pip_dead_days()) == ESP_OK && nvs_commit(h) == ESP_OK) dead_kept = true;
         nvs_close(h);
         return;
     }
     const void *p = pip_pet_state(&n);
     if (nvs_set_blob(h, "pet", p, n) == ESP_OK) nvs_commit(h);
+    if (stats_changed()) { /* the statistics ride with him: every few minutes, not every tap */
+        p = stats_state(&n);
+        if (nvs_set_blob(h, "stats", p, n) == ESP_OK) nvs_commit(h);
+    }
     nvs_close(h);
 }
 

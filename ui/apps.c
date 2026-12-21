@@ -4,6 +4,8 @@
 #include "mic.h"
 #include "pet.h"
 #include "ach.h"
+#include "ach_ui.h"
+#include "stats.h"
 #include "phone.h"
 #include "pip.h"
 #include "shell.h"
@@ -468,10 +470,10 @@ static void meter_make(meter_t *m, lv_obj_t *scr, int x, int y, uint32_t color, 
     m->n = dots ? 10 : METER_MAX;
     for (int i = 0; i < METER_MAX; i++)
         cells[i] = i >= m->n ? (th_cell_t){0, 0, 1, 1, TH_NONE}
-                 : dots      ? (th_cell_t){(int16_t)(x + i * 13), (int16_t)(y + 4), 10, 10, th->faint}
-                             : (th_cell_t){(int16_t)(x + i * 9), (int16_t)y, 6, 18, th->faint};
-    m->val = th_text(scr, th->small, th->text, ""); /* the number after the meter: in every theme */
-    lv_obj_set_pos(m->val, x + (dots ? 10 * 13 + 4 : 16 * 9 + 4), y - 2);
+                 : dots      ? (th_cell_t){(int16_t)(x + i * 12), (int16_t)(y + 3), 9, 9, th->faint}
+                             : (th_cell_t){(int16_t)(x + i * 8), (int16_t)y, 5, 15, th->faint};
+    m->val = th_text(scr, th->tiny, th->text, ""); /* the number after the meter: as small as its word (16 px in every theme) */
+    lv_obj_set_pos(m->val, x + (dots ? 10 * 12 + 4 : 16 * 8 + 4), y - 2);
 }
 
 static lv_obj_t *meter_grid; /* the cells of every meter on the screen */
@@ -488,12 +490,15 @@ static void meter_set(meter_t *m, float v)
     if (m->val) lv_label_set_text_fmt(m->val, "%d", (int)(v * 100));
 }
 
-#define CARE_X 210 /* where the meters start */
+#define CARE_X 206 /* where the meters start */
 #define CARE_N 8 /* his mood on the whole first; food, energy, fun, love, walks, clean, and trust (no need: how sure of you he has grown) */
+#define STATS_ROWS 20 /* Пип > Статистика: its rows (stat_rows[]) */
 static struct {
     meter_t m[CARE_N];
-    lv_obj_t *scr, *grid, *vals[CARE_N], *days, *days_l, *steps, *steps_l;
-    bool list; /* the achievements' list is up in place of the meters */
+    lv_obj_t *scr, *grid, *vals[CARE_N];
+    int list; /* in place of the meters: 0 none, 1 the achievements, 2 the statistics */
+    lv_obj_t *st_val[STATS_ROWS]; /* the statistics' figures, put anew only when they change */
+    uint32_t st_was[STATS_ROWS];
     th_cell_t tc[CARE_N * METER_MAX]; /* the meters' cells: the terminal's 12 each, the others' METER_MAX */
     int shown[CARE_N], want[CARE_N];
     lv_timer_t *timer, *fill;
@@ -525,11 +530,6 @@ static const char *days_word(int n) /* 1 день, 2 дня, 5 дней, 21 де
     return t >= 11 && t <= 14 ? "дней" : u == 1 ? "день" : u >= 2 && u <= 4 ? "дня" : "дней";
 }
 
-static const char *steps_word(int n) /* 1 шаг, 2 шага, 5 шагов */
-{
-    int t = n % 100, u = n % 10;
-    return t >= 11 && t <= 14 ? "шагов" : u == 1 ? "шаг" : u >= 2 && u <= 4 ? "шага" : "шагов";
-}
 
 static void care_tick(lv_timer_t *t)
 {
@@ -545,35 +545,19 @@ static void care_tick(lv_timer_t *t)
         }
     } else
         for (int i = 0; i < CARE_N; i++) meter_set(&care.m[i], v[i]);
-    /* his age and today's walk: a big number each, the word under it */
-    if (!care.days_l) { /* one line each: "12 дней", "3456 шагов" */
-        lv_label_set_text_fmt(care.days, "%d %s", in.days, days_word(in.days));
-        lv_label_set_text_fmt(care.steps, "%d %s", in.steps, steps_word(in.steps));
-        return;
-    }
-    lv_label_set_text_fmt(care.days, "%d", in.days);
-    lv_label_set_text(care.days_l, th_label(in.days == 1 ? "день" : days_word(in.days)));
-    lv_label_set_text_fmt(care.steps, "%d", in.steps);
-    lv_label_set_text(care.steps_l, th_label(steps_word(in.steps)));
 }
 
-/* a number over its word, centred on x */
-static int care_stat(lv_obj_t *scr, int x, int y, lv_obj_t **num, lv_obj_t **word) /* returns the y under it */
-{
-    const lv_font_t *big = th->body; /* not the title's face: room under it for "Достижения" */
-    *num = th_text(scr, big, th->text, "0");
-    lv_obj_set_width(*num, 150);
-    lv_obj_align(*num, LV_ALIGN_TOP_MID, x - SCR / 2, y);
-    *word = th_text(scr, TH_TERMINAL ? th->tiny : th->small, th->dim, "");
-    lv_obj_set_width(*word, 150);
-    const lv_font_t *small = TH_TERMINAL ? th->tiny : th->small;
-    lv_obj_align(*word, LV_ALIGN_TOP_MID, x - SCR / 2, y + lv_font_get_line_height(big) + 2);
-    return y + lv_font_get_line_height(big) + 2 + lv_font_get_line_height(small);
-}
-
-#define ACH_BTN_W 200
-#define ACH_BTN_Y 366 /* under days and steps; the glass is ~280 px wide at its foot */
+/* under the meters, side by side: "Достижения" and "Статистика" (his age and steps are in the latter) */
+#define CARE_BTN_W 164
+#define CARE_BTN_GAP 12
 static void ach_open_cb(lv_event_t *e);
+static void stats_open_cb(lv_event_t *e);
+static void care_buttons(lv_obj_t *scr, int y)
+{
+    int x = (SCR - 2 * CARE_BTN_W - CARE_BTN_GAP) / 2;
+    th_button_at(scr, x, y, CARE_BTN_W, "Достижения", false, ach_open_cb);
+    th_button_at(scr, x + CARE_BTN_W + CARE_BTN_GAP, y, CARE_BTN_W, "Статистика", false, stats_open_cb);
+}
 
 static void care_open_term(lv_obj_t *scr, const char *const *names)
 {
@@ -587,12 +571,9 @@ static void care_open_term(lv_obj_t *scr, const char *const *names)
         for (int k = 0; k < 12; k++) care.tc[i * 12 + k] = (th_cell_t){(int16_t)(206 + k * 11), (int16_t)y, 9, 16, th->off};
         care.shown[i] = 0;
     }
-    int under = care_stat(scr, SCR / 2 - 70, 302, &care.days, &care.days_l);
-    care_stat(scr, SCR / 2 + 70, 302, &care.steps, &care.steps_l);
-    th_box(scr, SCR / 2 - 1, 306, 2, under - 310, 0, th->faint); /* between the two */
     care.grid = th_cells(scr, care.tc, CARE_N * 12);
     care.fill = lv_timer_create(care_fill, 40, NULL);
-    th_button_at(scr, (SCR - ACH_BTN_W) / 2, ACH_BTN_Y, ACH_BTN_W, "Достижения", false, ach_open_cb);
+    care_buttons(scr, 318);
 }
 
 static void care_build(lv_obj_t *scr)
@@ -604,29 +585,17 @@ static void care_build(lv_obj_t *scr)
         care.timer = lv_timer_create(care_tick, 500, NULL);
         return;
     }
-    lv_obj_t *title = th_text(scr, th->body, th->text, shell_title("care")); /* as the menu calls him */
-    lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 50);
+    th_header(scr, shell_title("care"), 40); /* as the menu calls him, titled as every app */
     for (int i = 0; i < CARE_N; i++) { /* his mood first, the main one: its word and meter in the text's ink */
-        int y = 92 + i * 27;
-        lv_obj_t *l = th_text(scr, th->small, i ? th->dim : th->text, names[i]);
+        int y = 98 + i * 25; /* the rows as Ретро's: 16 px words, 25 px apart */
+        lv_obj_t *l = th_text(scr, th->tiny, i ? th->dim : th->text, names[i]);
         lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_LEFT, 0);
-        lv_obj_set_pos(l, 62, y);
+        lv_obj_set_pos(l, 78, y);
         meter_make(&care.m[i], scr, CARE_X, y + 2, i ? th->good : th->text, &care.tc[i * METER_MAX]);
     }
     meter_grid = th_cells(scr, care.tc, CARE_N * METER_MAX);
     th_cells_round(meter_grid, th->meter == METER_DOTS ? LV_RADIUS_CIRCLE : 1);
-    /* under the meters with the same gap as between them */
-    /* his age and today's steps, a line each side of a hairline: room under them for the button */
-    lv_obj_t **st[2] = {&care.days, &care.steps};
-    for (int k = 0; k < 2; k++) {
-        *st[k] = th_text(scr, th->body, th->text, "");
-        lv_obj_set_width(*st[k], 180), lv_obj_set_style_text_align(*st[k], LV_TEXT_ALIGN_CENTER, 0);
-        lv_label_set_long_mode(*st[k], LV_LABEL_LONG_DOT);
-        lv_obj_align(*st[k], LV_ALIGN_TOP_MID, k ? 92 : -92, 314);
-    }
-    care.days_l = care.steps_l = NULL;
-    th_box(scr, SCR / 2 - 1, 318, 2, lv_font_get_line_height(th->body) - 6, th->radius ? 1 : 0, th->faint); /* a hairline between them */
-    th_button_at(scr, (SCR - ACH_BTN_W) / 2, ACH_BTN_Y, ACH_BTN_W, "Достижения", false, ach_open_cb);
+    care_buttons(scr, 326);
     care_tick(NULL);
     care.timer = lv_timer_create(care_tick, 500, NULL);
     care.fill = lv_timer_create(care_fill, 40, NULL); /* the meters fill up cell by cell */
@@ -638,53 +607,44 @@ static void care_timers_off(void)
     if (care.fill) lv_timer_delete(care.fill), care.fill = NULL;
 }
 
-/* ---------- Пип > Достижения: twenty, from the easiest down; got ones in the theme's inks with a dot, the rest grey
-   with a lock drawn of two boxes (the fonts carry no icons). One scrolling column, built once, nothing per frame. ---------- */
-#define ACH_GREY 0x808080     /* a locked one's name and its lock (multiples of 8: no green tint in RGB565) */
+/* ---------- Пип > Достижения: twenty-five, the got ones on top, each run from the easiest down; each with its icon (ach_ui.c: the theme's own, from
+   flash), got ones on a plate in the theme's inks, the rest grey with a padlock on the icon. One scrolling column, built
+   once, nothing per frame. ---------- */
+#define ACH_GREY 0x808080     /* a locked one's name (multiples of 8: no green tint in RGB565) */
 #define ACH_GREY_DIM 0x606060 /* its line */
 #define ACH_ROW_W 300
-
-static void ach_lock(lv_obj_t *row, int x, int y)
-{
-    lv_obj_t *arc = th_box(row, x + 2, y, 10, 10, TH_TERMINAL ? 0 : 5, ACH_GREY); /* the shackle: a ring, its foot under the body */
-    lv_obj_set_style_bg_opa(arc, LV_OPA_TRANSP, 0);
-    lv_obj_set_style_border_width(arc, 2, 0);
-    lv_obj_set_style_border_color(arc, lv_color_hex(ACH_GREY), 0);
-    th_box(row, x, y + 6, 14, 11, TH_TERMINAL ? 0 : 2, ACH_GREY); /* the body */
-}
+#define ACH_TEXT_X 60         /* the words, right of the icon */
 
 static void ach_build(lv_obj_t *scr)
 {
-    const lv_font_t *f_name = th->small, *f_desc = th->tiny ? th->tiny : th->small;
+    const lv_font_t *f_name = th->small, *f_desc = th->tiny; /* 16 px in every theme */
     char head[48];
     int got = ach_count(), top;
     if (TH_TERMINAL) {
         snprintf(head, sizeof head, "Достижения %d/%d", got, ACH_N);
         th_header(scr, head, 40);
         top = 82;
-    } else {
-        lv_obj_t *title = th_text(scr, th->body, th->text, th_title("Достижения"));
-        lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 42);
+    } else { /* titled as every app, the count under it */
+        th_header(scr, "Достижения", 40);
+        int y = 40 + lv_font_get_line_height(th->tiny_bold) + 2;
         snprintf(head, sizeof head, "%d из %d", got, ACH_N);
-        th_text_at(scr, f_desc, th->dim, head, -1, 42 + lv_font_get_line_height(th->body));
-        top = 42 + lv_font_get_line_height(th->body) + lv_font_get_line_height(f_desc) + 8;
+        th_text_at(scr, f_desc, th->dim, head, -1, y);
+        top = y + lv_font_get_line_height(f_desc) + 8;
     }
-    lv_obj_t *win = lv_obj_create(scr); /* the column, scrolled by the finger; a thin bar shows where you are */
+    lv_obj_t *win = lv_obj_create(scr); /* the column, scrolled by the finger */
     lv_obj_remove_style_all(win);
     lv_obj_set_pos(win, (SCR - ACH_ROW_W) / 2, top);
-    lv_obj_set_size(win, ACH_ROW_W + 10, 414 - top);
+    lv_obj_set_size(win, ACH_ROW_W, 414 - top);
     lv_obj_set_flex_flow(win, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_style_pad_row(win, 6, 0);
     lv_obj_set_style_pad_bottom(win, 24, 0); /* the last one comes up off the round foot */
     lv_obj_set_scroll_dir(win, LV_DIR_VER);
-    lv_obj_set_scrollbar_mode(win, LV_SCROLLBAR_MODE_ACTIVE);
-    lv_obj_set_style_width(win, 3, LV_PART_SCROLLBAR);
-    lv_obj_set_style_bg_opa(win, LV_OPA_COVER, LV_PART_SCROLLBAR);
-    lv_obj_set_style_bg_color(win, lv_color_hex(th->dim), LV_PART_SCROLLBAR);
-    lv_obj_set_style_radius(win, th->radius ? 2 : 0, LV_PART_SCROLLBAR);
+    lv_obj_set_scrollbar_mode(win, LV_SCROLLBAR_MODE_OFF); /* no bar: the owner's wish */
     lv_obj_remove_flag(win, LV_OBJ_FLAG_GESTURE_BUBBLE);
-    for (int i = 0; i < ACH_N; i++) {
+    for (int k = 0; k < 2 * ACH_N; k++) { /* the got ones first, then the rest: each run in list[]'s order, the easiest first */
+        int i = k % ACH_N;
         bool on = ach_got(i);
+        if (on != (k < ACH_N)) continue;
         lv_obj_t *row = lv_obj_create(win);
         lv_obj_remove_style_all(row);
         lv_obj_set_size(row, ACH_ROW_W, LV_SIZE_CONTENT);
@@ -694,18 +654,17 @@ static void ach_build(lv_obj_t *scr)
         if (on) { /* a plate under it: got */
             lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
             lv_obj_set_style_bg_color(row, lv_color_hex(th->panel), 0);
-            lv_obj_set_style_radius(row, TH_TERMINAL ? 0 : 12, 0);
+            lv_obj_set_style_radius(row, th->radius ? 12 : 0, 0); /* Стандартная and Ретро square, as the rest of them */
             if (TH_TERMINAL) lv_obj_set_style_border_width(row, 2, 0), lv_obj_set_style_border_color(row, lv_color_hex(th->text), 0);
         }
         int nh = lv_font_get_line_height(f_name);
-        if (on) th_box(row, 14, nh / 2 - 5, 10, 10, TH_TERMINAL ? 0 : LV_RADIUS_CIRCLE, TH_TERMINAL ? th->text : th->accent);
-        else ach_lock(row, 12, nh / 2 - 9);
+        ach_badge(row, i, 6, 2, false);
         int have, need;
         ach_progress(i, &have, &need);
         bool counted = !on && need > 0;
         bool hid = !on && ach_secret(i); /* the secret one says nothing till it is got */
-        lv_obj_t *n = th_text_at(row, f_name, on ? th->text : ACH_GREY, hid ? "???" : ach_name(i), 38, 0);
-        lv_obj_set_width(n, counted ? 190 : 250), lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
+        lv_obj_t *n = th_text_at(row, f_name, on ? th->text : ACH_GREY, hid ? "???" : ach_name(i), ACH_TEXT_X, 0);
+        lv_obj_set_width(n, ACH_ROW_W - ACH_TEXT_X - (counted ? 76 : 12)), lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
         if (counted) {
             char t[16];
             snprintf(t, sizeof t, "%d/%d", have, need);
@@ -713,43 +672,161 @@ static void ach_build(lv_obj_t *scr)
             lv_obj_set_width(c, 64), lv_obj_set_style_text_align(c, LV_TEXT_ALIGN_RIGHT, 0);
             lv_obj_set_pos(c, ACH_ROW_W - 64 - 12, nh - lv_font_get_line_height(f_desc));
         }
-        lv_obj_t *d = th_text_at(row, f_desc, on ? th->dim : ACH_GREY_DIM, hid ? "Секретное достижение" : ach_desc(i), 38, nh + 2);
-        lv_obj_set_width(d, ACH_ROW_W - 38 - 12), lv_label_set_long_mode(d, LV_LABEL_LONG_WRAP);
+        lv_obj_t *d = th_text_at(row, f_desc, on ? th->dim : ACH_GREY_DIM, hid ? "Секретное достижение" : ach_desc(i), ACH_TEXT_X, nh + 2);
+        lv_obj_set_width(d, ACH_ROW_W - ACH_TEXT_X - 12), lv_label_set_long_mode(d, LV_LABEL_LONG_WRAP);
     }
 }
 
-static void care_show(bool list)
+/* ---------- Пип > Статистика: what he has lived through with you (stats.c), in blocks - his life, touches, care, games,
+   the games' records - each a pane of rows, the word on the left and the figure on the right. Built once; a timer puts a
+   figure anew only when it has changed (his steps go on while it is open). ---------- */
+enum { SV_AGE, SV_STEPS_TODAY, SV_STAT, SV_GAMES, SV_REC };
+static const struct { const char *head, *name; uint8_t kind, arg; } stat_rows[STATS_ROWS] = {
+    {"Жизнь", "Возраст", SV_AGE, 0}, {NULL, "Шагов сегодня", SV_STEPS_TODAY, 0}, {NULL, "Шагов всего", SV_STAT, ST_STEPS},
+    {NULL, "Рекорд за день", SV_STAT, ST_STEPS_DAY},
+    {"Касания", "Тапов по экрану", SV_STAT, ST_TAPS}, {NULL, "Нажатий кнопок", SV_STAT, ST_KEYS},
+    {NULL, "Поглаживаний", SV_STAT, ST_STROKES}, {NULL, "Щекоток", SV_STAT, ST_TICKLES},
+    {"Забота", "Угощений", SV_STAT, ST_FED}, {NULL, "Купаний", SV_STAT, ST_BATHS}, {NULL, "Снов", SV_STAT, ST_SLEEPS},
+    {"Игры", "Сыграно с Пипом", SV_GAMES, 0}, {NULL, "Побед Пипа", SV_STAT, ST_PIP_WON}, {NULL, "Твоих побед", SV_STAT, ST_YOU_WON},
+    {"Рекорды", "ball", SV_REC, REC_BALL}, {NULL, "snake", SV_REC, REC_SNAKE}, {NULL, "repeat", SV_REC, REC_REPEAT},
+    {NULL, "flight", SV_REC, REC_FLIGHT}, {NULL, "reaction", SV_REC, REC_REACTION},
+    {NULL, NULL, 0, 0}, /* the end */
+};
+#define STATS_PANE_W 300
+#define STATS_PAD 14
+
+static uint32_t stat_value(int r, const pip_info_t *in)
+{
+    switch (stat_rows[r].kind) {
+    case SV_AGE: return in->days > 0 ? (uint32_t)in->days : 0;
+    case SV_STEPS_TODAY: return in->steps > 0 ? (uint32_t)in->steps : 0;
+    case SV_STAT: return stats_get(stat_rows[r].arg);
+    case SV_GAMES: return stats_get(ST_PIP_WON) + stats_get(ST_YOU_WON);
+    default: return (uint32_t)stats_best(stat_rows[r].arg);
+    }
+}
+
+static void stat_text(int r, uint32_t v, char *t, int n) /* "12 345", "3 дня", "184 мс", "—" for a record not set */
+{
+    char d[16];
+    int len = snprintf(d, sizeof d, "%lu", (unsigned long)v), o = 0;
+    for (int i = 0; i < len && o < n - 3; i++) { /* thousands apart by a no-break space (every theme's fonts have it) */
+        if (i && (len - i) % 3 == 0) t[o++] = (char)0xC2, t[o++] = (char)0xA0;
+        t[o++] = d[i];
+    }
+    t[o] = 0;
+    if (stat_rows[r].kind == SV_REC && !v) snprintf(t, n, "\xE2\x80\x94"); /* none yet: a dash */
+    else if (stat_rows[r].kind == SV_AGE) snprintf(t + o, n - o, " %s", th_label(days_word((int)v)));
+    else if (stat_rows[r].kind == SV_REC && stat_rows[r].arg == REC_REACTION) snprintf(t + o, n - o, " %s", th_label("мс"));
+}
+
+static void stats_tick_cb(lv_timer_t *tm)
+{
+    (void)tm;
+    pip_info_t in;
+    pip_get_info(&in);
+    char t[40];
+    for (int r = 0; r < STATS_ROWS && stat_rows[r].name; r++) {
+        uint32_t v = stat_value(r, &in);
+        if (!care.st_val[r] || v == care.st_was[r]) continue;
+        care.st_was[r] = v, stat_text(r, v, t, sizeof t);
+        lv_label_set_text(care.st_val[r], t);
+    }
+}
+
+static void stats_build(lv_obj_t *scr)
+{
+    const lv_font_t *f_val = th->small, *f_name = th->tiny, *f_head = th->tiny_bold; /* a block's head: 16 px in every theme */
+    int top;
+    pip_info_t in;
+    pip_get_info(&in);
+    th_header(scr, "Статистика", 40); /* titled as every app; his age is the first row: no "N дней вместе" over it */
+    top = 82;
+    lv_obj_t *win = lv_obj_create(scr); /* the column, scrolled by the finger */
+    lv_obj_remove_style_all(win);
+    lv_obj_set_pos(win, (SCR - STATS_PANE_W) / 2, top);
+    lv_obj_set_size(win, STATS_PANE_W, 414 - top);
+    lv_obj_set_flex_flow(win, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(win, 6, 0);
+    lv_obj_set_style_pad_bottom(win, 24, 0); /* the last one comes up off the round foot */
+    lv_obj_set_scroll_dir(win, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(win, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_remove_flag(win, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    int line = lv_font_get_line_height(f_val), row_h = line + 8, val_w = 110;
+    char t[40];
+    lv_obj_t *pane = NULL;
+    int y = 0;
+    for (int r = 0; r < STATS_ROWS && stat_rows[r].name; r++) {
+        if (stat_rows[r].head) { /* a block: its head over a pane, as tall as its rows */
+            int n = 1;
+            while (r + n < STATS_ROWS && stat_rows[r + n].name && !stat_rows[r + n].head) n++;
+            lv_obj_t *h = th_text(win, f_head, TH_TERMINAL ? th->text : th->dim, th_label(stat_rows[r].head));
+            lv_obj_set_width(h, STATS_PANE_W);
+            lv_obj_set_style_text_align(h, LV_TEXT_ALIGN_LEFT, 0);
+            lv_obj_set_style_pad_left(h, TH_TERMINAL ? 0 : 6, 0);
+            lv_obj_set_style_pad_top(h, r ? 8 : 0, 0);
+            pane = lv_obj_create(win);
+            lv_obj_remove_style_all(pane);
+            lv_obj_set_size(pane, STATS_PANE_W, n * row_h + 12);
+            lv_obj_remove_flag(pane, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_add_flag(pane, LV_OBJ_FLAG_EVENT_BUBBLE);
+            lv_obj_set_style_bg_opa(pane, LV_OPA_COVER, 0);
+            lv_obj_set_style_bg_color(pane, lv_color_hex(th->panel), 0);
+            lv_obj_set_style_radius(pane, th->radius ? 16 : 0, 0);
+            if (TH_TERMINAL) lv_obj_set_style_border_width(pane, 2, 0), lv_obj_set_style_border_color(pane, lv_color_hex(th->text), 0);
+            y = 6;
+        }
+        const char *name = stat_rows[r].kind == SV_REC ? shell_title(stat_rows[r].name) : stat_rows[r].name; /* as the menu calls it */
+        lv_obj_t *l = th_text_at(pane, f_name, th->dim, th_label(name), STATS_PAD, y + (row_h - lv_font_get_line_height(f_name)) / 2);
+        lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP); /* one line as wide as its word: every name fits beside its figure */
+        uint32_t v = stat_value(r, &in);
+        stat_text(r, v, t, sizeof t);
+        lv_obj_t *val = care.st_val[r] = th_text_at(pane, f_val, th->text, t, STATS_PANE_W - STATS_PAD - val_w, y + (row_h - line) / 2);
+        lv_obj_set_width(val, val_w);
+        lv_label_set_long_mode(val, LV_LABEL_LONG_CLIP);
+        lv_obj_set_style_text_align(val, LV_TEXT_ALIGN_RIGHT, 0);
+        care.st_was[r] = v;
+        y += row_h;
+    }
+    care.timer = lv_timer_create(stats_tick_cb, 1000, NULL);
+}
+
+static void care_show(int list)
 {
     lv_obj_t *scr = care.scr;
     care_timers_off();
     lv_obj_clean(scr);
+    memset(care.st_val, 0, sizeof care.st_val);
     care.list = list;
-    if (list) ach_build(scr);
+    if (list == 1) ach_build(scr);
+    else if (list == 2) stats_build(scr);
     else care_build(scr);
 }
 
-static void ach_open_cb(lv_event_t *e) { (void)e; voice_app(VOICE_TICK); care_show(true); }
+static void ach_open_cb(lv_event_t *e) { (void)e; voice_app(VOICE_TICK); care_show(1); }
+static void stats_open_cb(lv_event_t *e) { (void)e; voice_app(VOICE_TICK); care_show(2); }
 
 static void care_open(lv_obj_t *scr)
 {
-    care.scr = scr, care.list = false;
+    care.scr = scr, care.list = 0;
+    memset(care.st_val, 0, sizeof care.st_val);
     care_build(scr);
 }
 
-static bool care_button(int id) /* in the list: either key (or the back gesture) is back to the meters */
+static bool care_button(int id) /* in a list: either key (or the back gesture) is back to the meters */
 {
     (void)id;
     if (!care.list) return false;
-    care_show(false);
+    care_show(0);
     return true;
 }
 
-bool apps_care_list(void) { return care.scr && care.list; }
+int apps_care_list(void) { return care.scr ? care.list : 0; }
 
 static void care_close(void)
 {
     care_timers_off();
-    care.scr = NULL, care.list = false;
+    care.scr = NULL, care.list = 0;
 }
 
 /* ================= ball: roll onto the hearts before the ring runs out; touching the rim starts over ===== */
@@ -764,7 +841,7 @@ static struct {
     lv_timer_t *timer;
     float x, y, vx, vy, sx, sy, gx, gy, bx, by;
     bool calibrated, ended, played; /* played: a real round (3 or more) this time it was open */
-    int points, best;
+    int points;
     int32_t left_ms;
     uint32_t last;
 } gm;
@@ -799,9 +876,10 @@ static void game_place_star(void)
 static void game_best(void)
 {
     if (gm.points >= 3) gm.played = true;
-    if (gm.points <= gm.best) return;
-    if (gm.best >= 3) pip_game(PIP_GAME_RECORD); /* beat a real score: he is amazed */
-    gm.best = gm.points;
+    int best = stats_best(REC_BALL); /* his life's best (stats.c), not this power-on's */
+    if (gm.points <= best) return;
+    if (best >= 3) pip_game(PIP_GAME_RECORD); /* beat a real score: he is amazed */
+    stats_beat(REC_BALL, gm.points);
 }
 
 static void game_restart(void)
@@ -829,12 +907,12 @@ static void game_tick(lv_timer_t *t)
         if (TH_TERMINAL) {
             snprintf(s, sizeof s, "%04d", gm.points);
             th_leader(gm.rows[0], "счёт", s, 202);
-            snprintf(s, sizeof s, "%04d", gm.best);
+            snprintf(s, sizeof s, "%04d", stats_best(REC_BALL));
             th_leader(gm.rows[1], "лучший", s, 202);
             lv_obj_add_flag(gm.score, LV_OBJ_FLAG_HIDDEN);
             gm.flash_ms = 0;
         } else {
-            snprintf(s, sizeof s, "Время вышло\nсчёт %d, лучший %d", gm.points, gm.best);
+            snprintf(s, sizeof s, "Время вышло\nсчёт %d, лучший %d", gm.points, stats_best(REC_BALL));
             lv_label_set_text(gm.over_text, th_label(s));
         }
         lv_obj_remove_flag(gm.over, LV_OBJ_FLAG_HIDDEN);
@@ -914,9 +992,7 @@ static void game_open_term(lv_obj_t *scr)
 
 static void game_open(lv_obj_t *scr)
 {
-    int best = gm.best;
     memset(&gm, 0, sizeof gm);
-    gm.best = best;
     gm.last = lv_tick_get();
     gm.ring = lv_arc_create(scr); /* the time left, running down around the rim */
     lv_obj_set_size(gm.ring, SCR - 16, SCR - 16);
@@ -2492,7 +2568,6 @@ static void pg_open(lv_obj_t *scr)
 enum { SN_READY, SN_PLAY, SN_PAUSE, SN_OVER };
 enum { SN_EMPTY, SN_BODY, SN_HEAD, SN_FOOD };
 
-static int sn_best; /* this power-on's best score */
 static struct {
     lv_obj_t *cv, *score, *msg;
     lv_draw_buf_t *buf;
@@ -2581,9 +2656,9 @@ static void sn_over(bool won)
 {
     sn.state = SN_OVER;
     int score = sn.len - 3;
-    if (score > sn_best) sn_best = score;
+    stats_beat(REC_SNAKE, score); /* his life's best */
     char t[96];
-    snprintf(t, sizeof t, "%s\nРекорд %d", won ? "Победа" : "Игра окончена", sn_best);
+    snprintf(t, sizeof t, "%s\nРекорд %d", won ? "Победа" : "Игра окончена", stats_best(REC_SNAKE));
     sn_msg(th_label(t));
 }
 
@@ -2715,7 +2790,6 @@ const char *apps_snake(void)
 #define RP_WAIT 6000 /* ms with no answer: over */
 enum { RP_READY, RP_SHOW, RP_INPUT, RP_GOOD, RP_OVER };
 static const float rp_pace[PET_LEVELS] = {1.15f, 1, 0.85f};
-static int rp_best;
 static bool rp_auto; /* the autopilot (apps_autoplay, below with the flight's) */
 static bool rx_auto; /* "Реакция" too: it presses RX_AUTO_MS after the change */
 static void rp_go(void);
@@ -2785,10 +2859,9 @@ static void rp_over(const char *why)
     rp_light(-1, 0);
     rp_eyes(-1, 84);
     int score = rp.len - 1;
-    bool record = score > rp_best && score > 0;
-    if (record) rp_best = score;
+    bool record = stats_beat(REC_REPEAT, score); /* his life's best */
     char t[80];
-    snprintf(t, sizeof t, record ? "%s\nНовый рекорд %d" : "%s\nРекорд %d", why, rp_best);
+    snprintf(t, sizeof t, record ? "%s\nНовый рекорд %d" : "%s\nРекорд %d", why, stats_best(REC_REPEAT));
     rp_text(NULL, t);
 }
 
@@ -2907,7 +2980,7 @@ const char *apps_repeat(void) /* the sim's status: "len,state" while it is open,
    on the real time between frames (clamped), so the game plays the same at any frame rate. A tap (on its press, for
    no lag) or the top key lifts it with a "fwip" (VOICE_FLAP); a column passed is a point and an achievement's
    "ding-ding!" (VOICE_POINT); a crash stops it, and after a moment a tap or
-   the top key starts again. The best of this power-on is kept. Not a game with Pip, but time given to him all the same
+   the top key starts again. The best is kept for his life (stats.c). Not a game with Pip, but time given to him all the same
    (the games group: shell.c counts it as attention). */
 #define FL_N 3                   /* columns, recycled from the left edge to the right */
 #define FL_W 46                  /* a column's width */
@@ -2937,7 +3010,6 @@ const char *apps_repeat(void) /* the sim's status: "len,state" while it is open,
 #define FL_POINT_MS 210          /* a point's "ding-ding" lasts this long: no flap sound over it */
 enum { FL_READY, FL_PLAY, FL_OVER };
 
-static int fl_best; /* this power-on's best */
 static struct {
     /* the columns as objects of their own: tried as one object drawing them all and redrawing only the bands their edges
        swept (fewer pixels), it was slower on the board - every refreshed area drew every rectangle, and thin full-height
@@ -3022,10 +3094,10 @@ static bool fl_hits(int i) /* a column's four parts: the body and the ledge abov
 static void fl_crash(void)
 {
     fl.state = FL_OVER, fl.over_at = lv_tick_get();
-    if (fl.points > fl_best) fl_best = fl.points;
+    stats_beat(REC_FLIGHT, fl.points); /* his life's best */
     voice_app(VOICE_TOCK);
     char t[64];
-    snprintf(t, sizeof t, "Счёт %d\nРекорд %d", fl.points, fl_best);
+    snprintf(t, sizeof t, "Счёт %d\nРекорд %d", fl.points, stats_best(REC_FLIGHT));
     fl_msg(th_label(t));
 }
 static void fl_lift(void)
@@ -3169,7 +3241,7 @@ const char *apps_flight(void)
 /* A tap (or the top key) starts a round: the whole screen goes RX_WAIT_C and stays so RX_WAIT_MIN..MAX ms (drawn anew each
    round), then turns RX_GO_C - press. The time is counted from the frame that showed the change (the display's
    REFR_READY), to the press itself (LV_EVENT_PRESSED, not the release). Pressed while it still waits: "Рано". The best of
-   this power-on is kept. One full-screen object recoloured a few times a round: nothing per frame. */
+   his life is kept (stats.c). One full-screen object recoloured a few times a round: nothing per frame. */
 #define RX_WAIT_MIN 1500
 #define RX_WAIT_MAX 4500
 #define RX_SLOW 5000   /* ms after the change with no press: too slow, the round is off */
@@ -3177,7 +3249,7 @@ const char *apps_flight(void)
 #define RX_WAIT_C 0xC62828 /* red, then green: plain in every theme, white words on both */
 #define RX_GO_C 0x2E9E4F
 enum { RX_READY, RX_WAIT, RX_GO, RX_DONE, RX_EARLY, RX_SLOWED };
-static int rx_best; /* ms, 0: none yet */
+#define rx_best stats_best(REC_REACTION) /* ms, 0: none yet; his life's best (stats.c) */
 static struct {
     lv_obj_t *field, *top, *big, *unit, *word, *hint;
     lv_timer_t *timer;
@@ -3225,7 +3297,7 @@ static void rx_press(void)
     case RX_GO:
         if (!rx.go_at) { rx.state = RX_EARLY; rx_show(); return; } /* not even on the glass yet: a guess */
         rx.last = (int)(now - rx.go_at);
-        if (!rx_best || rx.last < rx_best) rx_best = rx.last, voice_app(VOICE_POINT); /* a record: "ding-ding" */
+        if (stats_beat(REC_REACTION, rx.last)) voice_app(VOICE_POINT); /* a record: "ding-ding" */
         else voice_app(VOICE_TICK);
         rx.state = RX_DONE;
         rx_show();

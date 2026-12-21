@@ -1059,7 +1059,7 @@ def dust_px(img):  # lit pixels in the bands over and under the eyes, where only
     return sum(1 for y in list(range(24, 92, 2)) + list(range(392, 444, 2)) for x in range(80, 386, 2)
                if (x - 233) ** 2 + (y - 233) ** 2 < 220 ** 2 and g.getpixel((x, y)) > 20)
 ok &= check("dirt: filthy, dust over and under the eyes too", dust_px(filthy_img) > 15 and dust_px(clean_img) == 0, (dust_px(filthy_img), dust_px(clean_img)))
-after_img, _ = run("0.04:c0 " + wash(0.3, 3.5), 7.0, "wafter")
+after_img, _ = run("0.02:@1 0.04:c0 " + wash(0.3, 3.5), 7.0, "wafter")  # @1: "Первая ванна" got before, its card not over the bands
 ok &= check("washed: the dust is gone", dust_px(after_img) == 0, dust_px(after_img))
 _, st = run(wash(0.3, 1.5), 1.4)
 ok &= check("washing a clean Pip: he squirms, annoyed", st["reaction"] == "not" and st["mood"] in ("skeptical", "annoyed"), st)
@@ -2091,11 +2091,11 @@ ACH = ["MEET", "FEED1", "WASH1", "TUMBLE", "FAKE", "XO", "ROFL", "MADEUP", "WEEK
        "MONTH", "CHARGED", "BDAY", "NEWYEAR", "FOODS", "DAYS100", "PIPWON", "YOUWON", "RARE", "PIPDAY", "CANDLES", "MOON"]
 def ach_has(st, name): return int(st["ach"].split(",")[1], 16) >> ACH.index(name) & 1
 for t in range(3):
-    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d233,388 0.7:u", 1.2)
+    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d145,345 0.7:u", 1.2)
     ok &= check(f"achievements: the button opens the list (theme {t})", st["screen"] == "achievements", st)
-    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d233,388 0.7:u 1.0:B 1.15:u", 1.6)
+    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d145,345 0.7:u 1.0:B 1.15:u", 1.6)
     ok &= check(f"achievements: the bottom key is back to the meters (theme {t})", st["screen"] == "care", st)
-_, st = run("0.1:ocare 0.6:d233,388 0.7:u " + edge(1.0), 1.8)
+_, st = run("0.1:ocare 0.6:d145,345 0.7:u " + edge(1.0), 1.8)
 ok &= check("achievements: the back gesture is back to the meters", st["screen"] == "care", st)
 _, st = run("0.1:ocare 0.6:d233,150 0.7:u", 1.2)
 ok &= check("achievements: a tap on the meters opens nothing", st["screen"] == "care", st)
@@ -2112,7 +2112,69 @@ _, st = run("0.05:H0 0.2:nmoonstruck", 1.6)
 ok &= check("achievements: the moon howl seen -> the secret one", ach_has(st, "MOON"), st)
 _, st = run("0.05:H0 0.2:nrofl", 1.6)
 ok &= check("achievements: laughing to tears -> До слёз", ach_has(st, "ROFL"), st)
+_, st = run(Z + "0.02:@0 " + tickle(150, 350, 1.2, 140), 5.0)  # a cheek: never rolling about there, but tears of laughter
+ok &= check("achievements: tickled till the tears come (a cheek, no rolling) -> До слёз", ach_has(st, "ROFL"), st)
+_, st = run(Z + "0.02:@0 " + tickle(150, 350, 1.2, 30), 3.0)
+ok &= check("achievements: a short tickle, no tears yet -> not До слёз", not ach_has(st, "ROFL"), st)
 _, st = run("0.05:H0 0.2:@1 0.5:T120", 2)
 ok &= check("achievements: he died -> none kept", int(st["dead"]) >= 5 and st["ach"].startswith("0,"), st)
+# statistics (ui/stats.c): Пип > "Статистика", the button beside "Достижения", in every theme; a key or the back gesture back;
+# counts of taps, keys, strokes, tickles, meals, baths, sleeps, games, steps; the games' records for his life; dead: none kept
+STATS = ["taps", "keys", "strokes", "tickles", "fed", "baths", "sleeps", "pip_won", "you_won", "steps", "steps_day"]
+def stat(st, name): return int(st["stats"].split(",")[STATS.index(name)])
+for t in range(3):
+    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d321,345 0.7:u", 1.2)
+    ok &= check(f"statistics: the button opens them (theme {t})", st["screen"] == "stats", st)
+    _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d321,345 0.7:u 1.0:B 1.15:u", 1.6)
+    ok &= check(f"statistics: the bottom key is back to the meters (theme {t})", st["screen"] == "care", st)
+_, st = run("0.1:ocare 0.6:d321,345 0.7:u " + edge(1.0), 1.8)
+ok &= check("statistics: the back gesture is back to the meters", st["screen"] == "care", st)
+_, st = run(" ".join(f"{0.3 + i * 0.5:.2f}:d233,150 {0.35 + i * 0.5:.2f}:u" for i in range(5)), 3.0)
+ok &= check("statistics: five taps on his face, five counted (a key none)", stat(st, "taps") == 5 and stat(st, "keys") == 0, st)
+_, st = run("0.3:B 0.4:u 1.0:B 1.1:u", 1.6)
+ok &= check("statistics: two key presses", stat(st, "keys") == 2, st)
+_, st = run(strokes(0.3, 1.5, 120, 340, 300)[0] + " " + strokes(2.5, 1.5, 120, 340, 300)[0], 4.5)
+ok &= check("statistics: stroked twice, two strokes (no tickle)", stat(st, "strokes") == 2 and stat(st, "tickles") == 0, st)
+_, st = run(tickle(233, 233, 0.2, 80), 2.6)
+ok &= check("statistics: tickled once", stat(st, "tickles") == 1, st)
+_, st = run("0.05:H0 0.4:B1", 3.0)
+ok &= check("statistics: fed -> a meal", stat(st, "fed") == 1, st)
+_, st = run("0.04:c0.1 " + wash(0.3, 3), 4.0)
+ok &= check("statistics: washed -> a bath", stat(st, "baths") == 1, st)
+_, st = run("1.5:T13", 3.5)  # after the first tick: what it finds then is no new sleep
+ok &= check("statistics: 01:00, asleep on his own -> a sleep", st["asleep"] == "1" and stat(st, "sleeps") == 1, st)
+if "lost" in games: ok &= check("statistics: you beat him at noughts and crosses -> your win", stat(games["lost"], "you_won") == 1 and stat(games["lost"], "pip_won") == 0, games["lost"])
+if "won" in games: ok &= check("statistics: he beat you -> his win", stat(games["won"], "pip_won") >= 1, games["won"])  # a run may hold a game or two before
+_, st = run("0.05:H0 0.3:oflight " + " ".join(f"{0.95 + i * 0.58:.2f}:d233,233 {1.0 + i * 0.58:.2f}:u" for i in range(5)), 7.0)
+ok &= check("statistics: Flappy Pip's crash keeps his life's record", st["flight"].endswith(",2") and st["rec"].split(",")[3] == st["flight"].split(",")[0] != "0", st)
+_, st = run("0.05:H0 0.2:@1 0.3:B1 0.5:T120", 2)
+ok &= check("statistics: he died -> none kept", int(st["dead"]) >= 5 and set(st["stats"].split(",")) == {"0"} and st["rec"] == "0,0,0,0,0", st)
+# the card when one is got (ui/ach_ui.c): slides down, stays ~3 s, goes; a queue one at a time, three or more one card; never
+# over a dark screen, the setup screen or a call (it waits), a tap puts it away; met quietly (every run) there is none
+_, st = run("0.05:H0", 2.0)
+ok &= check("achievement card: met quietly at the start -> no card", st["achcard"] == "-", st)
+for t in range(3):
+    img = colour(f"0.05:H{t} 1.5:@+10", 2.4)
+    st = run(f"0.05:H{t} 1.5:@+10", 2.4)[1]
+    lit = sum(1 for q in pixels(img.crop((88, 62, 166, 160))) if max(q) - min(q) > 90 or min(q) > 180)  # the icon: its plate's ink
+    ok &= check(f"achievement card: got -> the card with its icon (theme {t})", st["achcard"] == "10" and lit > 900, (st["achcard"], lit))
+_, st = run("0.05:H0 1.5:@+10", 6.0)
+ok &= check("achievement card: gone after a few seconds", st["achcard"] == "-", st)
+_, st = run("0.05:H0 1.5:@+10,11", 6.4)
+ok &= check("achievement card: two got -> one after the other", st["achcard"] == "11", st)
+_, st = run("0.05:H0 1.5:@+10,11,12", 2.4)
+ok &= check("achievement card: three at once -> one card for them", st["achcard"] == "+3", st)
+_, st = run("0.05:H0 1.5:@+10 2.4:d233,100 2.5:u", 3.2)
+ok &= check("achievement card: a tap puts it away", st["achcard"] == "-", st)
+_, st = run("0.05:H0 0.06:s2 4.0:@+10", 5.0)
+ok &= check("achievement card: not on a dark screen", st["display"] == "0" and st["achcard"] == "-", st)
+_, st = run("0.05:H0 0.06:s2 4.0:@+10 5.0:P", 6.0)
+ok &= check("achievement card: shown when the screen lights again", st["achcard"] == "10", st)
+_, st = run("0.05:H0 1.0:X1 1.5:@+10", 2.5)
+ok &= check("achievement card: not over the setup screen", st["achcard"] == "-", st)
+_, st = run("0.05:H0 1.0:X1 1.5:@+10 2.5:X0", 3.5)
+ok &= check("achievement card: after the setup screen", st["achcard"] == "10", st)
+_, st = run("0.05:H0 1.0:L2 1.2:C1 1.5:@+10", 2.5)
+ok &= check("achievement card: not over a call", st["achcard"] == "-" and st["screen"] == "call", st)
 print("ok" if ok else "FAILED")
 sys.exit(0 if ok else 1)

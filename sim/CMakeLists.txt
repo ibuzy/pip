@@ -23,7 +23,7 @@ file(GLOB THEME_FONTS ../ui/fonts/font_*_*.c)
 file(STRINGS ../firmware/CMakeLists.txt PIP_VER_LINE REGEX "PROJECT_VER")
 string(REGEX MATCH "\"[0-9.]+\"" PIP_SIM_VERSION "${PIP_VER_LINE}")
 add_compile_definitions(PIP_SIM_VERSION=${PIP_SIM_VERSION})
-set(UI ../ui/face.c ../ui/imu.c ../ui/pip.c ../ui/pet.c ../ui/ach.c ../ui/shell.c ../ui/apps.c ../ui/voice.c
+set(UI ../ui/face.c ../ui/imu.c ../ui/pip.c ../ui/pet.c ../ui/ach.c ../ui/stats.c ../ui/ach_ui.c ../ui/badge_art.c ../ui/shell.c ../ui/apps.c ../ui/voice.c
        ../ui/theme.c ../ui/phone.c ../ui/presenter.c ../ui/mic.c ../ui/maze.c ../ui/grime.c ../ui/sprite.c ../ui/cosmos.c ../ui/sprite_art.c ${THEME_FONTS})
 
 if(EMSCRIPTEN)

@@ -13,7 +13,7 @@ typedef struct {
     uint32_t bg, text, dim, faint, panel, accent, good, grid; /* grid: dot pattern colour, 0 = none */
     uint32_t mute, off;                       /* terminal only: third ink, an unlit cell */
     const lv_font_t *small, *body, *digits, *title; /* title: capitals only, may be NULL (a track's name) */
-    const lv_font_t *tiny, *tiny_bold, *button; /* terminal only: 16 px data rows and headers, 20 px semibold buttons */
+    const lv_font_t *tiny, *tiny_bold, *button; /* 16 px small print and headers in every theme (one size: no theme bigger), 20 px semibold buttons (NULL: small) */
     const lv_font_t *mini;                      /* 14 px digits and %: the menu's battery (NULL: tiny_bold) */
     bool caps;   /* labels in capitals */
     int radius;  /* buttons and cards; LV_RADIUS_CIRCLE for pills */

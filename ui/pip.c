@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include "pet.h"
 #include "ach.h"
+#include "stats.h"
 
 LV_FONT_DECLARE(font_pip_48) /* the "!" and "?" over his eyes, the grawlix: nine glyphs (tools/fonts.ps1) */
 #include "voice.h"
@@ -689,6 +690,7 @@ static void blink(void) { s.blink_t = 0; }
 #define TICKLE_S 0.45f      /* s of it before he laughs (measured on the board: a tickle rubs 14..22 px round its patch at
                                425..960 px/s, anywhere - between the eyes, on the cheeks, the chin, the top) */
 enum { TW_NONE, TW_CHEEK, TW_CHIN }; /* where a tickle is, as the plain laugh shows it (tickle_place) */
+#define STROKE_COUNT_S 0.6f /* stroked this long in one touch: a stroke for the statistics (a brush in passing is not) */
 #define LAUGH_FULL_S 3.0f   /* tickled this long, he is helpless with it: shaking, squeezed shut, tears of laughter */
 #define TOUCHED_S 7.0f      /* s of stroking (loved enough already) until he is moved */
 #define COAX_NOTICE_S 2.5f  /* s of stroking a cross Pip before he shows it is getting through ("softening") */
@@ -1450,7 +1452,7 @@ void pip_drained_wake(void) { woke_drained = !s.dead; }
 bool pip_dormant(void) { return unmet() && !s.dead; } /* dead, the pet is wiped too: unmet, but its own dark screen */
 bool pip_unmet(void) { return unmet() || s.hatch >= 0; } /* dormant, or still waking for the first time */
 bool pip_pet_changed(void) { bool c = pet_dirty; pet_dirty = false; return c; }
-void pip_meet_quietly(void) { if (s.pet.version == PET_VERSION && !s.pet.met) s.pet.met = true, s.pet.born = s.pet.last; }
+void pip_meet_quietly(void) { if (s.pet.version == PET_VERSION && !s.pet.met) s.pet.met = true, s.pet.born = s.pet.last, ach_hush(); } /* no card for "Привет, Пип!" */
 static void grave_show(void);
 void pip_forget(void)
 {
@@ -1466,6 +1468,7 @@ static void die(void)
 {
     int days = pet_age_days(&s.pet, s.tz);
     ach_reset(); /* his achievements go with him */
+    stats_reset(); /* and what he lived through */
     pip_set_dead(days);
     pet_dirty = true; /* the board stores it at once */
 }
@@ -1687,7 +1690,7 @@ void pip_game(int result)
     s.input_at = s.t;
     static const struct { int ev; const char *name; } g[] = {{PET_WIN, "won"}, {PET_LOSE, "lost"}, {PET_RECORD, "record"}};
     int m = pet_event(&s.pet, g[result].ev);
-    if (result != PIP_GAME_RECORD) ach_game(result == PIP_GAME_WON);
+    if (result != PIP_GAME_RECORD) ach_game(result == PIP_GAME_WON), stats_add(result == PIP_GAME_WON ? ST_PIP_WON : ST_YOU_WON);
     bool sore = result == PIP_GAME_LOST && s.pet.after_mood != PET_NO_MOOD && s.pet.after_why == PET_AFTER_SORE;
     if (!sore && m >= 0 && result == PIP_GAME_WON && mood_val[m] >= 0) m = vary_to(vary_to(vary_to(vary_to(vary_to(vary_to(m, PIP_COOL, 0.25f), PIP_TRIUMPHANT, 0.45f), PIP_MEDAL, 0.2f), PIP_KING, 0.2f), PIP_NYANYA, 0.18f), PIP_SNOOTY, 0.15f);  /* he beat you (and teases you for it) */
     if (!sore && m >= 0 && result == PIP_GAME_LOST && mood_val[m] <= 0 && mood_val[m] > -0.6f) { /* you beat him: let down - or, a good sport, he claps */
@@ -3476,7 +3479,7 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
     bool cold = (r == PIP_GRATEFUL || r == PIP_CONTENT) && pet_cold(&s.pet);
     if (food != FOOD_COOKIE && (cold || !(r == PIP_CONTENT || r == PIP_HAPPY || r == PIP_GRATEFUL)))
         food = FOOD_COOKIE; /* not eaten in its own scene (pip_feed foresees most of these): munched as the biscuit is, crumbs and all */
-    ach_fed(food); /* eaten: counted, and the food tried */
+    ach_fed(food), stats_add(ST_FED); /* eaten: counted, and the food tried */
     if (cold) { /* still cross: he eats it, and no thank you */
         react(s.pet.grudge > 0.6f ? PIP_POUTY : PIP_SKEPTICAL, 2.4f, "sulky bite");
         s.squash.v -= 2.0f;
@@ -3603,7 +3606,7 @@ void pip_wash(bool on)
     if (s.refusing) return; /* told already */
     bool clean_already = s.wash_from >= pet_tune.wash_clean || s.fuss_t > FUSS_SPOILS;
     int r = pet_washed(&s.pet, clean_already ? 1.0f : s.wash_from);
-    ach_washed();
+    ach_washed(), stats_add(ST_BATHS);
     bool fresh = !clean_already && s.pet.clean >= 0.9f;
     if (!clean_already && pet_cold(&s.pet)) r = s.pet.grudge > 0.6f ? PIP_POUTY : PIP_SKEPTICAL; /* clean now, still sore */
     if (fresh) { /* squeaky clean, bubbles still about, an angel, the rain kept off him, a sprout watered */
@@ -3877,10 +3880,12 @@ static void laugh_step(float dt)
         s.squash.v -= 2 + 2.5f * k, s.head_roll.v += s.laugh_side * (0.5f + 0.7f * k);
     }
     if ((s.laugh_voice -= dt) <= 0) s.laugh_voice = vrand(1.1f, 1.5f) * (1 - 0.2f * k), say(VOICE_LAUGH); /* and again */
-    part_t *p; /* laughing till he cries: drops from the eyes' outer corners, one side then the other (the sweat drops' pool) */
+    part_t *p; /* laughing till he cries: drops from the eyes' outer corners, one eye then the other (the sweat drops' pool) */
+    static int tear_eye; /* its own turn: by the "ha"s' side (every 0.17..0.26 s) nearly every tear, 0.35..0.6 s apart, fell from one eye */
     if (k > 0.45f && (s.laugh_tear -= dt) <= 0 && (p = free_part(sweat, N_SWEAT))) {
         s.laugh_tear = vrand(0.35f, 0.6f);
-        const eye_t *e = &s.face.eye[s.laugh_side > 0 ? 1 : 0];
+        ach_unlock(ACH_ROFL); /* "До слёз": the first tear of laughter (rolling about, PIP_ROFL, counts too: ach_tick) */
+        const eye_t *e = &s.face.eye[tear_eye ^= 1];
         float side = e->x < SCR / 2 ? -1 : 1;
         launch(p, e->x + side * e->w * 0.5f, e->y + e->h * 0.1f, side * vrand(50, 90), -vrand(40, 80), 0.9f);
     }
@@ -8378,7 +8383,8 @@ static void update(float dt)
     power(dt);
     static float ach_t;
     if (!unmet() && !s.dead && s.hatch < 0 && (ach_t += dt) >= 1) /* achievements: his days, steps, faces seen on his face */
-        ach_t = 0, ach_tick(s.pet.born, pet_age_days(&s.pet, s.tz), (int)s.pet.steps_today, away || s.dark ? -1 : s.shown, s.pet.rare_mood);
+        ach_t = 0, ach_tick(s.pet.born, pet_age_days(&s.pet, s.tz), (int)s.pet.steps_today, away || s.dark ? -1 : s.shown, s.pet.rare_mood),
+        stats_tick(s.pet.born, (int)s.pet.steps_today, s.pet.asleep); /* his steps over his life, his sleeps */
     if (s.phew_due && !away && !s.dark && !s.pet.asleep) s.phew_due = false, react(PIP_RELIEVED, 2.0f, "phew");
     jealous_step(dt);
     itch_step(dt);
@@ -8397,6 +8403,7 @@ static void update(float dt)
     tb.much = fmaxf(0, tb.much - dt / 40); /* tumbles fade: one in 40 s */
     if (s.petting && s.touching && (s.pet_recent -= dt) > 0) {
         if (tp.rh != RH_OFF) rh_stop(); /* stroked mid-rhythm: that game is over (both kept their faces up every frame) */
+        if (s.pet_total < STROKE_COUNT_S && s.pet_total + dt >= STROKE_COUNT_S && s.tickle_t < TICKLE_S) stats_add(ST_STROKES); /* a stroke, once a touch */
         s.pet_total += dt;
         int up = -1;
         bool made_up = false; /* coaxed first: the stroke that brings him round also makes up a hurt aftertaste */
@@ -8428,7 +8435,7 @@ static void update(float dt)
             else react(g > 0.5f ? PIP_POUTY : PIP_SHY, 1.2f, "softening");
         }
         else if (s.tickle_t > TICKLE_S) { /* tickled, wherever (a cheek or the chin too: fast in a small patch is a tickle, not a rub) */
-            if (s.tickle_mood < 0) s.tickle_mood = tickle_place(); /* the real laugh, or "> <"; or where it is: on top, an eye, his side */
+            if (s.tickle_mood < 0) s.tickle_mood = tickle_place(), stats_add(ST_TICKLES); /* the real laugh, or "> <"; or where it is: on top, an eye, his side */
             if (s.tickle_t > 4 && s.tickle_t - dt <= 4 && s.tk_where == TW_NONE && (s.tickle_mood == PIP_LAUGHING || s.tickle_mood == PIP_XD) && vary_to(0, 1, 0.5f))
                 s.tickle_mood = PIP_ROFL; /* kept at it: rolling about */
             if (s.tickle_mood != PIP_LAUGHING) react(s.tickle_mood, s.tickle_mood == PIP_XD ? 2.3f : s.tickle_mood >= PIP_SCRUNCH ? 1.4f : 2.0f, show_name(s.tickle_mood));
@@ -9240,7 +9247,7 @@ static void touch_cb(lv_event_t *e)
         uint32_t ms = lv_tick_elaps(s.press_tick); /* a flick does nothing: the menu opens with the top button only */
         spiral_release();
         zz_release();
-        if (code == LV_EVENT_RELEASED && ms < TAP_MS && s.path < 25) { if (!life_tap(s.fx, s.fy)) poke_at(eye_at(s.fx, s.fy)); }
+        if (code == LV_EVENT_RELEASED && ms < TAP_MS && s.path < 25) { stats_add(ST_TAPS); if (!life_tap(s.fx, s.fy)) poke_at(eye_at(s.fx, s.fy)); }
         else if (code == LV_EVENT_RELEASED && !ruffle_check(ms)) life_swipe(ms);
         s.dodged = false;
     }
@@ -9410,7 +9417,7 @@ void pip_pet_rebase(int64_t now)
                      &p->stuffed_at, &p->born, &p->nap_since, &p->perk_until, &p->lost_at, &p->washed_at,
                      &cab.plug_at, &cab.paid_at, &cab.fiddled_at};
     for (size_t i = 0; i < sizeof at / sizeof *at; i++) if (*at[i]) *at[i] += d; /* 0 is "never" */
-    ach_rebase(d); /* they know him by his birth time */
+    ach_rebase(d), stats_rebase(d); /* they know him by his birth time */
     p->last = now;
     int32_t today = pet_local_day(now, s.tz); /* back in time: today is still today, no new morning rolled */
     if (p->day > today) p->day = today;

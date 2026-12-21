@@ -3,6 +3,8 @@
 #include "pip.h"
 #include "theme.h"
 #include "voice.h"
+#include "ach_ui.h"
+#include "stats.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -233,6 +235,7 @@ const char *shell_battery_text(void)
 int shell_mic(void) { return pip_mic_wanted() ? 2 : !strcmp(shell_where(), "noise") ? 1 : 0; }
 
 bool shell_in_setup(void) { return sh.setup != NULL; }
+bool shell_is_updating(void) { return sh.updating; }
 
 const char *shell_where(void)
 {
@@ -242,7 +245,7 @@ const char *shell_where(void)
     if (apps_alert_on()) return "timer_done";
     lv_obj_t *a = lv_screen_active();
     if (apps_notice_on()) return "update_note";
-    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.about_scr && a == sh.about_scr ? "about" : sh.open >= 0 ? (apps_care_list() && !strcmp(CUR->id, "care") ? "achievements" : CUR->id) : "?";
+    return a == sh.pip_scr ? "pip" : a == sh.menu_scr ? "menu" : sh.about_scr && a == sh.about_scr ? "about" : sh.open >= 0 ? (apps_care_list() && !strcmp(CUR->id, "care") ? (apps_care_list() == 2 ? "stats" : "achievements") : CUR->id) : "?";
 }
 
 static void open_app(int i);
@@ -958,6 +961,7 @@ void shell_button(int id)
     if (sh.setup || sh.updating) return; /* the panel is at work: the keys do nothing */
     if (pip_dead()) { pip_seen(); return; } /* he is gone: a button only lights the screen that says so */
     if (pip_unmet()) { pip_hatch(); return; } /* the very first press after a clean flash wakes him: no menu yet */
+    stats_add(ST_KEYS);
     bool dark = !pip_display_on();
     pip_seen();
     play.at = lv_tick_get(); /* a key in a game is play */
@@ -1167,4 +1171,5 @@ void shell_create(void)
     lv_obj_add_event_cb(sh.menu_scr, menu_input, LV_EVENT_RELEASED, NULL);
     restyle_menu();
     apps_init();
+    ach_ui_start(); /* the card for an achievement got */
 }

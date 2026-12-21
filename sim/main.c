@@ -3,7 +3,8 @@
 
    pipsim --out a.gif [--secs 4] [--fps 30] [--events "0.5:k2 1:d100,200 1.3:m300,200 1.5:u 2:a0,0,-1"]
    events: <sec>:k<key>         pip_key
-           <sec>:@1 / @0       every achievement got / none (Пип > Достижения)
+           <sec>:@1 / @0       every achievement got / none (Пип > Достижения), no card; @+3,7 these got now (ach.h's
+                                numbers): their card pops up (status achcard=)
                  d<x>,<y>       finger down    m<x>,<y> move    u  up
                  h<x>,<y>,<x>,<y>  two fingers on the glass (held until the next h; the board's panel reports two at
                                 most); h0 none, hP a palm (the panel's flag). The first finger is the pointer too
@@ -62,6 +63,8 @@
 #include "lvgl.h"
 #include "pet.h"
 #include "ach.h"
+#include "ach_ui.h"
+#include "stats.h"
 #include "pip.h"
 #include "shell.h"
 #include "sprite.h"
@@ -191,6 +194,13 @@ static void to_rgb(void)
         }
 }
 
+static const char *stats_now(void) /* the status' stats=: every count (stats.h ST_*), by commas */
+{
+    static char t[160];
+    int o = 0;
+    for (int i = 0; i < ST_N; i++) o += snprintf(t + o, sizeof t - o, i ? ",%lu" : "%lu", (unsigned long)stats_get(i));
+    return t;
+}
 static unsigned long ach_bits_now(void) /* the status' ach=count,bits */
 {
     unsigned long b = 0;
@@ -202,6 +212,7 @@ static void run_event(const char *ev)
 {
     int x, y;
     if (ev[0] == 'k') pip_key(ev[1]);
+    else if (ev[0] == '@' && ev[1] == '+') { for (const char *q = ev + 2; *q; q = strchr(q, ',') ? strchr(q, ',') + 1 : "") ach_unlock(atoi(q)); } /* @+3,7 got now (their card) */
     else if (ev[0] == '@') ach_debug_all(ev[1] == '1'); /* @1 every achievement got, @0 none */
     else if (ev[0] == 'u') ptr.down = false;
     else if (ev[0] == 'S') { /* S toggles; S<g>[y]: on, this hard, along y (up and down) instead of x */
@@ -456,10 +467,10 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d pclink=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s ach=%d,%lx %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d pclink=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s ach=%d,%lx achcard=%s stats=%s rec=%d,%d,%d,%d,%d %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,
-           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), phone_pc_allowed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), phone_presenter_status(), fake_pc_status(), ach_count(), ach_bits_now(), fake_link_report());
+           ((const pet_t *)pip_pet())->fun, ((const pet_t *)pip_pet())->love, ((const pet_t *)pip_pet())->food, apps_snake(), apps_repeat(), apps_reaction(), apps_flight(), phone_locate_status(), sim_wet(), pip_chat_level(), phone_privacy(), phone_calls(), phone_bt_closed(), phone_pc_allowed(), shell_menu_locked(), voice_level(VOICE_PIP), voice_level(VOICE_APP), voice_level(VOICE_MENU), phone_presenter_status(), fake_pc_status(), ach_count(), ach_bits_now(), ach_ui_card(), stats_now(), stats_best(REC_BALL), stats_best(REC_SNAKE), stats_best(REC_REPEAT), stats_best(REC_FLIGHT), stats_best(REC_REACTION), fake_link_report());
     return pclose(ff) ? 1 : 0;
 }
