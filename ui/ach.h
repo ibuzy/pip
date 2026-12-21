@@ -55,5 +55,6 @@ void ach_rebase(int64_t d);  /* pip_pet_rebase moved his time: `born` with it */
 void ach_debug_all(bool on); /* debug/pipsim: every one got, or none */
 
 const void *ach_state(size_t *size);
-bool ach_restore(const void *data, size_t size);
+bool ach_restore(const void *data, size_t size); /* an older firmware's save too: an update loses nothing */
+bool ach_counts(uint32_t born, int *fed, int *pip_won, int *you_won); /* what 1.9.0's save counted for this Pip (stats.c's start) */
 bool ach_changed(void);      /* since the last call: the host saves it */

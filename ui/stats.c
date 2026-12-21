@@ -4,6 +4,7 @@
    His, as the achievements are: he dies, they are gone (stats_reset); another `born` starts from nothing. The
    achievements that are a count (ach.c) read it here. Kept in 68 bytes (NVS "stats"), saved with the pet: a tap is no reason to write the flash. */
 #include "stats.h"
+#include "ach.h"
 #include <string.h>
 
 #define STATS_VER 1
@@ -45,6 +46,12 @@ void stats_tick(int64_t born, int steps, bool asleep)
     if (k.born != b) { /* another Pip than these were for: from nothing (none claimed yet: what came before is his) */
         if (k.born) memset(&k, 0, sizeof k), k.ver = STATS_VER;
         k.born = b, k.asleep = asleep, dirty = true;
+        int fed, pw, yw; /* updated straight from 1.9.0, which had no statistics: the achievements counted these */
+        if (ach_counts(b, &fed, &pw, &yw)) {
+            if (k.n[ST_FED] < (uint32_t)fed) k.n[ST_FED] = (uint32_t)fed;
+            if (k.n[ST_PIP_WON] < (uint32_t)pw) k.n[ST_PIP_WON] = (uint32_t)pw;
+            if (k.n[ST_YOU_WON] < (uint32_t)yw) k.n[ST_YOU_WON] = (uint32_t)yw;
+        }
     }
     uint32_t s = steps > 0 ? (uint32_t)steps : 0;
     if (s < k.steps_seen) k.steps_seen = 0; /* a new day: today's count started over */

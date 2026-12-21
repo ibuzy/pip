@@ -31,6 +31,21 @@ static bool dirty;
 static uint64_t fresh; /* got and not announced yet (ach_ui.c takes them) */
 static bool hush;      /* pip_meet_quietly: the first tick's ones (he was met before the run) are not announced */
 
+/* 1.9.0 and 1.9.1 kept twenty-five, in another order and with the meals and games counted here: an update takes every one
+   along. The counts go to the statistics, which 1.9.0 did not have (stats_tick, ach_counts) */
+typedef struct {
+    uint8_t ver, foods;
+    uint16_t rare;
+    uint32_t got, born;
+    uint16_t fed, pip_won, you_won, low_day;
+} ach_keep2_t;
+_Static_assert(sizeof(ach_keep2_t) == 20, "as 1.9.1 kept it");
+static const uint8_t was2[] = { /* what each bit of theirs is now */
+    ACH_MEET, ACH_FEED1, ACH_WASH1, ACH_TUMBLE, ACH_FAKE, ACH_XO, ACH_ROFL, ACH_MADEUP, ACH_WEEK, ACH_BERSERK,
+    ACH_HICCUP, ACH_STEPS, ACH_FED100, ACH_MONTH, ACH_CHARGED, ACH_BDAY, ACH_NEWYEAR, ACH_FOODS, ACH_DAYS100, ACH_PIPWON,
+    ACH_YOUWON, ACH_RARE, ACH_PIPDAY, ACH_CANDLES, ACH_MOON};
+static ach_keep2_t old; /* .born 0: none was read */
+
 static const struct { const char *name, *desc; } list[ACH_N] = {
     [ACH_MEET]     = {"Привет, Пип!",      "Пип родился и впервые увидел тебя"},
     [ACH_FEED1]    = {"Первое угощение",   "Накорми Пипа в первый раз"},
@@ -79,7 +94,7 @@ static const struct { const char *name, *desc; } list[ACH_N] = {
     [ACH_MILLION]  = {"Миллион шагов",     "Пройди с Пипом миллион шагов"},
     [ACH_PIPDAY]   = {"Именинник",         "Отметь первый день рождения Пипа"},
     [ACH_CANDLES]  = {"Задуй свечи",       "Подуй вместе с Пипом на свечи его торта"},
-    [ACH_CALENDAR] = {"Весь календарь",    "Встреть с Пипом все праздники года"},
+    [ACH_CALENDAR] = {"Календарь",         "Встреть с Пипом все праздники года"},
     [ACH_SILENT]   = {"Немое кино",        "Выключи на брелоке все звуки"},
     [ACH_OVERFED]  = {"Объедение",         "Закорми сытого Пипа до тошноты"},
     [ACH_SCRUBBED] = {"Чище некуда",       "Мой чистого Пипа, пока он не откажется"},
@@ -207,14 +222,37 @@ void ach_react(const char *name)
     else if (!strcmp(name, "new year tree") || !strcmp(name, "wreath")) ach_unlock(ACH_NEWYEAR);
 }
 
-void ach_rebase(int64_t d) { if (k.born) k.born = (uint32_t)((int64_t)k.born + d), dirty = true; }
+void ach_rebase(int64_t d)
+{
+    if (old.born) old.born = (uint32_t)((int64_t)old.born + d);
+    if (k.born) k.born = (uint32_t)((int64_t)k.born + d), dirty = true;
+}
 
 void ach_debug_all(bool on) { k.got = on ? ACH_ALL : 0, dirty = true; }
 
 const void *ach_state(size_t *size) { *size = sizeof k; return &k; }
 
+static bool restore2(const void *data)
+{
+    memcpy(&old, data, sizeof old);
+    ach_keep_t n = {.ver = ACH_VER, .foods = old.foods, .rare = old.rare, .born = old.born, .low_day = old.low_day};
+    for (unsigned i = 0; i < sizeof was2; i++)
+        if (old.got >> i & 1) n.got |= UINT64_C(1) << was2[i];
+    if (n.got >> ACH_NEWYEAR & 1) n.hols = 1; /* the New Year is the calendar's first (bit 0) */
+    k = n, fresh = 0, dirty = true; /* kept the new way from now on */
+    return true;
+}
+
+bool ach_counts(uint32_t born, int *fed, int *pip_won, int *you_won)
+{
+    if (!born || old.born != born) return false;
+    *fed = old.fed, *pip_won = old.pip_won, *you_won = old.you_won;
+    return true;
+}
+
 bool ach_restore(const void *data, size_t size)
 {
+    if (size == sizeof(ach_keep2_t) && *(const uint8_t *)data == 2) return restore2(data);
     if (size != sizeof k || ((const ach_keep_t *)data)->ver != ACH_VER) return false; /* another layout: none got */
     memcpy(&k, data, sizeof k), fresh = 0;
     k.got &= ACH_ALL;

@@ -53,8 +53,11 @@ py tools\emotions_table.py       # docs/list: every mood (ui/moods.h) - number, 
 - Editing `firmware/sdkconfig.defaults` does nothing until `firmware/sdkconfig` is deleted (or edit both).
 - Generators: `tools/fonts.ps1` (theme fonts from assets/fonts), `tools/release.ps1` (the public firmware for the panel:
   `docs/firmware/firmware.js` and `docs/firmware/version.js`, built in `firmware/build-release`).
-- Nothing runs on real keychains yet: no migrations, no cleanup of removed features or old NVS keys, no reading of
-  older save formats.
+- Real keychains are updated from the panel (since 1.9.x, Dec 2026) and an update loses nothing (the owner's rule): the pet,
+  settings, achievements, statistics, all of it. A saved format that changes (pet_t / `PET_VERSION`, ach.c, stats.c, "ny",
+  an NVS key's type) reads every released one back (as ach.c `restore2`), with a check in sim/check.py; better, only add
+  at the end or in spare bytes. What `list[]` / ACH_* means by its number is the save's: a new achievement in the middle
+  is such a change.
 
 ## The panel (what end users get)
 
@@ -677,7 +680,7 @@ announced, no icons" is gone). They show in Пип > "Достижения" (a
 `th_button_at` under the meters, beside "Статистика": `care_buttons`; `care_show(1)`: the list in place of the meters,
 either key or the back gesture back, `care_button`; shell_where `achievements`): a scrolling column, the got ones on top (each run in `list[]`'s order), each row its icon on the
 left, got ones on a plate, the rest grey (`ACH_GREY`), their icon in greys with a small padlock in its corner, and "n/100"
-where it is counted (a percent past 9999: Миллион шагов). The icons (`ui/ach_ui.c` `ach_badge`: one object drawing two A8 masks from flash in two inks, the
+where it is counted (a percent past 999: Тысяча ласк, Миллион шагов; a name and its counter must fit one line in every theme: pipsim's status `overlap=`, words laid over words, checked over the whole list). The icons (`ui/ach_ui.c` `ach_badge`: one object drawing two A8 masks from flash in two inks, the
 plate and the picture; its state taken when the list is built) are `ui/badge_art.c`, made by `py tools/badges.py [--sheet
 x.png [--draft]]`: the order read from ach.h's enum, `p_<name>` a picture, `RETRO` its hand-drawn cells; ~10 s, a core each (a set a theme, two sizes each: Стандартная a medal, a disc and a fine ring, the picture smooth; Ретро a tile of
 15 x 15 cells, its corners cut, everything pixels; Барби a scalloped rosette, the pictures' corners rounded and strokes
@@ -690,7 +693,7 @@ banner, "Время вышло", "Новая версия", the setup or update 
 one up when such a thing comes goes at once. `pip_meet_quietly` (pipsim) hushes the first tick's (`ach_hush`), so a run
 starts with no card. Kept in 24 bytes
 (`ach_keep_t`: got bits (64), foods tried, rare faces seen, holidays met, the day of his life the battery was last under 5%,
-and `born`, whose they are; what is a count - meals, baths, strokes, games won, steps - is read from the statistics, `counted[]`) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
+`born`, whose they are; 1.9.0's and 1.9.1's 20 bytes are read too, `restore2`, pipsim `@=`; what is a count - meals, baths, strokes, games won, steps - is read from the statistics, `counted[]`) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
 (pip.c `die` -> `ach_reset`, main.c `pet_save`), and a Pip of another `born` starts with none. Hooks: pip.c react (made up,
 tumbling, new year tree/wreath), update (`ach_tick` once a second: his age, steps, berserk, his birthday scene, a rare card
 on his face), laugh_step (До слёз: the first tear of laughter, a tickle of ~2 s anywhere; rolling about, PIP_ROFL, came

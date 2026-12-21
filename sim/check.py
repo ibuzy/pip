@@ -2154,6 +2154,25 @@ _, st = run(Z + "0.02:@0 " + tickle(150, 350, 1.2, 30), 3.0)
 ok &= check("achievements: a short tickle, no tears yet -> not До слёз", not ach_has(st, "ROFL"), st)
 _, st = run("0.05:H0 0.2:@1 0.5:T120", 2)
 ok &= check("achievements: he died -> none kept", int(st["dead"]) >= 5 and st["ach"].startswith("0,"), st)
+# the whole list in every theme, all locked (their counters at the longest), all got, and every one's card: no words over words
+for t in range(3):
+    for what, ev in (("locked", "0.1:@0"), ("nearly there", "0.1:@=0,63,2047,99,99,99"), ("all got", "0.1:@1")):
+        _, st = run(f"0.05:H{t} {ev} 0.3:ocare 0.8:d145,345 0.9:u", 1.4)
+        ok &= check(f"achievements: {what}, no name runs onto its line (theme {t})", st["screen"] == "achievements" and st["overlap"] == "0", st)
+    bad = [n for i, n in enumerate(ACH) if run(f"0.05:H{t} 0.1:@0 1.5:@+{i}", 2.4)[1]["overlap"] != "0"]
+    ok &= check(f"achievement cards: the words apart on all of them (theme {t})", not bad, bad)
+# an update from 1.9.0 or 1.9.1 (ach.c restore2): each of their twenty-five is still got, his foods, faces and counts too
+OLD = "MEET FEED1 WASH1 TUMBLE FAKE XO ROFL MADEUP WEEK BERSERK HICCUP STEPS FED100 MONTH CHARGED BDAY NEWYEAR FOODS DAYS100 PIPWON YOUWON RARE PIPDAY CANDLES MOON".split()
+def got(st): return {n for n in ACH if ach_has(st, n)}
+_, st = run("0.3:@=1ffffff,127,4095,100,100,100", 3)
+ok &= check("an update from 1.9.x: all twenty-five kept, nothing else given", got(st) == set(OLD), sorted(got(st) ^ set(OLD)))
+for i, n in enumerate(OLD):
+    _, st = run(f"0.3:@={1 << i:x},0,0,0,0,0", 2.5)
+    ok &= check(f"an update from 1.9.x: {n} is still {n}", got(st) == {"MEET", n}, sorted(got(st)))
+_, st = run("0.3:@=1,0,0,57,12,9", 3)
+ok &= check("an update from 1.9.0: his meals and games go on in the statistics", [int(st["stats"].split(",")[i]) for i in (4, 7, 8)] == [57, 12, 9], st["stats"])
+_, st = run("0.3:@=1,126,0,0,0,0 2:F", 6)
+ok &= check("an update from 1.9.x: six foods tried before, the biscuit now -> all seven", ach_has(st, "FOODS"), st)
 # each of the rest from its own real input; none of them there before it (a run starts with "Привет, Пип!" alone)
 _heads = " ".join(f"{0.5 + i * 1.6:.2f}:d233,206 {0.55 + i * 1.6:.2f}:u" for i in range(250))
 _spun, _spun_t = spiral(0.3, 4, 110, 110, 3.0)

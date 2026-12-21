@@ -667,7 +667,7 @@ static void ach_build(lv_obj_t *scr)
         int cw = 0;
         if (counted) {
             char t[24];
-            if (need > 9999) snprintf(t, sizeof t, "%d%%", have / (need / 100)); /* a million steps: "12%" */
+            if (need > 999) snprintf(t, sizeof t, "%d%%", have / (need / 100)); /* a million steps: "12%"; "999/1000" would push its name onto a second line */
             else snprintf(t, sizeof t, "%d/%d", have, need);
             lv_obj_t *c = th_text(row, f_desc, ACH_GREY, t);
             lv_obj_update_layout(c);
