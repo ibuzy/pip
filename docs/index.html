@@ -2737,6 +2737,7 @@ function state(text, on) {
     $('deadBar').hidden = true;
     $('needlink').textContent = 'Подключи Пипа кабелем USB-C или по Bluetooth, и здесь появятся его настройки';
     lockOutdated(null);
+    updShow(); /* no Pip: no word on his Wi-Fi either */
   }
   fwLock();
   setTimeout(() => { if (!on) batLog = batRows = null; drawBat(); }); /* the log was that board's: the example again */
@@ -2839,6 +2840,7 @@ function wifiShow(w) {
   const when = w.last ? new Date(w.last * 1000).toLocaleString('ru-RU', {day: 'numeric', month: matchMedia('(max-width:600px)').matches ? 'short' : 'long', hour: '2-digit', minute: '2-digit'}) : '';
   if (document.activeElement !== $('wifiSsid') && !$('wifiSsid').value) $('wifiSsid').value = w.ssid || '';
   $('wifiForget').disabled = !w.ssid;
+  updShow(); /* "Проверка обновлений" needs a network */
   if (wifiWaiting && w.busy) wifiWaiting = 2;
   const asked = wifiWaiting === 1; /* the check is on its way: the last one's result is not shown meanwhile */
   const fresh = wifiWaiting === 2 && !w.busy && w.res >= 0; /* the answer to the check just asked */
@@ -3296,7 +3298,17 @@ const brightShow = v => { $('brightOut').textContent = v + '%'; $('bright').styl
 $('bright').oninput = e => brightShow(e.target.value);
 $('bright').onchange = e => set('bright ' + e.target.value);
 $('eco').onchange = e => { featsShow(); set('eco ' + (e.target.checked ? 1 : 0)); };
-$('upd').onchange = e => set('upd ' + (e.target.checked ? 1 : 0)); /* the board's Wi-Fi check of the panel's version (wifi.c) */
+/* the board's check of the panel's version (wifi.c) goes over Wi-Fi: with no network saved it shows off and cannot be
+   touched, why on hover; what it is set to stays (updOn) and shows again once there is a network */
+let updOn = true;
+function updShow() {
+  const no = !!cfg && !wifiLast?.ssid, i = $('upd'), t = i.closest('.toggle');
+  if (no && staged.has('upd')) { updOn = base.get('upd') !== 'upd 0'; set(base.get('upd')); } /* the network forgotten with a change waiting: no change */
+  i.checked = !no && updOn; i.disabled = no;
+  t.classList.toggle('off', no);
+  tip(t, no ? 'Нельзя изменить, потому что Wi‑Fi не подключён' : '');
+}
+$('upd').onchange = e => { updOn = e.target.checked; set('upd ' + (updOn ? 1 : 0)); };
 $('calls').onchange = e => set('calls ' + (e.target.checked ? 1 : 0));
 $('pclink').onchange = e => set('pclink ' + (e.target.checked ? 1 : 0));
 $('btlock').onchange = e => set('btlock ' + (e.target.checked ? 1 : 0));
@@ -3367,7 +3379,7 @@ $('bdayD').onchange = $('bdayM').onchange = bdaySend;
 /* the browser puts a slider and switches back where they were before a reload; the panel shows the board's values
    (or these defaults) instead, so the fill, the thumb and the greyed-out states always agree */
 for (const i of document.querySelectorAll('input')) i.autocomplete = 'off';
-$('bright').value = 60; $('abright').checked = false; $('f9').checked = true; $('calls').checked = true; $('pclink').checked = true; $('btlock').checked = false; $('eco').checked = false; $('upd').checked = true; for (const id of SND) volShow(id, 5);
+$('bright').value = 60; $('abright').checked = false; $('f9').checked = true; $('calls').checked = true; $('pclink').checked = true; $('btlock').checked = false; $('eco').checked = false; updShow(); for (const id of SND) volShow(id, 5);
 showEyes(0, null); mark($('care'), 1); mark($('chat'), 1); themeShow(0); mark($('privacy'), 1); mark($('power'), 30); powerNote(30); brightShow(60);
 abrightShow(false); featsShow(); bdayShow(0, 0);
 
@@ -3378,7 +3390,7 @@ function showSettings(cfg) {
   mark($('power'), pw); powerNote(pw);
   $('bright').value = cfg.bright; brightShow(cfg.bright);
   $('eco').checked = !!cfg.eco;
-  $('upd').checked = cfg.upd === undefined ? true : !!cfg.upd;
+  updOn = cfg.upd === undefined ? true : !!cfg.upd; updShow();
   $('abright').checked = !!cfg.abright; abrightShow(!!cfg.abright);
   themeShow(cfg.theme); mark($('privacy'), cfg.privacy);
   $('calls').checked = cfg.calls === undefined ? true : !!cfg.calls;

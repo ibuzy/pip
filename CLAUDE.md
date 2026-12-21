@@ -146,7 +146,7 @@ header no taller); on a phone nothing at all (the owner's rule, Dec 2026); hidde
 until the server answers. Before a clean flash, when the counter does not answer (`statReach`, 2.5 s, asked while the "Прошить начисто?" window is up) and the computer's zone is one of Russia's (`statRussia`, `RU_TZ`), a second window "Открытая статистика" (`ask` with `main`: no red, "Я сменю регион" tinted as its icon, `short` the other's word on a phone) says this Pip will not be counted: "Продолжить без статистики" flashes and keeps nothing for later (`statSkip`), "Я сменю регион" goes back. No word of VPN on the page (the owner's rule). The server side is private (the repository is public): its code and notes are in `private/` (in
 .gitignore), never in git, CLAUDE.md or the site; write nothing about it here.
 The update check ("Проверка обновлений" in "Экран и батарея", `upd 0|1`, NVS "updchk" u8, on by default, `@C` `upd`,
-backup.c / `BK_KEYS`): wifi.c `update_check` after a good SNTP sync, still online, reads
+backup.c / `BK_KEYS`) (on the panel dead and off with why on hover while the board has no Wi-Fi network saved, `updShow`; what it is set to stays): wifi.c `update_check` after a good SNTP sync, still online, reads
 https://ibuzy.github.io/pip/firmware/version.js (esp_http_client, the common CA bundle, `UPD_MS` 6 s a step; any failure is
 just no news) and a newer version than `esp_app_get_description()->version` waits in `wifi_update_new`; main.c shows it once
 on the next lit screen (`apps_notice_show`: "Новая версия", now and out, in the theme, no buttons; a tap, either key or the
