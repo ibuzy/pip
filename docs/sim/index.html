@@ -45,6 +45,11 @@
   #brand small { font-size: 12px; color: var(--dim); font-weight: 500; }
   #hint { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 16px; color: var(--faint); font-size: 12px; pointer-events: none; max-width: 760px; }
   #hint b { color: var(--dim); font-weight: 600; }
+  /* a Pip not born yet: the glass is dark and only a side button wakes him, so say so */
+  #bornTag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; width: max-content; max-width: 210px;
+             text-align: center; font: 500 13px/1.4 var(--sans); color: var(--dim); }
+  #bornTag b { display: block; color: var(--text); font-weight: 650; font-size: 15px; }
+  #bornTag[hidden] { display: none; }
   /* the charge, fixed at the top of the view over the keychain (not on the model: it stays put as it turns or zooms) */
   #batTag { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); pointer-events: none; white-space: nowrap; z-index: 2;
             font: 600 13px var(--mono); color: var(--text); background: var(--card2); border: 1px solid var(--line2);
@@ -163,6 +168,7 @@ addEventListener('unhandledrejection', () => window.hideLoader());
 </script>
 <div id="view">
   <div id="batTag">—</div>
+  <div id="bornTag" hidden><b>Пип ещё не родился</b>Нажми любую кнопку сбоку</div>
   <div id="brand"><div class="logo"><i></i><i></i></div><div><b>Пип — симулятор</b><small>та же прошивка, что на брелоке</small></div></div>
   <div id="hint"><b>Мышь на экране</b> — палец · <b>тяни корпус</b> — наклон · <b>колесо</b> — зум ·
     <b>верхняя</b> — меню / открыть · <b>нижняя</b> — назад / знакомство; на Пипе зажать — покормить, нажать и сразу зажать — помыть, из приложения дважды — к Пипу</div>
@@ -1181,7 +1187,9 @@ function tick(now) {
   if (now - statusAt > 100) {
     statusAt = now;
     const st = JSON.parse(M.UTF8ToString(M._sim_status()));
-    moodEl.textContent = RU[st.mood] || st.mood;
+    const moodWord = st.dormant ? 'ещё не родился' : RU[st.mood] || st.mood;
+    document.getElementById('bornTag').hidden = !st.dormant || poweredOff;
+    moodEl.textContent = moodWord;
     reactEl.textContent = st.reaction ? '↳ ' + (RU[st.reaction] || st.reaction) : '';
     for (const b of moodsEl.children) b.classList.toggle('cur', b.dataset.mood === st.mood);
     autoBtn.classList.toggle('on', st.auto);
@@ -1200,8 +1208,8 @@ function tick(now) {
     document.getElementById('petinfo').textContent =
       `время Пипа  ${clock}${timeSpeed > 1 ? '  (×' + timeSpeed + ')' : ''}\n` +
       `часы        ${M._sim_clock_is_known() ? 'синхронизированы' : 'не синхронизированы'}\n` +
-      `возраст     ${st.days} ${st.days % 100 >= 11 && st.days % 100 <= 14 ? 'дней' : st.days % 10 === 1 ? 'день' : st.days % 10 >= 2 && st.days % 10 <= 4 ? 'дня' : 'дней'}\n` +
-      `состояние   ${st.asleep ? 'спит' : 'не спит'}, ${RU[st.mood] || st.mood}${st.auto ? '' : ' (выбрано вручную)'}\n` +
+      `возраст     ${st.dormant ? '—' : st.days + ' ' + (st.days % 100 >= 11 && st.days % 100 <= 14 ? 'дней' : st.days % 10 === 1 ? 'день' : st.days % 10 >= 2 && st.days % 10 <= 4 ? 'дня' : 'дней')}\n` +
+      `состояние   ${st.dormant ? '' : st.asleep ? 'спит, ' : 'не спит, '}${moodWord}${st.auto ? '' : ' (выбрано вручную)'}\n` +
       `экран       ${SCREENS[st.screen] || st.screen}`;
     const f = v => (v >= 0 ? ' ' : '') + v.toFixed(2);
     readout.textContent =

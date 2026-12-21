@@ -160,16 +160,17 @@ EMSCRIPTEN_KEEPALIVE int sim_phone_shots(void) { return fake_phone_shots(); }
 
 EMSCRIPTEN_KEEPALIVE const char *sim_status(void)
 {
-    static char buf[560];
+    static char buf[640];
     pip_info_t in;
     pip_get_info(&in);
     snprintf(buf, sizeof buf,
              "{\"mood\":\"%s\",\"reaction\":\"%s\",\"steps\":%d,\"tilt\":[%.2f,%.2f],\"shake\":%.2f,\"faceDown\":%s,"
              "\"food\":%.3f,\"energy\":%.3f,\"fun\":%.3f,\"love\":%.3f,\"walk\":%.3f,\"clean\":%.3f,\"dayMood\":%.2f,"
-             "\"asleep\":%s,\"auto\":%s,\"hour\":%d,\"days\":%d,\"screen\":\"%s\",\"washing\":%s,\"trust\":%.3f,\"grudge\":%.3f,\"dead\":%d}",
+             "\"asleep\":%s,\"auto\":%s,\"hour\":%d,\"days\":%d,\"screen\":\"%s\",\"washing\":%s,\"trust\":%.3f,\"grudge\":%.3f,\"dead\":%d,\"dormant\":%s}",
              in.mood, in.reaction, in.steps, in.tilt_x, in.tilt_y, in.shake, in.face_down ? "true" : "false",
              in.food, in.energy, in.fun, in.love, in.walk, in.clean, in.day_mood, in.asleep ? "true" : "false",
              in.auto_mood ? "true" : "false", in.hour, in.days, shell_where(), in.washing ? "true" : "false",
-             ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge, pip_dead_days());
+             ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge, pip_dead_days(),
+             pip_dormant() ? "true" : "false");
     return buf;
 }

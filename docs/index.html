@@ -527,6 +527,10 @@ input[type=range]:disabled{cursor:not-allowed;--track:linear-gradient(90deg,rgba
 .lk-hex i{width:30px;height:30px;border-radius:50%;background:var(--lg-sheen),var(--k);flex:none;box-shadow:var(--lg-edge)}
 #look #lkRand{grid-area:rand;height:40px;flex:none}
 #look .lk-more{display:none}
+/* narrower pills: no room for the tick beside the words (they were cut short), the brighter glass says which */
+@container (min-width:720px) and (max-width:985px){
+  #look .lk-th{padding-right:12px;column-gap:10px}.lk-th.on:after{display:none}
+}
 @container (max-width:719px){
   #look .lk-pick{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0;padding:4px 0;
     --fl:0px;--fr:34px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);transition:--fl .3s,--fr .3s}
@@ -1629,7 +1633,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <div class="toggles ico needs-link">
             <div class="toggle"><div><b>Автояркость</b><small><span class="lg">автоматически снижает яркость при низком заряде</span><span class="sh">тусклее при низком заряде</span></small></div>
               <label class="switch"><input type="checkbox" id="abright" autocomplete="off" aria-label="Автояркость"><span></span></label></div>
-            <div class="toggle"><div><b>Энергосбережение</b><small><span class="lg">ограниченный FPS, микрофон отключен</span><span class="sh">меньше FPS, без микрофона</span></small></div>
+            <div class="toggle"><div><b>Энергосбережение</b><small><span class="lg">ограниченный FPS, микрофон отключён</span><span class="sh">меньше FPS, без микрофона</span></small></div>
               <label class="switch"><input type="checkbox" id="eco" autocomplete="off" aria-label="Энергосбережение"><span></span></label></div>
             <div class="toggle"><div><b>Проверка обновлений</b><small><span class="lg">проверка версии в начале дня по Wi‑Fi</span><span class="sh">в начале дня по Wi‑Fi</span></small></div>
               <label class="switch"><input type="checkbox" id="upd" autocomplete="off" aria-label="Проверка обновлений"><span></span></label></div>
@@ -1888,7 +1892,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
             <li><div><a class="lic-n" href="https://github.com/googlefonts/comfortaa" target="_blank" rel="noopener">Comfortaa</a><span>Текст темы «Барби»</span><small>© 2011 The Comfortaa Project Authors (Johan Aakerlund)</small></div><em><a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL OFL 1.1</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/googlefonts/Pacifico" target="_blank" rel="noopener">Pacifico</a><span>Заголовки и цифры темы «Барби»</span><small>© 2018 The Pacifico Project Authors (Vernon Adams)</small></div><em><a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL OFL 1.1</a></em></li>
             <li><div><a class="lic-n" href="https://github.com/JulietaUla/Montserrat" target="_blank" rel="noopener">Montserrat</a><span>Знаки над глазами Пипа: «!», «?» и ругательства</span><small>© 2011 The Montserrat Project Authors (Julieta Ulanovsky)</small></div><em><a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL OFL 1.1</a></em></li>
-            <li><div><a class="lic-n" href="https://github.com/sharanda/manrope" target="_blank" rel="noopener">Manrope</a><span>Текст панели и симулятора (Google Fonts)</span><small>© 2018 The Manrope Project Authors (Mikhail Sharanda)</small></div><em><a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL OFL 1.1</a></em></li>
+            <li><div><a class="lic-n" href="https://github.com/googlefonts/manrope" target="_blank" rel="noopener">Manrope</a><span>Текст панели и симулятора (Google Fonts)</span><small>© 2018 The Manrope Project Authors (Mikhail Sharanda)</small></div><em><a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL OFL 1.1</a></em></li>
           </ul>
           <p class="muted">В прошивку шрифты встроены растровыми подмножествами (только нужные буквы), исходники лежат в assets/fonts</p>
           </div>
@@ -2098,8 +2102,8 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <article class="dsec" id="d-care">
             <span class="kicker">Уход</span>
             <h2>Что ему нужно</h2>
-            <p class="lead">Шесть потребностей понемногу убывают сами. Посмотреть их можно в меню, в строке <b>Пип</b>: там же
-              видно, сколько ему дней и сколько шагов он прошёл сегодня.</p>
+            <p class="lead">Шесть потребностей понемногу убывают сами. Посмотреть их можно в меню, в строке <b>Пип</b>.
+              Сколько ему дней и сколько шагов вы прошли, показывает кнопка <b>Статистика</b> под шкалами.</p>
             <div class="needs">
               <div><i style="--c:#ffffff"></i><b>Настрой</b><span>Общее самочувствие. Сытый, отдохнувший и обласканный Пип доволен.</span></div>
               <div><i style="--c:#ff9a3d"></i><b>Еда</b><span>Подержи нижнюю кнопку — упадёт угощение.</span></div>
@@ -2151,7 +2155,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
           <article class="dsec" id="d-moods">
             <span class="kicker">Эмоции</span>
             <h2>Настроение</h2>
-            <p class="lead">У Пипа почти две сотни эмоций, и он сам решает, какую показать. Настроение у него не скачет: грусть
+            <p class="lead">У Пипа больше двухсот эмоций, и он сам решает, какую показать. Настроение у него не скачет: грусть
               без причины не сменится радостью в один миг, он придёт к ней постепенно.</p>
             <div class="strip">
               <figure class="shot"><img src="guide/hero.webp" alt="" loading="lazy"><figcaption>Радость</figcaption></figure>
@@ -2338,7 +2342,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
                 <div><b>Приватность</b><span>Текст сразу, по нажатию или вовсе без уведомлений. Там же звонки и Bluetooth: «Скрыт» — брелок не виден новым телефонам, уже сопряжённый работает как раньше.</span></div></div>
             </div>
             <div class="tip"><b>Android</b> тоже подключается, но уведомления и музыка с ним не работают. Камера и локатор —
-              работают, а время брелок узнает от панели или сам по Wi‑Fi.</div>
+              работают, а время брелок узнаёт от панели или сам по Wi‑Fi.</div>
             <p class="muted">Пока Пип спит экраном вниз, уведомления и звонки его не тревожат.</p>
           </article>
 
@@ -2355,7 +2359,7 @@ try { localStorage.removeItem('pipLook'); if (location.hash.includes('stay')) hi
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
                 <div><b>Панель</b><span>Подключи Пипа к этой странице кабелем или по Bluetooth, и она передаст время.</span></div></div>
               <div class="tile"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.3"/></svg></span>
-                <div><b>Wi‑Fi</b><span>Пип сам узнает время в интернете, когда включится, и потом раз в сутки.</span></div></div>
+                <div><b>Wi‑Fi</b><span>Пип сам узнаёт время в интернете, когда включается, и потом раз в сутки.</span></div></div>
             </div>
             <div class="tip">Без точного времени не будет праздников, Нового года и поздравлений с днём рождения.</div>
             <p class="muted">Сеть Wi‑Fi задаётся на панели в «Настройках». Подходят только сети 2,4&nbsp;ГГц, без входа через страницу, как в кафе и отелях. Пока Пип
