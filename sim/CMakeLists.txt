@@ -20,6 +20,7 @@ endif()
 
 file(GLOB THEME_FONTS ../ui/fonts/font_*_*.c)
 # the firmware's version (firmware/CMakeLists.txt PROJECT_VER): the menu's foot and "Информация о сборке" say it
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ../firmware/CMakeLists.txt) # a new version is seen by a plain build
 file(STRINGS ../firmware/CMakeLists.txt PIP_VER_LINE REGEX "PROJECT_VER")
 string(REGEX MATCH "\"[0-9.]+\"" PIP_SIM_VERSION "${PIP_VER_LINE}")
 add_compile_definitions(PIP_SIM_VERSION=${PIP_SIM_VERSION})
