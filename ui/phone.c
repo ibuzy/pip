@@ -1,6 +1,7 @@
 /* The iPhone apps and overlays, laid out after the "Ретро" canvas boards (iPhone row).
    The model is filled by the host through phone.h; commands go back through phone_on_command(). */
 #include "phone.h"
+#include "ach.h"
 #include "pip.h"
 #include "shell.h"
 #include "theme.h"
@@ -1011,6 +1012,7 @@ static void cam_chip(lv_event_t *e)
 static void cam_shoot(void)
 {
     send(PHONE_SHUTTER, 0);
+    if (ph.link == PHONE_ON) ach_unlock(ACH_PHOTO);
     /* one frame of ink over everything: the "flash" */
     lv_obj_t *f = th_box(cam.scr, 0, 0, SCR, SCR, 0, th->text);
     lv_obj_delete_delayed(f, 80);

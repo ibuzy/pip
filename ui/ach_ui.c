@@ -2,7 +2,7 @@
 
    An icon is one object drawing two A8 masks from flash (badge_art.c, tools/badges.py) in two inks: the theme's plate (a
    medal in Стандартная, a tile of cells in Ретро, a scalloped rosette in Барби) and the picture on it. Not got: the same in
-   greys with a small padlock in its corner; the secret one shows a "?" until got. No RAM but the object.
+   greys with a small padlock in its corner; a secret one shows a "?" until got. No RAM but the object.
 
    The card: ach_unlock queues what is got (ach_fresh); a timer here shows it once the screen is lit and nothing more
    important is on top - not over a call, the pairing, a notification's banner, "Время вышло", "Новая версия", the
@@ -145,9 +145,10 @@ static lv_obj_t *line(lv_obj_t *p, const lv_font_t *f, uint32_t color, const cha
     return l;
 }
 
-static void card_show(uint32_t bits)
+_Static_assert(BADGE_SECRET == ACH_N && BADGE_LOCK == ACH_N + 1 && BADGE_PICS == ACH_N + 2, "tools/badges.py draws one each");
+static void card_show(uint64_t bits)
 {
-    int n = __builtin_popcount(bits), t = theme_index();
+    int n = __builtin_popcountll(bits), t = theme_index();
     bool many = n >= CARD_MANY;
     const lv_font_t *f_head = th->tiny_bold ? th->tiny_bold : th->small, *f_name = th->button ? th->button : th->small;
     int hh = lv_font_get_line_height(f_head), hn = lv_font_get_line_height(f_name), big = badge_px(true), small = badge_px(false);
@@ -164,7 +165,7 @@ static void card_show(uint32_t bits)
     lv_obj_add_event_cb(c, card_tap, LV_EVENT_CLICKED, NULL);
     int h;
     if (!many) { /* one: its icon big on the left, the words beside it */
-        int i = __builtin_ctz(bits), x = CARD_PAD + big + 12, w = CARD_W - x - CARD_PAD;
+        int i = __builtin_ctzll(bits), x = CARD_PAD + big + 12, w = CARD_W - x - CARD_PAD;
         lv_obj_t *nm = line(c, f_name, th->text, ach_name(i), x, 0, w, true);
         lv_obj_update_layout(nm);
         int lines = lv_obj_get_height(nm) / hn;
@@ -185,10 +186,10 @@ static void card_show(uint32_t bits)
         y += hn + 8;
         int shown = n > CARD_ICONS ? CARD_ICONS : n, more = n - shown, gap = 10;
         int row = shown * small + (shown - 1) * gap + (more ? gap + 44 : 0), x = (CARD_W - 4 - row) / 2;
-        uint32_t left = bits;
+        uint64_t left = bits;
         for (int k = 0; k < shown; k++) { /* the hardest ones: the list's order is easiest first */
-            int i = 31 - __builtin_clz(left);
-            left &= ~(1u << i);
+            int i = 63 - __builtin_clzll(left);
+            left &= ~(UINT64_C(1) << i);
             ach_badge(c, i, x, y, false), x += small + gap;
         }
         if (more) {
@@ -225,9 +226,9 @@ static void watch(lv_timer_t *tm)
         else if (!cd.leaving && lv_tick_elaps(cd.up_at) >= CARD_MS) card_hide(false);
         return;
     }
-    uint32_t bits = ach_fresh();
+    uint64_t bits = ach_fresh();
     if (!bits || !ok || lv_tick_elaps(cd.gone_at) < CARD_GAP_MS) return;
-    if (__builtin_popcount(bits) < CARD_MANY) bits &= ~(bits - 1); /* the easiest first, one at a time */
+    if (__builtin_popcountll(bits) < CARD_MANY) bits &= ~(bits - 1); /* the easiest first, one at a time */
     card_show(bits);
 }
 

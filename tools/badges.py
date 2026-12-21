@@ -1,6 +1,6 @@
-"""The achievements' icons (ui/ach.c's twenty-five, a "?" for the secret one and a padlock): ui/badge_art.c, A8 masks in flash.
+"""The achievements' icons (ui/ach.c's fifty-five, a "?" for the secret ones and a padlock): ui/badge_art.c, A8 masks in flash.
 
-    py tools/badges.py [--sheet out.png]
+    py tools/badges.py [--sheet out.png [--draft]]
 
 Each icon is two masks the screen paints in two inks (ach_ui.c): the plate and the picture on it, so it takes the theme's
 colours. Three sets, one a theme, each in two sizes (the list's and the card's that pops up):
@@ -8,15 +8,18 @@ colours. Three sets, one a theme, each in two sizes (the list's and the card's t
   Ретро       - pixels: everything sampled on a 15 x 15 grid of cells, a tile with its corners cut (as th_cells);
   Барби       - a scalloped rosette, the picture's corners rounded off and its strokes a little fatter.
 A picture is a shape over -1..1 (y down), sampled on a fine grid once (FINE) and boxed down to each size."""
-import math, os, sys
+import math, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
 
+os.environ["SPRITES_SHAPES_ONLY"] = "1"  # the shapes alone: working out the sprites' own list takes ten seconds, in every worker
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sprites import seg, ell, heart, star, cookie, anger, fir, crown, balloon, drop, bolt, poly, rbox  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FINE = 360
+DRAFT = "--draft" in sys.argv  # a quick look (--sheet) at a coarser grid; ui/badge_art.c is not written
+FINE = 120 if DRAFT else 360
 SIZES = {0: (44, 64), 1: (45, 60), 2: (44, 64)}  # a theme's list and card sizes (Ретро's: 15 cells of 3 and of 4 px)
 GRID = 15
 LOCK = 18  # the small padlock in a locked one's corner (Ретро: 9 cells of 2 px)
@@ -40,6 +43,7 @@ def arc(x, y, cx, cy, r, w, a0, a1):  # a stroke along a circle from a0 to a1 (r
 DIG = {  # strokes of a digit in a 0..1 box (y down)
     "0": None,
     "1": [((0.22, 0.22), (0.55, 0.0)), ((0.55, 0.0), (0.55, 1.0))],
+    "8": None,
     "3": [((0.08, 0.0), (0.88, 0.0)), ((0.88, 0.0), (0.45, 0.4))],
     "7": [((0.0, 0.0), (0.95, 0.0)), ((0.95, 0.0), (0.38, 1.0))],
 }
@@ -53,6 +57,10 @@ def digits(x, y, text, cx, cy, h, w_stroke, gap=0.18):  # distance-ish test: is 
         u, v = (x - x0) / cw, (y - (cy - h / 2)) / h
         if ch == "0":
             if abs(rbox((u - 0.5) * cw, (v - 0.5) * h, cw / 2, h / 2, cw / 2) ) < w_stroke: return True
+            continue
+        if ch == "8":  # two rings, one on the other
+            for v0, hh in ((0.25, 0.25), (0.74, 0.26)):
+                if abs(rbox((u - 0.5) * cw, (v - v0) * h, cw / 2, hh * h, hh * h * 0.9)) < w_stroke: return True
             continue
         for a, b in DIG[ch]:
             if seg(x, y, x0 + a[0] * cw, cy - h / 2 + a[1] * h, x0 + b[0] * cw, cy - h / 2 + b[1] * h) < w_stroke: return True
@@ -217,6 +225,191 @@ def p_moon(x, y):  # a crescent and a star
     return star((x + 0.55) / 0.34, (y + 0.5) / 0.34)
 
 
+def p_boop(x, y):  # his eyes, a finger on his nose
+    if rbox(x + 0.6, y + 0.35, 0.24, 0.52, 0.22) < 0 or rbox(x - 0.6, y + 0.35, 0.24, 0.52, 0.22) < 0: return True
+    if seg(x, y, 0, 0.16, 0, 1.2) < 0.17: return True
+    return seg(x, y, -0.36, 0.42, -0.58, 0.54) < 0.075 or seg(x, y, 0.36, 0.42, 0.58, 0.54) < 0.075
+
+
+def p_peek(x, y):  # peeping over an edge
+    if rbox(x, y - 0.62, 0.95, 0.24, 0.12) < 0: return True
+    return y < 0.16 and (rbox(x + 0.42, y + 0.02, 0.28, 0.6, 0.26) < 0 or rbox(x - 0.42, y + 0.02, 0.28, 0.6, 0.26) < 0)
+
+
+def p_chase(x, y):  # a ball running off, its trail behind it
+    if math.hypot(x - 0.45, y + 0.4) < 0.42: return True
+    return any(seg(x, y, *a) < 0.09 for a in ((-0.2, 0.0, -0.62, 0.42), (0.12, 0.22, -0.42, 0.78), (-0.3, -0.42, -0.8, 0.06)))
+
+
+def p_spiral(x, y):
+    r, a, b = math.hypot(x, y), math.atan2(y, x), 0.4 / (2 * math.pi)
+    return r < 0.95 and any(abs(r - b * (a + 2 * math.pi * k)) < 0.1 and a + 2 * math.pi * k > 0 for k in range(4))
+
+
+def p_dry(x, y):  # wind: three gusts, two curling up at the end
+    if seg(x, y, -0.9, -0.28, 0.2, -0.28) < 0.1 or arc(x, y, 0.2, -0.56, 0.28, 0.1, -2.7, 1.57): return True
+    if seg(x, y, -0.6, 0.06, 0.6, 0.06) < 0.1: return True
+    return seg(x, y, -0.9, 0.4, 0.3, 0.4) < 0.1 or arc(x, y, 0.3, 0.64, 0.24, 0.1, -1.57, 2.7)
+
+
+def p_photo(x, y):  # a camera
+    if rbox(x, y + 0.58, 0.36, 0.2, 0.1) < 0: return True
+    if rbox(x, y - 0.12, 0.95, 0.62, 0.18) > 0: return False
+    r = math.hypot(x, y - 0.12)
+    return not (0.24 < r < 0.4 or math.hypot(x - 0.68, y + 0.26) < 0.09)
+
+
+def p_dance(x, y):  # two notes under one beam
+    if ell(x, y, -0.55, 0.62, 0.32, 0.24, -0.3) < 1 or ell(x, y, 0.5, 0.42, 0.32, 0.24, -0.3) < 1: return True
+    if seg(x, y, -0.32, 0.55, -0.32, -0.6) < 0.09 or seg(x, y, 0.73, 0.35, 0.73, -0.8) < 0.09: return True
+    return poly(x, y, ((-0.41, -0.72), (0.82, -0.94), (0.82, -0.6), (-0.41, -0.38))) < 0
+
+
+def zed(x, y, cx, cy, s, w):
+    return seg(x, y, cx - s, cy - s, cx + s, cy - s) < w or seg(x, y, cx + s, cy - s, cx - s, cy + s) < w or seg(x, y, cx - s, cy + s, cx + s, cy + s) < w
+
+
+def p_lull(x, y): return zed(x, y, -0.32, 0.32, 0.45, 0.14) or zed(x, y, 0.58, -0.52, 0.26, 0.11)  # "Z z"
+
+
+def p_itch(x, y):  # three scratches and the spot
+    for sx, l in ((-0.55, 0.62), (0.0, 0.8), (0.55, 0.62)):
+        v = (y + l) / (2 * l)
+        if 0 < v < 1 and abs(x - sx - 0.25 * (0.5 - v)) < 0.17 * math.sin(math.pi * v) ** 0.6: return True
+    return False
+
+
+def p_coin(x, y):  # a coin, a star on it
+    r = math.hypot(x, y)
+    return 0.76 < r < 0.95 or star(x / 0.6, y / 0.6)
+
+
+def p_maze(x, y):  # walls going in, a way through
+    w = 0.095
+    for a in ((-0.85, -0.85, 0.85, -0.85), (0.85, -0.85, 0.85, 0.85), (0.85, 0.85, -0.3, 0.85), (-0.85, 0.85, -0.85, -0.85),
+              (-0.42, -0.42, 0.42, -0.42), (0.42, -0.42, 0.42, 0.42), (-0.42, -0.42, -0.42, 0.42), (-0.42, 0.42, 0.0, 0.42)):
+        if seg(x, y, *a) < w: return True
+    return math.hypot(x, y) < 0.15
+
+
+def p_unplug(x, y):  # a plug, its cord hanging
+    if rbox(x + 0.28, y + 0.7, 0.09, 0.25, 0.05) < 0 or rbox(x - 0.28, y + 0.7, 0.09, 0.25, 0.05) < 0: return True
+    if abs(x) < 0.6 and -0.46 < y < -0.1: return True
+    if y >= -0.1 and math.hypot(x / 0.6, (y + 0.1) / 0.5) < 1: return True
+    return seg(x, y, 0, 0.35, 0, 0.95) < 0.1
+
+
+def p_rhythm(x, y):  # a drum and its sticks
+    if seg(x, y, -0.8, -0.9, -0.12, -0.42) < 0.085 or seg(x, y, 0.8, -0.9, 0.12, -0.42) < 0.085: return True
+    e = ell(x, y, 0, -0.12, 0.82, 0.26)
+    if e < 1: return e > 0.52 or False
+    return abs(x) < 0.82 and -0.12 < y and (y < 0.62 or ell(x, y, 0, 0.62, 0.82, 0.28) < 1) and ell(x, y, 0, 0.02, 0.82, 0.26) > 1
+
+
+def p_snake(x, y):  # an S with a head
+    if math.hypot(x - 0.62, y + 0.7) < 0.085: return False  # its eye
+    if seg(x, y, 0.5, -0.66, 0.7, -0.66) < 0.29: return True
+    if seg(x, y, 0.5, -0.66, -0.35, -0.66) < 0.14 or arc(x, y, -0.35, -0.33, 0.33, 0.14, 1.57, 4.71): return True
+    if seg(x, y, -0.35, 0.0, 0.4, 0.0) < 0.14 or arc(x, y, 0.4, 0.33, 0.33, 0.14, -1.57, 1.57): return True
+    return seg(x, y, 0.4, 0.66, -0.75, 0.66) < 0.14
+
+
+def p_flight(x, y):  # his eyes flying at the gap between two columns
+    if 0.3 < x < 0.84 and 0.4 < abs(y) < 1: return True
+    if 0.16 < x < 0.98 and 0.4 < abs(y) < 0.64: return True
+    return rbox(x + 0.76, y, 0.17, 0.36, 0.16) < 0 or rbox(x + 0.28, y, 0.17, 0.36, 0.16) < 0
+
+
+def p_memory(x, y):  # the four pads
+    for c, s in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        u, v = x * c + y * s, -x * s + y * c
+        if poly(u, v, ((0.95, 0), (0.42, -0.42), (0.42, 0.42))) < 0: return True
+    return math.hypot(x, y) < 0.17
+
+
+def p_reaction(x, y):  # a stopwatch
+    if rbox(x, y + 0.86, 0.22, 0.1, 0.04) < 0 or abs(x) < 0.09 and -0.8 < y < -0.6: return True
+    if seg(x, y, 0.58, -0.62, 0.68, -0.52) < 0.1: return True
+    if ring(x, y, 0, 0.17, 0.66, 0.12): return True
+    return seg(x, y, 0, 0.17, 0.27, -0.13) < 0.1
+
+
+def p_baths(x, y):  # a bath with foam
+    if any(math.hypot(x - cx, y - cy) < r for cx, cy, r in ((-0.5, -0.26, 0.24), (-0.1, -0.42, 0.33), (0.33, -0.26, 0.24))) and y < -0.2: return True
+    if rbox(x, y - 0.05, 0.97, 0.1, 0.08) < 0: return True
+    if y > 0.32: return math.hypot(x / 0.84, (y - 0.1) / 0.6) < 1 or seg(x, y, -0.5, 0.65, -0.58, 0.9) < 0.09 or seg(x, y, 0.5, 0.65, 0.58, 0.9) < 0.09
+    return math.hypot(x - 0.68, y + 0.72) < 0.13
+
+
+def p_happy(x, y):  # six petals, one for each need
+    r = math.hypot(x, y)
+    if r < 0.2: return True
+    if r < 0.3: return False
+    return any(math.hypot(x - 0.6 * math.sin(k * math.pi / 3), y + 0.6 * math.cos(k * math.pi / 3)) < 0.29 for k in range(6))
+
+
+def p_strokes(x, y):  # an open hand
+    if rbox(x - 0.04, y - 0.42, 0.45, 0.46, 0.26) < 0: return True
+    for x0, y0, x1, y1 in ((-0.3, 0.3, -0.36, -0.52), (-0.07, 0.2, -0.09, -0.8), (0.17, 0.2, 0.19, -0.74), (0.39, 0.3, 0.47, -0.46), (-0.3, 0.6, -0.76, 0.12)):
+        if seg(x, y, x0, y0, x1, y1) < 0.105: return True
+    return False
+
+
+def p_trust(x, y):  # a shield, a heart in it
+    if abs(x) > 0.8 or y < -0.85: return False
+    if y > 0 and abs(x) > 0.8 * math.sqrt(max(0, 1 - (y / 0.98) ** 1.7)): return False
+    return not heart(x / 0.46, (y + 0.1) / 0.46)
+
+
+def p_halfyear(x, y): return calendar(x, y, "180", 0.5, 0.075)
+
+
+def p_million(x, y):  # a flag on a mountain's top
+    if seg(x, y, 0.08, -0.95, 0.08, -0.3) < 0.055 or poly(x, y, ((0.08, -0.98), (0.62, -0.76), (0.08, -0.54))) < 0: return True
+    if poly(x, y, ((0.08, -0.38), (0.98, 0.85), (-0.98, 0.85), (-0.5, 0.12), (-0.3, 0.3))) > 0: return False
+    return not (abs(y - 0.02 - 0.09 * math.sin(x * 16)) < 0.06)
+
+
+def p_calendar(x, y):  # a calendar, a star for the day
+    if y > -0.3 and star(x / 0.44, (y - 0.3) / 0.44): return False
+    return calendar(x, y, "", 0.5, 0.1)
+
+
+def p_silent(x, y):  # a loudspeaker, crossed out
+    if poly(x, y, ((-0.92, -0.26), (-0.58, -0.26), (-0.12, -0.7), (-0.12, 0.7), (-0.58, 0.26), (-0.92, 0.26))) < 0: return True
+    return seg(x, y, 0.25, -0.32, 0.85, 0.32) < 0.11 or seg(x, y, 0.25, 0.32, 0.85, -0.32) < 0.11
+
+
+def p_overfed(x, y):  # a queasy face: eyes screwed up, a wavy mouth
+    for s in (-1, 1):
+        if seg(x, y, s * 0.75, -0.62, s * 0.3, -0.36) < 0.11 or seg(x, y, s * 0.3, -0.36, s * 0.75, -0.1) < 0.11: return True
+    return abs(x) < 0.76 and abs(y - 0.52 - 0.13 * math.sin(x * 8.3)) < 0.12
+
+
+def p_scrubbed(x, y):  # a sparkle and two small ones: cleaner than clean
+    for cx, cy, r in ((-0.15, 0.12, 0.8), (0.66, -0.62, 0.34), (0.68, 0.66, 0.26)):
+        u, v = abs(x - cx) / r, abs(y - cy) / r
+        if u < 1 and v < 1 and math.sqrt(u) + math.sqrt(v) < 1.06: return True
+    return False
+
+
+def p_sixes(x, y):  # a die, six up
+    if rbox(x, y, 0.85, 0.85, 0.24) > 0: return False
+    return not any(math.hypot(x - cx, y - cy) < 0.16 for cx in (-0.38, 0.38) for cy in (-0.5, 0, 0.5))
+
+
+def p_night(x, y):  # three o'clock
+    if ring(x, y, 0, 0, 0.82, 0.12): return True
+    return seg(x, y, 0, 0, 0, -0.52) < 0.1 or seg(x, y, 0, 0, 0.4, 0) < 0.1
+
+
+def p_friday(x, y):  # a black cat's head
+    if any(rbox(x - sx, y - 0.12, 0.1, 0.19, 0.1) < 0 for sx in (-0.36, 0.36)): return False
+    if poly(x, y, ((-0.1, 0.42), (0.1, 0.42), (0, 0.54))) < 0: return False
+    if ell(x, y, 0, 0.2, 0.86, 0.68) < 1: return True
+    return poly(x, y, ((-0.84, -0.92), (-0.12, -0.42), (-0.8, 0.1))) < 0 or poly(x, y, ((0.84, -0.92), (0.8, 0.1), (0.12, -0.42))) < 0
+
+
 def p_secret(x, y):  # "?"
     if arc(x, y, 0, -0.3, 0.38, 0.14, 3.3, 0.75): return True
     if seg(x, y, 0.27, -0.03, 0, 0.18) < 0.14 or seg(x, y, 0, 0.18, 0, 0.32) < 0.14: return True
@@ -230,33 +423,89 @@ def p_lock(x, y):  # the padlock on a locked one
 
 # Ретро's own pixels where a shape sampled on its cells would be mush: drawn by hand, up to 13 x 13 (centred in the tile)
 RETRO = {
-    2: ["......###...", ".....#...#..", ".....#.#.#..", "..##.#...#..", ".#..#.###...", "#.#..#......",
+    "WASH1": ["......###...", ".....#...#..", ".....#.#.#..", "..##.#...#..", ".#..#.###...", "#.#..#......",
         "#....#..##..", "#....#.#..#.", ".#..#..#..#.", "..##....##.."],                            # bubbles
-    4: ["###..........", "..#..........", ".#.......##..", "###.....####.", "........####.", "........####.",
+    "FAKE": ["###..........", "..#..........", ".#.......##..", "###.....####.", "........####.", "........####.",
         "#...#...####.", ".###....####.", "........####.", ".........##.."],                         # a wink
-    6: ["..#.......#..", ".#.#.....#.#.", "#...#...#...#", "#...........#", "##.........##", "##.#######.##",
+    "ROFL": ["..#.......#..", ".#.#.....#.#.", "#...#...#...#", "#...........#", "##.........##", "##.#######.##",
         "...#######...", "...#######...", "....#####...."],                                           # laughing to tears
-    7: [".##.##.......", "#######......", "#######......", ".#####..##.##", "..###..######", "...#...######",
+    "MADEUP": [".##.##.......", "#######......", "#######......", ".#####..##.##", "..###..######", "...#...######",
         "........####.", ".........##.."],                                                            # two hearts
-    11: [".......#.#.#.", "........###..", ".......#####.", ".......#####.", ".......#####.", ".#.#.#..###..",
+    "STEPS": [".......#.#.#.", "........###..", ".......#####.", ".......#####.", ".......#####.", ".#.#.#..###..",
          "..###........", ".#####.......", ".#####.......", ".#####.......", "..###........"],           # footprints
-    13: ["..#.....#..", "###########", "###########", "#.........#", "#.###.###.#", "#...#.#.#.#", "#.###.#.#.#",
+    "MONTH": ["..#.....#..", "###########", "###########", "#.........#", "#.###.###.#", "#...#.#.#.#", "#.###.#.#.#",
          "#...#.#.#.#", "#.###.###.#", "#.........#", "###########"],                                 # a calendar, 30
-    8: ["..#.....#..", "###########", "###########", "#.........#", "#..#####..#", "#......#..#", "#.....#...#",
+    "WEEK": ["..#.....#..", "###########", "###########", "#.........#", "#..#####..#", "#......#..#", "#.....#...#",
         "#....#....#", "#....#....#", "#.........#", "###########"],                                  # a calendar, 7
-    14: ["##########...", "#........#...", "#....##..###.", "#...##...###.", "#..######.##.", "#.....##..##.",
+    "CHARGED": ["##########...", "#........#...", "#....##..###.", "#...##...###.", "#..######.##.", "#.....##..##.",
          "#....##..###.", "#...#....#...", "##########..."],                                         # a battery, a bolt
-    18: [".#..###.###", "##..#.#.#.#", ".#..#.#.#.#", ".#..#.#.#.#", "###.###.###", "...........", "###########"],  # 100
-    21: ["..#######..", ".##.###.##.", "###########", ".#########.", "..#######..", "...#####...", "....###....",
+    "DAYS100": [".#..###.###", "##..#.#.#.#", ".#..#.#.#.#", ".#..#.#.#.#", "###.###.###", "...........", "###########"],  # 100
+    "RARE": ["..#######..", ".##.###.##.", "###########", ".#########.", "..#######..", "...#####...", "....###....",
          ".....#....."],                                                                              # a gem
-    23: ["..#...#...#..", "..#...#...#..", ".............", "..#...#...#..", "..#...#...#..", ".###########.",
+    "CANDLES": ["..#...#...#..", "..#...#...#..", ".............", "..#...#...#..", "..#...#...#..", ".###########.",
          ".###########.", ".............", ".###########.", ".###########.", "#############"],          # a cake, candles lit
+    "BOOP": ["###.......###", "###.......###", "###.......###", "###.......###", "###...#...###", ".....###.....", "..#..###..#..",
+             ".#...###...#.", ".....###.....", ".....###....."],                                     # the nose touched
+    "PEEK": [".###...###.", "#####.#####", "#####.#####", "#####.#####", "#####.#####", "...........", "###########", "###########",
+             "###########"],                                                                         # over an edge
+    "CHASE": [".......###..", "......#####.", "..#...#####.", ".#....#####.", "#..#...###..", "..#.........", ".#..#.......", "...#........",
+              "..#........."],                                                                       # a ball running off
+    "SPIRAL": ["..#######..", ".#.......#.", "#..#####..#", "#.#.....#.#", "#.#.###.#.#", "#.#.#...#.#", "#.#..###..#", "#..#.....#.",
+               ".#..#####..", "..#........", "...######.."],                                         # round and in
+    "DRY": [".....###....", "........#...", "########....", "............", "..##########", "............", "#########...", ".........#..",
+            "......###..."],                                                                        # gusts of wind
+    "PHOTO": ["....###....", "###########", "#######.###", "###.....###", "###.###.###", "###.###.###", "###.###.###", "###.....###",
+              "###########"],                                                                        # a camera
+    "DANCE": ["....########", "....########", "....#......#", "....#......#", "....#......#", "....#......#", "....#....###", ".####...####",
+              "#####....##.", "####........", ".##........."],                                       # two notes
+    "LULL": [".......####", ".........#.", "........#..", "######.####", "....##.....", "...##......", "..##.......", ".##........", "######....."],
+    "ITCH": ["..#...#...#", ".##..##..##", ".##..##..##", ".##..##..##", ".#...#...#.", "##..##..##.", "##..##..##.", "##..##..##.", "#...#...#.."],
+    "COIN": ["...#####...", ".##.....##.", ".#...#...#.", "#....#....#", "#.#######.#", "#..#####..#", "#...###...#", "#..##.##..#",
+             ".#.......#.", ".##.....##.", "...#####..."],                                           # a coin, a star on it
+    "MAZE": ["###########", "#.........#", "#.#######.#", "#.#.....#.#", "#.#.###.#.#", "#.#.#.#.#.#", "#.#...#.#.#", "#.#####.#.#",
+             "#.......#.#", "#########.#"],                                                          # walls, a way in
+    "UNPLUG": ["..#...#..", "..#...#..", "..#...#..", "#########", "#########", "#########", ".#######.", "..#####..", "....#....", "....#....",
+               "....#...."],
+    "RHYTHM": ["#.........#", ".#.......#.", "..#.....#..", ".#########.", "#.........#", ".#########.", "#.#.#.#.#.#", "##.#.#.#.##",
+               "#.#.#.#.#.#", ".#########."],                                                        # a drum
+    "SNAKE": ["......#####", ".######.###", "##....#####", "#..........", "##.........", ".#########.", ".........##", "..........#",
+              ".........##", "##########."],
+    "FLIGHT": [".......####.", ".......####.", "......######", "............", "##.##.......", "##.##.......", "##.##.......", "............",
+               "......######", ".......####.", ".......####."],
+    "MEMORY": [".....#.....", "....###....", "...#####...", "..#.....#..", ".##.....##.", "###..#..###", ".##.....##.", "..#.....#..",
+               "...#####...", "....###....", ".....#....."],
+    "REACTION": ["....###....", ".....#.....", "...#####.#.", "..#.....#..", ".#.....#.#.", ".#....#..#.", ".#...#...#.", ".#.......#.",
+                 "..#.....#..", "...#####..."],
+    "BATHS": ["...##....#..", ".#####......", ".#######.#..", "............", "############", "............", ".##########.", ".##########.",
+              "..########..", "...######...", "..#......#.."],
+    "HAPPY": ["....###....", "....###....", ".##.###.##.", "###.....###", "###..#..###", "....###....", "###..#..###", "###.....###",
+              ".##.###.##.", "....###....", "....###...."],
+    "STROKES": ["....#.#.....", "..#.#.#.#...", "..#.#.#.#...", "..#.#.#.#...", "..#.#.#.#...", "..#######...", "#.#######...", "#########...",
+                ".########...", "..#######...", "...#####...."],
+    "TRUST": ["###########", "###########", "##..#.#..##", "##.......##", "##.......##", "###.....###", ".###...###.", ".####.####.",
+              "..#######..", "...#####...", ".....#....."],
+    "HALFYEAR": ["..#.....#..", "###########", "###########", "#.........#", "##.###.####", "##.#.#.#.##", "##.###.#.##", "##.#.#.#.##", "##.###.####",
+                 "#.........#", "###########"],
+    "MILLION": [".....###...", ".....####..", ".....#.....", ".....#.....", "....###....", "...#.#.#...", ".#..#.#.#..", "###########",
+                "###########"],
+    "CALENDAR": ["..#.....#..", "###########", "###########", "#.........#", "#....#....#", "#..#####..#", "#...###...#", "#..##.##..#",
+                 "#.........#", "###########"],
+    "SILENT": ["....#......", "...##......", "..###.#...#", "#####..#.#.", "#####...#..", "#####..#.#.", "..###.#...#", "...##......", "....#......"],
+    "OVERFED": ["##.......##", "..##...##..", "....#.#....", "..##...##..", "##.......##", "...........", ".##...##...", "#..#.#..#.#",
+                "....#....#."],
+    "SCRUBBED": ["....#....#.", "....#...###", "....#....#.", "...###.....", ".#######...", "...###.....", "....#....#.", "....#...###", "....#....#."],
+    "SIXES": [".#########.", "###########", "##..###..##", "##..###..##", "###########", "##..###..##", "##..###..##", "###########",
+              "##..###..##", "##..###..##", "###########", ".#########."],
+    "NIGHT": ["...#####...", ".##.....##.", ".#...#...#.", "#....#....#", "#....#....#", "#....####.#", "#.........#", "#.........#",
+              ".#.......#.", ".##.....##.", "...#####..."],
+    "FRIDAY": ["#.........#", "##.......##", "###.....###", "###########", "###########", "##..###..##", "##..###..##", "###########",
+               "#####.#####", ".#########.", "...#####..."],
 }
 
 
-def retro_cells(k):  # its hand-drawn cells on the GRID tile, or None
-    if k not in RETRO: return None
-    rows = RETRO[k]
+def retro_cells(k):  # k: a picture's number;  # its hand-drawn cells on the GRID tile, or None
+    if k >= N or NAMES[k] not in RETRO: return None
+    rows = RETRO[NAMES[k]]
     c = np.zeros((GRID, GRID), np.float32)
     h, w = len(rows), max(len(r) for r in rows)
     y0, x0 = (GRID - h) // 2, (GRID - w + 1) // 2
@@ -266,11 +515,11 @@ def retro_cells(k):  # its hand-drawn cells on the GRID tile, or None
     return c
 
 
-# in ach.h's order, then the secret's "?" and the lock
-PICS = [p_meet, p_feed, p_wash, p_tumble, p_fake, p_xo, p_rofl, p_madeup, p_week, p_berserk, p_hiccup, p_steps, p_fed100,
-        p_month, p_charged, p_bday, p_newyear, p_foods, p_days100, p_pipwon, p_youwon, p_rare, p_pipday, p_candles, p_moon,
-        p_secret, p_lock]
-assert len(PICS) == 27
+# in ach.h's order (read from it), then the secret's "?" and the lock
+NAMES = re.findall(r"\bACH_([A-Z0-9]+)(?=,)", re.search(r"enum \{(.*?)ACH_N\b", open(os.path.join(ROOT, "ui", "ach.h"), encoding="utf-8").read(), re.S)[1])
+PICS = [globals()["p_" + {"FEED1": "feed", "WASH1": "wash", "DAYS100": "days100"}.get(n, n.lower())] for n in NAMES] + [p_secret, p_lock]
+N = len(NAMES)
+SECRET, LOCKED = N, N + 1
 
 
 # ---------------- sampling ----------------
@@ -285,6 +534,14 @@ def fine(f, box):  # the picture over the fine grid, its -1..1 square drawn into
         for i, xx in enumerate(X):
             if -1.05 < xx < 1.05: out[j, i] = 1.0 if float(f(xx, yy)) >= 0.5 else 0.0
     return out
+
+
+def grid(n):  # a worker starts without the command line's --draft
+    global FINE
+    FINE = n
+
+
+def fine_job(j): return fine(PICS[j[0]], j[1])
 
 
 def down(a, n):  # area average onto n x n
@@ -329,11 +586,14 @@ def cells_up(c, n):  # GRID cells to n px, hard edges
 
 
 def make():
-    """{theme: [(size, plate mask, [27 picture masks])...]}"""
+    """{theme: [(size, plate mask, [a mask a picture])...]}"""
     sets = {}
     plate0, plate2 = disc_plate(), rosette_plate()
     boxes = {0: (0.21, 0.21, 0.79, 0.79), 1: (2 / GRID, 2 / GRID, 13 / GRID, 13 / GRID), 2: (0.24, 0.24, 0.76, 0.76)}
-    pics = {t: [fine(f, boxes[t] if k < 26 else (0.12, 0.08, 0.88, 0.92)) for k, f in enumerate(PICS)] for t in (0, 1, 2)}
+    jobs = [(k, boxes[t] if k != LOCKED else (0.12, 0.08, 0.88, 0.92)) for t in (0, 1, 2) for k in range(len(PICS))]
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 2), initializer=grid, initargs=(FINE,)) as pool:  # each a grid sampled point by point: a core each
+        done = list(pool.map(fine_job, jobs, chunksize=4))
+    pics = {t: done[t * len(PICS):(t + 1) * len(PICS)] for t in (0, 1, 2)}
     for t in (0, 1, 2):
         sets[t] = []
         for n in SIZES[t]:
@@ -350,7 +610,7 @@ def make():
                     b = blur(p, FINE * 0.018)
                     ms.append(down(np.clip((b - 0.36) / 0.12, 0, 1), n))
             sets[t].append((n, plate, ms))
-        lk = pics[t][26]  # the padlock small, for a locked one's corner
+        lk = pics[t][LOCKED]  # the padlock small, for a locked one's corner
         sets[t].append((LOCK, None, [np.kron((down(lk, 9) > 0.42).astype(np.float32), np.ones((2, 2), np.float32)) if t == 1 else down(lk, LOCK)]))
     return sets
 
@@ -362,19 +622,19 @@ def sheet(sets, path):
         for n, plate, ms in sets[t]:
             if plate is None: continue
             plate_c, pic_c, bg = [np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], np.float32) for c in inks[t]]
-            row = Image.new("RGB", (27 * (n + 6), n + 6), tuple(int(v) for v in bg))
+            per = 19
+            row = Image.new("RGB", (per * (n + 6), (len(ms) + per - 1) // per * (n + 6)), tuple(int(v) for v in bg))
             for k, m in enumerate(ms):
-                a = plate[..., None] if k < 26 else np.zeros((n, n, 1), np.float32)
+                a = plate[..., None] if k != LOCKED else np.zeros((n, n, 1), np.float32)
                 img = bg * (1 - a) + plate_c * a
                 b = m[..., None]
-                img = img * (1 - b) + (pic_c if k < 26 else np.array([128, 128, 128], np.float32)) * b
-                row.paste(Image.fromarray(img.astype(np.uint8)), (3 + k * (n + 6), 3))
+                img = img * (1 - b) + (pic_c if k != LOCKED else np.array([128, 128, 128], np.float32)) * b
+                row.paste(Image.fromarray(img.astype(np.uint8)), (3 + k % per * (n + 6), 3 + k // per * (n + 6)))
             rows.append(row)
     w = max(r.width for r in rows)
     out = Image.new("RGB", (w, sum(r.height for r in rows)))
     y = 0
     for r in rows: out.paste(r, (0, y)), (y := y + r.height)
-    out = out.resize((out.width * 2, out.height * 2), Image.NEAREST)
     out.save(path)
 
 
@@ -387,6 +647,7 @@ def main():
     sets = make()
     if "--sheet" in sys.argv:
         sheet(sets, sys.argv[sys.argv.index("--sheet") + 1])
+    if DRAFT: return
     out = ["/* Made by tools/badges.py: the achievements' icons (ach_ui.c), A8 masks a theme and a size: a plate and the",
            "   pictures (ach.h's order, then the secret's \"?\" and the padlock). Do not edit. */",
            '#include "ach_ui.h"', ""]

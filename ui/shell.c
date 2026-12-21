@@ -609,10 +609,8 @@ static void chrome_build(void) /* the terminal's header and scroll cells, for wh
     lv_obj_clean(sh.chrome);
     sh.head = NULL, sh.foot = NULL, hb.text = hb.fill = NULL;
     if (!sh.group) foot_make(); /* the top list only */
-    if (sh.group) {
-        sh.head = th_header(sh.chrome, "", 40);
-        lv_obj_set_style_text_color(sh.head, lv_color_hex(TH_TERMINAL ? th->text : th->dim), 0);
-    } else bat_make(sh.chrome);
+    if (sh.group) sh.head = th_header(sh.chrome, group_title(sh.group), 40); /* a group is titled as every screen, in the text's ink */
+    else bat_make(sh.chrome);
     head_show();
     if (!TH_TERMINAL) return;
     int top = SCR / 2 - (sh.n * 11 - 2) / 2;

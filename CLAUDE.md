@@ -25,7 +25,7 @@ Development is on Windows only, PowerShell from the repository root (WINDOWS.md 
 ```
 tools\setup-windows.ps1          # once: CMake, Ninja, LLVM-MinGW (clang), FFmpeg, LVGL, emsdk, ESP-IDF 5.5
 tools\sim.ps1 build              # pipsim + face_test/voice_test/maze_test/pet_test (build/, clang)
-tools\sim.ps1 check              # the smoke suite sim/check.py (must stay all "ok")
+tools\sim.ps1 check              # the smoke suite sim/check.py (must stay all "ok"; it makes the last pass's runs ahead, several at once: build/check_runs.json)
 tools\sim.ps1 run out\x.png 1.5 "0.05:H0 0.3:onoise 0.6:P"   # one scenario; events listed at the top of sim/main.c
 tools\sim.ps1 web                # web sim -> sim/web/pip.{js,wasm}, served on :8466 (.claude/launch.json "keypet-sim")
 local-servers.bat                # the panel on :8465 and the web sim on :8466 while its console is open (tools/serve_local.py)
@@ -151,7 +151,7 @@ back gesture puts it away, the edge bar over it as over the pairing card (`shell
 dead or unborn Pip). Off: nothing fetched. It runs only with the Wi-Fi sync, so not on days the phone or the panel told the
 time. mbedTLS allocates all in PSRAM (`MBEDTLS_EXTERNAL_MEM_ALLOC`: through malloc its small blocks stayed internal and the
 least free internal RAM fell to ~450 B over a check), the sync task's stack is 8 KB with the check on. TLS and
-the HTTP client cost ~180 KB of the app slot (the image 4.28 MB with the achievements' icons, of 8 since Dec 2026). pipsim `!<ver>` shows the card.
+the HTTP client cost ~180 KB of the app slot (the image 5.13 MB with the achievements' icons, of 8 since Dec 2026). pipsim `!<ver>` shows the card.
 The menu's foot (shell.c `foot_*`): "версия X / ibuzy.github.io/pip" in the theme's 14 px `mini` font (now Latin and
 Cyrillic, tools/fonts.ps1 `Mini`), under the top list's last row (`FOOT_DY`), riding the wheel and seen only at its end
 (`foot_shown`), fainter than any row (`FOOT_OPA`); a tap opens "Информация о сборке" (`about_open`: the version, its date,
@@ -671,30 +671,35 @@ card sets it and `PIP_F_WAKE`) the screen dims, then sleeps
 (and so does he, a nap, `PET_DOZE`, unless he is Требовательный; lit again he wakes calmly, `PET_UNDOZE`); no app holds it on, only a game played without touching (one with `.imu`: the ball, the maze, coin, 8 ball, die) while it is tilted or shaken. Face down for 2 s the screen sleeps (`pip_display_on()`: main.c turns the panel off, pip.c stops drawing, pipsim
 renders black and prints `display=0`); turning it over or any button wakes it (that press does nothing else).
 
-Achievements (`ui/ach.c`, Dec 2026): twenty-five in `list[]`, from the easiest to the hardest (the owner's rule: never shuffled; the screen lists the got ones first), the last a secret (Лунатик: "???" and "Секретное достижение" until got, `ach_secret`),
+Achievements (`ui/ach.c`, Dec 2026): fifty-five in `list[]`, from the easiest to the hardest (the owner's rule: never shuffled; the screen lists the got ones first), the last seven secret (Немое кино .. Пятница, 13-е: "???" and "Секретное достижение" until got, `ach_secret`),
 each a name, a short line and an icon of its own (the owner asked for icons and a card, Dec 2026: the old rule "none
 announced, no icons" is gone). They show in Пип > "Достижения" (a
 `th_button_at` under the meters, beside "Статистика": `care_buttons`; `care_show(1)`: the list in place of the meters,
 either key or the back gesture back, `care_button`; shell_where `achievements`): a scrolling column, the got ones on top (each run in `list[]`'s order), each row its icon on the
 left, got ones on a plate, the rest grey (`ACH_GREY`), their icon in greys with a small padlock in its corner, and "n/100"
-where it is counted. The icons (`ui/ach_ui.c` `ach_badge`: one object drawing two A8 masks from flash in two inks, the
+where it is counted (a percent past 9999: Миллион шагов). The icons (`ui/ach_ui.c` `ach_badge`: one object drawing two A8 masks from flash in two inks, the
 plate and the picture; its state taken when the list is built) are `ui/badge_art.c`, made by `py tools/badges.py [--sheet
-x.png]` (a set a theme, two sizes each: Стандартная a medal, a disc and a fine ring, the picture smooth; Ретро a tile of
+x.png [--draft]]`: the order read from ach.h's enum, `p_<name>` a picture, `RETRO` its hand-drawn cells; ~10 s, a core each (a set a theme, two sizes each: Стандартная a medal, a disc and a fine ring, the picture smooth; Ретро a tile of
 15 x 15 cells, its corners cut, everything pixels; Барби a scalloped rosette, the pictures' corners rounded and strokes
-fatter; the secret one a "?" until got; ~0.5 MB). Got, one is announced (`ach_unlock` -> `ach_fresh`, not kept): ach_ui.c's
+fatter; a secret one a "?" until got; ~1 MB). Got, one is announced (`ach_unlock` -> `ach_fresh`, not kept): ach_ui.c's
 timer pops a card down from the top (overshoot, `CARD_MS` 3.2 s, slides back up; a tap puts it away; `VOICE_POINT` at the
 interface's level): the icon big, "Достижение" and the name; several queue, `CARD_GAP_MS` apart, and `CARD_MANY` (3) or
 more at once are one card "Новые достижения: N" with their icons (the first boot of a long-met Pip on 1.9.x finds his age
 and the meeting at once). Only on a lit screen (a dark one is not lit for it: it waits), never over a call, the pairing, a
 banner, "Время вышло", "Новая версия", the setup or update screen (`shell_is_updating`), a dead or unborn Pip or his birth;
 one up when such a thing comes goes at once. `pip_meet_quietly` (pipsim) hushes the first tick's (`ach_hush`), so a run
-starts with no card. Kept in 20 bytes
-(`ach_keep_t`: got bits, foods tried, rare faces seen, meals/his wins/yours, the day of his life the battery was last under 5%,
-and `born`, whose they are) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
+starts with no card. Kept in 24 bytes
+(`ach_keep_t`: got bits (64), foods tried, rare faces seen, holidays met, the day of his life the battery was last under 5%,
+and `born`, whose they are; what is a count - meals, baths, strokes, games won, steps - is read from the statistics, `counted[]`) in NVS "ach" (main.c `ach_save` on `ach_changed`; backup.c / `BK_KEYS`); erased when he dies
 (pip.c `die` -> `ach_reset`, main.c `pet_save`), and a Pip of another `born` starts with none. Hooks: pip.c react (made up,
 tumbling, new year tree/wreath), update (`ach_tick` once a second: his age, steps, berserk, his birthday scene, a rare card
 on his face), laugh_step (До слёз: the first tear of laughter, a tickle of ~2 s anywhere; rolling about, PIP_ROFL, came
-only now and then past 4 s and never on the cheeks or chin - the owner tickled him to tears and got nothing), feed_bite, the bath, pip_game, bday_step, pip_battery; apps.c xo_end. pipsim `@1`/`@0` (no card), `@+3,7` got now
+only now and then past 4 s and never on the cheeks or chin - the owner tickled him to tears and got nothing), feed_bite (Объедение: nauseous), the bath
+(Чище некуда: refused), pip_game and pip_play_move (`ach_night`: 3..4 h by the real clock), bday_step, ny_step / hol_step (`ach_holiday`, eleven in a year),
+pip_battery (taken off at `unplug_lo`..`unplug_hi`), `blow_dry`, rock_step, spiral_release, rh_judge, dance_step, the chase, IMU_PEEK, `ach_needs` (the six
+needs over 0.9, trust 0.99) and `ach_oddities` (all sounds off, a Friday the 13th) with ach_tick; apps.c xo_end, the maze, five heads and three sixes in a
+row, the snake, Flappy Pip and "Повтори за мной" as the game ends (a card would cover it), "Реакция" under `ACH_REACTION_MS` 50 (the owner's
+number: a lucky guess); phone.c cam_shoot. pipsim `@1`/`@0` (no card), `@+3,7` got now
 (their card; after the first second: before it the quiet start hushes them), status `ach=count,bits` and `achcard=` (`-`, the
 number, `+N`);
 debug `ach 1|0`.
@@ -707,9 +712,8 @@ right (thousands apart by a no-break space), one line each (the names must fit b
 scroll bar; built once, a 1 s timer sets a figure only when it changed. The games' records are his life's now (`stats_best`/
 `stats_beat`, the games' "Рекорд N" too), no longer a power-on's. Kept in 68 bytes (`stats_keep_t`) in NVS "stats" (backup.c /
 `BK_KEYS` 96), saved with the pet in main.c `pet_save` (every `SAVE_EVERY_S` or when the pet changed: never on every tap),
-erased when he dies (`stats_reset`, main.c), from nothing for another `born`; the first tick of a Pip met before them takes
-his meals and games from the achievements' counters (`ach_counts`). Hooks: touch_cb's tap, shell_button, the stroke and
-tickle in update, feed_bite, the bath, pip_game, `stats_tick` (steps, a sleep as it starts) beside `ach_tick`. pipsim status
+erased when he dies (`stats_reset`, main.c), from nothing for another `born`. Hooks: touch_cb's tap, shell_button, the stroke and
+tickle in update, feed_bite, the bath, pip_game, `stats_tick` (steps, a sleep as it starts) just before `ach_tick`, which reads the counts. pipsim status
 `stats=` (every ST_* by commas) and `rec=ball,snake,repeat,flight,reaction`; the web sim keeps them in localStorage
 "keypet.stats".
 **Shell** (`ui/shell.c`): Pip ⇄ menu ⇄ apps, side buttons (top = open, bottom = back/meet; on Pip a tap of the bottom one is `pip_tap` on release, held 0.6 s it feeds him: `pip_feed`, a biscuit drops in, pipsim `B1`;
@@ -961,7 +965,7 @@ changed in pip.c/pet.c changes its line there too.
 
 - The app slots are 8 MB (Dec 2026; were 4 MB, filled to 95% by the update check's TLS): `firmware/partitions.csv` gives
   `ota_0`/`ota_1` 8 MB each and ~16 MB of `storage` at 0x1020000 (only the battery log and the moods' history in it); the
-  image is 4.28 MB, ~3.7 MB (46%) left. What weighs: `sprite_art.c` 1.2 MB, `badge_art.c` 0.5 MB, TLS + HTTP ~180 KB, pip.c 0.3 MB, voice.c
+  image is 5.13 MB, ~3.1 MB (39%) left. What weighs: `sprite_art.c` 1.2 MB, `badge_art.c` 1 MB, TLS + HTTP ~180 KB, pip.c 0.3 MB, voice.c
   0.17 MB, the theme fonts ~0.7 MB. NVS stays at 0x9000, so an update ("Обновить" writes the table at 0x8000 and otadata
   with the app) went from the 4 MB layout to this one keeping the pet and settings (tried on the owner's board); only
   `storage` moved, its logs started over. `tools/pack_firmware.py` reads the offsets from partitions.csv (`wipe`), so a

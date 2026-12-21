@@ -201,10 +201,10 @@ static const char *stats_now(void) /* the status' stats=: every count (stats.h S
     for (int i = 0; i < ST_N; i++) o += snprintf(t + o, sizeof t - o, i ? ",%lu" : "%lu", (unsigned long)stats_get(i));
     return t;
 }
-static unsigned long ach_bits_now(void) /* the status' ach=count,bits */
+static unsigned long long ach_bits_now(void) /* the status' ach=count,bits */
 {
-    unsigned long b = 0;
-    for (int i = 0; i < ACH_N; i++) b |= (unsigned long)ach_got(i) << i;
+    unsigned long long b = 0;
+    for (int i = 0; i < ACH_N; i++) b |= (unsigned long long)ach_got(i) << i;
     return b;
 }
 
@@ -467,7 +467,7 @@ int main(int argc, char **argv)
            in.energy, in.fun, in.love, in.walk, in.day_mood);
     pet_why_t why;
     int base = pet_mood_why(pip_pet(), 0, &why);
-    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d pclink=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s ach=%d,%lx achcard=%s stats=%s rec=%d,%d,%d,%d,%d %s\n",
+    printf("status: mood=%s reaction=%s steps=%d face_down=%d asleep=%d auto=%d screen=%s theme=%d eyes=%d care=%d met=%d phone=%s shots=%d base=%s why=%d.%d display=%d eco=%d mic=%d clean=%.2f washing=%d voices=%d music=%.2f bpm=%.0f dead=%d trust=%.3f grudge=%.3f fun=%.3f love=%.3f food=%.3f snake=%s repeat=%s rx=%s flight=%s locate=%s wet=%.2f chat=%d privacy=%d calls=%d btlock=%d pclink=%d mlock=%d sound=%d,%d,%d presenter=%s pc=%s ach=%d,%llx achcard=%s stats=%s rec=%d,%d,%d,%d,%d %s\n",
            in.mood, in.reaction, in.steps, in.face_down, in.asleep, in.auto_mood, shell_where(), theme_index(), pip_eyes_get(), pip_care_get(), !pip_unmet(),
            *fake_phone_last() ? fake_phone_last() : "-", fake_phone_shots(), pip_mood_name(base), why.kind, why.which, pip_display_on(), pip_eco_on(), pip_mic_wanted(),
            in.clean, in.washing, voice_started(), mic_music(), mic_bpm(), pip_dead_days(), ((const pet_t *)pip_pet())->trust, ((const pet_t *)pip_pet())->grudge,

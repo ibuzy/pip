@@ -26,7 +26,7 @@ void stats_add(int which);
 uint32_t stats_get(int which);
 int stats_best(int rec);              /* 0: none yet */
 bool stats_beat(int rec, int score);  /* a score: true (and kept) when it is a new record */
-void stats_tick(int64_t born, int steps_today, bool asleep); /* once a second, a met Pip (after ach_tick) */
+void stats_tick(int64_t born, int steps_today, bool asleep); /* once a second, a met Pip (before ach_tick, which reads the counts) */
 void stats_reset(void);               /* he died */
 void stats_rebase(int64_t d);         /* pip_pet_rebase moved his time */
 

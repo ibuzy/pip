@@ -8,6 +8,36 @@ def pixels(im): return (im.get_flattened_data if hasattr(im, "get_flattened_data
 sim = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "build/pipsim" + (".exe" if os.name == "nt" else ""))  # Windows wants it whole
 tmp = tempfile.mkdtemp()
 
+# The suite reads top to bottom, one pipsim run after another; what each run is given is kept in <build>/check_runs.json, and
+# the next pass makes those runs ahead, a few at a time, each into a folder of its own. pipsim is deterministic, so a run made
+# ahead is the run the check would have made; one not in the list (a check new or changed) is simply made in its place.
+import atexit, collections, json, shutil
+from concurrent.futures import ThreadPoolExecutor
+_real, _list = subprocess.run, os.path.join(os.path.dirname(sim), "check_runs.json")
+_seen, _ahead, _pool = [], collections.defaultdict(collections.deque), ThreadPoolExecutor(max(1, min(8, (os.cpu_count() or 2) - 2)))
+def _key(args, kw): return json.dumps([[a.replace(tmp, "<tmp>") for a in args], kw], sort_keys=True)
+def _make(args, kw, d):
+    os.makedirs(d)
+    return _real([a.replace("<tmp>", d) for a in args], **kw), d
+def _run(args, **kw):
+    if os.path.abspath(args[0]) != sim: return _real(args, **kw)
+    k = _key(args, kw)
+    _seen.append(k)
+    if not _ahead[k]: return _real(args, **kw)
+    r, d = _ahead[k].popleft().result()
+    for f in os.listdir(d): shutil.move(os.path.join(d, f), os.path.join(tmp, f))  # its picture where the check looks for it
+    os.rmdir(d)
+    return r
+subprocess.run = _run
+if os.path.exists(_list):
+    for i, k in enumerate(json.load(open(_list, encoding="utf-8"))):
+        args, kw = json.loads(k)
+        if os.path.abspath(args[0]) == sim: _ahead[k].append(_pool.submit(_make, args, kw, os.path.join(tmp, f"ahead{i}")))
+def _done():
+    _pool.shutdown(cancel_futures=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+atexit.register(_done)
+
 def run(events, secs=1.5, name="x"):
     # the classic answers unless a check asks for the living ones: pet_tune.vary picks among answers, life_gap is his own
     # moments; a check of those sets them itself (the knobs at 0.0 s, before anything happens)
@@ -2087,8 +2117,14 @@ n = ink(img.crop((0, 330, 466, 466)), lambda r, g, b: r > 200 and g > 170 and b 
 ok &= check("Easter: a chick runs by below", n >= 40, n)
 # achievements (ui/ach.c): Пип > "Достижения" opens the list in every theme, a key or the back gesture goes back to the
 # meters; met: the first got at once; fed, washed, four tumbles, you beat him at noughts and crosses; dead: none kept
-ACH = ["MEET", "FEED1", "WASH1", "TUMBLE", "FAKE", "XO", "ROFL", "MADEUP", "WEEK", "BERSERK", "HICCUP", "STEPS", "FED100",
-       "MONTH", "CHARGED", "BDAY", "NEWYEAR", "FOODS", "DAYS100", "PIPWON", "YOUWON", "RARE", "PIPDAY", "CANDLES", "MOON"]
+# every screen's title in one ink, the theme's text (the groups' were greyer than the apps' once), and one size
+for t in range(3):
+    inks = {}
+    for name, ev in (("group", "0.3:P 0.8:d233,300 0.85:u 1.5:P"), ("care", "0.3:ocare"), ("maze", "0.3:omaze"), ("xo", "0.3:oxo")):
+        band = colour(f"0.05:H{t} 0.06:s0 {ev}", 2.6).crop((150, 40, 316, 64))
+        inks[name] = max(pixels(band), key=sum)
+    ok &= check(f"titles: the same ink on a group, an app and the games (theme {t})", len(set(inks.values())) == 1, inks)
+ACH = re.findall(r"\bACH_([A-Z0-9]+)(?=,)", re.search(r"enum \{(.*?)ACH_N\b", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "ach.h"), encoding="utf-8").read(), re.S)[1])
 def ach_has(st, name): return int(st["ach"].split(",")[1], 16) >> ACH.index(name) & 1
 for t in range(3):
     _, st = run(f"0.05:H{t} 0.1:ocare 0.6:d145,345 0.7:u", 1.2)
@@ -2118,6 +2154,38 @@ _, st = run(Z + "0.02:@0 " + tickle(150, 350, 1.2, 30), 3.0)
 ok &= check("achievements: a short tickle, no tears yet -> not До слёз", not ach_has(st, "ROFL"), st)
 _, st = run("0.05:H0 0.2:@1 0.5:T120", 2)
 ok &= check("achievements: he died -> none kept", int(st["dead"]) >= 5 and st["ach"].startswith("0,"), st)
+# each of the rest from its own real input; none of them there before it (a run starts with "Привет, Пип!" alone)
+_heads = " ".join(f"{0.5 + i * 1.6:.2f}:d233,206 {0.55 + i * 1.6:.2f}:u" for i in range(250))
+_spun, _spun_t = spiral(0.3, 4, 110, 110, 3.0)
+_mute = " ".join(f"{0.5 + i * 0.2:.2f}:d110,{y} {0.55 + i * 0.2:.2f}:u" for i, y in enumerate((178, 178, 268, 268, 358, 358)))
+_scrub = wash(0.3, 1.5) + " " + wash(3.5, 1.5) + " " + wash(6.7, 1.5)
+for name, what, events, secs in [
+    ("BOOP", "a tap between the eyes", "0.3:d233,233 0.35:u", 1.0),
+    ("PEEK", "face down and straight back", "0.2:a0,1,0 0.5:a0,0,-1 2.2:a0,1,0", 2.7),
+    ("CHASE", "a finger chased", CHASE, 8),
+    ("SPIRAL", "spun round and let go", _spun + f" {_spun_t + 0.03:.2f}:u", _spun_t + 1),
+    ("DRY", "washed, then blown dry", "0.04:c0.1 " + wash(0.3, 3) + " 3.9:V35 4.0:Q", 7.5),
+    ("PHOTO", "the shutter, a phone linked", "0.1:L2 0.4:ocamera 0.8:P", 4.2),
+    ("DANCE", "music he dances to", "0.1:H0 0.2:nhappy 0.3:A 0.4:U120", 16),
+    ("LULL", "rocked to sleep", "0.1:y0.2 0.15:Krock_s=4 " + rock, 12),
+    ("COIN", "coins tossed till five heads in a row", "0.2:ocoin " + _heads, 401),
+    ("UNPLUG", "taken off the charger at 88%", "0.1:J70 0.2:J70+ 0.3:T0.5 0.5:J88+ 0.8:J88", 1.2),
+    ("MEMORY", "twelve rounds repeated (the autopilot), then a mistake", "0.06:Y0 0.07:s0 0.1:x1 0.2:orepeat 100:x0", 125),
+    ("OVERFED", "fed when full", "0.3:F 2.0:F", 3.2),
+    ("SCRUBBED", "washed clean again and again", "0.04:c1 " + _scrub, 9.0),
+    ("SILENT", "every sound off", "0.2:osound " + _mute, 3.0),
+    ("HAPPY", "every need over 90%", "0.06:s0 0.1:y1 0.1:v1 0.3:F 2:G 3:W 118:y1 118:v1 118:c1", 120),
+    ("TRUST", "full trust", "0.1:q1", 1.5),
+    ("NIGHT", "a move with him at three in the morning", "0.1:f5,0 0.2:T15 0.4:P 0.6:y1 0.8:oxo 1.4:d233,233 1.45:u", 2.5),
+    ("FRIDAY", "his face on Friday 13 November", "0.1:f5,0 0.2:T816", 2.5)]:
+    _, st = run("0.05:H0 " + events, secs)
+    ok &= check(f"achievements: {what} -> {name}", ach_has(st, name), st)
+_, st = run("0.05:H0 0.1:f5,0 0.2:T792", 2.5)
+ok &= check("achievements: Thursday the 12th -> not FRIDAY", not ach_has(st, "FRIDAY"), st)
+_, st = run("0.05:H0 0.1:x1 0.2:oreaction", 7)
+ok &= check("achievements: a press 0.24 s after the green -> not REACTION", st["rx"].split(",")[0] != "0" and not ach_has(st, "REACTION"), st)
+_, st = run("0.05:H0 0.2:F 0.8:oxo 1.4:d233,233 1.45:u", 2.5)
+ok &= check("achievements: a move by day -> not NIGHT", not ach_has(st, "NIGHT"), st)
 # statistics (ui/stats.c): Пип > "Статистика", the button beside "Достижения", in every theme; a key or the back gesture back;
 # counts of taps, keys, strokes, tickles, meals, baths, sleeps, games, steps; the games' records for his life; dead: none kept
 STATS = ["taps", "keys", "strokes", "tickles", "fed", "baths", "sleeps", "pip_won", "you_won", "steps", "steps_day"]
@@ -2176,5 +2244,6 @@ _, st = run("0.05:H0 1.0:X1 1.5:@+10 2.5:X0", 3.5)
 ok &= check("achievement card: after the setup screen", st["achcard"] == "10", st)
 _, st = run("0.05:H0 1.0:L2 1.2:C1 1.5:@+10", 2.5)
 ok &= check("achievement card: not over a call", st["achcard"] == "-" and st["screen"] == "call", st)
+json.dump(_seen, open(_list, "w", encoding="utf-8"), ensure_ascii=False)
 print("ok" if ok else "FAILED")
 sys.exit(0 if ok else 1)

@@ -607,7 +607,7 @@ static void care_timers_off(void)
     if (care.fill) lv_timer_delete(care.fill), care.fill = NULL;
 }
 
-/* ---------- Пип > Достижения: twenty-five, the got ones on top, each run from the easiest down; each with its icon (ach_ui.c: the theme's own, from
+/* ---------- Пип > Достижения: fifty-five, the got ones on top, each run from the easiest down; each with its icon (ach_ui.c: the theme's own, from
    flash), got ones on a plate in the theme's inks, the rest grey with a padlock on the icon. One scrolling column, built
    once, nothing per frame. ---------- */
 #define ACH_GREY 0x808080     /* a locked one's name (multiples of 8: no green tint in RGB565) */
@@ -662,16 +662,19 @@ static void ach_build(lv_obj_t *scr)
         int have, need;
         ach_progress(i, &have, &need);
         bool counted = !on && need > 0;
-        bool hid = !on && ach_secret(i); /* the secret one says nothing till it is got */
+        bool hid = !on && ach_secret(i); /* a secret one says nothing till it is got */
         lv_obj_t *n = th_text_at(row, f_name, on ? th->text : ACH_GREY, hid ? "???" : ach_name(i), ACH_TEXT_X, 0);
-        lv_obj_set_width(n, ACH_ROW_W - ACH_TEXT_X - (counted ? 76 : 12)), lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
+        int cw = 0;
         if (counted) {
-            char t[16];
-            snprintf(t, sizeof t, "%d/%d", have, need);
+            char t[24];
+            if (need > 9999) snprintf(t, sizeof t, "%d%%", have / (need / 100)); /* a million steps: "12%" */
+            else snprintf(t, sizeof t, "%d/%d", have, need);
             lv_obj_t *c = th_text(row, f_desc, ACH_GREY, t);
-            lv_obj_set_width(c, 64), lv_obj_set_style_text_align(c, LV_TEXT_ALIGN_RIGHT, 0);
-            lv_obj_set_pos(c, ACH_ROW_W - 64 - 12, nh - lv_font_get_line_height(f_desc));
+            lv_obj_update_layout(c);
+            cw = lv_obj_get_width(c) + 8;
+            lv_obj_set_pos(c, ACH_ROW_W - cw - 4, nh - lv_font_get_line_height(f_desc));
         }
+        lv_obj_set_width(n, ACH_ROW_W - ACH_TEXT_X - 12 - cw), lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
         lv_obj_t *d = th_text_at(row, f_desc, on ? th->dim : ACH_GREY_DIM, hid ? "Секретное достижение" : ach_desc(i), ACH_TEXT_X, nh + 2);
         lv_obj_set_width(d, ACH_ROW_W - ACH_TEXT_X - 12), lv_label_set_long_mode(d, LV_LABEL_LONG_WRAP);
     }
@@ -1133,6 +1136,7 @@ static void mz_tick(lv_timer_t *t)
     mz_place(mz.ball, mz.m.x, mz.m.y);
     if (maze_done(&mz.m)) {
         mz.solved++, mz.won = true, mz.next_in = 0.8f;
+        ach_unlock(ACH_MAZE);
         voice_app(VOICE_HAPPY);
     }
 }
@@ -1165,13 +1169,11 @@ static void mz_open(lv_obj_t *scr)
     lv_obj_set_pos(mz.walls, (SCR - MZ_IMG) / 2, (SCR - MZ_IMG) / 2);
     lv_obj_set_style_image_recolor(mz.walls, lv_color_hex(TH_TERMINAL ? th->dim : th->text), 0);
     lv_obj_set_style_image_recolor_opa(mz.walls, LV_OPA_COVER, 0);
+    mz.label = th_header(scr, "", 40); /* titled as every app */
     if (TH_TERMINAL) {
-        mz.label = th_header(scr, "", 40);
         mz.goal = th_cursor(scr, 12, 12, th->text); /* a blinking block, sized per maze below */
         mz.ball = th_box(scr, 0, 0, 10, 10, 0, th->text);
     } else {
-        mz.label = th_text(scr, th->small, th->dim, "");
-        lv_obj_align(mz.label, LV_ALIGN_TOP_MID, 0, 34);
         mz.goal = dot(scr, 0, 0, 12, th->accent);
         mz.ball = dot(scr, 0, 0, 10, th->text);
     }
@@ -1929,7 +1931,7 @@ static void xo_open(lv_obj_t *scr)
         lv_obj_set_style_border_width(o, 8, 0);
         lv_obj_set_style_border_color(o, lv_color_hex(o_ink), 0);
     }
-    xo.status = th_text_at(scr, th->small, th->dim, "", -1, 44);
+    xo.status = th_header(scr, "", 40); /* titled as every app: whose turn, the score */
     xo.tired = !pip_wants_play();
     if (xo.tired) xo.mode = 1; /* worn out: only a friend to play with */
     /* who you play with: Pip or a friend */
@@ -2250,6 +2252,15 @@ static void toy_land(void)
         lv_obj_set_style_translate_y(ty.eight, 0, 0), lv_obj_set_style_text_opa(ty.eight, LV_OPA_COVER, 0);
     }
     toy_show(ty.value);
+    if (ty.kind == TOY_COIN) { /* heads in a row, over however many visits */
+        static int heads;
+        heads = ty.value ? 0 : heads + 1;
+        if (heads >= ACH_COIN_ROW) ach_unlock(ACH_COIN);
+    } else if (ty.kind == TOY_DIE) {
+        static int sixes;
+        sixes = ty.value == 6 ? sixes + 1 : 0;
+        if (sixes >= ACH_SIX_ROW) ach_unlock(ACH_SIXES);
+    }
     if (ty.kind == TOY_EIGHT) return; /* its answer is in the window (it clicked as it came up), no word under it */
     lv_label_set_text(ty.word, th_label(ty.kind == TOY_COIN ? (ty.value ? "Решка" : "Орёл") : die_words[ty.value]));
     voice_app(VOICE_TICK);
@@ -2657,6 +2668,7 @@ static void sn_over(bool won)
     sn.state = SN_OVER;
     int score = sn.len - 3;
     stats_beat(REC_SNAKE, score); /* his life's best */
+    if (sn.len >= ACH_SNAKE_LEN) ach_unlock(ACH_SNAKE); /* once it is over: a card would cover the game */
     char t[96];
     snprintf(t, sizeof t, "%s\nРекорд %d", won ? "Победа" : "Игра окончена", stats_best(REC_SNAKE));
     sn_msg(th_label(t));
@@ -2860,6 +2872,7 @@ static void rp_over(const char *why)
     rp_eyes(-1, 84);
     int score = rp.len - 1;
     bool record = stats_beat(REC_REPEAT, score); /* his life's best */
+    if (score >= ACH_MEMORY_ROUNDS) ach_unlock(ACH_MEMORY);
     char t[80];
     snprintf(t, sizeof t, record ? "%s\nНовый рекорд %d" : "%s\nРекорд %d", why, stats_best(REC_REPEAT));
     rp_text(NULL, t);
@@ -3095,6 +3108,7 @@ static void fl_crash(void)
 {
     fl.state = FL_OVER, fl.over_at = lv_tick_get();
     stats_beat(REC_FLIGHT, fl.points); /* his life's best */
+    if (fl.points >= ACH_FLIGHT_PTS) ach_unlock(ACH_FLIGHT);
     voice_app(VOICE_TOCK);
     char t[64];
     snprintf(t, sizeof t, "Счёт %d\nРекорд %d", fl.points, stats_best(REC_FLIGHT));
@@ -3297,6 +3311,7 @@ static void rx_press(void)
     case RX_GO:
         if (!rx.go_at) { rx.state = RX_EARLY; rx_show(); return; } /* not even on the glass yet: a guess */
         rx.last = (int)(now - rx.go_at);
+        if (rx.last < ACH_REACTION_MS) ach_unlock(ACH_REACTION);
         if (stats_beat(REC_REACTION, rx.last)) voice_app(VOICE_POINT); /* a record: "ding-ding" */
         else voice_app(VOICE_TICK);
         rx.state = RX_DONE;

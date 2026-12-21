@@ -4,14 +4,14 @@
 #include "lvgl.h"
 #include <stdbool.h>
 
-#define BADGE_PICS 27 /* ach.h's ACH_N, the secret's "?", the padlock */
-#define BADGE_SECRET 25
-#define BADGE_LOCK 26
+#define BADGE_PICS 57 /* ach.h's ACH_N, the secret's "?", the padlock */
+#define BADGE_SECRET 55
+#define BADGE_LOCK 56
 typedef struct { lv_image_dsc_t plate, pic[BADGE_PICS]; } badge_set_t;
 extern const badge_set_t badge_art[3][2]; /* [theme][0 the list's size, 1 the card's] */
 extern const lv_image_dsc_t badge_lock[3]; /* the small padlock in a locked one's corner */
 
-/* achievement i's icon at x, y (its size: badge_px): got in the theme's inks, else grey with a padlock, the secret one a "?" */
+/* achievement i's icon at x, y (its size: badge_px): got in the theme's inks, else grey with a padlock, a secret one a "?" */
 lv_obj_t *ach_badge(lv_obj_t *parent, int i, int x, int y, bool big);
 int badge_px(bool big);
 

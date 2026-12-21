@@ -884,6 +884,7 @@ bool pip_mic_wanted(void)
 #define VB(kind) (VB_BASE + (kind)) /* a sound code that is a babble of this kind, said in the feeling's tone */
 static float mood_val[PIP_MOOD_COUNT];
 static bool night_now(void);
+static void ach_night(void);
 static struct {
     float tokens, at; /* the budget; when the last sound started */
     int cls;          /* the class of the last one */
@@ -1650,7 +1651,7 @@ void pip_battery(int pct, bool charging)
             s.pet.bat = (int8_t)(earned ? pct : -1); /* out of unplug_lo..hi: no praise this time (overcharge still counts) */
             int r = pet_event(&s.pet, PET_UNPLUGGED);
             s.pet.bat = (int8_t)pct;
-            if (r == PIP_HAPPY) cab.paid_at = s.pet.last;
+            if (r == PIP_HAPPY) cab.paid_at = s.pet.last, ach_unlock(ACH_UNPLUG);
             bool fiddled = s.pet.last - cab.plug_at < 20; /* in and straight out: no show for that */
             if (r == PIP_HAPPY && !s.pet.asleep && vary_to(0, 1, 0.6f)) show_react(PIP_CHARGED); /* taken off kindly, full: proud of it */
             else if (r >= 0 && !s.pet.asleep) react(r, 3.0f, r == PIP_HURT ? "overcharged" : "unplugged right");
@@ -1669,7 +1670,7 @@ void pip_action(int act)
                        : r == PIP_NAUSEOUS ? "too full" : r == PIP_DISGUSTED ? "enough" : "yum");
 }
 
-void pip_play_move(void) { pet_event(&s.pet, PET_MOVE), pet_rouse(&s.pet, s.tz, PET_SEEN); }
+void pip_play_move(void) { ach_night(), pet_event(&s.pet, PET_MOVE), pet_rouse(&s.pet, s.tz, PET_SEEN); }
 
 void pip_attention(int kind, float dt) /* shell.c: you busy off his face (1 an app or the menu, 2 a game, 3 one with him) */
 {
@@ -1690,7 +1691,8 @@ void pip_game(int result)
     s.input_at = s.t;
     static const struct { int ev; const char *name; } g[] = {{PET_WIN, "won"}, {PET_LOSE, "lost"}, {PET_RECORD, "record"}};
     int m = pet_event(&s.pet, g[result].ev);
-    if (result != PIP_GAME_RECORD) ach_game(result == PIP_GAME_WON), stats_add(result == PIP_GAME_WON ? ST_PIP_WON : ST_YOU_WON);
+    ach_night();
+    if (result != PIP_GAME_RECORD) stats_add(result == PIP_GAME_WON ? ST_PIP_WON : ST_YOU_WON);
     bool sore = result == PIP_GAME_LOST && s.pet.after_mood != PET_NO_MOOD && s.pet.after_why == PET_AFTER_SORE;
     if (!sore && m >= 0 && result == PIP_GAME_WON && mood_val[m] >= 0) m = vary_to(vary_to(vary_to(vary_to(vary_to(vary_to(m, PIP_COOL, 0.25f), PIP_TRIUMPHANT, 0.45f), PIP_MEDAL, 0.2f), PIP_KING, 0.2f), PIP_NYANYA, 0.18f), PIP_SNOOTY, 0.15f);  /* he beat you (and teases you for it) */
     if (!sore && m >= 0 && result == PIP_GAME_LOST && mood_val[m] <= 0 && mood_val[m] > -0.6f) { /* you beat him: let down - or, a good sport, he claps */
@@ -1937,6 +1939,7 @@ static void rh_judge(void)
     if (!ok) { int r = vary_to(PIP_SMUG, PIP_SMIRK, 0.45f); if (r >= PIP_XD) show_react(r); else react(r, 2.5f, "wrong beat"); rh_stop(); return; }
     if (!tp.scored) tp.scored = true, pet_event(&s.pet, PET_PLAY); /* one game's worth of fun, however long it runs */
     if (tp.len >= RH_MAX) {
+        ach_unlock(ACH_RHYTHM);
         int m = vary_to(PIP_LOVE, vary_to(PIP_FIREWORKS, vary_to(PIP_MEDAL, PIP_STARSTRUCK, 0.4f), 0.6f), 0.7f);
         if (m >= PIP_XD) show_react(m); else react(m, 3.0f, "rhythm master");
         rh_stop();
@@ -2094,6 +2097,7 @@ static void dance_step(float dt)
             int k = (int)xs_rand(&dn.rng, 0x57E1Eu, 0, DANCE_STYLES - 1.001f);
             dn.style = dance_styles[k] == dn.style ? dance_styles[DANCE_STYLES - 1] : dance_styles[k];
         } else dn.style = PIP_DANCING;
+        ach_unlock(ACH_DANCE);
         if (!dn.song) dn.song = true, pet_event(&s.pet, PET_TICKLE); /* a little fun when a song gets him going, once a song */
     }
     if (!dn.on) { dn.phase = ph; return; }
@@ -2611,6 +2615,7 @@ void pip_imu(float ax, float ay, float az, float dt)
     if (ev & IMU_PEEK) { /* turned face down and straight back, under a second: peekaboo! */
         /* the face every time, the fun and love once in PEEK_GAP_S: face down and back over and over is no way to fill them */
         int r = s.t - peek_at < PEEK_GAP_S ? (s.pet.asleep ? -1 : PIP_PLAYFUL) : (peek_at = s.t, pet_event(&s.pet, PET_PEEKABOO));
+        if (r >= 0) ach_unlock(ACH_PEEK);
         if (r == PIP_PLAYFUL) { /* the game: glad, but not always the same way */
             static int last;
             const answer_t a[] = {{PIP_PLAYFUL, 3, "peekaboo", 2.5f}, {PIP_LAUGHING, 1.2f, "peekaboo", 2.0f}, {PIP_SURPRISED, 0.8f, "peekaboo", 1.6f},
@@ -2977,6 +2982,18 @@ bool pip_birthday_get(int *day, int *month)
 }
 void pip_clock_known(bool known) { bd.clock = known; }
 
+/* a game with him at three in the morning, by a real clock */
+static void ach_night(void) { if (bd.clock && pet_hour(s.pet.last, s.tz) == ACH_NIGHT_H) ach_unlock(ACH_NIGHT); }
+/* once a second: every sound switched off; his face seen on a Friday the 13th (the calendar is asked on Fridays only) */
+static void ach_oddities(void)
+{
+    if (!voice_level(VOICE_PIP) && !voice_level(VOICE_APP) && !voice_level(VOICE_MENU)) ach_unlock(ACH_SILENT);
+    if (ach_got(ACH_FRIDAY) || !bd.clock || away || s.dark || pet_local_day(s.pet.last, s.tz) % 7 != 1) return; /* day 0 was a Thursday */
+    int y, m, d;
+    pet_date(s.pet.last, s.tz, &y, &m, &d);
+    if (d == 13) ach_unlock(ACH_FRIDAY);
+}
+
 static bool bday_today(void) /* 29 February is kept on the 28th in other years */
 {
     if (!bd.day || !bd.clock || unmet() || s.dead) return false;
@@ -3125,6 +3142,7 @@ static void snow_step(float dt)
 #define NY_LATE_TO 21
 /* what is kept across restarts (pip_ny_state; main.c NVS "ny") - next_s, the gap on the 1st, is not */
 typedef struct { int32_t greeted, planned, due[2], n_due, hol_greeted; } ny_keep_t; /* hol_greeted: the holidays' (hol_step) */
+_Static_assert(HOL_N == ACH_HOLS_N, "ach_holiday: the New Year in HOL_NONE's place");
 static ny_keep_t nyk = {.greeted = -1, .planned = -1, .hol_greeted = -1};
 static bool ny_dirty;
 static float ny_next_s;
@@ -3167,6 +3185,7 @@ static void ny_step(float dt)
     if (day > 1) { ny_late(today); return; }
     if (nyk.greeted != today) { /* the first time today */
         if (s.react_mood >= 0) return; /* after what is showing now */
+        ach_holiday(0);
         nyk.greeted = today, ny_dirty = true, ny_next_s = frand(1, 2) * NY_GAP_MIN * 60;
         ny_scene();
         return;
@@ -3364,6 +3383,7 @@ static void hol_step(float dt)
     int32_t today = pet_local_day(s.pet.last, s.tz);
     if (nyk.hol_greeted != today) { /* the first time today */
         if (s.react_mood >= 0) return;
+        ach_holiday(hol);
         nyk.hol_greeted = today, ny_dirty = true, hol_next_s = frand(1, 2) * HOL_GAP_MIN * 60;
         hol_scene();
         return;
@@ -3492,7 +3512,7 @@ static void feed_bite(void) /* the biscuit reaches him: the pet eats, the face s
             if (r == PIP_HAPPY) r = vary_to(r, PIP_BOUNCY, 0.35f);
         }
     }
-    if (r == PIP_NAUSEOUS) r = vary_to(r, PIP_QUEASY, 0.5f); /* too much: now and then it nearly comes back up */
+    if (r == PIP_NAUSEOUS) ach_unlock(ACH_OVERFED), r = vary_to(r, PIP_QUEASY, 0.5f); /* too much: now and then it nearly comes back up */
     if (r >= PIP_XD) { show_react(r), s.squash.v -= 3.0f; goto burp; }
     react(r, r == PIP_YUMMY ? 2.6f : 2.4f, r == PIP_NAUSEOUS ? "too full" : r == PIP_DISGUSTED ? "enough" : r == PIP_GRATEFUL ? "thanks" : "yum");
     s.squash.v -= 3.0f; /* the snap */
@@ -3593,6 +3613,7 @@ void pip_wash(bool on)
         s.refusing = pet_refuses_wash(&s.pet); /* washed clean twice lately: as with food, he will not have it */
         if (s.refusing) {
             int r = pet_wash_refused(&s.pet);
+            ach_unlock(ACH_SCRUBBED);
             react(r, r == PIP_SWEARING || r == PIP_BERSERK ? 4.0f : 2.5f, "no washing");
         } else { /* still cross with you: he will not let you near him with it */
             int no = pet_spurns(&s.pet, false);
@@ -4247,6 +4268,11 @@ void pip_blow_info(float *t, int *stage, int *go, float *wet) { *t = s.blow_t, *
                            breath comes and goes, and his own snorts deafen the mic a moment) */
 /* his own birthday's scene (PIP_PIPDAY, on approval): the candles' round, and a breath on the mic while it plays (blown out with you) */
 static struct { float last_u, out_at, seen; bool helped; } pipday = {.out_at = -1, .seen = -100};
+static void blow_dry(float dt) /* a breath on a wet Pip */
+{
+    s.wet = fmaxf(0, s.wet - dt / DRY_BLOW_S);
+    if (s.wet <= 0) ach_unlock(ACH_DRY);
+}
 static void blow_step(float dt, bool on)
 {
     /* breath in the eyes: they screw up at once (~0.1 s) and open slowly once it stops (in a pause to draw breath too) -
@@ -4261,7 +4287,7 @@ static void blow_step(float dt, bool on)
         if ((s.blow_gap += dt) < BREATH_GAP) { /* drawing breath: the go goes on (it counts: he is still out in the
                                                   wind), his face holds */
             s.blow_t += dt;
-            if (s.blow_wet && s.wet > 0) s.wet = fmaxf(0, s.wet - dt * 0.5f / DRY_BLOW_S); /* still in the wind, nearly */
+            if (s.blow_wet && s.wet > 0) blow_dry(dt * 0.5f); /* still in the wind, nearly */
             if (s.react_mood >= 0 && s.react_name == s.blow_name) s.react_left = fmaxf(s.react_left, 0.3f);
             return;
         }
@@ -4275,7 +4301,7 @@ static void blow_step(float dt, bool on)
     s.blowing = true, s.blow_gap = 0, s.blow_t += dt, pw.idle = 0;
     /* the wind dries him whatever he makes of it: DRY_BLOW_S of it takes him from soaked to dry (it used to dry only while
        he was enjoying it, which ended before he was dry: he went on dripping for minutes) */
-    if (s.blow_wet && s.wet > 0) s.wet = fmaxf(0, s.wet - dt / DRY_BLOW_S);
+    if (s.blow_wet && s.wet > 0) blow_dry(dt);
     float lim = pet_tune.cold_s * (s.blow_wet ? 0.6f : 1), k = s.blow_t / lim;
     int stage = k >= 1 ? 3 : k >= (s.blow_wet ? 0.55f : 0.65f) ? 2 : !s.blow_wet && k >= 0.3f ? 1 : 0;
     if (stage == 3) { /* too much of it: cold */
@@ -4356,7 +4382,7 @@ static void rock_step(float dt)
         react(s.lull > 0.45f ? PIP_SLEEPY : PIP_COMFY, 1.0f, "rocked");
         if (s.lull >= 1) {
             s.lull = 0;
-            pet_event(&s.pet, PET_LULLED), pet_dirty = true;
+            pet_event(&s.pet, PET_LULLED), pet_dirty = true, ach_unlock(ACH_LULL);
             react(PIP_SLEEPY, 1.0f, "lulled");
         }
         return;
@@ -4729,6 +4755,7 @@ static void spiral_gaze(float *x, float *y)
 static void spiral_release(void)
 {
     if (!sp.on || sp.on_halves < 2 || s.pet.asleep) return;
+    ach_unlock(ACH_SPIRAL);
     static int last;
     const pet_t *p = &s.pet;
     float spun = fminf(3, sp.on_halves / 4.0f), v = pet_valence(p);
@@ -8383,8 +8410,9 @@ static void update(float dt)
     power(dt);
     static float ach_t;
     if (!unmet() && !s.dead && s.hatch < 0 && (ach_t += dt) >= 1) /* achievements: his days, steps, faces seen on his face */
-        ach_t = 0, ach_tick(s.pet.born, pet_age_days(&s.pet, s.tz), (int)s.pet.steps_today, away || s.dark ? -1 : s.shown, s.pet.rare_mood),
-        stats_tick(s.pet.born, (int)s.pet.steps_today, s.pet.asleep); /* his steps over his life, his sleeps */
+        ach_t = 0, stats_tick(s.pet.born, (int)s.pet.steps_today, s.pet.asleep), /* his steps over his life, his sleeps (the achievements read them) */
+        ach_tick(s.pet.born, pet_age_days(&s.pet, s.tz), (int)s.pet.steps_today, away || s.dark ? -1 : s.shown, s.pet.rare_mood),
+        ach_needs((const float[]){s.pet.food, s.pet.energy, s.pet.fun, s.pet.love, s.pet.walk, s.pet.clean}, 6, s.pet.trust), ach_oddities();
     if (s.phew_due && !away && !s.dark && !s.pet.asleep) s.phew_due = false, react(PIP_RELIEVED, 2.0f, "phew");
     jealous_step(dt);
     itch_step(dt);
@@ -8519,7 +8547,7 @@ static void update(float dt)
         if (!s.chasing && s.chase_t > pet_tune.chase_s && pip_wants_play()) {
             s.chasing = true, s.pounce_t = 0;
             if (!s.chased) { /* one game's worth, however long it goes on; lifting the finger and chasing again pays once in CHASE_GAP_S */
-                s.chased = true;
+                s.chased = true, ach_unlock(ACH_CHASE);
                 if (s.t - chase_at >= CHASE_GAP_S) chase_at = s.t, pet_event(&s.pet, PET_CHASED);
             }
         }

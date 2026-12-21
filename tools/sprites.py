@@ -764,7 +764,7 @@ def swell(x, y):  # the sea's edge: two crests rising to round points, troughs b
 
 
 
-ART = [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4)), ("SPARK", spark, (0, 1, 2, 3)), ("NOTE", note, (2,)), ("NOTE2", note2, (2,)),
+ART = [] if os.environ.get("SPRITES_SHAPES_ONLY") else [("HEART", heart, (0, 1, 3, 4), (136, 124)), ("STAR", star, (0, 1, 2, 3, 4)), ("SPARK", spark, (0, 1, 2, 3)), ("NOTE", note, (2,)), ("NOTE2", note2, (2,)),
        ("ZED", zed, (0, 1, 2)), ("RING", ring, (0, 1, 2, 3)), ("BFLY0", bfly(1), (3,)), ("BFLY1", bfly(0.42), (3,)), ("EARL", ear(1), (2, 4)),
        ("EARR", ear(-1), (2, 4)), ("FLAME0", flame(-0.25), (1, 2, 3)), ("FLAME1", flame(0.05), (1, 2, 3)), ("FLAME2", flame(0.3), (1, 2, 3)),
        ("DOT", dot, (0, 1, 2, 3, 4)), ("BOLT", bolt, (1, 2, 3, 4)), ("HEART2", heart, (), (112, 102)),

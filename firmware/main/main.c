@@ -74,7 +74,7 @@ static void pet_load(void)
     uint8_t ny[32] __attribute__((aligned(8))); /* New Year's marks, beside the pet (pip_ny_state) */
     size_t nn = sizeof ny;
     if (nvs_get_blob(h, "ny", ny, &nn) == ESP_OK) pip_ny_restore(ny, nn);
-    nn = sizeof ny; /* the achievements (20 bytes), beside the pet */
+    nn = sizeof ny; /* the achievements (24 bytes), beside the pet */
     if (!dead_kept && nvs_get_blob(h, "ach", ny, &nn) == ESP_OK) ach_restore(ny, nn);
     uint8_t st[96] __attribute__((aligned(8))); /* the statistics (68 bytes), beside him too */
     nn = sizeof st;
@@ -326,7 +326,7 @@ void board_reboot(void) /* wifi.c: Bluetooth did not come back after a sync; the
     vTaskDelay(pdMS_TO_TICKS(100)); /* the log line out */
     esp_restart();
 }
-static void ach_save(void) /* the achievements, when one comes or a count moves (a meal, a game): 20 bytes */
+static void ach_save(void) /* the achievements, when one comes or a food, a rare face, a holiday is new: 24 bytes */
 {
     nvs_handle_t h;
     size_t n;
